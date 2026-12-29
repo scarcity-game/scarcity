@@ -29,11 +29,11 @@ import java.util.random.RandomGenerator;
  * ({@code protection × coverage}, summed), which the engine keeps in step like {@code wielding}; with both absent it
  * has none (docs/items.md, "Armour"). {@code regeneration} is the share of its max hp it regains each game second,
  * from its race or species; {@code healing} is where it is in regaining it, absent on one that is whole
- * (docs/creatures.md, "Regeneration"). {@code timedEffects} is what works on it for a while, absent for nothing
- * ("Timed effects"). {@code kills} is how many it has killed, absent for none. {@code might} is what a prize it holds
- * multiplies its attributes and skills by, kept in step like {@code wielding} (docs/items.md, "The prize").
+ * (docs/creatures.md, "Regeneration"). {@code kills} is how many it has killed, absent for none. {@code might} is what
+ * a prize it holds multiplies its attributes and skills by, kept in step like {@code wielding} (docs/items.md,
+ * "The prize").
  */
-public abstract class Creature extends Entity {
+public abstract class Creature extends Affected {
 
     private Body body;
 
@@ -61,9 +61,6 @@ public abstract class Creature extends Entity {
     private Double regenerationWhenStruck;
 
     private Healing healing;
-
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private List<TimedEffect> timedEffects;
 
     private Integer kills;
 
@@ -194,10 +191,15 @@ public abstract class Creature extends Entity {
         return copy;
     }
 
-    /** Its armour against each damage type: its natural armour plus what it wears; {@link Protection#NONE} if none. */
-    public Protection protection() {
+    /**
+     * Its armour against each damage type at {@code time}: its natural armour, what it wears, and what works on it
+     * ({@link Capacity#MITIGATION}); {@link Protection#NONE} if none.
+     */
+    public Protection protection(double time) {
         Protection natural = naturalProtection == null ? Protection.NONE : naturalProtection;
-        return wornProtection == null ? natural : natural.plus(wornProtection);
+        Protection worn = wornProtection == null ? natural : natural.plus(wornProtection);
+        double mitigation = changed(Capacity.MITIGATION, 0.0, time);
+        return mitigation == 0.0 ? worn : worn.plus(new Protection(mitigation, mitigation, mitigation));
     }
 
     /** What a prize it holds multiplies its attributes and skills by; null when it holds none. */
@@ -292,59 +294,33 @@ public abstract class Creature extends Entity {
         return healing;
     }
 
-    private EffectList effects() {
-        return timedEffects == null ? EffectList.NONE : new EffectList(timedEffects);
-    }
-
-    @Override
-    public final List<TimedEffect> timedEffects(double time) {
-        return effects().at(time);
-    }
-
-    @Override
-    public final Creature withEffect(TimedEffect effect, double time) {
-        return withEffects(effects().with(effect, time));
-    }
-
-    @Override
-    public final Creature spent(Uses.Use use, double amount, double time) {
-        return withEffects(effects().spent(use, amount, time));
-    }
-
-    @Override
-    public final Creature fought(double time) {
-        return withEffects(effects().fought(time));
-    }
-
-    private Creature withEffects(EffectList effectList) {
-        if (effectList.equals(effects())) {
-            return this;
-        }
-        Creature copy = copy();
-        copy.timedEffects = effectList.stored();
-        return copy;
-    }
-
-    /** With the strength it has now ({@link Capacity#STRENGTH}), and the attributes and skills its might makes. */
+    /** With the attributes and skills that what works on it makes, and then its might. */
     @Override
     public final Entity affected(double time) {
-        if (attributes() == null || might == null && timedEffects(time).isEmpty()) {
+        if (attributes() == null || might == null && working(time).isEmpty()) {
             return this;
         }
-        Attributes now = attributes().withStrength(changed(Capacity.STRENGTH, attributes().strength(), time));
-        return might == null ? withAttributes(now)
-                : withAttributes(now.times(might)).withSkills(new Skills(skills()).times(might));
+        Attributes own = attributes();
+        Attributes now = new Attributes(own.level(), changed(Capacity.STRENGTH, own.strength(), time),
+                changed(Capacity.DEXTERITY, own.dexterity(), time),
+                changed(Capacity.INTELLIGENCE, own.intelligence(), time));
+        Skills skilled = new Skills(skills());
+        for (Working each : working(time)) {
+            skilled = skilled.plus(each.skills());
+        }
+        return might == null ? withAttributes(now).withSkills(skilled.levels())
+                : withAttributes(now.times(might)).withSkills(skilled.times(might));
     }
 
     @Override
     public final Entity onClock(double from, double to) {
-        if (from == to || healing == null && timedEffects == null) {
+        if (from == to || healing == null && !worked()) {
             return this;
         }
         Creature now = (Creature) asOf(from);
         Healing moved = now.healing == null ? null
                 : new Healing(now.healing.at() + (to - from), now.healing.suppression());
-        return now.withHealing(moved).withEffects(now.effects().later(to - from));
+        return now.withHealing(moved).withWorks(now.works().later(to - from));
     }
 
     /** The hp it regains each game second when nothing suppresses it or works on it; 0 for one with no max hp. */
@@ -376,7 +352,8 @@ public abstract class Creature extends Entity {
         double from = healing.at();
         double sum = 0.0;
         while (true) {
-            double to = Math.min(time, Math.min(changesAt(Capacity.STRENGTH, from), changesAt(Capacity.MENDING, from)));
+            double to = Math.min(time, Math.min(changesAt(Capacity.MENDING, from),
+                    Math.min(changesAt(Capacity.STRENGTH, from), changesAt(Capacity.DEXTERITY, from))));
             sum += hpPerSecond(from) * (healing.seconds(to) - healing.seconds(from))
                     + changed(Capacity.MENDING, 0.0, from) * (to - from);
             if (to >= time) {
@@ -407,7 +384,7 @@ public abstract class Creature extends Entity {
     public final Entity asOf(double time) {
         Creature healed = healedBy(time);
         boolean whole = healed.hp() == null || healed.maxHp() == null || healed.hp() >= healed.maxHp();
-        return healed.withEffects(healed.effects().asOf(time, whole));
+        return healed.withWorks(healed.works().with(healed.works().effects().asOf(time, whole)));
     }
 
     private Creature healedBy(double time) {
@@ -493,7 +470,6 @@ public abstract class Creature extends Entity {
         if (attributeGains != null && attributes() == null) {
             throw new IllegalArgumentException("attributeGains: only a creature with attributes has them");
         }
-        timedEffects = timedEffects == null ? null : List.copyOf(timedEffects);
         Category.require(category);
     }
 }

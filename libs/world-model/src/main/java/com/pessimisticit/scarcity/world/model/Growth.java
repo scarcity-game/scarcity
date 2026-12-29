@@ -1,6 +1,7 @@
 package com.pessimisticit.scarcity.world.model;
 
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -58,7 +59,7 @@ public record Growth(Entity entity) {
      */
     public double maxHpGained() {
         if (entity.hpPerLevel() != null) {
-            return entity.hpPerLevel() * new Toughness(entity.skill(Progression.TOUGHNESS)).factor();
+            return entity.hpPerLevel() * toughness(entity.skill(Progression.TOUGHNESS));
         }
         return Progression.HP_PER_LEVEL_FRACTION * (entity.maxHp() == null ? entity.hp() : entity.maxHp());
     }
@@ -98,7 +99,29 @@ public record Growth(Entity entity) {
             return with;
         }
         double maxHp = entity.maxHp() == null ? entity.hp() : entity.maxHp();
-        return new Growth(with).withMaxHp(maxHp * new Toughness(level).factor() / new Toughness(before).factor());
+        return new Growth(with).withMaxHp(maxHp * toughness(level) / toughness(before));
+    }
+
+    /** Its toughness factor with that skill at {@code level}, and what it wears adding its own. */
+    private double toughness(double level) {
+        return new Toughness(level + entity.skillAdded(Progression.TOUGHNESS)).factor();
+    }
+
+    /**
+     * The entity, a creature, with {@code worn} at work on it in place of what was: with its hp brought up to date
+     * first, as what it comes back by may change, and max hp as its toughness then makes it. Hp keeps its share of
+     * that either way ({@link #withMaxHp} would let it be healed by taking a thing off and putting it on).
+     */
+    Creature enchanted(List<WornEnchantment> worn, double time) {
+        Creature now = (Creature) entity.asOf(time);
+        Creature after = now.withEnchantments(worn);
+        double level = now.skill(Progression.TOUGHNESS);
+        double factor = new Growth(after).toughness(level) / new Growth(now).toughness(level);
+        if (factor == 1.0 || now.hp() == null) {
+            return after;
+        }
+        Entity scaled = now.maxHp() == null ? after : after.withMaxHp(factor * now.maxHp());
+        return (Creature) scaled.withHp(factor * now.hp());
     }
 
     /**
@@ -106,7 +129,7 @@ public record Growth(Entity entity) {
      * by its toughness factor; unchanged when it has no hp or no toughness.
      */
     public Entity toughenedAtMaking() {
-        double factor = new Toughness(entity.skill(Progression.TOUGHNESS)).factor();
+        double factor = toughness(entity.skill(Progression.TOUGHNESS));
         if (entity.hp() == null || factor == 1.0) {
             return entity;
         }

@@ -569,7 +569,39 @@ function arenaEntities(ids: [string, string], stashId: string, held: ArenaItems)
     }),
   ];
 }
-export const arenaYoursItems = arenaItems(41);
+/** The enchantments of what the player of the arena has: a sword's, a ring's and an amulet's. */
+const CLEAVING = {
+  ...{ name: 'cleaving', level: 3, changes: {} },
+  charges: { use: 'cleave', amount: { flat: 3, share: 0 }, refill: 20 },
+};
+const REGENERATION = {
+  ...{ name: 'regeneration', level: 2, changes: {} },
+  mending: { flat: 0, share: 0.01 },
+};
+const EAGLE_EYES = { name: 'eagle-eyes', level: 1, changes: { vision: 1.08 } };
+const plainItems = arenaItems(41);
+const [plainSword, ...plainRest] = plainItems.carried;
+const sword = {
+  ...plainSword!,
+  ...{ name: 'fine short sword of cleaving (3)', quality: 'fine', enchantment: CLEAVING },
+};
+const ring = item('item:00000000-0000-4000-8000-000000004108', 'copper ring', {
+  ...{ name: 'copper ring of regeneration (2)', mass: 5, slots: ['ring'], equipped: true },
+  enchantment: REGENERATION,
+});
+export const arenaYoursItems: ArenaItems = {
+  carried: [sword, ...plainRest, ring],
+  stashed: plainItems.stashed.map((each) =>
+    each.prototype === 'amulet'
+      ? { ...each, name: 'amulet of eagle eyes (1)', enchantment: EAGLE_EYES }
+      : each,
+  ),
+};
+/** At game time 120 the sword has one of its three cleaves back. */
+const arenaEnchantments = [
+  { item: sword.id, enchantment: CLEAVING, charge: { share: 0, at: 112 } },
+  { item: ring.id, enchantment: REGENERATION },
+];
 export const arenaOtherItems = arenaItems(42);
 function arenaArea(id: string, name: string, children: unknown[], activeEntity: unknown) {
   return {
@@ -587,10 +619,13 @@ function arenaArea(id: string, name: string, children: unknown[], activeEntity: 
 }
 export const ARENA_YOURS = 'area:00000000-0000-4000-8000-000000000400';
 export const ARENA_OTHER = 'area:00000000-0000-4000-8000-000000000410';
-export const arenaYoursEntities = arenaEntities(
+const plainArena = arenaEntities(
   ['entity:00000000-0000-4000-8000-000000000401', 'entity:00000000-0000-4000-8000-000000000402'],
   'entity:00000000-0000-4000-8000-000000000403',
   arenaYoursItems,
+);
+export const arenaYoursEntities = plainArena.map((each, index) =>
+  index === 0 ? { ...each, enchantments: arenaEnchantments } : each,
 );
 export const arenaOtherEntities = arenaEntities(
   ['entity:00000000-0000-4000-8000-000000000411', 'entity:00000000-0000-4000-8000-000000000412'],

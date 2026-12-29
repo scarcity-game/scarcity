@@ -12,7 +12,6 @@ import com.pessimisticit.scarcity.world.gen.Tessellation;
 import com.pessimisticit.scarcity.world.gen.WorldGen;
 import com.pessimisticit.scarcity.world.model.Area;
 import com.pessimisticit.scarcity.world.model.Cell;
-import com.pessimisticit.scarcity.world.model.Controller;
 import com.pessimisticit.scarcity.world.model.Draws;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Floor;
@@ -21,6 +20,7 @@ import com.pessimisticit.scarcity.world.model.Materials;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Stairs;
 import com.pessimisticit.scarcity.world.model.rules.DungeonBranch;
+import com.pessimisticit.scarcity.world.model.rules.Promise;
 import com.pessimisticit.scarcity.world.model.rules.SpawnTable;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -196,9 +196,6 @@ public final class Levels {
      */
     private static final List<Outline> OUTLINES = List.of(Outline.Polygon.DEFAULT, Outline.Star.DEFAULT);
 
-    /** The mouse's controller, which its species names: the microbe service. */
-    public static final Controller MICROBE = new Controller.Service("microbe");
-
     private final LevelShape.Ranges ranges;
     private final SpawnTable spawnTable;
     private final Map<Strategy, Double> ways;
@@ -272,7 +269,7 @@ public final class Levels {
 
     /** The level at {@code depth} with one stairs up, as a game's first has. */
     public Level make(int depth, RandomGenerator rng) {
-        return make(depth, 1, List.of(), rng);
+        return make(depth, 1, List.of(), List.of(), rng);
     }
 
     /**
@@ -283,8 +280,9 @@ public final class Levels {
      *
      * @param ups   how many stairs up it has: as many as lead down to it
      * @param wings the wings it has an entrance to, a stairs down each
+     * @param promises the enchanted items it has whatever else lies there
      */
-    public Level make(int depth, int ups, List<DungeonBranch> wings, RandomGenerator rng) {
+    public Level make(int depth, int ups, List<DungeonBranch> wings, List<Promise> promises, RandomGenerator rng) {
         DungeonBranch branch = spawnTable.dungeonBranch();
         Chance chance = new Chance(rng);
         Strategy way = List.copyOf(ways.keySet()).get(chance.categorical(List.copyOf(ways.values())));
@@ -298,7 +296,7 @@ public final class Levels {
         List<Stairs> down = branch.isBottom(depth) ? List.of() : down(depth, wings, layout.downs(), rng);
         List<Inhabitant> mobs = ground.population().settle(layout, PASSER_RADIUS, rng);
         Floor floor = branch.floors().get(chance.index(branch.floors().size()));
-        List<FilledStash> finds = new Finds(spawnTable, depth).lie(ground.box(), layout, rng);
+        List<FilledStash> finds = new Finds(spawnTable, depth, promises).lie(ground.box(), layout, rng);
         List<Entity> there = Stream.<Entity>concat(mobs.stream().map(Inhabitant::creature),
                 finds.stream().map(FilledStash::stash)).toList();
         List<Entity> scenery = new Furnishing(spawnTable, ground.passerRadius())

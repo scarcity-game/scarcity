@@ -10,7 +10,7 @@ import {
   type Quantity,
 } from '../format/units.ts';
 import { actionObject, doing } from '../format/actionWords.ts';
-import { draughtWords, effectName, effectState } from '../format/effectWords.ts';
+import { draughtWords, effectName, effectState, enchantmentWords } from '../format/effectWords.ts';
 import { field } from '../resources/fields.ts';
 import { boundsOfEntity, cellOf, polygonOf, sizeOf } from '../components/shapes.ts';
 import { cellFacts, cellKeyFacts, type CellLookup } from './cellFacts.ts';
@@ -266,11 +266,13 @@ export function entityFacts(entity: Resource, around: Surroundings = {}): Facts 
   };
 }
 
-/** The rows for an item: what drinking it does, its mass, and how many of it when it is counted. */
+/** The rows for an item: what drinking or wearing it does, its mass, and how many of it when it is counted. */
 export function itemFacts(item: Resource): Fact[] {
   const draught = draughtWords(item);
+  const enchantment = enchantmentWords(item);
   return [
     ...(draught ? [{ label: 'drunk', ...draught }] : []),
+    ...(enchantment ? [{ label: 'worn', ...enchantment }] : []),
     { label: 'mass', ...quantityOf(item.mass, 'mass') },
     ...numberFacts(item, ['count']),
   ];

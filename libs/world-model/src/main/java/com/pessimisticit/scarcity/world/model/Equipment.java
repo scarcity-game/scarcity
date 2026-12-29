@@ -3,6 +3,7 @@ package com.pessimisticit.scarcity.world.model;
 import com.pessimisticit.scarcity.world.model.item.Equippable;
 import com.pessimisticit.scarcity.world.model.item.Prize;
 import com.pessimisticit.scarcity.world.model.item.Weapon;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
@@ -25,9 +26,10 @@ public final class Equipment {
      * The creature with its {@code wearing} (its equipped items in slot order: the prototype, with the quality's word
      * in front when it has one), {@code wielding} (the weapon of its equipped main-hand item) and
      * {@code wornProtection} (the sum of its equipped items' {@link Equippable#protection}) and {@code might} (the
-     * greatest of its prizes' {@link Prize#might}) from the items it holds; the same object when none changed.
+     * greatest of its prizes' {@link Prize#might}) from the items it holds, and the {@code enchantments} of the
+     * equipped ones, one put on just now, at {@code time}, with no charge; the same object when none changed.
      */
-    public Creature refreshed() {
+    public Creature refreshed(double time) {
         List<Equippable> equipped = held.stream()
                 .filter(Item::equipped)
                 .map(Equippable.class::cast)
@@ -46,10 +48,21 @@ public final class Equipment {
                 .orElse(null);
         Double might = held.stream().filter(Prize.class::isInstance).map(item -> ((Prize) item).might())
                 .max(Comparator.naturalOrder()).orElse(null);
-        if (wearing.equals(creature.wearing()) && Objects.equals(wielding, creature.wielding())
-                && Objects.equals(worn, creature.wornProtection()) && Objects.equals(might, creature.might())) {
+        List<WornEnchantment> enchantments = enchantments(equipped, time);
+        if (Arrays.asList(wearing, wielding, worn, might, enchantments).equals(Arrays.asList(creature.wearing(),
+                creature.wielding(), creature.wornProtection(), creature.might(), creature.enchantments()))) {
             return creature;
         }
-        return creature.withWearing(wearing).withWielding(wielding).withWornProtection(worn).withMight(might);
+        Creature refreshed = creature.withWearing(wearing).withWielding(wielding).withWornProtection(worn)
+                .withMight(might);
+        return enchantments.equals(creature.enchantments()) ? refreshed
+                : new Growth(refreshed).enchanted(enchantments, time);
+    }
+
+    private List<WornEnchantment> enchantments(List<Equippable> equipped, double time) {
+        return equipped.stream().filter(item -> item.enchantment() != null)
+                .map(item -> creature.enchantments().stream().filter(worn -> worn.item().equals(item.id())).findFirst()
+                        .orElseGet(() -> WornEnchantment.putOn(item.id(), item.enchantment(), time)))
+                .toList();
     }
 }

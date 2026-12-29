@@ -37,6 +37,11 @@ public record TimedEffect(
         return Collections.unmodifiableMap(checked);
     }
 
+    /** What it changes, and until when. */
+    Working working() {
+        return new Working("timed-effect", name, changes, Map.of(), span.end());
+    }
+
     /** Whether it still works at {@code time}, removed or not. One that lasts until the creature is whole does. */
     public boolean worksAt(double time) {
         return time < span.end();

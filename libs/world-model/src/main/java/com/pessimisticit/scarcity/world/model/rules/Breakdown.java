@@ -5,7 +5,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.pessimisticit.scarcity.world.model.Capacity;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Soft;
-import com.pessimisticit.scarcity.world.model.TimedEffect;
+import com.pessimisticit.scarcity.world.model.Working;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -112,13 +112,13 @@ public record Breakdown(double value, List<Step> steps) {
     }
 
     /**
-     * This with a step for each timed effect that counts for {@code capacity} of {@code entity} at {@code time}, called
-     * by its name; {@code operation} is what the capacity does to this number.
+     * This with a step for each effect or enchantment that counts for {@code capacity} of {@code entity} at
+     * {@code time}, called by its name; {@code operation} is what the capacity does to this number.
      */
     public Breakdown affected(Operation operation, Entity entity, Capacity capacity, double time) {
         Breakdown affected = this;
-        for (TimedEffect effect : entity.working(capacity, time)) {
-            affected = affected.with(operation, "timed-effect", effect.name(),
+        for (Working effect : entity.working(capacity, time)) {
+            affected = affected.with(operation, effect.source(), effect.name(),
                     new Breakdown(effect.changes().get(capacity), List.of()));
         }
         return affected;

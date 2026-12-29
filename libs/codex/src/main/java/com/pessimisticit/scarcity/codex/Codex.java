@@ -3,6 +3,7 @@ package com.pessimisticit.scarcity.codex;
 import com.pessimisticit.scarcity.codex.character.Adventurer;
 import com.pessimisticit.scarcity.codex.character.Fighter;
 import com.pessimisticit.scarcity.codex.character.Human;
+import com.pessimisticit.scarcity.codex.effect.Enchantments;
 import com.pessimisticit.scarcity.codex.item.ItemList;
 import com.pessimisticit.scarcity.codex.mob.MainDungeon;
 import com.pessimisticit.scarcity.codex.mob.SpeciesList;
@@ -19,6 +20,7 @@ import com.pessimisticit.scarcity.world.model.character.CharacterClass;
 import com.pessimisticit.scarcity.world.model.character.Race;
 import com.pessimisticit.scarcity.world.model.mob.Species;
 import com.pessimisticit.scarcity.world.model.rules.DungeonBranch;
+import com.pessimisticit.scarcity.world.model.rules.EnchantmentKind;
 import java.util.List;
 
 /**
@@ -53,6 +55,11 @@ public final class Codex implements Content {
     @Override
     public List<Background> backgrounds() {
         return List.of(new Adventurer());
+    }
+
+    @Override
+    public List<EnchantmentKind> enchantments() {
+        return new Enchantments().all();
     }
 
     @Override

@@ -40,7 +40,7 @@ class EffectUsesTest {
         Characters characters = Characters.standard();
         Creature made = (Creature) characters.make(characters.defaultChoice(), "hero", new SplittableRandom(7)).player()
                 .withPosition(new Position(5.0, 4.0)).withController(USER);
-        return ((Creature) new Equipment(made, List.of()).refreshed()).withBloodColor(null);
+        return ((Creature) new Equipment(made, List.of()).refreshed(0.0)).withBloodColor(null);
     }
 
     private static Creature with(Creature on, EffectTemplate effect, double time) {

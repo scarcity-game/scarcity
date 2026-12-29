@@ -90,7 +90,7 @@ class CreatureSheetTest {
     private static FakeContext armed(Creature creature, double time) {
         List<Item> items = KIT.stream().map(ItemPrototypes.standard()::get)
                 .map(item -> item.slots().isEmpty() ? item : (Item) item.withEquipped(true)).toList();
-        FakeContext ctx = context(new Equipment(creature, items).refreshed(), time);
+        FakeContext ctx = context(new Equipment(creature, items).refreshed(0.0), time);
         items.forEach(item -> ctx.createItem(SELF, item));
         return ctx;
     }
@@ -295,7 +295,9 @@ class CreatureSheetTest {
                 .isLessThan(blow(armed(skilled(), 15.0), OTHER, SELF, null).evasion().encumbrance());
         assertThat(stat(sheet, "strength").value()).isEqualTo(2 * skilled().attributes().strength());
         assertThat(sheet.senses().vision().value()).isEqualTo(2 * skilled().vision());
-        assertThat(sheet.senses().hearing().value()).isEqualTo(2 * new Hearing(skilled(), 15.0).keenness());
+        assertThat(sheet.senses().hearing().value()).as("doubled, and more by the intelligence that is")
+                .isEqualTo(new Hearing(affected(16.0), 15.0).keenness())
+                .isGreaterThan(2 * new Hearing(skilled(), 15.0).keenness());
         assertThat(sheet.health().fullHpPerSecond().value()).isEqualTo(affected(16.0).hpPerSecond(15.0))
                 .isGreaterThan(skilled().hpPerSecond());
         assertThat(sheet.health().hpPerSecond().value()).as("and the mending")

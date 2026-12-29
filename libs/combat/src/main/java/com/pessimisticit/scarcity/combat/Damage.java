@@ -149,7 +149,7 @@ public final class Damage implements Effect<Damage.Params> {
         Draw.Gaussian draw = ctx.draw("damage", ctx.draws().truncatedGaussian(params.mean(), params.sd(), params.min(),
                 params.max()));
         double before = target.hp();
-        Protection armour = target instanceof Creature creature ? creature.protection() : Protection.NONE;
+        Protection armour = target instanceof Creature creature ? creature.protection(ctx.time()) : Protection.NONE;
         Map<String, Part> types = mitigated(draw.value(), params.damageTypes(), armour);
         double taken = total(types);
         // Every type of damage there is is physical.

@@ -8,6 +8,7 @@ import com.pessimisticit.scarcity.world.model.ItemTemplate;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.ResourceKind;
 import com.pessimisticit.scarcity.world.model.rules.DungeonBranch;
+import com.pessimisticit.scarcity.world.model.rules.Promise;
 import com.pessimisticit.scarcity.world.model.rules.SpawnTable;
 import java.util.ArrayList;
 import java.util.List;
@@ -22,7 +23,12 @@ import java.util.random.RandomGenerator;
  * @param spawnTable what they are drawn from
  * @param depth      the level's
  */
-record Finds(SpawnTable spawnTable, int depth) {
+record Finds(SpawnTable spawnTable, int depth, List<Promise> promises) {
+
+    Finds {
+        promises = List.copyOf(promises);
+    }
+
 
     /** The least distance between a find and any stairs, or another find, in metres. */
     static final double APART = 1.0;
@@ -49,20 +55,22 @@ record Finds(SpawnTable spawnTable, int depth) {
     }
 
     /**
-     * The finds of the level laid out as {@code layout} in {@code box}: how many, as
-     * {@link Population#count}, then for each the item ({@link SpawnTable#find}), its id, and its spot, any of the free
-     * ones alike. None once there is no spot left. The stashes have no ids.
+     * The finds of the level laid out as {@code layout} in {@code box}: how many, as {@link Population#count}, and
+     * those promised first beside them ({@link SpawnTable#promised}); then for each the item
+     * ({@link SpawnTable#find}), its id, and its spot, any of the free ones alike. None once there is no spot left.
+     * The stashes have no ids.
      */
     private List<FilledStash> scatter(LevelShape.Box box, Layout layout, RandomGenerator rng) {
         if (spawnTable.dungeonBranch().finds().isEmpty()) {
             return List.of();
         }
-        int count = Population.count(box, spawnTable.dungeonBranch().squareMetresPerFind(), rng);
+        int count = promises.size() + Population.count(box, spawnTable.dungeonBranch().squareMetresPerFind(), rng);
         List<Position> spots = spots(layout);
         Chance chance = new Chance(rng);
         List<FilledStash> finds = new ArrayList<>();
         while (finds.size() < count && !spots.isEmpty()) {
-            Item item = spawnTable.find(rng, depth).withId(ResourceKind.ITEM.newId(rng));
+            Item item = (finds.size() < promises.size() ? spawnTable.promised(rng, depth, promises.get(finds.size()))
+                    : spawnTable.find(rng, depth)).withId(ResourceKind.ITEM.newId(rng));
             Position spot = spots.get(chance.index(spots.size()));
             finds.add(FilledStash.at(spot, List.of(item)));
             spots.removeIf(other -> other.distanceTo(spot) < APART);

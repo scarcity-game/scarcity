@@ -8,6 +8,7 @@ import com.pessimisticit.scarcity.world.model.Item;
 import com.pessimisticit.scarcity.world.model.Progression;
 import com.pessimisticit.scarcity.world.model.Toughness;
 import com.pessimisticit.scarcity.world.model.WeaponStats;
+import com.pessimisticit.scarcity.world.model.Working;
 import com.pessimisticit.scarcity.world.model.item.Equippable;
 import com.pessimisticit.scarcity.world.model.rules.Actor;
 import com.pessimisticit.scarcity.world.model.rules.AreaView;
@@ -45,8 +46,8 @@ record Factors(Entity own, Entity entity, List<Equippable> equipped, Item missil
                 .filter(Equippable::equipped).toList();
         Item missile = items.stream().filter(Item::throwable).findFirst().orElse(null);
         MeleeAttack.Worn worn = MeleeAttack.Worn.of(self.id(), areaView);
-        return new Factors(self.entity(), entity, equipped, missile, new Arms(entity), worn, worn.evasion(entity),
-                areaView.time());
+        return new Factors(self.entity(), entity, equipped, missile, new Arms(entity), worn,
+                worn.evasion(entity, areaView.time()), areaView.time());
     }
 
     /** {@code breakdown} with what works on its {@code capacity} for a while applied by {@code operation}. */
@@ -54,13 +55,44 @@ record Factors(Entity own, Entity entity, List<Equippable> equipped, Item missil
         return breakdown.affected(operation, own, capacity, time);
     }
 
-    /** Its strength, and what works on that for a while. */
+    /** Its strength, what works on that, and its might. */
     private Breakdown strength() {
-        Breakdown strength = affected(Breakdown.of(StatEffects.STRENGTH, own.attributes().strength()),
-                Operation.MULTIPLY, Capacity.STRENGTH);
-        boolean mighty = own instanceof Creature creature && creature.might() != null;
-        return (mighty ? strength.with(Operation.MULTIPLY, "might", ((Creature) own).might()) : strength)
-                .totalling(attributes().strength());
+        return mighty(affected(Breakdown.of(StatEffects.STRENGTH, own.attributes().strength()), Operation.MULTIPLY,
+                Capacity.STRENGTH)).totalling(attributes().strength());
+    }
+
+    /** Its dexterity, likewise. */
+    private Breakdown dexterityNow() {
+        return mighty(affected(Breakdown.of(StatEffects.DEXTERITY, own.attributes().dexterity()), Operation.MULTIPLY,
+                Capacity.DEXTERITY)).totalling(attributes().dexterity());
+    }
+
+    /** Its intelligence, likewise. */
+    private Breakdown intelligenceNow() {
+        return mighty(affected(Breakdown.of(StatEffects.INTELLIGENCE, own.attributes().intelligence()),
+                Operation.MULTIPLY, Capacity.INTELLIGENCE)).totalling(attributes().intelligence());
+    }
+
+    /** The level of {@code skill}, what it wears adds to it, and its might. */
+    private Breakdown level(String skill) {
+        Breakdown level = Breakdown.of(SKILL, skill, own.skill(skill));
+        for (Working each : own.working(time)) {
+            if (each.skills().containsKey(skill)) {
+                level = level.with(Operation.ADD, each.source(), each.name(),
+                        new Breakdown(each.skills().get(skill), List.of()));
+            }
+        }
+        return mighty(level).totalling(entity.skill(skill));
+    }
+
+    private Breakdown mighty(Breakdown breakdown) {
+        return own instanceof Creature creature && creature.might() != null
+                ? breakdown.with(Operation.MULTIPLY, "might", creature.might()) : breakdown;
+    }
+
+    /** {@code 1 + soft(stat, k)}. */
+    private static Breakdown factor(String label, Breakdown stat, double k) {
+        return Breakdown.of(Breakdown.ONE, 1.0).with(Operation.ADD, label, stat.softened(k));
     }
 
     private Attributes attributes() {
@@ -90,7 +122,7 @@ record Factors(Entity own, Entity entity, List<Equippable> equipped, Item missil
         }
         return strength.with(Operation.MULTIPLY, "strength-share", 1 - weapon.finesse())
                 .with(Operation.ADD, StatEffects.DEXTERITY,
-                        Breakdown.of(StatEffects.DEXTERITY, attributes().dexterity())
+                        dexterityNow()
                                 .with(Operation.MULTIPLY, "finesse", weapon.finesse()))
                 .totalling(weapon.power(attributes()));
     }
@@ -98,7 +130,7 @@ record Factors(Entity own, Entity entity, List<Equippable> equipped, Item missil
     /** What dexterity multiplies accuracy and evasion by. */
     Breakdown dexterity() {
         double dexterity = attributes().dexterity();
-        return Breakdown.factor(StatEffects.DEXTERITY, dexterity, MeleeAttack.DEXTERITY_K)
+        return factor(StatEffects.DEXTERITY, dexterityNow(), MeleeAttack.DEXTERITY_K)
                 .totalling(MeleeAttack.dexterityFactor(dexterity));
     }
 
@@ -110,7 +142,7 @@ record Factors(Entity own, Entity entity, List<Equippable> equipped, Item missil
     /** What intelligence multiplies the keenness of its hearing by. */
     Breakdown intelligence() {
         double intelligence = attributes().intelligence();
-        return Breakdown.factor(StatEffects.INTELLIGENCE, intelligence, Hearing.INTELLIGENCE_K)
+        return factor(StatEffects.INTELLIGENCE, intelligenceNow(), Hearing.INTELLIGENCE_K)
                 .totalling(Hearing.intelligenceFactor(intelligence));
     }
 
@@ -133,7 +165,7 @@ record Factors(Entity own, Entity entity, List<Equippable> equipped, Item missil
 
     private Breakdown skillFactor(String skill, double k) {
         return Breakdown.of(Breakdown.ONE, 1.0).with(Operation.ADD, SKILL, skill,
-                Breakdown.of(SKILL, skill, entity.skill(skill)).softened(k));
+                level(skill).softened(k));
     }
 
     /**
@@ -159,7 +191,7 @@ record Factors(Entity own, Entity entity, List<Equippable> equipped, Item missil
     }
 
     Breakdown dexteritysRegeneration() {
-        return regenerationGain(Breakdown.of(StatEffects.DEXTERITY, attributes().dexterity()));
+        return regenerationGain(dexterityNow());
     }
 
     /** What the mass of the wielded weapon multiplies the time of a strike by. */

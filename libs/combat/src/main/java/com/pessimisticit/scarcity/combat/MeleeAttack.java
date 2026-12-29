@@ -122,7 +122,7 @@ public final class MeleeAttack implements Effect<MeleeAttack.Params> {
     }
 
     /**
-     * How hard the target is to hit: {@code size × dexterity × dodging × shield × mobility ÷ encumbrance}.
+     * How hard the target is to hit: {@code size × dexterity × dodging × shield × mobility × effects ÷ encumbrance}.
      *
      * @param size {@code (REFERENCE_RADIUS / radius)^SIZE_POWER}; 1 for a target with no radius
      * @param dexterity {@code 1 + soft(dexterity, DEXTERITY_K)}; 1 for a target with no attributes
@@ -133,9 +133,10 @@ public final class MeleeAttack implements Effect<MeleeAttack.Params> {
      *     main-hand weapon; 1 with nothing worn or no attributes
      * @param armour the {@link #skillFactor} of the target's {@code armour}, which divides the worn kilograms
      * @param mobility 1, or {@link #IMMOBILE} for a target with no {@code speed}
+     * @param effects what works on the target multiplies it by ({@link Capacity#EVASION}); 1 with nothing
      */
     public record Evasion(double size, double dexterity, double dodging, double shield, double encumbrance,
-            double armour, double mobility, double value) {
+            double armour, double mobility, double effects, double value) {
     }
 
     /**
@@ -169,7 +170,7 @@ public final class MeleeAttack implements Effect<MeleeAttack.Params> {
             Worn worn = Worn.of(target, areaView);
             Handling handling = new Handling(striker.attributes(), weapon);
             return new Blow(handling.accuracy(skill, striker.changed(Capacity.ACCURACY, 1.0, now)),
-                    worn.evasion(areaView.peek(target).affected(now)), handling.force(skill), worn);
+                    worn.evasion(areaView.peek(target).affected(now), now), handling.force(skill), worn);
         }
 
         /** The mean of the {@code hit} draw. */
@@ -261,8 +262,8 @@ public final class MeleeAttack implements Effect<MeleeAttack.Params> {
             return new Worn(items, grams / GRAMS_PER_KILOGRAM, shield, bodyArmour);
         }
 
-        /** How hard {@code target}, wearing this, is to hit. */
-        Evasion evasion(Entity target) {
+        /** How hard {@code target}, as it is at {@code time} and wearing this, is to hit. */
+        Evasion evasion(Entity target, double time) {
             Attributes attributes = target.attributes();
             double size = target.radius() == null ? 1.0 : Math.pow(REFERENCE_RADIUS / target.radius(), SIZE_POWER);
             double dexterity = attributes == null ? 1.0 : dexterityFactor(attributes.dexterity());
@@ -272,8 +273,9 @@ public final class MeleeAttack implements Effect<MeleeAttack.Params> {
             double encumbrance = attributes == null ? 1.0
                     : 1 + new Soft(ENCUMBRANCE_K).of(kilograms / attributes.strength() / armour);
             double mobility = target.speed() == null ? IMMOBILE : 1.0;
-            return new Evasion(size, dexterity, dodging, shielding, encumbrance, armour, mobility,
-                    size * dexterity * dodging * shielding * mobility / encumbrance);
+            double effects = target.changed(Capacity.EVASION, 1.0, time);
+            return new Evasion(size, dexterity, dodging, shielding, encumbrance, armour, mobility, effects,
+                    size * dexterity * dodging * shielding * mobility * effects / encumbrance);
         }
     }
 }

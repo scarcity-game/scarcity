@@ -29,6 +29,13 @@ public record Skills(Map<String, Double> levels) {
         }
     }
 
+    /** The levels with {@code more} added; a skill that isn't among them counts as 0. */
+    public Skills plus(Map<String, Double> more) {
+        Map<String, Double> sum = new LinkedHashMap<>(levels);
+        more.forEach((name, added) -> sum.merge(name, added, Double::sum));
+        return new Skills(sum);
+    }
+
     /** The levels, each times {@code factor}. */
     public Map<String, Double> times(double factor) {
         Map<String, Double> multiplied = new LinkedHashMap<>(levels);

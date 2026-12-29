@@ -2,7 +2,6 @@ package com.pessimisticit.scarcity.world.levels;
 
 import com.pessimisticit.scarcity.world.model.GameSeed;
 import com.pessimisticit.scarcity.world.model.rules.Dungeon;
-import com.pessimisticit.scarcity.world.model.rules.DungeonBranch;
 import com.pessimisticit.scarcity.world.model.rules.SpawnTable;
 import com.pessimisticit.scarcity.world.seed.Levels;
 import java.util.List;
@@ -40,12 +39,15 @@ public class LevelMaker {
 
     /**
      * The level at {@code place}, with {@code ups} stairs up, in the game made from {@code seed} (null: it has none):
-     * a level of the main dungeon has the entrances that game has there ({@link Dungeon#wingsFrom}).
+     * a level of the main dungeon has the entrances that game has there ({@link Dungeon#wingsFrom}), and what it was
+     * promised ({@link Dungeon#promises}).
      */
     public Levels.Level make(Place place, int ups, GameSeed seed) {
         SpawnTable table = dungeon.branch(place.branch());
-        List<DungeonBranch> wings = table.equals(dungeon.main()) ? dungeon.wingsFrom(place.depth(), seed) : List.of();
-        return new Levels(levelProperties.ranges(), table).make(place.depth(), ups, wings, rng);
+        boolean main = table.equals(dungeon.main());
+        return new Levels(levelProperties.ranges(), table).make(place.depth(), ups,
+                main ? dungeon.wingsFrom(place.depth(), seed) : List.of(),
+                main ? dungeon.promises(place.depth(), seed) : List.of(), rng);
     }
 
     /** Begins the log of {@code areaId}, a made {@code level}, with how it was made. */

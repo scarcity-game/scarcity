@@ -219,6 +219,13 @@ its weight over the sum of all, by the mobs' formula with its home floor over
 - A find gets a quality by the rule for a mob's kit, and is made like any item
   (`Draws.vary`). A `count` item may be several, up to the number it is listed
   with.
+- **Some are enchanted** (`items.md`, "Enchantments"): 3% of what can be worn or wielded
+  on floor 0 and 2% more each floor down, up to 40%, at higher levels too; of a wing's
+  hoard, half. Jewellery always is, as it is worth nothing by itself. A kind has a rarity
+  and the slots it goes on.
+- **Floors 1 to 3 together have at least one enchanted weapon and one enchanted piece of
+  armour or shield** in every game (`Dungeon.promises`): which floor has which follows
+  from the game's seed.
 - Each find has its own stash, on the middle of a cell that a mover of radius
   0.3 m can plan a way to from the stairs up (above, "Passable"), and at least a
   metre from every stairs and from any other find. Layout spawns aren't used: a

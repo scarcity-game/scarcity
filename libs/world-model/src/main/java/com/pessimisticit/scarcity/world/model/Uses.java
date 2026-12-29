@@ -13,12 +13,23 @@ public record Uses(@JsonProperty(required = true) Use use, @JsonProperty(require
     /** What uses an effect up. A rule asks a creature how many it has left ({@link Entity#left}) and spends them. */
     public enum Use {
         /** A blow or a throw that would hit it misses instead: one each. */
-        @JsonProperty("dodge") DODGE,
+        @JsonProperty("dodge") DODGE(true),
         /** A strike of its that hits anyone hits every enemy in reach: one each that has more than one to hit. */
-        @JsonProperty("cleave") CLEAVE,
+        @JsonProperty("cleave") CLEAVE(true),
         /** Physical damage its armour lets through is taken from this first: the hp of it. */
-        @JsonProperty("absorb") ABSORB,
+        @JsonProperty("absorb") ABSORB(false),
         /** An attack of its lands: one each. It only counts them. */
-        @JsonProperty("land") LAND
+        @JsonProperty("land") LAND(true);
+
+        private final boolean whole;
+
+        Use(boolean whole) {
+            this.whole = whole;
+        }
+
+        /** Whether it is spent one at a time, so a part of one is none yet. */
+        boolean whole() {
+            return whole;
+        }
     }
 }

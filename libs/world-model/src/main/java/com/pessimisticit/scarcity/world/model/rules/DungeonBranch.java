@@ -169,6 +169,19 @@ public interface DungeonBranch {
                 new QualityWeight(Quality.MASTERWORK, 1.0, 25.0));
     }
 
+    /**
+     * How likely a find at {@code depth} that can be worn or wielded is enchanted. Jewellery, which is worth nothing by
+     * itself, always is.
+     */
+    default double enchantedShare(int depth) {
+        return Math.min(0.4, 0.03 + 0.02 * depth);
+    }
+
+    /** The depths of which one has an enchanted weapon and one, maybe the same, an enchanted piece of armour. */
+    default List<Integer> promisedDepths() {
+        return List.of();
+    }
+
     /** How likely an item is of {@code quality}: {@code weight} on {@code homeFloor}, less away from it. */
     record QualityWeight(Quality quality, double weight, double homeFloor) {
         public QualityWeight {

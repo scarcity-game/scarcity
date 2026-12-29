@@ -35,6 +35,9 @@ public record SpawnTable(DungeonBranch dungeonBranch) {
     /** The name of the main dungeon. */
     public static final String DUNGEON = "dungeon";
 
+    /** How likely an item of a hoard that can be enchanted is. */
+    private static final double HOARD_ENCHANTED = 0.5;
+
     private static final Set<Rarity> EVERY = EnumSet.allOf(Rarity.class);
 
     /** @throws IllegalArgumentException if the branch names no species, or a species or an item there isn't or twice */
@@ -160,7 +163,7 @@ public record SpawnTable(DungeonBranch dungeonBranch) {
     /**
      * One find for the floor at {@code depth}, unlogged and without an id: which, by weight; its quality, if it takes
      * one, by the rule of {@link #kit}; how many, if it may be several; then each of them made
-     * ({@link ItemTemplate#make}). The branch must have finds.
+     * ({@link ItemTemplate#make}), and enchanted or not ({@link Enchanting}). The branch must have finds.
      */
     public Item find(RandomGenerator rng, int depth) {
         Find find = pick(rng, findWeights(depth, EVERY));
@@ -170,13 +173,29 @@ public record SpawnTable(DungeonBranch dungeonBranch) {
         for (int each = 1; each < count; each++) {
             item = item.combine(template.make(rng));
         }
-        return item;
+        return enchanting(depth).perhaps(rng, item, dungeonBranch.enchantedShare(depth));
+    }
+
+    /**
+     * One enchanted find for the floor at {@code depth} that keeps {@code promise}, unlogged and without an id: like
+     * any other of its kind there ({@link #find}).
+     */
+    public Item promised(RandomGenerator rng, int depth, Promise promise) {
+        Map<Find, Double> weights = findWeights(depth, EVERY);
+        weights.keySet().removeIf(find -> !promise.keptBy(ItemPrototypes.standard().get(find.prototype())));
+        ItemTemplate template = withQuality(rng, new ItemTemplate(pick(rng, weights).prototype()),
+                qualityWeights(depth));
+        return enchanting(depth).perhaps(rng, template.make(rng), 1.0);
+    }
+
+    private static Enchanting enchanting(int depth) {
+        return new Enchanting(Content.get().enchantments(), depth);
     }
 
     /**
      * The hoard at the branch's bottom, at {@code depth}, without ids: as many finds as it says
-     * ({@link DungeonBranch#hoard}), no two alike, none of the common ones, and each that takes a quality of a
-     * good one.
+     * ({@link DungeonBranch#hoard}), no two alike, none of the common ones, each that takes a quality of a
+     * good one, and each that can be enchanted as likely as not.
      */
     public List<Item> hoard(RandomGenerator rng, int depth) {
         Map<Find, Double> left = findWeights(depth, EnumSet.complementOf(EnumSet.of(Rarity.COMMON)));
@@ -185,8 +204,9 @@ public record SpawnTable(DungeonBranch dungeonBranch) {
             Find find = pick(rng, left);
             left.remove(find);
             ItemTemplate item = new ItemTemplate(find.prototype());
-            hoard.add((takesQuality(item) ? new ItemTemplate(find.prototype(), pick(rng, goodQualities(depth))) : item)
-                    .make(rng));
+            Item made = (takesQuality(item) ? new ItemTemplate(find.prototype(), pick(rng, goodQualities(depth)))
+                    : item).make(rng);
+            hoard.add(enchanting(depth).perhaps(rng, made, HOARD_ENCHANTED));
         }
         return hoard;
     }

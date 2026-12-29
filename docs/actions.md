@@ -484,7 +484,8 @@ themselves, draws and changes nothing, and is as of the area's `time`.
 - `throw` is described for the first throwable item the creature carries, by its
   name; without one it has no blow and no reach.
 - Every breakdown that timed effects change has a `timed-effect` step for each, by its
-  `name` (`creatures.md`, "Timed effects"). How long each lasts is on the entity.
+  `name` (`creatures.md`, "Timed effects"), and an `enchantment` step for one of what it
+  wears (`items.md`). How long each lasts is on the entity.
 - **It tells of what the creature is, never of what it means to do:** nothing of
   its `mind`, its memory or what it heard.
 - `defence.mitigation` works a blow of a stated size (`blow`) through the armour,

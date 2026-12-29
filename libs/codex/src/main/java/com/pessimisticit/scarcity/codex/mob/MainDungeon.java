@@ -92,6 +92,12 @@ public final class MainDungeon implements DungeonBranch {
         return Map.of(4, 2, 8, 2, 12, 2);
     }
 
+    /** The floors before the first wings (#1642). */
+    @Override
+    public List<Integer> promisedDepths() {
+        return List.of(1, 2, 3);
+    }
+
     @Override
     public String prize() {
         return Quintessence.PROTOTYPE;

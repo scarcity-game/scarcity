@@ -91,7 +91,8 @@ says what is unusual: `mighty huge goblin`.
 
 ## Max hp
 - `maxHp` is always the untoughened hp (its race's or species', plus each
-  level's `hpPerLevel`) times the toughness factor ("Skills"). Whatever makes
+  level's `hpPerLevel`) times the toughness factor ("Skills"), counting the levels of
+  toughness that what it wears adds (`items.md`, "Enchantments"). Whatever makes
   a creature, levels it or raises its toughness keeps that true.
 - **Every rule that changes a `maxHp` in play uses `Growth.withMaxHp`.**
   Raised, `hp` keeps the same share of it: at 6 of 10, a new max of 15 makes
@@ -117,7 +118,7 @@ state. Each game second it regains
 
 ## Timed effects
 Something may work on a creature for a while, such as a potion it drank, and later a
-spell or an item:
+spell. (What it wears works as long as it does: `items.md`, "Enchantments".)
 
 ```json
 "timedEffects": [
@@ -142,7 +143,10 @@ spell or an item:
 |---|---|
 | `speed` | multiplies how fast it does everything but `wait` and `sleep`: a step is quicker, not longer. An action's duration is fixed at its start, but for a step's |
 | `strength` | multiplies its strength, for all that strength does |
+| `dexterity`, `intelligence` | multiplies it, likewise |
 | `accuracy` | multiplies that of its blows and throws |
+| `evasion` | multiplies how hard it is to hit |
+| `mitigation` | is armour against every type of damage, beside what it wears |
 | `mending` | is hp it gets back each second, which no blow holds back |
 | `step-noise` | multiplies how loud its steps are |
 | `hearing` | multiplies how faint a noise it hears |
@@ -150,7 +154,7 @@ spell or an item:
 
 - **Of several effects that multiply one number only the strongest counts,** and of
   those that lower it the strongest too. So haste and berserk rage are no quicker
-  than haste. `mending` adds up.
+  than haste. `mending` and `mitigation` add up.
 - **`uses`** is what is `left` of an effect that is used up. The rule in question spends
   it, inside its own logged effect:
 

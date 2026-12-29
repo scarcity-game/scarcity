@@ -2,18 +2,27 @@ package com.pessimisticit.scarcity.world.model.rules;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.pessimisticit.scarcity.world.model.Content;
+import com.pessimisticit.scarcity.world.model.Enchantment;
 import com.pessimisticit.scarcity.world.model.GameSeed;
 import com.pessimisticit.scarcity.world.model.Item;
+import com.pessimisticit.scarcity.world.model.ItemPrototypes;
 import com.pessimisticit.scarcity.world.model.Quality;
 import com.pessimisticit.scarcity.world.model.item.Equippable;
+import com.pessimisticit.scarcity.world.model.item.Jewellery;
 import com.pessimisticit.scarcity.world.model.mob.Mobs;
+import com.pessimisticit.scarcity.world.model.rules.EnchantmentKind;
+import com.pessimisticit.scarcity.world.model.rules.Promise;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.SplittableRandom;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 
 /** The game's wings (#1642): which a game has, and what lives and lies in them. */
@@ -75,6 +84,62 @@ class DungeonTest {
 
     private static double stray(Map<Rarity, List<String>> mobs, Map<String, Double> chances) {
         return mobs.get(Rarity.STRAY).stream().mapToDouble(chances::get).sum();
+    }
+
+    @Test
+    void everyGameIsPromisedAnEnchantedWeaponAndArmourOnOneOfFloorsOneToThree() {
+        Set<List<Integer>> places = new HashSet<>();
+        for (int value = 0; value < 200; value++) {
+            List<Integer> found = new ArrayList<>();
+            for (Promise promise : Promise.values()) {
+                GameSeed seed = seed(value);
+                List<Integer> depths = IntStream.rangeClosed(0, 16).filter(depth ->
+                        DUNGEON.promises(depth, seed).contains(promise)).boxed().toList();
+                assertThat(depths).as(promise + " in game " + value).hasSize(1).allMatch(depth -> depth >= 1
+                        && depth <= 3);
+                found.addAll(depths);
+            }
+            places.add(found);
+        }
+        assertThat(places).as("anywhere").hasSize(9);
+        assertThat(DUNGEON.promises(1, null)).as("a game without a seed").isEmpty();
+    }
+
+    @Test
+    void enchantedFindsGetCommonerAndStrongerFurtherDownAndJewelleryAlwaysIs() {
+        double before = 0.0;
+        double level = 0.0;
+        for (int depth : List.of(0, 5, 15)) {
+            SplittableRandom rng = new SplittableRandom(depth);
+            List<Equippable> gear = Stream.generate(() -> DUNGEON.main().find(rng, depth)).limit(5000)
+                    .filter(Equippable.class::isInstance).map(Equippable.class::cast).toList();
+            assertThat(gear).filteredOn(Jewellery.class::isInstance).isNotEmpty()
+                    .allMatch(item -> item.enchantment() != null);
+            List<Enchantment> enchantments = gear.stream().filter(Equippable::takesQuality)
+                    .map(Equippable::enchantment).filter(Objects::nonNull).toList();
+            double share = enchantments.size() / (double) gear.size();
+            double mean = enchantments.stream().mapToInt(Enchantment::level).average().orElseThrow();
+            assertThat(share).as("floor " + depth).isGreaterThan(before + 0.02);
+            assertThat(mean).as("floor " + depth).isGreaterThan(level);
+            before = share;
+            level = mean;
+        }
+    }
+
+    @Test
+    void everyKindFitsSomethingToFindAndEveryLevelOfItCanBeMade() {
+        List<Equippable> gear = DUNGEON.main().dungeonBranch().finds().values().stream().flatMap(List::stream)
+                .map(find -> ItemPrototypes.standard().get(find.prototype())).filter(Equippable.class::isInstance)
+                .map(Equippable.class::cast).toList();
+        List<EnchantmentKind> kinds = Content.get().enchantments();
+        assertThat(kinds).allSatisfy(kind -> {
+            assertThat(gear).anyMatch(kind::fits);
+            for (int level = 1; level <= kind.levels(); level++) {
+                assertThat(kind.enchantmentOf().at(level).level()).isEqualTo(level);
+            }
+        });
+        assertThat(gear).as("everything can be enchanted").allMatch(item -> kinds.stream().anyMatch(kind ->
+                kind.fits(item)));
     }
 
     @Test
