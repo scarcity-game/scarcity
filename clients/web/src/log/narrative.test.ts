@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import type { Resource } from '../resources/cache.ts';
 import { narrate } from './narrative.ts';
 import type { Part } from './narrativeText.ts';
-import { wallsOf } from './sight.ts';
 import type { LogChange, LogEntry } from './types.ts';
 
 const ME = 'entity:me';
@@ -10,6 +9,9 @@ const GOBLIN = 'entity:goblin';
 const USER = 'user-1';
 
 type Keys = Record<string, unknown>;
+
+/** As the server marks what is out of sight. */
+const UNSEEN = { remembered: true };
 
 function creature(name: string, x: number, keys: Keys = {}): Keys {
   return {
@@ -44,7 +46,7 @@ function told(
   resources = new Map<string, Resource>(),
   userId: string | undefined = USER,
 ): string[] {
-  return narrate(entries, { resources, walls: wallsOf(resources), userId }).map(({ parts }) =>
+  return narrate(entries, { resources, userId }).map(({ parts }) =>
     parts.map((part) => textOf(part)).join(''),
   );
 }
@@ -210,9 +212,8 @@ describe('a noise', () => {
   );
 
   it('names nobody, and has the exact loudness behind the rounded one', () => {
-    const area = snapshot({ [ME]: me, [GOBLIN]: creature('goblin', 8) });
-    const resources = walled();
-    const scene = { resources, walls: wallsOf(resources), userId: USER };
+    const area = snapshot({ [ME]: me, [GOBLIN]: creature('goblin', 8, UNSEEN) });
+    const scene = { resources: new Map(), userId: USER };
     const [line] = narrate([area, effect(2, 'hear', { ...heard, seen: false })], scene);
     expect(line!.parts.filter((part) => typeof part !== 'string')).toEqual([
       { shown: '2.346', exact: '2.345678' },
@@ -239,8 +240,8 @@ describe('a noise', () => {
     const screech = { ...yell, by: GOBLIN, voice: 'screech' };
     expect(after(effect(2, 'noise', screech))).toEqual(['the goblin screeches!']);
     expect(after(effect(2, 'noise', { ...yell, by: GOBLIN, kind: 'fight' }))).toEqual([]);
-    const hidden = snapshot({ [ME]: me, [GOBLIN]: creature('goblin', 8) });
-    expect(told([hidden, effect(2, 'noise', { ...yell, by: GOBLIN })], walled())).toEqual([]);
+    const hidden = snapshot({ [ME]: me, [GOBLIN]: creature('goblin', 8, UNSEEN) });
+    expect(told([hidden, effect(2, 'noise', { ...yell, by: GOBLIN })])).toEqual([]);
   });
 
   it('that teaches me to listen interrupts me, not a blow', () => {
@@ -267,21 +268,6 @@ describe('what tells nothing', () => {
   });
 });
 
-/** A wall from (4, -1) to (5, 1), between me and what is past it. */
-function walled(): Map<string, Resource> {
-  const corners = [
-    { x: 4, y: -1 },
-    { x: 5, y: -1 },
-    { x: 5, y: 1 },
-    { x: 4, y: 1 },
-  ];
-  const cell = { id: 'cell:w', resourceKind: 'cell', version: 1, children: [], polygon: corners };
-  const wall = { id: 'entity:w', resourceKind: 'entity', version: 1, children: [], cell: cell.id };
-  return new Map<string, Resource>([
-    [cell.id, cell],
-    [wall.id, wall],
-  ]);
-}
 function moves(seq: number, id: string, state: Keys): LogEntry {
   return entry(seq, 'action-progress', { resource: id, changes: [change(id, 'changed', state)] });
 }
@@ -299,35 +285,35 @@ describe('seeing', () => {
     expect(told([area, moves(2, GOBLIN, creature('jackal', 2))])).toEqual(lines);
   });
 
-  it('waits until it comes round the wall, or within vision, whoever moves', () => {
-    const hidden = snapshot({
-      [ME]: me,
-      [GOBLIN]: creature('jackal', 8),
-      'entity:far': creature('ogre', 0, { position: { x: 0, y: 11 } }),
-    });
+  it('waits until the server says it is in sight, whoever moves', () => {
+    const hidden = snapshot({ [ME]: me, [GOBLIN]: creature('jackal', 8, UNSEEN) });
     const round = moves(2, GOBLIN, creature('jackal', 3));
     const closer = moves(3, ME, { ...me, position: { x: 0, y: 2 } });
-    expect(told([hidden], walled())).toEqual([]);
-    expect(told([hidden, round, closer], walled())).toEqual([
-      'you see a jackal',
-      'you see an ogre',
-    ]);
+    closer.changes.push(change('entity:far', 'created', creature('ogre', 9)));
+    expect(told([hidden])).toEqual([]);
+    expect(told([hidden, round, closer])).toEqual(['you see a jackal', 'you see an ogre']);
+  });
+
+  it('tells only what was perceived once the whole log is served', () => {
+    const area = snapshot({ [ME]: me, [GOBLIN]: creature('goblin', 3) });
+    const unseen = { ...moves(2, 'entity:rat', creature('rat', 90)), perceived: false };
+    const blow = effect(3, 'melee-attack', { source: GOBLIN, target: ME }, { hit: false });
+    const mine = moves(4, ME, me);
+    expect(told([area, unseen, blow, mine])).toEqual(['you see a goblin', 'the goblin misses!']);
   });
 
   it('leaves out what happens out of sight, and who does what from there', () => {
     const fight = { source: GOBLIN, target: 'entity:rat' };
     const area = snapshot({
       [ME]: me,
-      [GOBLIN]: creature('goblin', 8),
-      'entity:rat': creature('rat', 7.4),
+      [GOBLIN]: creature('goblin', 8, UNSEEN),
+      'entity:rat': creature('rat', 7.4, UNSEEN),
     });
     const blows = [
       effect(2, 'melee-attack', fight, { hit: true }),
       effect(3, 'line-attack', { source: GOBLIN }, { hit: ME }),
     ];
-    expect(told([area, ...blows], walled())).toEqual([
-      'something throws something at you and hits!',
-    ]);
+    expect(told([area, ...blows])).toEqual(['something throws something at you and hits!']);
   });
 
   it('greets nobody again when the log starts in the middle, then only newcomers', () => {

@@ -1,6 +1,7 @@
 package com.pessimisticit.scarcity.world.play;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.tuple;
 
 import com.pessimisticit.scarcity.resourcemodel.ChangeBatch;
 import com.pessimisticit.scarcity.resourcemodel.ChangeBatch.Change;
@@ -175,6 +176,11 @@ class FogApiTest extends WorldTest {
 
         fightToTheDeath();
 
+        assertThat(read("log?area=" + WorldIds.AREA).path("entries"))
+                .as("what came after its death, the character didn't perceive")
+                .filteredOn(entry -> entry.has("perceived"))
+                .extracting(entry -> entry.path("type").asString(), entry -> entry.path("perceived").asBoolean())
+                .containsExactly(tuple("noise", false), tuple("attack", false));
         assertThat(versions(WorldIds.AREA)).isEqualTo(new TreeMap<>(store.versions(WorldIds.AREA)));
         long deadline = System.currentTimeMillis() + 10_000;
         while (BATCHES.stream().noneMatch(ChangeBatch::reloading) && System.currentTimeMillis() < deadline) {

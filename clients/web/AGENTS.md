@@ -172,8 +172,6 @@ Read [`docs/log-and-replay.md`](docs/log-and-replay.md) before touching
 `src/log/` or `src/replay/`. Contract: `docs/log.md`.
 
 - Replay applies log entries to a snapshot. The client never computes rules.
-- `src/log/sight.ts` is a port of the server's `Sight` (`libs/world-model`):
-  keep the two alike.
 - A live socket makes the log store read the log, so **tests that count requests
   must filter out `/api/world/log`**.
 - The log hides low levels by default; a test that reads it uses
