@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
-import { positionOf, type Point } from '../../components/shapes.ts';
+import { entityPoint } from '../../components/shapes.ts';
 import type { Resource } from '../../resources/cache.ts';
-import { numberField } from '../../resources/fields.ts';
+import { numberField, type Point } from '../../resources/fields.ts';
 import { numberAt } from '../../resources/timedEffects.ts';
 import type { OwnEntity } from '../turn.ts';
 import { goalAt, type Goal } from './approach.ts';
@@ -91,7 +91,7 @@ function outlookOf(
   goal: Goal | null,
 ): Outlook {
   const { legs, aim, error } = course;
-  const from = entity ? positionOf(entity) : null;
+  const from = entity ? entityPoint(entity) : null;
   const length = from && legs ? lengthOf(from, legs) : null;
   const speed = numberAt(entity, 'speed', time);
   return {
@@ -105,7 +105,7 @@ function outlookOf(
 
 /** The course's first step alone. */
 function firstStep(course: Course, entity: Resource | undefined): Course {
-  const from = entity && positionOf(entity);
+  const from = entity && entityPoint(entity);
   const next = course.legs?.[0];
   if (!from || !next) return course;
   const to = toward(from, next, strideOf(entity, course));
@@ -133,7 +133,7 @@ function overlayOf(
   course: Course,
   pointer: Pointer,
 ): NavigationOverlay | null {
-  const from = own && positionOf(own.entity);
+  const from = own && entityPoint(own.entity);
   const radius = numberField(own?.entity, 'radius') ?? 0;
   return from && { from, radius, legs: course.legs ?? [], aim: course.aim, ...pointer };
 }
@@ -150,7 +150,7 @@ function stepKeys({ entity, myTurn }: OwnEntity, { step, walking, leave }: Moves
   return {
     onArrow: (key) => {
       if (walking.walk) walking.end(null);
-      const from = positionOf(entity);
+      const from = entityPoint(entity);
       const aim = from && arrowTarget(key, from);
       const to = aim && toward(from, aim, numberField(entity, 'stepReach') ?? Infinity);
       if (to && myTurn) step.post(to);

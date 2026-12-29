@@ -1,4 +1,5 @@
-import { field } from '../resources/fields.ts';
+import { textField } from '../resources/fields.ts';
+import { dieResult } from './results.ts';
 import type { LogEntry } from './types.ts';
 
 /** What a tab's scrolling and windowing need of its rows. */
@@ -26,9 +27,9 @@ export interface LogIndex {
 /** The dead creature and its corpse, of a `die` that left one. */
 function corpseOf(entry: LogEntry): [string, string] | null {
   if (entry.loggedEffect?.type !== 'die') return null;
-  const dead = field<unknown>(entry.loggedEffect.params, 'target');
-  const corpse = field<unknown>(entry.result, 'corpse');
-  return typeof dead === 'string' && typeof corpse === 'string' ? [dead, corpse] : null;
+  const dead = textField(entry.loggedEffect.params, 'target');
+  const { corpse } = dieResult(entry);
+  return dead !== undefined && corpse !== undefined ? [dead, corpse] : null;
 }
 
 export function buildLogIndex(entries: readonly LogEntry[]): LogIndex {

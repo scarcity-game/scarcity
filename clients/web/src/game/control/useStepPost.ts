@@ -1,7 +1,7 @@
 import { useCallback, useRef, useState, type Dispatch, type SetStateAction } from 'react';
 import { intentErrorMessage, postStep } from '../../api/intents.ts';
 import { useAuth } from '../../auth/AuthProvider.tsx';
-import type { Point } from '../../components/shapes.ts';
+import type { Point } from '../../resources/fields.ts';
 import type { Resource } from '../../resources/cache.ts';
 import { useClearAfter } from '../useWait.ts';
 

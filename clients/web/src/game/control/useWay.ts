@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { worldErrorMessage } from '../../api/client.ts';
 import { getWay, type Way } from '../../api/way.ts';
 import { useAuth } from '../../auth/AuthProvider.tsx';
-import type { Point } from '../../components/shapes.ts';
+import type { Point } from '../../resources/fields.ts';
 import type { Resource } from '../../resources/cache.ts';
 
 export interface WayAnswer {

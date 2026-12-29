@@ -1,6 +1,6 @@
 import { act, fireEvent, screen } from '@testing-library/react';
 import { vi } from 'vitest';
-import type { Point } from '../components/shapes.ts';
+import type { Point } from '../resources/fields.ts';
 import { ALICE, json, mockApi, storeTestSession, type RecordedRequest } from './mockApi.ts';
 import { renderAt } from './renderAt.tsx';
 import { StubWebSocket } from './stubWebSocket.ts';

@@ -1,3 +1,4 @@
+import { Listeners } from '../listeners.ts';
 import type { LogEntry } from '../log/types.ts';
 import type { Resource } from '../resources/cache.ts';
 import {
@@ -64,7 +65,7 @@ export class AreaAnimator {
   private readonly duration: () => number;
   private readonly holdMs: number;
   private readonly skipBacklog: () => boolean;
-  private readonly listeners = new Set<() => void>();
+  private readonly listeners = new Listeners();
 
   constructor(options: AnimatorOptions = {}) {
     this.duration = options.duration ?? (() => DEFAULT_ANIMATION_MS);
@@ -87,10 +88,7 @@ export class AreaAnimator {
     return this.skipBacklog() ? Math.min(this.queue.length, 1) : this.queue.length;
   }
 
-  subscribe = (listener: () => void): (() => void) => {
-    this.listeners.add(listener);
-    return () => this.listeners.delete(listener);
-  };
+  subscribe = this.listeners.subscribe;
 
   hold(truth: Resources, now: number): void {
     if (this.base === null) {
@@ -195,6 +193,6 @@ export class AreaAnimator {
   }
 
   private emit(): void {
-    for (const listener of [...this.listeners]) listener();
+    this.listeners.notify();
   }
 }

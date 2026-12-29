@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { Listeners } from '../listeners.ts';
 import type { Resource } from '../resources/cache.ts';
 import type { Replay } from './replay.ts';
 
@@ -26,7 +27,7 @@ export class ReplayPlayer {
   private gameTime: number;
   private lastNow: number;
   private timer: ReturnType<typeof setInterval> | null = null;
-  private readonly listeners = new Set<() => void>();
+  private readonly listeners = new Listeners();
   private state: PlayerState;
   private readonly now: () => number;
   private readonly intervalMs: number;
@@ -63,7 +64,7 @@ export class ReplayPlayer {
   /** Publishes a new state object and tells the listeners. Always the last step of a change. */
   private commit(): void {
     this.state = this.buildState();
-    for (const listener of [...this.listeners]) listener();
+    this.listeners.notify();
   }
 
   private stopTimer(): void {
@@ -71,12 +72,7 @@ export class ReplayPlayer {
     this.timer = null;
   }
 
-  subscribe = (listener: () => void): (() => void) => {
-    this.listeners.add(listener);
-    return () => {
-      this.listeners.delete(listener);
-    };
-  };
+  subscribe = this.listeners.subscribe;
 
   getSnapshot = (): PlayerState => this.state;
 

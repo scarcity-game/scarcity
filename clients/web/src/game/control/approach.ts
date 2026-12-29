@@ -1,7 +1,7 @@
 // Where a click leads: what it aims at, and how far up to a creature the way goes instead of into it.
-import { positionOf, type Point } from '../../components/shapes.ts';
+import { entityPoint } from '../../components/shapes.ts';
 import type { Resource } from '../../resources/cache.ts';
-import { numberField } from '../../resources/fields.ts';
+import { numberField, type Point } from '../../resources/fields.ts';
 import { canBeStruck, isStairs, wallBetween } from './inReach.ts';
 import { apart } from './steps.ts';
 
@@ -22,7 +22,7 @@ function nearestAt(
   let aimed: Resource | undefined;
   let nearest = Infinity;
   for (const entity of view.values()) {
-    const at = wanted(entity) ? positionOf(entity) : null;
+    const at = wanted(entity) ? entityPoint(entity) : null;
     if (!at) continue;
     const distance = apart(at, point);
     if (distance >= nearest || distance > Math.max(numberField(entity, 'radius') ?? 0, AIM_RADIUS))
@@ -43,7 +43,7 @@ export function goalAt(mover: Resource, point: Point, view: View): Goal {
   const creature = aimedAt(mover, point, view);
   if (creature) return { creature: creature.id };
   const stairs = nearestAt(point, view, isStairs);
-  return { point: (stairs && positionOf(stairs)) ?? point };
+  return { point: (stairs && entityPoint(stairs)) ?? point };
 }
 
 /** Where the segment from `start`, outside the circle round `centre`, first comes within `radius` of it; `end` is inside. */
@@ -69,8 +69,8 @@ export function upTo(
   { legs, gap }: { legs: readonly Point[]; gap: number },
   view: View,
 ): Point[] {
-  const path = [positionOf(mover), ...legs].filter((point) => point !== null);
-  const centre = positionOf(target);
+  const path = [entityPoint(mover), ...legs].filter((point) => point !== null);
+  const centre = entityPoint(target);
   if (!centre) return [...legs];
   const keep = middlesApart(mover, target, gap);
   // Back from the end, for as long as it is that near with no wall between.

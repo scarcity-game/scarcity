@@ -1,6 +1,6 @@
 import type { Resource } from '../resources/cache.ts';
 import { drawnRadius, isAsleep } from '../sprites/choice.ts';
-import { positionOf, toSvg } from './shapes.ts';
+import { entityPoint, toSvg } from './shapes.ts';
 
 /** Two Zs rising to the right, in metres from the first one's lower left corner. */
 const ZS = 'M0 -0.16h0.16l-0.16 0.16h0.16M0.2 -0.44h0.24l-0.24 0.24h0.24';
@@ -9,7 +9,7 @@ const ZS = 'M0 -0.16h0.16l-0.16 0.16h0.16M0.2 -0.44h0.24l-0.24 0.24h0.24';
 const BAR_END = 0.3;
 
 function SleepMark({ entity }: { entity: Resource }) {
-  const position = positionOf(entity);
+  const position = entityPoint(entity);
   if (!position) return null;
   const { x, y } = toSvg(position);
   const radius = drawnRadius(entity);

@@ -1,4 +1,6 @@
 import { reportConnection, reportSocketError } from '../log/clientMessages.ts';
+import { numberField } from '../resources/fields.ts';
+import type { Change, ChangeBatch } from '../resources/sync.ts';
 
 // Client for the subscriptions WebSocket (protocol: docs/websocket.md).
 // Framework free; the WebSocket constructor and timers can be injected for
@@ -6,45 +8,19 @@ import { reportConnection, reportSocketError } from '../log/clientMessages.ts';
 
 export type ConnectionStatus = 'connecting' | 'live' | 'reconnecting' | 'closed';
 
-/** An update, created, deleted or a stub (docs/resources.md, "Change notifications"). */
-export interface WireChange {
-  id: string;
-  resourceKind?: string;
-  version?: number;
-  created?: boolean;
-  deleted?: boolean;
-  set?: Record<string, unknown>;
-  unset?: string[];
-  childrenAdded?: string[];
-  childrenRemoved?: string[];
-}
-
-/** A `changes` frame's batch (docs/websocket.md). */
-export interface WireBatch {
-  changes: WireChange[];
-  fromLogSeq?: number;
-  logSeq?: number;
-  part?: number;
-  parts?: number;
-}
-
-export interface ServerMessage {
+/** A frame (docs/websocket.md); a `changes` one holds a batch. */
+export interface ServerMessage extends Partial<ChangeBatch> {
   type: string;
   area?: string;
   checksum?: string;
-  changes?: WireChange[];
   message?: string;
-  fromLogSeq?: number;
-  logSeq?: number;
-  part?: number;
-  parts?: number;
 }
 
 export interface SubscriptionsHandlers {
   onStatus?(status: ConnectionStatus, lastError: string | null): void;
   /** On subscribe and about every 30 s: the server's version checksum of the area. */
   onChecksum?(area: string, checksum: string, logSeq?: number): void;
-  onChanges?(area: string, batch: WireBatch): void;
+  onChanges?(area: string, batch: ChangeBatch): void;
   /** Load the area afresh (an entity arrived by stairs, or its batch was too big). */
   onReload?(area: string, logSeq?: number): void;
   onSubscribed?(area: string): void;
@@ -285,7 +261,11 @@ export class SubscriptionsClient {
     },
     checksum: (frame) => {
       if (frame.area && typeof frame.checksum === 'string') {
-        this.options.handlers?.onChecksum?.(frame.area, frame.checksum, logSeqOf(frame));
+        this.options.handlers?.onChecksum?.(
+          frame.area,
+          frame.checksum,
+          numberField(frame, 'logSeq'),
+        );
       }
     },
     changes: (frame) => {
@@ -294,7 +274,7 @@ export class SubscriptionsClient {
       }
     },
     reload: (frame) => {
-      if (frame.area) this.options.handlers?.onReload?.(frame.area, logSeqOf(frame));
+      if (frame.area) this.options.handlers?.onReload?.(frame.area, numberField(frame, 'logSeq'));
     },
     pong: () => this.options.handlers?.onPong?.(),
     error: (frame) => {
@@ -366,22 +346,14 @@ function detach(socket: WebSocketLike): void {
   socket.onerror = null;
 }
 
-function numberOf(value: unknown): number | undefined {
-  return typeof value === 'number' ? value : undefined;
-}
-
-function batchOf(frame: ServerMessage, changes: WireChange[]): WireBatch {
+function batchOf(frame: ServerMessage, changes: Change[]): ChangeBatch {
   return {
     changes,
-    fromLogSeq: numberOf(frame.fromLogSeq),
-    logSeq: numberOf(frame.logSeq),
-    part: numberOf(frame.part),
-    parts: numberOf(frame.parts),
+    fromLogSeq: numberField(frame, 'fromLogSeq'),
+    logSeq: numberField(frame, 'logSeq'),
+    part: numberField(frame, 'part'),
+    parts: numberField(frame, 'parts'),
   };
-}
-
-function logSeqOf(frame: ServerMessage): number | undefined {
-  return typeof frame.logSeq === 'number' ? frame.logSeq : undefined;
 }
 
 // The frame, or null if it is not a JSON object with a string `type`.

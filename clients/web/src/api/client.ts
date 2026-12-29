@@ -1,4 +1,5 @@
 import { reportRestError } from '../log/clientMessages.ts';
+import { textField } from '../resources/fields.ts';
 
 // A small typed HTTP client for the Scarcity services.
 //
@@ -18,6 +19,9 @@ export interface ProblemFieldError {
  * - `invalid-response`: a 2xx response whose body was not the expected JSON.
  */
 export type ApiErrorKind = 'http' | 'network' | 'invalid-response';
+
+export const NETWORK_ERROR_MESSAGE =
+  'Could not reach the server. Check your connection and try again.';
 
 export class ApiError extends Error {
   readonly kind: ApiErrorKind;
@@ -52,6 +56,47 @@ export class ApiError extends Error {
     this.fieldErrors = parseFieldErrors(problem?.['errors']);
     this.problem = problem;
   }
+
+  /** The world's `{"error": "…"}` of a refused request, if it said one. */
+  get worldError(): string | undefined {
+    return textField(this.problem, 'error') || undefined;
+  }
+
+  /**
+   * What to tell the user: the problem `detail`, else its `title`, else a generic message.
+   * `unauthorized` replaces the generic one for a 401 without detail.
+   */
+  userMessage(unauthorized?: string): string {
+    switch (this.kind) {
+      case 'network':
+        return NETWORK_ERROR_MESSAGE;
+      case 'invalid-response':
+        return 'The server sent an unexpected response. Please try again.';
+      case 'http':
+        return this.refusalMessage(unauthorized);
+    }
+  }
+
+  private refusalMessage(unauthorized: string | undefined): string {
+    if (this.detail) return this.detail;
+    if (this.status === 401 && unauthorized) return unauthorized;
+    if (this.title) return this.title;
+    return `Something went wrong (HTTP ${this.status}). Please try again.`;
+  }
+
+  /** What the Client tab says went wrong. */
+  report(): string {
+    switch (this.kind) {
+      case 'network':
+        return 'the server could not be reached';
+      case 'invalid-response':
+        return 'the response was not valid JSON';
+      case 'http': {
+        const problem = [this.title, this.detail].filter((part) => part !== undefined).join(': ');
+        return `HTTP ${this.status}${problem === '' ? '' : ` ${problem}`}`;
+      }
+    }
+  }
 }
 
 export function isApiError(err: unknown): err is ApiError {
@@ -81,19 +126,15 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
   try {
     return await perform<T>(path, options);
   } catch (err) {
-    if (isApiError(err)) reportRestError(restErrorText(path, options, err));
+    // Never a token or a header, and no query string.
+    if (isApiError(err))
+      reportRestError(`${methodOf(options)} ${path.split(/[?#]/)[0]}: ${err.report()}`);
     throw err;
   }
 }
 
-// What the Client tab says of a failed request: never a token or a header, and no query string.
-function restErrorText(path: string, options: RequestOptions, err: ApiError): string {
-  const method = options.method ?? (options.body === undefined ? 'GET' : 'POST');
-  const what = `${method} ${path.split(/[?#]/)[0]}`;
-  if (err.kind === 'network') return `${what}: the server could not be reached`;
-  if (err.kind === 'invalid-response') return `${what}: the response was not valid JSON`;
-  const problem = [err.title, err.detail].filter((part) => part !== undefined).join(': ');
-  return `${what}: HTTP ${err.status}${problem === '' ? '' : ` ${problem}`}`;
+function methodOf({ method, body }: RequestOptions): string {
+  return method ?? (body === undefined ? 'GET' : 'POST');
 }
 
 async function perform<T>(path: string, options: RequestOptions): Promise<T> {
@@ -131,7 +172,7 @@ function buildHeaders(options: RequestOptions): Headers {
 async function send(path: string, options: RequestOptions): Promise<Response> {
   try {
     return await fetch(path, {
-      method: options.method ?? (options.body === undefined ? 'GET' : 'POST'),
+      method: methodOf(options),
       headers: buildHeaders(options),
       body: options.body === undefined ? undefined : JSON.stringify(options.body),
       signal: options.signal,
@@ -206,35 +247,17 @@ function parseFieldErrors(value: unknown): ProblemFieldError[] {
   });
 }
 
-export const NETWORK_ERROR_MESSAGE =
-  'Could not reach the server. Check your connection and try again.';
-
 /**
- * A user-facing message for an error from `apiRequest`: the problem `detail`,
- * else its `title`, else a generic message. `unauthorized` replaces the
- * generic fallback for a 401 without detail (e.g. "Invalid username or password").
+ * A user-facing message for an error from `apiRequest` (`ApiError.userMessage`), or for any other.
+ * `unauthorized` is for a 401 without detail (e.g. "Invalid username or password").
  */
 export function errorMessage(err: unknown, options: { unauthorized?: string } = {}): string {
-  if (!isApiError(err)) return 'Something went wrong. Please try again.';
-  switch (err.kind) {
-    case 'network':
-      return NETWORK_ERROR_MESSAGE;
-    case 'invalid-response':
-      return 'The server sent an unexpected response. Please try again.';
-    case 'http':
-      return httpErrorMessage(err, options.unauthorized);
-  }
-}
-
-function httpErrorMessage(err: ApiError, unauthorized: string | undefined): string {
-  if (err.detail) return err.detail;
-  if (err.status === 401 && unauthorized) return unauthorized;
-  if (err.title) return err.title;
-  return `Something went wrong (HTTP ${err.status}). Please try again.`;
+  return isApiError(err)
+    ? err.userMessage(options.unauthorized)
+    : 'Something went wrong. Please try again.';
 }
 
 /** The world's `{"error": "…"}` of a refused request, else the client's usual wording. */
 export function worldErrorMessage(err: unknown): string {
-  const text = err instanceof ApiError ? err.problem?.error : undefined;
-  return typeof text === 'string' && text !== '' ? text : errorMessage(err);
+  return (isApiError(err) ? err.worldError : undefined) ?? errorMessage(err);
 }

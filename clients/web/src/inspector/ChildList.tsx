@@ -10,7 +10,7 @@ import {
   ordered,
   type ChildOrder,
 } from './childOrder.ts';
-import { nameOf } from './facts.ts';
+import { resourceName } from '../resources/resourceName.ts';
 
 type Loaded = ReadonlyMap<string, Resource>;
 
@@ -30,7 +30,7 @@ function childrenOf(parent: Resource, resources: Loaded): Resource[] {
 /** What lies in a stash: "dagger, cloak, pebble and 2 more"; empty for anything else. */
 function contentsOf(child: Resource, resources: Loaded): string {
   if (child.prototype !== 'stash') return '';
-  const names = childrenOf(child, resources).map((item) => nameOf(item));
+  const names = childrenOf(child, resources).map((item) => resourceName(item));
   const more = names.length - NAMED;
   return more > 0 ? `${names.slice(0, NAMED).join(', ')} and ${more} more` : names.join(', ');
 }
@@ -53,7 +53,7 @@ function Rows({ rows, resources, from, onSelect }: RowsProps) {
     return (
       <li key={child.id} data-resource-id={child.id}>
         <button type="button" onClick={() => onSelect(child.id)}>
-          {nameOf(child)}
+          {resourceName(child)}
         </button>
         {notes.length > 0 && <span className="inspector-child-notes">{notes.join(' · ')}</span>}
       </li>
@@ -109,7 +109,7 @@ export function ChildList(props: ChildListProps) {
   if (children.length === 0) return null;
   if (parent.resourceKind === 'area') return <AreaList {...props}>{children}</AreaList>;
   return (
-    <ul className="inspector-children" aria-label={`In ${nameOf(parent)}`}>
+    <ul className="inspector-children" aria-label={`In ${resourceName(parent)}`}>
       <Rows rows={children} {...{ resources, onSelect }} />
     </ul>
   );
@@ -141,13 +141,13 @@ function AreaList(props: ChildListProps & { children: Resource[] }) {
     <>
       <OrderControl measured={own !== undefined} />
       {own && <SightControl />}
-      <ul className="inspector-children" aria-label={`In ${nameOf(parent)}`}>
+      <ul className="inspector-children" aria-label={`In ${resourceName(parent)}`}>
         <Rows rows={sorted.filter((child) => !isFixture(child))} {...rest} />
       </ul>
       {fixtures.length > 0 && (
         <details className="inspector-fixtures">
           <summary>{countOf(fixtures)}</summary>
-          <ul className="inspector-children" aria-label={`Fixtures of ${nameOf(parent)}`}>
+          <ul className="inspector-children" aria-label={`Fixtures of ${resourceName(parent)}`}>
             <Rows rows={fixtures} {...rest} />
           </ul>
         </details>

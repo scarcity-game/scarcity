@@ -1,6 +1,7 @@
 import { effectLeft, effectName, effectState } from '../../format/effectWords.ts';
 import { exactNumber, exactQuantity, formatNumber, formatQuantity } from '../../format/units.ts';
 import type { Resource } from '../../resources/cache.ts';
+import { finiteNumber } from '../../resources/fields.ts';
 import { leftOf, numberAt, workingOn } from '../../resources/timedEffects.ts';
 import { healthBand, healthOf, healthShare, type Health } from '../health.ts';
 import { SpriteIcon } from '../../sprites/Sprite.tsx';
@@ -23,10 +24,6 @@ interface Stat {
   value: string;
   /** The exact value. */
   title: string;
-}
-
-function numberOf(value: unknown): number | undefined {
-  return typeof value === 'number' && Number.isFinite(value) ? value : undefined;
 }
 
 /** "7.3 / 10.5", and "+ 5.4 shell" with one. */
@@ -85,7 +82,7 @@ export function unitStats(entity: Resource, now?: number): Stat[] {
     ['Vision', numberAt(entity, 'vision', now), 'length'],
   ];
   for (const [label, raw, quantity] of lengths) {
-    const amount = numberOf(raw);
+    const amount = finiteNumber(raw);
     if (amount !== undefined)
       stats.push({
         label,

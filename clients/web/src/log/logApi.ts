@@ -1,11 +1,11 @@
 import type { Request } from '../resources/worldApi.ts';
-import type { LogPage } from './types.ts';
+import type { LogKind, LogPage } from './types.ts';
 
 /** Which page of an area's log to read: the entries after `after`, at most `limit`, optionally of one `kind`. */
 export interface LogPageQuery {
   after: number;
   limit: number;
-  kind?: string;
+  kind?: LogKind;
 }
 
 export function fetchLogPage(

@@ -1,4 +1,5 @@
 import type { Resource } from '../resources/cache.ts';
+import { finiteNumber } from '../resources/fields.ts';
 
 export interface Health {
   hp: number;
@@ -6,15 +7,11 @@ export interface Health {
   maxHp: number | undefined;
 }
 
-function finite(value: unknown): number | undefined {
-  return typeof value === 'number' && Number.isFinite(value) ? value : undefined;
-}
-
 /** The hp of a damageable entity (`docs/creatures.md`); null for one that has none. */
 export function healthOf(entity: Resource): Health | null {
-  const hp = finite(entity.hp);
+  const hp = finiteNumber(entity.hp);
   if (entity.damageable !== true || hp === undefined) return null;
-  return { hp, maxHp: finite(entity.maxHp) };
+  return { hp, maxHp: finiteNumber(entity.maxHp) };
 }
 
 /** How whole it is, 0 to 1; null when its most isn't known. */

@@ -7,9 +7,18 @@ import {
   formatPoint,
   formatQuantity,
 } from '../format/units.ts';
-import { field, numberField } from '../resources/fields.ts';
+import { numberField, type Controller, type Point } from '../resources/fields.ts';
 import { heardWhat } from './noiseWords.ts';
-import type { LogBy, LogDraw, LogEntry } from './types.ts';
+import {
+  bleedResult,
+  contactResources,
+  dieResult,
+  lineAttackResult,
+  nextStageResult,
+  progressResult,
+  stopResult,
+} from './results.ts';
+import type { LogDraw, LogEntry, LogKind } from './types.ts';
 
 function isRange(value: unknown): value is { min: number; max: number } {
   return typeof value === 'object' && value !== null && 'min' in value && 'max' in value;
@@ -58,7 +67,7 @@ export function entityOf(entry: LogEntry): string | null {
 }
 
 /** The controller that sent an intent: a service's principal, or a user's short id. */
-export function controllerName(by: LogBy | undefined): string {
+export function controllerName(by: Controller | undefined): string {
   if (by === undefined) return 'controller';
   if (by.kind === 'service' && by.principal) return by.principal;
   if (by.kind === 'user' && by.sub) return 'user …' + by.sub.slice(-4);
@@ -69,66 +78,42 @@ function describeIntent(entry: LogEntry): string {
   return controllerName(entry.controller) + ' chose ' + (entry.actionSpec?.type ?? 'an action');
 }
 
-/** Where a missed line-attack landed, as text, or null when the result has no point. */
-function landedAt(result: unknown): string | null {
-  const point = result && typeof result === 'object' && 'point' in result ? result.point : null;
-  if (point && typeof point === 'object' && 'x' in point && 'y' in point) {
-    return formatPoint(point.x as number, point.y as number);
-  }
-  return null;
-}
-
-function hitText(result: unknown): string | null {
-  return result && typeof result === 'object' && 'hit' in result && result.hit
-    ? `hit ${result.hit}`
-    : null;
+/** " at (3, 2.5) m", or nothing for no point. */
+function atText(point: Point | null): string {
+  return point === null ? '' : ` at ${formatPoint(point.x, point.y)}`;
 }
 
 function describeLineAttack(entry: LogEntry): string {
   const target = entry.loggedEffect?.params?.target;
-  const result = entry.result;
+  const { hit, point } = lineAttackResult(entry);
   const at = `line-attack at ${target || 'unknown'}`;
-  const hit = hitText(result);
-  if (hit !== null) return `${at} -> ${hit}`;
-  const landed = landedAt(result);
-  return landed === null ? `${at} -> missed` : `${at} -> missed, landed at ${landed}`;
-}
-
-type Fields = Record<string, unknown>;
-
-function fieldsOf(value: unknown): Fields {
-  return value && typeof value === 'object' ? (value as Fields) : {};
+  if (hit) return `${at} -> hit ${hit}`;
+  return `${at} -> missed` + (point === null ? '' : `, landed${atText(point)}`);
 }
 
 // A creature died (`die`): the corpse it left, or why it was skipped. The entry's subject is the creature.
-function describeDie(result: Fields): string {
-  if (typeof result.corpse === 'string') return `dies, leaving ${shortId(result.corpse)}`;
-  return 'dies' + (result.skipped ? ` -> skipped: ${String(result.skipped)}` : '');
+function describeDie(entry: LogEntry): string {
+  const { corpse, skipped } = dieResult(entry);
+  if (corpse !== undefined) return `dies, leaving ${shortId(corpse)}`;
+  return 'dies' + (skipped ? ` -> skipped: ${skipped}` : '');
 }
 
 // A wound bled (`bleed`): where the blood landed, or that it did not.
-function describeBleed(result: Fields): string {
-  if (typeof result.blood === 'string') {
-    const at = pointText(result.at);
-    const where =
-      typeof result.on === 'string' ? `on the wall ${shortId(result.on)}` : 'on the floor';
-    return `bleeds: ${shortId(result.blood)} ${where}` + (at === null ? '' : ` at ${at}`);
+function describeBleed(entry: LogEntry): string {
+  const { blood, on, at, skipped } = bleedResult(entry);
+  if (blood !== undefined) {
+    const where = on === undefined ? 'on the floor' : `on the wall ${shortId(on)}`;
+    return `bleeds: ${shortId(blood)} ${where}${atText(at)}`;
   }
-  if (result.skipped) return `bleed -> skipped: ${String(result.skipped)}`;
-  return 'does not bleed';
+  return skipped ? `bleed -> skipped: ${skipped}` : 'does not bleed';
 }
 
 // Something aged into its next stage (`next-stage`): blood dried, a corpse rotted.
-function describeNextStage(result: Fields): string {
-  if (typeof result.into === 'string') return `${String(result.from)} becomes ${result.into}`;
-  return 'next-stage' + (result.skipped ? ` -> skipped: ${String(result.skipped)}` : '');
+function describeNextStage(entry: LogEntry): string {
+  const { from, into, skipped } = nextStageResult(entry);
+  if (into !== undefined) return `${from} becomes ${into}`;
+  return 'next-stage' + (skipped ? ` -> skipped: ${skipped}` : '');
 }
-
-const EFFECT_TEXT: Record<string, (result: Fields) => string> = {
-  die: describeDie,
-  bleed: describeBleed,
-  'next-stage': describeNextStage,
-};
 
 // Someone heard a noise (`hear`), which has no result: what it learnt is in the params.
 function describeHear(entry: LogEntry): string {
@@ -140,13 +125,18 @@ function describeHear(entry: LogEntry): string {
   );
 }
 
+const EFFECT_DESCRIBERS: Readonly<Record<string, (entry: LogEntry) => string>> = {
+  'line-attack': describeLineAttack,
+  hear: describeHear,
+  die: describeDie,
+  bleed: describeBleed,
+  'next-stage': describeNextStage,
+};
+
 function describeEffect(entry: LogEntry): string {
   const type = entry.loggedEffect?.type;
-  if (type === 'line-attack') return describeLineAttack(entry);
-  if (type === 'hear') return describeHear(entry);
-  const text = type === undefined ? undefined : EFFECT_TEXT[type];
-  if (text) return text(fieldsOf(entry.result));
-  return describeAnyEffect(type, entry.result);
+  const describeType = type === undefined ? undefined : EFFECT_DESCRIBERS[type];
+  return describeType ? describeType(entry) : describeAnyEffect(type, entry.result);
 }
 
 /** Whether `key` of an effect's result, found in `parent`, is a character level. A bare `level` may be a skill's. */
@@ -176,34 +166,24 @@ function describeAnyEffect(type: string | undefined, result: unknown): string {
 
 // A channel moved on (a step part of the way): where it got to, and whether it was stopped there.
 function describeProgress(entry: LogEntry): string {
-  const at = field<{ x: number; y: number }>(entry.result, 'at');
+  const { at, blocked } = progressResult(entry);
   const type = entry.actionInProgress?.type ?? '';
-  if (!at) return 'progress ' + type;
-  const where = formatPoint(at.x, at.y);
-  return `${type} at ${where}` + (field(entry.result, 'blocked') ? ', blocked' : '');
+  if (at === null) return 'progress ' + type;
+  return `${type}${atText(at)}` + (blocked ? ', blocked' : '');
 }
 
 function describeInterrupted(entry: LogEntry): string {
   const type = entry.actionInProgress?.type ?? '';
-  const stopped = pointText(field(entry.result, 'stoppedAt'));
-  return 'interrupted ' + type + (stopped === null ? '' : ' at ' + stopped);
-}
-
-function pointText(value: unknown): string | null {
-  const x = numberField(value, 'x');
-  const y = numberField(value, 'y');
-  return x !== undefined && y !== undefined ? formatPoint(x, y) : null;
+  return `interrupted ${type}${atText(stopResult(entry).stoppedAt)}`;
 }
 
 /** What a `contact` entry touches besides `mover`: an entity id, or null for the area's boundary. */
 export function contactPartner(contact: LogEntry, mover: string | null): string | null {
-  const resources = field<unknown>(contact.result, 'resources');
-  if (!Array.isArray(resources)) return null;
-  const other = resources.find((id) => id !== mover);
+  const other = contactResources(contact).find((id) => id !== mover);
   return typeof other === 'string' && other !== 'boundary' ? other : null;
 }
 
-const DESCRIBERS: Record<string, (entry: LogEntry) => string> = {
+const DESCRIBERS: Readonly<Record<LogKind, (entry: LogEntry) => string>> = {
   'action-start': (entry) => 'start ' + (entry.actionInProgress?.type ?? ''),
   'action-progress': describeProgress,
   'action-end': (entry) => 'end ' + (entry.actionInProgress?.type ?? ''),
@@ -215,10 +195,16 @@ const DESCRIBERS: Record<string, (entry: LogEntry) => string> = {
     'contact' + (entry.result === undefined ? '' : ' ' + compactJson(entry.result)),
   intent: describeIntent,
   snapshot: (entry) => 'snapshot (' + entry.changes.length + ' resources)',
+  'catch-up': () => 'catch-up',
 };
 
+function isLogKind(kind: string): kind is LogKind {
+  return Object.hasOwn(DESCRIBERS, kind);
+}
+
+/** What the entry says; one of a kind this client doesn't know is named by its kind. */
 export function describe(entry: LogEntry): string {
-  return Object.hasOwn(DESCRIBERS, entry.kind) ? DESCRIBERS[entry.kind]!(entry) : entry.kind;
+  return isLogKind(entry.kind) ? DESCRIBERS[entry.kind](entry) : entry.kind;
 }
 
 export function formatLogTime(time: number): string {

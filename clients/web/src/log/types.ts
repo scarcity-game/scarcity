@@ -1,3 +1,5 @@
+import type { Controller } from '../resources/fields.ts';
+
 export interface LogDraw {
   for?: string;
   dist: string;
@@ -12,16 +14,10 @@ export interface LogChange {
   state?: Record<string, unknown>;
   parent?: string;
 }
-/** Who sent an `intent`: a service (`principal`) or a user (`sub`). */
 /** A resource an effect acted upon that had an action in progress; `interrupted` is false for one in recovery. */
 export interface LogActedUpon {
   resource: string;
   interrupted: boolean;
-}
-export interface LogBy {
-  kind: string;
-  principal?: string;
-  sub?: string;
 }
 export interface LogAction {
   type: string;
@@ -31,12 +27,26 @@ export interface LogAction {
   timing?: string;
   seq?: number;
 }
+/** The kinds of entry this client knows (docs/log.md, "Kinds"). */
+export type LogKind =
+  | 'snapshot'
+  | 'intent'
+  | 'action-start'
+  | 'action-progress'
+  | 'action-end'
+  | 'action-interrupted'
+  | 'action-cancelled'
+  | 'effect'
+  | 'contact'
+  | 'queue'
+  | 'catch-up';
 /** `category`, `type` and `level`: how the entry reads among the messages (docs/log.md, "Messages"). */
 export interface LogEntry {
   seq: number;
   area: string;
   time: number;
   wallTime?: string;
+  /** A `LogKind`, or one that a newer server added. */
   kind: string;
   category?: string;
   type?: string;
@@ -49,7 +59,8 @@ export interface LogEntry {
   loggedEffect?: { type: string; params?: Record<string, unknown> };
   actedUpon?: LogActedUpon[];
   result?: unknown;
-  controller?: LogBy;
+  /** Who sent an `intent`. */
+  controller?: Controller;
   actionSpec?: { type: string; params?: Record<string, unknown> };
   reported?: unknown;
   draws: LogDraw[];

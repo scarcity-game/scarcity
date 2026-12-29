@@ -1,5 +1,5 @@
 import type { Den, Mob } from '../api/games.ts';
-import { ApiError } from '../api/client.ts';
+import { isApiError } from '../api/client.ts';
 
 /** The den counts by mob prototype, as the form's inputs hold them (text, so a field can be empty). */
 export type Counts = Record<string, string>;
@@ -31,6 +31,5 @@ export function densOf(mobs: Mob[], counts: Counts, max: number): DensResult {
 
 /** The server's `{"error"}` message of a 400, else undefined. */
 export function serverMessage(err: unknown): string | undefined {
-  const message = err instanceof ApiError && err.status === 400 ? err.problem?.error : undefined;
-  return typeof message === 'string' && message !== '' ? message : undefined;
+  return isApiError(err) && err.status === 400 ? err.worldError : undefined;
 }

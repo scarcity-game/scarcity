@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { Listeners } from '../listeners.ts';
 
 /**
  * A resource exactly as the world API returns it: flat JSON (docs/resources.md).
@@ -39,7 +40,7 @@ export interface ListedResource extends ResourceBody {
 export class ResourceStore {
   private items: ReadonlyMap<string, Resource> = new Map();
   private staleIds: ReadonlySet<string> = new Set();
-  private readonly listeners = new Set<() => void>();
+  private readonly listeners = new Listeners();
   private batchDepth = 0;
   private dirty = false;
 
@@ -52,10 +53,7 @@ export class ResourceStore {
     return this.staleIds.has(id);
   }
 
-  subscribe = (listener: () => void): (() => void) => {
-    this.listeners.add(listener);
-    return () => this.listeners.delete(listener);
-  };
+  subscribe = this.listeners.subscribe;
 
   /** Stores a fetched resource unless we already hold a newer version. */
   put(resource: Resource): boolean {
@@ -149,7 +147,7 @@ export class ResourceStore {
       this.dirty = true;
       return;
     }
-    for (const listener of [...this.listeners]) listener();
+    this.listeners.notify();
   }
 }
 

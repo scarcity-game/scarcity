@@ -1,9 +1,9 @@
 // What a character sees: the server's rule (`docs/actions.md`, "Line of sight"; `Sight` in `libs/world-model`) on what
 // the client holds. The narrative says what comes into view; nothing is hidden or decided by it.
-import { polygonOf, positionOf, type Point } from '../components/shapes.ts';
+import { polygonOf, entityPoint } from '../components/shapes.ts';
 import { crossesPolygon } from '../game/control/inReach.ts';
 import type { Resource } from '../resources/cache.ts';
-import { numberField } from '../resources/fields.ts';
+import { numberField, type Point } from '../resources/fields.ts';
 import { numberAt } from '../resources/timedEffects.ts';
 
 /** The gap, edge to edge, within which a creature is felt whatever is between. */
@@ -69,8 +69,8 @@ export function perceives(
   walls: readonly Wall[],
   time: number | undefined,
 ): boolean {
-  const from = positionOf(viewer);
-  const at = positionOf(other);
+  const from = entityPoint(viewer);
+  const at = entityPoint(other);
   if (!from || !at) return false;
   const away = Math.hypot(at.x - from.x, at.y - from.y);
   const radius = numberField(other, 'radius') ?? 0;

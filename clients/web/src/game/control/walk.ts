@@ -1,8 +1,8 @@
 // Walking a way, one short `step` at a time: when to take the next one, and what ends it.
-import { positionOf, type Point } from '../../components/shapes.ts';
+import { entityPoint } from '../../components/shapes.ts';
 import { indefinite } from '../../log/narrative.ts';
 import { isRemembered, type Resource } from '../../resources/cache.ts';
-import { numberField } from '../../resources/fields.ts';
+import { numberField, type Point } from '../../resources/fields.ts';
 import { resourceName } from '../../resources/resourceName.ts';
 import type { OwnEntity } from '../turn.ts';
 import type { Goal } from './approach.ts';
@@ -144,7 +144,7 @@ function goOn(walk: Walk, entity: Resource, at: Point, { settled, course }: Situ
 /** What `walk` does now. */
 export function judge(walk: Walk, situation: Situation): Verdict {
   const entity = situation.own?.entity;
-  const at = entity && positionOf(entity);
+  const at = entity && entityPoint(entity);
   if (!at || entity.id !== walk.entity) return stop(null);
   const hindered = hindrance(walk, entity, situation.mobs);
   if (hindered !== null) return stop(hindered);

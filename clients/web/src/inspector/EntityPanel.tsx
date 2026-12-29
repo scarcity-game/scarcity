@@ -1,9 +1,10 @@
 import { isRemembered, type Resource } from '../resources/cache.ts';
+import { resourceName } from '../resources/resourceName.ts';
 import { ItemIcon } from '../sprites/ItemPicture.tsx';
 import { SpriteIcon } from '../sprites/Sprite.tsx';
 import { itemLookOf, stashLookOf } from '../sprites/stashLook.ts';
 import type { CellLookup } from './cellFacts.ts';
-import { factsOf, nameOf, type Fact, type Surroundings } from './facts.ts';
+import { factsOf, type Fact, type Surroundings } from './facts.ts';
 
 export function FactList({ facts }: { facts: readonly Fact[] }) {
   return (
@@ -39,7 +40,7 @@ export function EntityHead({ resource, resources, stale = false }: EntityHeadPro
     <div className="entity-panel-head">
       <ResourceIcon {...{ resource, resources }} />
       <h3 className="entity-panel-title">
-        {nameOf(resource)}
+        {resourceName(resource)}
         {stale && <em> (stale)</em>}
       </h3>
     </div>

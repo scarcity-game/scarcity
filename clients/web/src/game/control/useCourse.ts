@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
-import { positionOf, type Point } from '../../components/shapes.ts';
+import { entityPoint } from '../../components/shapes.ts';
+import type { Point } from '../../resources/fields.ts';
 import type { Resource } from '../../resources/cache.ts';
 import { upTo, type Goal } from './approach.ts';
 import { gapBetween } from './inReach.ts';
@@ -21,7 +22,7 @@ function isLost(goal: Goal | null, aim: Resource | null): boolean {
 
 function placeOf(goal: Goal | null, aim: Resource | null): Point | null {
   if (goal && 'point' in goal) return goal.point;
-  return aim && positionOf(aim);
+  return aim && entityPoint(aim);
 }
 
 /** How the server is asked: whether it may be now, and how long the goal has to stay put first (ms). */

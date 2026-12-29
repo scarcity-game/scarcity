@@ -1,6 +1,6 @@
 // Whose turn it is in an area (`docs/actions.md` "Turns"), read from the resources the view holds.
 import type { Resource } from '../resources/cache.ts';
-import { field } from '../resources/fields.ts';
+import { activeEntityOf, controllerOf } from '../resources/fields.ts';
 
 export interface OwnEntity {
   entity: Resource;
@@ -9,11 +9,9 @@ export interface OwnEntity {
 }
 
 function controlledBy(entity: Resource | undefined, sub: string): entity is Resource {
-  return (
-    entity?.resourceKind === 'entity' &&
-    field(entity.controller, 'kind') === 'user' &&
-    field(entity.controller, 'sub') === sub
-  );
+  if (entity?.resourceKind !== 'entity') return false;
+  const controller = controllerOf(entity);
+  return controller?.kind === 'user' && controller.sub === sub;
 }
 
 /** The ids of the entities among `resources` that the user `sub` controls; none for no user. */
@@ -22,11 +20,6 @@ export function userEntityIds(resources: Iterable<Resource>, sub: string | undef
   if (sub === undefined) return ids;
   for (const resource of resources) if (controlledBy(resource, sub)) ids.add(resource.id);
   return ids;
-}
-
-function activeEntityId(area: Resource): string | undefined {
-  const active = field<unknown>(area.activeEntity, 'entity');
-  return typeof active === 'string' ? active : undefined;
 }
 
 /**
@@ -40,7 +33,7 @@ export function ownEntity(
 ): OwnEntity | null {
   if (area === undefined) return null;
   const own = area.children.map((id) => view.get(id)).filter((entity) => controlledBy(entity, sub));
-  const active = activeEntityId(area);
+  const active = activeEntityOf(area)?.entity;
   const entity = own.find((candidate) => candidate?.id === active) ?? own[0];
   return entity === undefined ? null : { entity, myTurn: entity.id === active };
 }

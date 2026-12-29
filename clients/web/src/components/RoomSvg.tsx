@@ -1,6 +1,6 @@
 import { useId, type KeyboardEvent, type MouseEvent, type PointerEvent } from 'react';
 import type { NavigationOverlay } from '../game/control/useNavigation.ts';
-import { nameOf } from '../inspector/facts.ts';
+import { resourceName } from '../resources/resourceName.ts';
 import { isRemembered, type Resource } from '../resources/cache.ts';
 import { numberAt } from '../resources/timedEffects.ts';
 import { drawnRadius, isAsleep, phaseOf } from '../sprites/choice.ts';
@@ -14,18 +14,10 @@ import { PREFS } from '../prefs/catalogue.ts';
 import { usePreference } from '../prefs/store.ts';
 import { SleepMarks } from './SleepMarks.tsx';
 import { markState } from './markState.ts';
-import { fillOf, lookOf, patternId, type MaterialPatterns } from './materials.ts';
-import {
-  boundsOfShapes,
-  polygonOf,
-  positionOf as pointOf,
-  svgBoxOf,
-  toSvg,
-  type Cells,
-  type Point,
-} from './shapes.ts';
+import { fillOf, materialLook, patternId, type MaterialPatterns } from './materials.ts';
+import { boundsOfShapes, polygonOf, entityPoint, svgBoxOf, toSvg, type Cells } from './shapes.ts';
 import { useMapView } from './useMapView.ts';
-import { field, numberField } from '../resources/fields.ts';
+import { actionInProgressOf, field, pointOf, type Point } from '../resources/fields.ts';
 import { WayOverlay } from './WayOverlay.tsx';
 
 /**
@@ -33,12 +25,9 @@ import { WayOverlay } from './WayOverlay.tsx';
  * action) with a `params.to`. Null when it isn't moving.
  */
 export function moveTarget(state: Resource): Point | null {
-  const action = state.actionInProgress;
-  if (field(action, 'type') !== 'step' && field(action, 'timing') !== 'channel') return null;
-  const to = field(field(action, 'params'), 'to');
-  const x = numberField(to, 'x');
-  const y = numberField(to, 'y');
-  return x !== undefined && y !== undefined ? { x, y } : null;
+  const action = actionInProgressOf(state);
+  if (action?.type !== 'step' && action?.timing !== 'channel') return null;
+  return pointOf(field(action.params, 'to'));
 }
 
 const PAD = 0.5; // world units around the room inside the viewBox
@@ -153,7 +142,7 @@ function EntityMark(props: EntityMarkProps) {
       className={flags.highlighted ? 'entity-mark highlighted' : 'entity-mark'}
       role="button"
       tabIndex={0}
-      aria-label={isAsleep(entity) ? `${nameOf(entity)}, asleep` : nameOf(entity)}
+      aria-label={isAsleep(entity) ? `${resourceName(entity)}, asleep` : resourceName(entity)}
       {...markState(entity, flags.selected)}
       {...markHandlers(entity.id, events)}
     >
@@ -208,7 +197,7 @@ function flagsOf(id: string, { highlightId, selectedId }: RoomSvgProps): RingFla
 /** The view's follow: the followed entity's drawn position, when it is in this room. */
 function followOf({ followedId, followFraming, onStopFollow, entities, now }: RoomSvgProps) {
   const entity = followedId ? entities.find((candidate) => candidate.id === followedId) : undefined;
-  const pos = entity && pointOf(entity);
+  const pos = entity && entityPoint(entity);
   if (!pos) return null;
   const radius = numberAt(entity, 'vision', now);
   const framing = `${followedId}:${followFraming ?? 0}`;
@@ -326,7 +315,8 @@ function PatternDefs({ scope, ...props }: RoomSvgProps & { scope: string }) {
 function patternNamesOf({ entities, cells, materialPatterns }: RoomSvgProps): string[] {
   const names = new Set<string>();
   for (const entity of entities) {
-    const name = polygonOf(entity, cells) && lookOf(entity.material, materialPatterns).pattern;
+    const name =
+      polygonOf(entity, cells) && materialLook(entity.material, materialPatterns).pattern;
     if (name) names.add(name);
   }
   return [...names];
@@ -360,7 +350,7 @@ function PolygonMarks(props: RoomSvgProps & { scope: string }) {
         key={entity.id}
         entity={entity}
         polygon={polygon}
-        fill={fillOf(lookOf(entity.material, props.materialPatterns), scope)}
+        fill={fillOf(materialLook(entity.material, props.materialPatterns), scope)}
         flags={flags}
         events={events}
       />
@@ -419,7 +409,7 @@ function PolygonMark({ entity, polygon, fill, flags, events }: PolygonMarkProps)
       className={flags.highlighted ? 'entity-mark highlighted' : 'entity-mark'}
       role="button"
       tabIndex={0}
-      aria-label={nameOf(entity)}
+      aria-label={resourceName(entity)}
       {...markState(entity, flags.selected)}
       {...markHandlers(entity.id, events)}
     >
@@ -478,7 +468,7 @@ function RoomMarks(props: RoomSvgProps) {
   const events: RoomEvents = { onSelect, onHover };
   const byId = new Map(entities.map((entity) => [entity.id, entity]));
   return underFirst(entities).map((entity) => {
-    const pos = pointOf(entity);
+    const pos = entityPoint(entity);
     // A wall is its cell's polygon: never a disc, even while its cell is not loaded.
     if (!pos || polygonOf(entity, cells) || typeof entity.cell === 'string') return null;
     return (
@@ -504,7 +494,7 @@ function RoomMarks(props: RoomSvgProps) {
 function MoveArrows({ entities }: { entities: Resource[] }) {
   const markerId = useId();
   const arrows = entities.flatMap((entity) => {
-    const from = pointOf(entity);
+    const from = entityPoint(entity);
     // A remembered entity's action is as old as the rest of it.
     const to = isRemembered(entity) ? null : moveTarget(entity);
     if (!from || !to || (from.x === to.x && from.y === to.y)) return [];

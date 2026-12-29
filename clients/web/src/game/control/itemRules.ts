@@ -1,7 +1,8 @@
 // What the panels read off an entity and its items (`docs/items.md`, items): slot names,
 // equipped, and which stash items are within reach. The server decides what is valid; the client
 // only decides which buttons to offer.
-import { type Point, positionOf } from '../../components/shapes.ts';
+import { entityPoint } from '../../components/shapes.ts';
+import type { Point } from '../../resources/fields.ts';
 import { isRemembered, type Resource } from '../../resources/cache.ts';
 
 /** The slot names in their canonical order, with the labels shown. */
@@ -60,13 +61,13 @@ export function throwableItems(entity: Resource, view: ReadonlyMap<string, Resou
 
 /** Whether `stash` is a stash in sight whose centre is within reach of the point `here`. */
 function inReach(stash: Resource, here: Point): boolean {
-  const there = stash.prototype === 'stash' && !isRemembered(stash) ? positionOf(stash) : null;
+  const there = stash.prototype === 'stash' && !isRemembered(stash) ? entityPoint(stash) : null;
   return there !== null && Math.hypot(there.x - here.x, there.y - here.y) <= PICK_UP_REACH;
 }
 
 /** The items of stashes (`prototype: "stash"`) of the view whose centre is within reach of the entity's. */
 export function groundItems(entity: Resource, view: ReadonlyMap<string, Resource>): Resource[] {
-  const here = positionOf(entity);
+  const here = entityPoint(entity);
   if (here === null) return [];
   return [...view.values()]
     .filter((stash) => inReach(stash, here))

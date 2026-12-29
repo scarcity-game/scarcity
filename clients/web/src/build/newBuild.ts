@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { Listeners } from '../listeners.ts';
 
 /**
  * Whether the server has another build than the one this tab runs. A build is known by the entry
@@ -17,11 +18,11 @@ interface Seen {
 
 const NOTHING_SEEN: Seen = { live: null, chunkMissing: false, dismissed: null };
 let seen = NOTHING_SEEN;
-const listeners = new Set<() => void>();
+const listeners = new Listeners();
 
 function publish(change: Partial<Seen>): void {
   seen = { ...seen, ...change };
-  for (const listener of [...listeners]) listener();
+  listeners.notify();
 }
 
 /** The built entry file a page names; null for the dev server's page, or one that isn't ours. */
@@ -81,12 +82,7 @@ function isNewBuildOut(): boolean {
   return seen.chunkMissing || (seen.live !== null && seen.live !== seen.dismissed);
 }
 
-function subscribe(listener: () => void): () => void {
-  listeners.add(listener);
-  return () => listeners.delete(listener);
-}
-
 /** True while there is a new build to tell the user of. */
 export function useNewBuild(): boolean {
-  return useSyncExternalStore(subscribe, isNewBuildOut);
+  return useSyncExternalStore(listeners.subscribe, isNewBuildOut);
 }

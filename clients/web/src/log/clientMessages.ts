@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { Listeners } from '../listeners.ts';
 
 /**
  * The client's own messages (epic #261, #264): what the browser saw go wrong or come right, kept
@@ -27,12 +28,12 @@ export const CLIENT_MESSAGE_CAP = 500;
 export const REPEAT_WINDOW_MS = 30_000;
 
 let messages: readonly ClientMessage[] = [];
-const listeners = new Set<() => void>();
+const listeners = new Listeners();
 let lastRest: { text: string; at: number } | null = null;
 
 function publish(next: readonly ClientMessage[]): void {
   messages = next;
-  for (const listener of [...listeners]) listener();
+  listeners.notify();
 }
 
 /** Records a message; `now` is injectable for tests. */
@@ -72,13 +73,8 @@ export function getClientMessages(): readonly ClientMessage[] {
   return messages;
 }
 
-function subscribe(listener: () => void): () => void {
-  listeners.add(listener);
-  return () => listeners.delete(listener);
-}
-
 export function useClientMessages(): readonly ClientMessage[] {
-  return useSyncExternalStore(subscribe, getClientMessages, getClientMessages);
+  return useSyncExternalStore(listeners.subscribe, getClientMessages, getClientMessages);
 }
 
 /** Empties the store (tests only: a session keeps its messages). */

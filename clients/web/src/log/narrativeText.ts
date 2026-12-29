@@ -1,7 +1,7 @@
 // The words of the Narrative tab: what a log entry tells the player, in the second person ("you hit the goblin!").
 import { effectName } from '../format/effectWords.ts';
 import { exactNumber, exactQuantity, formatNumber, formatQuantity } from '../format/units.ts';
-import { field, numberField } from '../resources/fields.ts';
+import { field, listField, numberField } from '../resources/fields.ts';
 import { readEffect } from '../resources/timedEffects.ts';
 import { contactPartner } from './format.ts';
 import { heardWhat, voices } from './noiseWords.ts';
@@ -92,7 +92,7 @@ function dodge(cast: Cast, target: unknown, source: unknown): Part[] {
 /** A strike at everyone in reach. */
 function cleave(entry: LogEntry, cast: Cast): Part[] | null {
   const source = param(entry, 'source');
-  const struck = field<unknown[]>(entry.result, 'struck') ?? [];
+  const struck = listField(entry.result, 'struck');
   const targets = struck.map((each) => field<unknown>(each, 'target'));
   const dodged = struck.filter((each) => field(each, 'dodged') === true);
   const dodgers = dodged.map((each) => field<unknown>(each, 'target'));
@@ -179,10 +179,8 @@ function destroy(entry: LogEntry, cast: Cast): Part[] | null {
 
 /** "you gain experience"; a spectator is told of all who share it. */
 function experience(entry: LogEntry, cast: Cast): Part[] | null {
-  const recipients = field<unknown>(entry.result, 'recipients');
-  if (!Array.isArray(recipients)) return null;
-  const told = recipients
-    .map((each: unknown) => field<unknown>(each, 'entity'))
+  const told = listField(entry.result, 'recipients')
+    .map((each) => field<unknown>(each, 'entity'))
     .filter((id) => isFollowed(cast, id))
     .map((id) => say`${cast.the(id)} ${verb(cast, id, 'gain', 'gains')} experience`);
   return told.length === 0 ? null : told.flatMap((each, i) => (i === 0 ? each : [', ', ...each]));

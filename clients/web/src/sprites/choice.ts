@@ -1,5 +1,6 @@
 // Pure rules: which sprite an entity gets, which state it shows, which frame and how big.
 import { isRemembered, type Resource } from '../resources/cache.ts';
+import { actionInProgressOf } from '../resources/fields.ts';
 import type {
   Anchor,
   Appearance,
@@ -60,9 +61,7 @@ function prototypeOf(entity: Resource): string | null {
 
 /** The type of the action the entity has in progress, or null if it has none; a remembered one shows none. */
 function actionTypeOf(entity: Resource): string | null {
-  const action = isRemembered(entity) ? null : entity.actionInProgress;
-  if (typeof action !== 'object' || action === null || !('type' in action)) return null;
-  return typeof action.type === 'string' ? action.type : null;
+  return isRemembered(entity) ? null : (actionInProgressOf(entity)?.type ?? null);
 }
 
 /** Whether it is seen to be asleep (docs/actions.md, "Dormant mobs"): never of a remembered one, which may have woken. */

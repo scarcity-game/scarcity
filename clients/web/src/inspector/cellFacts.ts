@@ -1,7 +1,7 @@
 import { exactQuantity, formatQuantity } from '../format/units.ts';
-import { boundsOfEntity, polygonOf, positionOf as pointOf, sizeOf } from '../components/shapes.ts';
+import { boundsOfEntity, polygonOf, sizeOf } from '../components/shapes.ts';
 import type { Resource } from '../resources/cache.ts';
-import { MISSING, positionOf, quantityOf, type Fact } from './facts.ts';
+import { MISSING, positionFact, quantityOf, type Fact } from './facts.ts';
 
 /** What the panel shows for cells: the cells it can look up, by id. */
 export type CellLookup = ReadonlyMap<string, Resource>;
@@ -93,6 +93,6 @@ export function cellFacts(cell: Resource, lookup?: CellLookup): Fact[] {
           },
         ]
       : []),
-    { label: 'position', ...positionOf(pointOf(cell) ? cell.position : undefined) },
+    positionFact(cell),
   ];
 }
