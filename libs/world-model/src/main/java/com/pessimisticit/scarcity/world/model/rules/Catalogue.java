@@ -63,14 +63,21 @@ public final class Catalogue {
         Drink drink = Drink.INSTANCE;
         Unequip unequip = Unequip.INSTANCE;
         return of(
-                List.of(new Spawn(spawnWait, spawnMake), Step.INSTANCE, Wait.INSTANCE, decay, new Traverse(depart),
-                        new Arrive(appear), new Age(nextStage), DigAction.INSTANCE, FillAction.INSTANCE,
-                        new PickUp(take), new DropAction(drop), new EquipAction(equip), new UnequipAction(unequip),
-                        new DrinkAction(drink), new Train(raiseSkill), new Yell(Noise.INSTANCE), Sleep.INSTANCE),
+                List.of(new Spawn(spawnWait, spawnMake), Step.INSTANCE, Wait.INSTANCE, Rest.INSTANCE, decay,
+                        new Traverse(depart), new Arrive(appear), new Age(nextStage), DigAction.INSTANCE,
+                        FillAction.INSTANCE, new PickUp(take), new DropAction(drop), new EquipAction(equip),
+                        new UnequipAction(unequip), new DrinkAction(drink), new Train(raiseSkill),
+                        new Yell(Noise.INSTANCE), Sleep.INSTANCE),
                 List.of(spawnWait, spawnMake, create, destroy, die, nextStage, bleed, breakEffect, settle, createItem,
                         stack, depart, appear, Fill.INSTANCE, Dig.INSTANCE, take, drop, equip, unequip, drink,
                         Heal.INSTANCE, Affect.INSTANCE, GainMaxHp.INSTANCE, GainStrength.INSTANCE,
                         GainExperience.INSTANCE, experience, levelUp, discoverSkill, raiseSkill, Noise.INSTANCE, hear));
+    }
+
+    /** Whether news ends {@code actionInProgress} too ({@link Action#watchful}). */
+    public boolean watchful(ActionInProgress actionInProgress) {
+        Action<?> action = actions.get(actionInProgress.type());
+        return action != null && action.watchful();
     }
 
     /** A catalogue of these types; two with one name are an error. */

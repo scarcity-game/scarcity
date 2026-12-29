@@ -306,20 +306,26 @@ const EFFECTS: Readonly<Record<string, Tell>> = {
   noise,
 };
 
-/** Whether a noise heard set `effect` off: the first one teaches the listener a skill. */
+/** Whether `effect` is a noise heard, or what one set off: the first teaches the listener a skill. */
 function isOfNoise(effect: LogEntry, cast: Cast): boolean {
-  return cast.causeOf(effect)?.loggedEffect?.type === 'hear';
+  return [effect, cast.causeOf(effect)].some((each) => each?.loggedEffect?.type === 'hear');
 }
 
-/** What stopped the user's own entity: what it ran into, a blow, or a noise that taught it to listen. */
-function interrupted(entry: LogEntry, cast: Cast): Part[] | null {
-  if (!cast.isYou(entry.resource)) return null;
-  const cause = cast.causeOf(entry);
+/** What cut an action short by its `cause`: what it ran into, a blow, or a noise. */
+function stopped(entry: LogEntry, cause: LogEntry | undefined, cast: Cast): Part[] | null {
   if (cause?.kind === 'effect')
     return [`the ${isOfNoise(cause, cast) ? 'noise' : 'blow'} interrupts you`];
   if (cause?.kind !== 'contact') return null;
   const partner = contactPartner(cause, entry.resource);
   return partner === null ? null : say`you bump into ${cast.the(partner)}`;
+}
+
+/** What stopped the user's own entity; at rest it may be a mob that came into sight. */
+function interrupted(entry: LogEntry, cast: Cast): Part[] | null {
+  if (!cast.isYou(entry.resource)) return null;
+  const comer = field(entry.result, 'sees');
+  if (typeof comer === 'string') return say`you stop resting: ${cast.a(comer)} comes into sight`;
+  return stopped(entry, cast.causeOf(entry), cast);
 }
 
 /**

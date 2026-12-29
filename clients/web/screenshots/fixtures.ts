@@ -698,6 +698,7 @@ export const descentEntities = [
     aptitudes: { toughness: 1.2, armour: 1.1, shields: 1.1, throwing: 0.9, unarmed: 0.9 },
     actions: [
       'step',
+      'rest',
       'wait',
       'strike',
       'throw',

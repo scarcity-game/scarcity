@@ -1,5 +1,10 @@
 import { useCallback, useState } from 'react';
-import { type ActionSpec, intentErrorMessage, postAction } from '../../api/intents.ts';
+import {
+  type ActionSpec,
+  type IntentResult,
+  intentErrorMessage,
+  postAction,
+} from '../../api/intents.ts';
 import { useAuth } from '../../auth/AuthProvider.tsx';
 import type { Resource } from '../../resources/cache.ts';
 import { useClearAfter } from '../useWait.ts';
@@ -8,8 +13,8 @@ export interface ActionPost {
   /** The buttons are usable: it is the entity's turn, no post is in flight, the view is up to date. */
   ready: boolean;
   error: string | null;
-  /** Posts the action for the entity, on the version the view holds. */
-  post: (actionSpec: ActionSpec) => void;
+  /** Posts the action for the entity, on the version the view holds; tells `answered` the answer, null for a refusal. */
+  post: (actionSpec: ActionSpec, answered?: (result: IntentResult | null) => void) => void;
 }
 
 interface Outcome {
@@ -25,12 +30,17 @@ export function useActionPost(entity: Resource, myTurn: boolean): ActionPost {
   const [outcome, setOutcome] = useState<Outcome>({ busy: false, error: null, settled: 0 });
   const { id, version } = entity;
   const post = useCallback(
-    (actionSpec: ActionSpec) => {
+    (actionSpec: ActionSpec, answered?: (result: IntentResult | null) => void) => {
       setOutcome((previous) => ({ ...previous, busy: true, error: null }));
       postAction(authRequest, id, actionSpec, version).then(
-        (result) => setOutcome({ busy: false, error: null, settled: result.version }),
-        (err: unknown) =>
-          setOutcome((previous) => ({ ...previous, busy: false, error: intentErrorMessage(err) })),
+        (result) => {
+          setOutcome({ busy: false, error: null, settled: result.version });
+          answered?.(result);
+        },
+        (err: unknown) => {
+          setOutcome((previous) => ({ ...previous, busy: false, error: intentErrorMessage(err) }));
+          answered?.(null);
+        },
       );
     },
     [authRequest, id, version],

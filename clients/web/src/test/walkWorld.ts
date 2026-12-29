@@ -33,6 +33,8 @@ interface WorldOptions {
   active?: string;
   /** The way to a point; straight there by default. */
   way?: (to: Point) => Point[] | null | Promise<Point[] | null>;
+  /** The game time after the nth action but a step, from 0; 11 by default. */
+  onRest?: (index: number) => number;
   /** The outcome of the nth step, from 0; a promise holds the answer back. */
   onStep?: (index: number) => StepOutcome | Promise<StepOutcome>;
 }
@@ -74,7 +76,14 @@ function lengthOf(points: Point[]): number {
  * The user's character at (20, 20), 1 m/s and at version 5, in an area whose server moves it. The map follows it framed
  * to its vision: at 200 x 200 px that is 10 px a metre, with the character's place at the start at pixel (100, 100).
  */
-export function walkWorld({ me = {}, others = [], active = ME, way, onStep }: WorldOptions = {}) {
+export function walkWorld({
+  me = {},
+  others = [],
+  active = ME,
+  way,
+  onStep,
+  onRest = () => 11,
+}: WorldOptions = {}) {
   const mine = { kind: 'user', sub: ALICE.id };
   let version = 5;
   let areaVersion = 3;
@@ -115,7 +124,7 @@ export function walkWorld({ me = {}, others = [], active = ME, way, onStep }: Wo
     if (actionSpec.type === 'step') return step(request);
     otherActions.push(actionSpec);
     version += 1;
-    return json(200, { area: AREA, time: 11, logSeq: 0, version });
+    return json(200, { area: AREA, time: onRest(otherActions.length - 1), logSeq: 0, version });
   }
   async function plan({ path }: RecordedRequest) {
     const query = new URL(path, 'http://test').searchParams;

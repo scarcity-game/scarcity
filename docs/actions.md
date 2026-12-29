@@ -198,7 +198,7 @@ finite, or 0 for an instant type.
   same time as a rat's wait.
 
 ### Interruption
-Three things interrupt an action in progress. It ends at the current game time.
+Four things interrupt an action in progress. It ends at the current game time.
 A mover whose speed changes on the way (`creatures.md`, "Timed effects") isn't
 interrupted: the forecast of contacts holds up to the change, and is made again there.
 1. **An effect acts upon the resource**, as a target or by changing it, even if
@@ -211,6 +211,10 @@ interrupted: the forecast of contacts holds up to the change, and is made again 
    channel from the current lines and speeds, again after every event. Both
    movers of a contact are interrupted. An entity that isn't moving is not.
 3. **A noise**, but only a dormant mob that hears it ("Dormant mobs").
+4. **News**, but only a **watchful** action (`Action.watchful`: `rest`): its entity gets a
+   `hear`, or a mob comes into its sight that wasn't at the last look. The engine looks
+   after every event, so a mob may come a step into sight first. One in sight when the
+   action or the advance begins is no news.
 
 An interrupted `channel` stays where it got to. An interrupted `end` action
 never applies its effect. A `start` action is not interrupted in its recovery:

@@ -180,6 +180,13 @@ describe('being stopped', () => {
     expect(stopped(contact)).toEqual(['you bump into the goblin']);
     expect(stopped(effect(2, 'damage', { target: ME }))).toEqual(['the blow interrupts you']);
   });
+
+  it('at rest, says that it was a noise or who came into sight', () => {
+    const heard = effect(2, 'hear', { listener: ME, kind: 'fight', loudness: 2, seen: false });
+    expect(stopped(heard).at(-1)).toBe('the noise interrupts you');
+    const seen = entry(3, 'action-interrupted', { resource: ME, result: { sees: GOBLIN } });
+    expect(after(seen).at(-1)).toBe('you stop resting: a goblin comes into sight');
+  });
 });
 
 describe('a noise', () => {
