@@ -225,8 +225,8 @@ public final class Step implements Action<Step.Params> {
         }
         double now = self.areaView().time();
         double speed = speed(entity, now);
-        return new Motion(speed * (params.to().x() - from.x()) / remaining,
-                speed * (params.to().y() - from.y()) / remaining, entity.changesAt(Capacity.SPEED, now));
+        return new Motion(from.vectorTo(params.to()).times(speed).over(remaining),
+                entity.changesAt(Capacity.SPEED, now));
     }
 
     @Override
@@ -235,8 +235,7 @@ public final class Step implements Action<Step.Params> {
         Position from = entity.position();
         double remaining = from.distanceTo(params.to());
         double gone = Math.min(remaining, gone(entity, dt, self.areaView().time()));
-        Position at = gone == remaining ? params.to() : from.moved((params.to().x() - from.x()) / remaining,
-                (params.to().y() - from.y()) / remaining, gone);
+        Position at = gone == remaining ? params.to() : from.plus(from.vectorTo(params.to()).over(remaining), gone);
         return new Progress(entity.withPosition(at), new Moved(from, at, gone), false);
     }
 

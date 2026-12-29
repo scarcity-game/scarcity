@@ -5,7 +5,6 @@ import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Fixed;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Shape;
-import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Stream;
 
@@ -71,19 +70,7 @@ record Placement(EffectContext effectContext) {
     }
 
     private boolean free(String denId, Entity mob, Position spot) {
-        if (mob.overlap()) {
-            return true;
-        }
-        Position from = effectContext.peek(denId).position();
-        for (Map.Entry<String, Entity> other : effectContext.entities().entrySet()) {
-            Shape shape = other.getValue().shape();
-            if (shape == null || other.getValue().overlap() || other.getKey().equals(denId)) {
-                continue;
-            }
-            if (shape.contact(from, spot.x() - from.x(), spot.y() - from.y(), mob.radius()) <= 1.0) {
-                return false;
-            }
-        }
-        return true;
+        return mob.overlap() || new RayCast(effectContext)
+                .open(effectContext.peek(denId).position(), spot, mob.radius(), denId);
     }
 }

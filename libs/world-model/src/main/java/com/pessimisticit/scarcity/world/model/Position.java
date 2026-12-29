@@ -60,9 +60,18 @@ public record Position(
         return new Position(x + distance * Math.cos(angle), y + distance * Math.sin(angle));
     }
 
-    /** The point moved from here {@code times} times by ({@code dx}, {@code dy}). */
-    public Position moved(double dx, double dy, double times) {
-        return new Position(x + times * dx, y + times * dy);
+    /** The point moved from here {@code times} times by {@code vector}. */
+    public Position plus(Vector vector, double times) {
+        return new Position(x + times * vector.dx(), y + times * vector.dy());
+    }
+
+    public Vector vectorTo(Position other) {
+        return new Vector(other.x - x, other.y - y);
+    }
+
+    /** The direction of {@code other} from here, in radians from the x axis; 0 when it is this very place. */
+    public double angleTo(Position other) {
+        return Math.atan2(other.y - y, other.x - x);
     }
 
     public Position midpoint(Position other) {

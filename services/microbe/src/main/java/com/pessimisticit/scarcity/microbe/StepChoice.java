@@ -65,7 +65,7 @@ public final class StepChoice implements Choice {
         return new Prey(situation).sensed().filter(prey -> new Reach(self, prey).gap() > reach).flatMap(prey -> {
             Position from = self.position();
             Position to = prey.position();
-            double straight = Math.atan2(to.y() - from.y(), to.x() - from.x());
+            double straight = from.angleTo(to);
             double length = Math.min(distance, new Reach(self, prey).gap() - reach / 2);
             for (int i = 0; i < DRIFT_TRIES; i++) {
                 double heading = new Draws(rng).gaussian(straight, driftSd).value();

@@ -87,8 +87,7 @@ public final class Scenery extends Fixed {
         List<Position> corners = new ArrayList<>(CORNERS);
         for (int corner = 0; corner < CORNERS; corner++) {
             double angle = 2 * Math.PI * corner / CORNERS;
-            corners.add(new Position(position().x() + radius() * Math.cos(angle),
-                    position().y() + radius() * Math.sin(angle)));
+            corners.add(position().toward(angle, radius()));
         }
         return new Shape.Polygon(corners);
     }

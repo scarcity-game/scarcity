@@ -10,6 +10,7 @@ import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Material;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Stain;
+import com.pessimisticit.scarcity.world.model.Vector;
 
 /**
  * {@code bleed}: {@code target}, a creature with a {@code bloodColor}, lost {@code fraction} of its hp
@@ -118,14 +119,13 @@ public final class Bleed implements Effect<Bleed.Params> {
         double direction = aim(ctx, params.from(), centre);
         double mean = REACH * gap;
         double distance = ctx.draws().truncatedGaussian(mean, REACH_SD * mean, 0.0, 2.0 * mean).value();
-        double dx = Math.cos(direction);
-        double dy = Math.sin(direction);
-        Position edge = centre.moved(dx, dy, target.radius());
-        RayCast.Hit hit = new RayCast(ctx).first(edge, dx, dy, 0.0, params.target());
+        Vector way = Vector.unit(direction);
+        Position edge = centre.plus(way, target.radius());
+        RayCast.Hit hit = new RayCast(ctx).first(edge, way, 0.0, params.target());
         if (hit.t() > distance) {
-            return new Stain.Landing(edge.moved(dx, dy, distance), direction, null);
+            return new Stain.Landing(edge.plus(way, distance), direction, null);
         }
-        Position at = edge.moved(dx, dy, Math.max(0.0, hit.t()));
+        Position at = edge.plus(way, Math.max(0.0, hit.t()));
         boolean wall = Material.WALL.equals(ctx.peek(hit.entity()).prototype());
         return new Stain.Landing(at, direction, wall ? hit.entity() : null);
     }
@@ -135,7 +135,7 @@ public final class Bleed implements Effect<Bleed.Params> {
         if (from.equals(centre)) {
             return ctx.draws().uniform(-Math.PI, Math.PI).value();
         }
-        double line = Math.atan2(centre.y() - from.y(), centre.x() - from.x());
+        double line = from.angleTo(centre);
         return ctx.draws().gaussian(line, SPRAY_SD).value();
     }
 }

@@ -13,11 +13,11 @@ import java.util.List;
 public sealed interface Shape {
 
     /**
-     * The first time a point at {@code point}, moving by ({@code vx}, {@code vy}) per unit of time
+     * The first time a point at {@code point}, moving by {@code velocity} per unit of time
      * relative to the shape, comes within {@code reach} of it ({@link Sweep}): 0 if it is there
      * already and closing, infinity if it never does.
      */
-    double contact(Position point, double vx, double vy, double reach);
+    double contact(Position point, Vector velocity, double reach);
 
     /**
      * The {@code distance} of a {@code contact} log entry with a mover of {@code moverRadius}: the
@@ -77,8 +77,8 @@ public sealed interface Shape {
         }
 
         @Override
-        public double contact(Position point, double vx, double vy, double reach) {
-            return new Sweep(point, vx, vy, radius + reach).circle(position);
+        public double contact(Position point, Vector velocity, double reach) {
+            return new Sweep(point, velocity, radius + reach).circle(position);
         }
 
         @Override
@@ -158,8 +158,8 @@ public sealed interface Shape {
         }
 
         @Override
-        public double contact(Position point, double vx, double vy, double reach) {
-            return new Sweep(point, vx, vy, reach).polygon(vertices);
+        public double contact(Position point, Vector velocity, double reach) {
+            return new Sweep(point, velocity, reach).polygon(vertices);
         }
 
         @Override

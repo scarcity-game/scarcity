@@ -4,6 +4,7 @@ import com.pessimisticit.scarcity.world.model.Area;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Fixed;
 import com.pessimisticit.scarcity.world.model.Position;
+import com.pessimisticit.scarcity.world.model.Vector;
 import com.pessimisticit.scarcity.world.model.rules.AreaView;
 import com.pessimisticit.scarcity.world.model.rules.Contacts;
 import com.pessimisticit.scarcity.world.model.rules.Motion;
@@ -100,9 +101,8 @@ final class Probe {
     boolean standable(Position point) {
         double reach = radius + Pathfinder.MARGIN / 2;
         return Pathfinder.obstacles(entities, moverId).allMatch(obstacle -> {
-            double dx = obstacle.position().x() - point.x();
-            double dy = obstacle.position().y() - point.y();
-            return !(dx == 0.0 && dy == 0.0) && obstacle.shape().contact(point, dx, dy, reach) > 0.0;
+            Vector way = point.vectorTo(obstacle.position());
+            return !way.isZero() && obstacle.shape().contact(point, way, reach) > 0.0;
         });
     }
 
@@ -118,7 +118,7 @@ final class Probe {
         double probeRadius = last ? radius : radius + Pathfinder.MARGIN / 2;
         Entity there = mover.withPosition(start);
         entities.put(moverId, probeRadius > 0.0 ? there.withRadius(probeRadius) : there);
-        Motion along = new Motion((end.x() - start.x()) / length, (end.y() - start.y()) / length);
+        Motion along = new Motion(start.vectorTo(end).over(length));
         try {
             Contacts.Contact contact = new Contacts(view).first(moverId, along);
             return contact.time() >= length ? null : entities.get(contact.other());

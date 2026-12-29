@@ -185,7 +185,7 @@ record Furnishing(SpawnTable spawnTable, double widest) {
     private static Spot face(Segment edge) {
         Position from = edge.from();
         Position to = edge.to();
-        double inward = Math.atan2(to.y() - from.y(), to.x() - from.x()) + Math.PI / 2;
+        double inward = from.angleTo(to) + Math.PI / 2;
         return new Spot(from.midpoint(to).toward(inward, OFF_WALL), 0.0, inward);
     }
 }

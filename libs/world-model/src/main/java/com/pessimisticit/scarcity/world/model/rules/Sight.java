@@ -7,6 +7,7 @@ import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.LastSeen;
 import com.pessimisticit.scarcity.world.model.Memory;
 import com.pessimisticit.scarcity.world.model.Position;
+import com.pessimisticit.scarcity.world.model.Segment;
 import com.pessimisticit.scarcity.world.model.Shape;
 import com.pessimisticit.scarcity.world.model.Sweep;
 import java.util.Comparator;
@@ -75,14 +76,10 @@ public final class Sight {
             return new Position((box.minX() + box.maxX()) / 2, (box.minY() + box.maxY()) / 2);
         }
 
-        /** Whether it is met on the way from {@code from} by ({@code dx}, {@code dy}), before the end. */
-        boolean stops(Position from, double dx, double dy) {
-            double toX = centre.x() - from.x();
-            double toY = centre.y() - from.y();
-            double length = dx * dx + dy * dy;
-            double along = length == 0.0 ? 0.0 : Math.clamp((toX * dx + toY * dy) / length, 0.0, 1.0);
-            return Math.hypot(toX - along * dx, toY - along * dy) <= radius + Sweep.TOUCH
-                    && wall.contact(from, dx, dy, 0.0) < 1.0;
+        /** Whether it is met on {@code line}, before its end. */
+        boolean stops(Segment line) {
+            return line.distance(centre) <= radius + Sweep.TOUCH
+                    && wall.contact(line.from(), line.from().vectorTo(line.to()), 0.0) < 1.0;
         }
     }
 
@@ -153,7 +150,7 @@ public final class Sight {
     public boolean between(Cell cell, Entity entity) {
         Position from = viewer.position();
         Position to = entity.position();
-        return cell.shape().contact(from, to.x() - from.x(), to.y() - from.y(), 0.0) <= 1.0;
+        return cell.shape().contact(from, from.vectorTo(to), 0.0) <= 1.0;
     }
 
     /**
@@ -193,11 +190,9 @@ public final class Sight {
 
     /** Whether no wall but {@code own}, the one looked at, is met before {@code to}. */
     private boolean clear(Position to, List<Position> own) {
-        Position from = viewer.position();
-        double dx = to.x() - from.x();
-        double dy = to.y() - from.y();
+        Segment line = new Segment(viewer.position(), to);
         for (Blocker blocker : blockers) {
-            if (blocker.stops(from, dx, dy) && !blocker.wall().vertices().equals(own)) {
+            if (blocker.stops(line) && !blocker.wall().vertices().equals(own)) {
                 return false;
             }
         }

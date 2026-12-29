@@ -7,6 +7,7 @@ import com.pessimisticit.scarcity.world.model.Controller;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Heard;
 import com.pessimisticit.scarcity.world.model.Position;
+import com.pessimisticit.scarcity.world.model.Segment;
 import com.pessimisticit.scarcity.world.model.mob.Species;
 
 /**
@@ -60,12 +61,7 @@ public final class Noise implements Effect<Noise.Params> {
             if (to == null) {
                 return from;
             }
-            double dx = to.x() - from.x();
-            double dy = to.y() - from.y();
-            double length2 = dx * dx + dy * dy;
-            double along = length2 == 0.0 ? 0.0
-                    : Math.clamp(((place.x() - from.x()) * dx + (place.y() - from.y()) * dy) / length2, 0.0, 1.0);
-            return from.moved(dx, dy, along);
+            return new Segment(from, to).nearest(place);
         }
 
         /** How loud it is at {@code place}: it falls with the square of the distance, from a metre away on. */
