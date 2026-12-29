@@ -15,6 +15,7 @@ import com.pessimisticit.scarcity.world.model.rules.Contacts;
 import com.pessimisticit.scarcity.world.model.rules.Motion;
 import com.pessimisticit.scarcity.world.model.rules.Step;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.random.RandomGenerator;
@@ -68,6 +69,20 @@ public interface Choice {
         /** A turn told over the socket, which carries no game: the standard relations. */
         public Situation(TurnFrame turnFrame, Entity entity, AreaView areaView) {
             this(turnFrame, entity, areaView, Factions.standard());
+        }
+
+        /**
+         * A turn told over the socket, from what world holds of its area now: the entity itself as just read, each wall
+         * resolved against its cell. Planning reads only the entities and cells, so the area's own state isn't there.
+         */
+        static Situation of(TurnFrame turnFrame, Entity self, List<Entity> others, List<Cell> areaCells) {
+            Map<String, Entity> entities = new LinkedHashMap<>();
+            others.forEach(entity -> entities.put(entity.id(), entity));
+            entities.put(self.id(), self);
+            Map<String, Cell> cells = new LinkedHashMap<>();
+            areaCells.forEach(cell -> cells.put(cell.id(), cell));
+            Area area = new Area(turnFrame.area(), turnFrame.since());
+            return new Situation(turnFrame, self, AreaView.of(turnFrame.area(), area, entities, cells));
         }
 
         /**

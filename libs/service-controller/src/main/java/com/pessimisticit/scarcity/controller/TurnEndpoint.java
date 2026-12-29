@@ -8,6 +8,7 @@ import io.micrometer.observation.Observation;
 import io.micrometer.observation.ObservationRegistry;
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
+import java.util.Optional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -56,11 +57,11 @@ class TurnEndpoint {
     @PostMapping(path = "/turn", produces = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<String> turn(@RequestHeader(name = "Authorization", required = false) String authorization,
             @RequestBody String body) {
-        ResponseEntity<String> refusal = refusal(Observation.createNotStarted(turnName + ".auth", observations)
-                .observe(() -> worldCaller.check(authorization)));
-        if (refusal != null) {
+        Optional<ResponseEntity<String>> refusal = refusal(Observation
+                .createNotStarted(turnName + ".auth", observations).observe(() -> worldCaller.check(authorization)));
+        if (refusal.isPresent()) {
             counters.count(Outcome.DENIED);
-            return refusal;
+            return refusal.get();
         }
         Observation observation = Observation.createNotStarted(turnName, observations);
         return observation.observe(() -> {
@@ -71,12 +72,13 @@ class TurnEndpoint {
         });
     }
 
-    private static ResponseEntity<String> refusal(WorldCaller.Verdict verdict) {
+    /** What to answer a caller that isn't let in. */
+    private static Optional<ResponseEntity<String>> refusal(WorldCaller.Verdict verdict) {
         return switch (verdict) {
-            case ALLOWED -> null;
-            case UNAUTHENTICATED -> error(HttpStatus.UNAUTHORIZED, "a valid token is required");
-            case FORBIDDEN -> error(HttpStatus.FORBIDDEN, "only world may ask for a turn");
-            case UNVERIFIABLE -> error(HttpStatus.SERVICE_UNAVAILABLE, "the token can't be verified now");
+            case ALLOWED -> Optional.empty();
+            case UNAUTHENTICATED -> Optional.of(error(HttpStatus.UNAUTHORIZED, "a valid token is required"));
+            case FORBIDDEN -> Optional.of(error(HttpStatus.FORBIDDEN, "only world may ask for a turn"));
+            case UNVERIFIABLE -> Optional.of(error(HttpStatus.SERVICE_UNAVAILABLE, "the token can't be verified now"));
         };
     }
 

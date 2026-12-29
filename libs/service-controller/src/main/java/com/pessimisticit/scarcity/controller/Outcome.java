@@ -31,6 +31,14 @@ public enum Outcome {
         this.tag = tag;
     }
 
+    /** Whether the same turn can't end otherwise: it isn't played again when it is repeated. */
+    boolean settled() {
+        return switch (this) {
+            case OK, FALLBACK, CONFLICT, STALE, RESTING -> true;
+            case INVALID, UNAVAILABLE, DENIED, NOT_FOUND, UNREACHABLE, ERROR -> false;
+        };
+    }
+
     public String tag() {
         return tag;
     }
