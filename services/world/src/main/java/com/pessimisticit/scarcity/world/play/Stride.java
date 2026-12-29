@@ -1,20 +1,18 @@
 package com.pessimisticit.scarcity.world.play;
 
 import com.pessimisticit.scarcity.world.model.rules.Step;
-import java.util.List;
 import java.util.Optional;
 
 /** One step of a walk, as the player sees it: the walker {@code before} it and {@code after} it. */
 record Stride(Walker before, Walker after, Step.Params step) {
 
-    /** Whether it cost hp, or its life. */
+    private Meanwhile meanwhile() {
+        return new Meanwhile(before, after);
+    }
+
+    /** {@link Meanwhile#isHurt}. */
     boolean isHurt() {
-        if (!after.shown().exists(after.id())) {
-            return true;
-        }
-        Double had = before.entity().hp();
-        Double has = after.entity().hp();
-        return had != null && has != null && has < had;
+        return meanwhile().isHurt();
     }
 
     /**
@@ -22,8 +20,7 @@ record Stride(Walker before, Walker after, Step.Params step) {
      * a corner.
      */
     Optional<String> newcomer(Goal goal) {
-        List<String> known = before.mobsInSight();
-        return after.mobsInSight().stream().filter(mob -> !known.contains(mob) && !goal.isUpTo(mob)).findFirst();
+        return meanwhile().newcomers().stream().filter(mob -> !goal.isUpTo(mob)).findFirst();
     }
 
     /**

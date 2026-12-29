@@ -65,6 +65,16 @@ public final class SeenAreas {
                 """, Boolean.class, areaId, id, areaId));
     }
 
+    /**
+     * The area clients are shown {@code entity} in now; empty when they are shown it in none, or only as it is
+     * remembered.
+     */
+    public Optional<String> areaShowing(String entity) {
+        return jdbc.queryForList("""
+                SELECT area_id FROM shown_resource WHERE id = ? AND type = 'entity' AND NOT state ?? 'remembered'
+                """, String.class, entity).stream().findFirst();
+    }
+
     /** Stores the first view of an area. */
     void begin(SeenArea seen) {
         String areaId = seen.area().id();

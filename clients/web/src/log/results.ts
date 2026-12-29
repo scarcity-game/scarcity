@@ -82,8 +82,3 @@ export function nextStageResult({ result }: LogEntry): NextStageResult {
     skipped: textField(result, 'skipped'),
   };
 }
-
-/** `depart`: the id of the area it left for. */
-export function departedToArea({ result }: LogEntry): string | undefined {
-  return textField(result, 'toArea');
-}

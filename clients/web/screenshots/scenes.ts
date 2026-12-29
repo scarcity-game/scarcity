@@ -111,6 +111,20 @@ async function enchantedMob(page: Page): Promise<void> {
   await mark(page, DESCENT_GOBLIN).click();
 }
 
+/** A rest to full that a goblin ended by coming into sight. */
+async function restDisturbed(page: Page): Promise<void> {
+  const over = { more: false, ended: 'mob-in-sight', mob: DESCENT_GOBLIN };
+  await page.route('**/api/world/rest', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ area: DESCENT, time: 121, logSeq: 0, version: 5, ...over }),
+    }),
+  );
+  await page.getByRole('button', { name: 'Rest to full' }).click();
+  await page.getByText(/^Stopped: a goblin/).waitFor();
+}
+
 /** The way round two corners to the western corridor, 6.2 m west and 2.65 m south. */
 async function navigateCorner(page: Page): Promise<void> {
   await navigateHover(page, -6.2, -2.65);
@@ -736,6 +750,12 @@ export const scenes: Scene[] = [
     path: `${DESCENT_BASE}1${DESCENT_AREA}`,
     title: 'Dungeon 2',
     show: async () => {},
+  },
+  {
+    name: 'rest-disturbed',
+    path: `${DESCENT_BASE}1${DESCENT_AREA}`,
+    title: 'Dungeon 2',
+    show: restDisturbed,
   },
   {
     name: 'enchanted-mob',

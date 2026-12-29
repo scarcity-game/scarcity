@@ -42,7 +42,6 @@ export function ControlHud(props: Props) {
         <ActionBar
           entity={own.entity}
           myTurn={own.myTurn}
-          now={now}
           openPanel={openPanel}
           onTogglePanel={toggle}
           navigation={navigation}

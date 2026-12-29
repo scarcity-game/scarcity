@@ -16,8 +16,6 @@ export type PanelKind = ItemsPanelKind | 'skills';
 interface Props {
   entity: Resource;
   myTurn: boolean;
-  /** The area's game time. */
-  now: number | undefined;
   openPanel: PanelKind | null;
   onTogglePanel: (kind: PanelKind) => void;
   navigation: Navigation;
@@ -65,12 +63,12 @@ function skillsLabel(entity: Resource): string {
  * turn; the server decides whether it is valid.
  */
 function Action({ type, ...props }: { type: string } & Props) {
-  const { entity, myTurn, now, navigation, view, selectedId, onSelect } = props;
+  const { entity, myTurn, navigation, view, selectedId, onSelect } = props;
   switch (type) {
     case 'step':
       return <NavigateAction {...{ entity, myTurn, navigation }} />;
     case 'rest':
-      return <RestAction {...{ entity, myTurn, now }} held={navigation.walking} />;
+      return <RestAction {...{ entity, myTurn, view }} held={navigation.walking} />;
     case 'wait':
       return <WaitAction entity={entity} myTurn={myTurn} held={navigation.walking} />;
     case 'strike':

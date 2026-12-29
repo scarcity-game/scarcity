@@ -14,11 +14,11 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 /**
- * The status of each refused intent, and of a walk that would be one (docs/actions.md, "Intents"). It comes before
- * Spring's own answer to a body that is no JSON.
+ * The status of each refused intent, and of a walk or a rest that would be one (docs/actions.md, "Intents"). It comes
+ * before Spring's own answer to a body that is no JSON.
  */
 @Order(Ordered.HIGHEST_PRECEDENCE)
-@RestControllerAdvice(assignableTypes = {IntentController.class, GoController.class})
+@RestControllerAdvice(assignableTypes = {IntentController.class, GoController.class, RestingController.class})
 class IntentErrors {
 
     private final CountedIntents countedIntents;

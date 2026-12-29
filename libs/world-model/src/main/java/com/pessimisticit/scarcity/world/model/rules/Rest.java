@@ -72,7 +72,7 @@ public final class Rest implements Action<Rest.Params> {
 
     @Override
     public void validate(Params params, Actor self) {
-        if (Boolean.TRUE.equals(params.untilWhole()) && untilWhole(self).isEmpty()) {
+        if (Boolean.TRUE.equals(params.untilWhole()) && isWhole(self)) {
             throw new InvalidAction("untilWhole: the entity has no hp to get back");
         }
     }
@@ -81,6 +81,11 @@ public final class Rest implements Action<Rest.Params> {
     public double duration(Params params, Actor self) {
         return Boolean.TRUE.equals(params.untilWhole())
                 ? Math.min(params.duration(), untilWhole(self).orElse(params.duration())) : params.duration();
+    }
+
+    /** Whether {@code self} has no hp to get back, so that a rest until it is whole can't start. */
+    public boolean isWhole(Actor self) {
+        return untilWhole(self).isEmpty();
     }
 
     /** The seconds from now until it is whole; empty when it is, or regains nothing. */

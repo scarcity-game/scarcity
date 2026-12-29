@@ -20,7 +20,7 @@ class GoController {
 
     @PostMapping(path = "/api/world/go", consumes = MediaType.APPLICATION_JSON_VALUE,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public Walks.Walked go(@RequestBody JsonNode body, Authentication auth) {
+    public Stage<WalkEnd> go(@RequestBody JsonNode body, Authentication auth) {
         return walks.go(Caller.of(auth).controller(), WorldJson.MODEL.fromJson(body, GoRequest.class, "go"));
     }
 }

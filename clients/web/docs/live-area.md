@@ -60,9 +60,8 @@ down service looks the same from here. A creature that isn't in sight isn't name
   sees it.
 - A pan or Fit stops following; a zoom keeps it. **The user's own entity still takes the
   page along** when it changes area, and the map follows it again there.
-- When the followed entity leaves an area it was seen in, the view goes to the
-  `toArea` of its `depart` log entry. That entry comes after the change that
-  removes the entity, so it is awaited; if none comes, following stops.
+- When the followed entity leaves an area it was seen in, the view goes where the server says it
+  is (`docs/actions.md`, "Where an entity is"). When it doesn't say, following stops after a while.
 - A stairs link doesn't touch what is followed, and arriving in an area without
   the followed entity doesn't navigate back.
 

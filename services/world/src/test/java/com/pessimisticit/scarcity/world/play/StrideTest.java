@@ -4,6 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.pessimisticit.scarcity.world.model.ActionInProgress;
 import com.pessimisticit.scarcity.world.model.Area;
+import com.pessimisticit.scarcity.world.model.Attributes;
+import com.pessimisticit.scarcity.world.model.Creature;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Mob;
 import com.pessimisticit.scarcity.world.model.Player;
@@ -37,11 +39,15 @@ class StrideTest {
     }
 
     private static Walker walker(Entity... entities) {
+        return walkerAt(0.0, entities);
+    }
+
+    private static Walker walkerAt(double time, Entity... entities) {
         Map<String, Entity> all = new TreeMap<>();
         for (Entity entity : entities) {
             all.put(entity.id(), entity);
         }
-        return new Walker(AreaView.of(AREA, new Area("Test", 0.0).withId(AREA), all), ME);
+        return new Walker(AreaView.of(AREA, new Area("Test", time).withId(AREA), all), ME);
     }
 
     @Test
@@ -49,6 +55,16 @@ class StrideTest {
         assertThat(new Stride(walker(me(0.0, 9.0)), walker(me(1.0, 8.9)), STEP).isHurt()).isTrue();
         assertThat(new Stride(walker(me(0.0, 9.0)), walker(), STEP).isHurt()).as("dead").isTrue();
         assertThat(new Stride(walker(me(0.0, 9.0)), walker(me(1.0, 9.1)), STEP).isHurt()).isFalse();
+    }
+
+    @Test
+    void aBlowHurtsThoughMoreWasRegainedMeanwhile() {
+        Entity before = me(0.0, 5.0).withAttributes(new Attributes(1.0, 1.0, 1.0, 1.0)).asOf(0.0);
+        Entity rested = before.asOf(50.0);
+        assertThat(rested.hp()).isGreaterThan(before.hp() + 0.1);
+        Entity struck = ((Creature) rested).struck(rested.hp() - 0.1, 50.0);
+        assertThat(new Meanwhile(walker(before), walkerAt(50.0, rested)).isHurt()).isFalse();
+        assertThat(new Meanwhile(walker(before), walkerAt(50.0, struck)).isHurt()).isTrue();
     }
 
     @Test
