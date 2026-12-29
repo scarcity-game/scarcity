@@ -38,8 +38,8 @@ final class Placement {
     /** The plan, the up stairs drawn from the clear cells; {@link #fits} must hold. */
     Plan place(Chance chance) {
         int up = clear.get(chance.index(clear.size()));
-        int[] steps = new OpenCells(graph, open).steps(up);
-        int down = clear.stream().reduce(up, (best, cell) -> steps[cell] > steps[best] ? cell : best);
+        int down = new OpenCells(graph, open).farthestFrom(up, clear.stream().mapToInt(Integer::intValue))
+                .orElseThrow();
         return new Plan(open, up, down, spawns(open, up, down));
     }
 

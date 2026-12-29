@@ -46,8 +46,7 @@ public final class OpenGenerator implements Generator {
         }
         int up = roomy.stream().reduce(roomy.getFirst(),
                 (best, cell) -> navigation.clearance(cell) > navigation.clearance(best) ? cell : best);
-        int[] steps = new OpenCells(graph, open).steps(up);
-        int down = roomy.stream().reduce(up, (best, cell) -> steps[cell] > steps[best] ? cell : best);
+        int down = new OpenCells(graph, open).farthestFrom(up, regions.getFirst().stream()).orElseThrow();
         List<Integer> spawns = roomy.stream().filter(cell -> cell != up && cell != down).toList();
         return new Plan(open, up, down, spawns);
     }

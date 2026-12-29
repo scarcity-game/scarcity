@@ -94,6 +94,11 @@ public final class SquareGrid implements CellGraph {
     }
 
     @Override
+    public List<Integer> touching(int cell) {
+        return graph.touching(cell);
+    }
+
+    @Override
     public boolean onBorder(int cell) {
         return graph.onBorder(cell);
     }

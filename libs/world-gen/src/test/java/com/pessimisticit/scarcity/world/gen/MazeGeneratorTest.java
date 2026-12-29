@@ -70,13 +70,15 @@ class MazeGeneratorTest {
             BitSet doors = chambers.doors(pair);
             assertThat(doors.stream()).allMatch(cell -> core[cell] < 0).noneMatch(graph::onBorder);
             doors.stream().forEach(cell -> assertThat(touching(graph, cell)).allMatch(
-                    neighbour -> core[neighbour] < 0 || core[neighbour] == pair.a() || core[neighbour] == pair.b()));
-            BitSet open = chambers.core(pair.a());
-            open.or(chambers.core(pair.b()));
+                    neighbour -> core[neighbour] < 0 || core[neighbour] == pair.lower()
+                            || core[neighbour] == pair.upper()));
+            BitSet open = chambers.core(pair.lower());
+            open.or(chambers.core(pair.upper()));
             open.or(doors);
-            assertThat(new OpenCells(graph, open).reachable(chambers.seed(pair.a())).get(chambers.seed(pair.b())))
+            assertThat(new OpenCells(graph, open).reachable(chambers.seed(pair.lower()))
+                    .get(chambers.seed(pair.upper())))
                     .isTrue();
-            assertThat(chambers.neighbours(pair.a())).contains(pair.b());
+            assertThat(chambers.neighbours(pair.lower())).contains(pair.upper());
         }
     }
 
@@ -96,9 +98,9 @@ class MazeGeneratorTest {
         while (grew) {
             grew = false;
             for (Chambers.Pair p : tree) {
-                if (joined.get(p.a()) != joined.get(p.b())) {
-                    joined.set(p.a());
-                    joined.set(p.b());
+                if (joined.get(p.lower()) != joined.get(p.upper())) {
+                    joined.set(p.lower());
+                    joined.set(p.upper());
                     grew = true;
                 }
             }

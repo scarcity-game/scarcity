@@ -28,6 +28,9 @@ public interface CellGraph {
     /** The cells that share an edge with {@code cell}, in a fixed order. */
     List<Integer> neighbours(int cell);
 
+    /** The other cells that share a vertex with {@code cell}, border cells too, in order. */
+    List<Integer> touching(int cell);
+
     /** True if the cell has an edge it shares with no other cell. */
     boolean onBorder(int cell);
 

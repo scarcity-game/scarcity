@@ -108,7 +108,7 @@ public final class CaveGenerator implements Generator {
     private BitSet attempt(CellGraph graph, Chance chance) {
         BitSet open = fill(graph, chance);
         for (int round = 0; round < settings.smoothing(); round++) {
-            open = smooth(graph, open);
+            open = new OpenCells(graph, open).smoothed();
         }
         if (open.isEmpty()) {
             return open;
@@ -125,22 +125,6 @@ public final class CaveGenerator implements Generator {
             }
         }
         return open;
-    }
-
-    /** A cell is open when more than half of itself and its neighbours were; border cells never are. */
-    private static BitSet smooth(CellGraph graph, BitSet open) {
-        BitSet next = new BitSet(graph.size());
-        for (int c = 0; c < graph.size(); c++) {
-            if (graph.onBorder(c)) {
-                continue;
-            }
-            int total = graph.neighbours(c).size() + 1;
-            long count = graph.neighbours(c).stream().filter(open::get).count() + (open.get(c) ? 1 : 0);
-            if (2 * count > total) {
-                next.set(c);
-            }
-        }
-        return next;
     }
 
     /** Fills every region of fewer than {@code minRegion} cells, except the biggest; returns a cell of the biggest. */
