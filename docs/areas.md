@@ -52,6 +52,10 @@ before this key, which is in the main dungeon.
 - A wing is **1 floor deep from floor 4, 4 from floor 8 and 8 from floor 12**, and its
   mobs' levels follow from that too. A theme says which floors it can be entered
   from: those its own creatures are strong enough for.
+- **Two more wings are in every game**, each with an entrance of its own on floor 12
+  (`DungeonBranch.inEveryGame`): the **place of restlessness**, of the undead, with the
+  best arms and armour, and the **place of torment**, of demons, with jewellery and
+  potions. Both are 12 floors deep, for levels 36 to 64, with a hoard of eight.
 - `depth` goes on counting in a wing: the first floor of one from floor 8 is at depth
   9. So the depth and the branch are all it takes to know how far down it an area is.
 - **Every species can turn up in a wing**, but those that aren't its own only as a

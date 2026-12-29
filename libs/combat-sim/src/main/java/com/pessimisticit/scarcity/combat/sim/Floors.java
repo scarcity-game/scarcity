@@ -177,7 +177,8 @@ record Floors(Dungeon dungeon, Roster roster, int floors, int fights, long seed)
                 ## The wings
 
                 Each wing as the first of the two entered from a floor, for the same fighter: the mean level of its mobs
-                and **wins** on each of its areas in turn, and its mobs of 3% or more on the last.
+                and **wins** on each of its areas in turn, and its mobs of 3% or more on the last. Those that every game
+                has are for the fighter that has done both others.
 
                 | wing | from | mob level | wins | mobs at its bottom |
                 |---|---|---|---|---|
@@ -187,15 +188,33 @@ record Floors(Dungeon dungeon, Roster roster, int floors, int fights, long seed)
                 if (wing.dungeonBranch().enteredFrom(entrance)) {
                     List<Reached> areas = areas("wing 1 from " + entrance, entrance, List.of(wing)).stream()
                             .map(stop -> alone(stop, route)).toList();
-                    text.append(String.format(Locale.ROOT, "| %s | %d | %s | %s | %s |%n",
-                            wing.dungeonBranch().name(), entrance,
-                            joined(areas, "%.0f", Reached::meanLevel),
-                            joined(areas, "%.0f%%", each -> 100 * wins(each)),
-                            listed(areas.getLast().stop().chances())));
+                    text.append(row(wing, entrance, areas));
                 }
             }
         }
+        for (SpawnTable wing : dungeon.everyGames()) {
+            text.append(everyGames(wing, route));
+        }
         return text.toString();
+    }
+
+    /** The row of a wing that every game has, for the fighter that has done the two others from its floor. */
+    private String everyGames(SpawnTable wing, List<Reached> route) {
+        int entrance = dungeon.main().dungeonBranch().wingEntrances().keySet().stream()
+                .filter(wing.dungeonBranch()::enteredFrom).findFirst().orElseThrow();
+        double level = route.stream().filter(each -> each.stop().place().equals(String.valueOf(entrance + 1)))
+                .findFirst().orElseThrow().level();
+        List<Reached> areas = areas("", entrance, List.of(wing)).stream().map(stop -> {
+            SplittableRandom rng = new SplittableRandom(stop.depth());
+            return new Reached(stop, level, stop.sample(rng.split()), rng);
+        }).toList();
+        return row(wing, entrance, areas);
+    }
+
+    private String row(SpawnTable wing, int entrance, List<Reached> areas) {
+        return String.format(Locale.ROOT, "| %s | %d | %s | %s | %s |%n", wing.dungeonBranch().name(), entrance,
+                joined(areas, "%.0f", Reached::meanLevel), joined(areas, "%.0f%%", each -> 100 * wins(each)),
+                listed(areas.getLast().stop().chances()));
     }
 
     /** The mobs of each crafted floor, for a fighter that has just reached each floor that may lead to it. */

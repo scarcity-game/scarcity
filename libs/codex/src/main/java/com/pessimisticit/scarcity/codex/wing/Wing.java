@@ -33,6 +33,7 @@ abstract class Wing implements DungeonBranch {
 
     private final String name;
     private final Set<Integer> entrances;
+    private final NavigableMap<Integer, List<Double>> mobLevels;
 
     /**
      * A wing called {@code name}, entered from one of the depths {@code entrances} of the main dungeon: those its own
@@ -41,6 +42,14 @@ abstract class Wing implements DungeonBranch {
     Wing(String name, Set<Integer> entrances) {
         this.name = name;
         this.entrances = Set.copyOf(entrances);
+        this.mobLevels = MOB_LEVELS;
+    }
+
+    /** One entered from {@code entrance} alone, whose areas are meant for {@code mobLevels}, first to last. */
+    Wing(String name, int entrance, List<Double> mobLevels) {
+        this.name = name;
+        this.entrances = Set.of(entrance);
+        this.mobLevels = new TreeMap<>(Map.of(entrance, mobLevels));
     }
 
     /** The species that belong here, by prototype name, by rarity. Every other one is a stray. */
@@ -67,13 +76,13 @@ abstract class Wing implements DungeonBranch {
     }
 
     /** The depth it was entered from, if one of its areas is at {@code depth}: no two entrances' wings overlap. */
-    private static int entrance(int depth) {
-        Integer entrance = MOB_LEVELS.lowerKey(depth);
-        return entrance == null ? MOB_LEVELS.firstKey() : entrance;
+    private int entrance(int depth) {
+        Integer entrance = mobLevels.lowerKey(depth);
+        return entrance == null ? mobLevels.firstKey() : entrance;
     }
 
-    private static List<Double> levels(int depth) {
-        return MOB_LEVELS.get(entrance(depth));
+    private List<Double> levels(int depth) {
+        return mobLevels.get(entrance(depth));
     }
 
     @Override
@@ -98,7 +107,7 @@ abstract class Wing implements DungeonBranch {
     }
 
     @Override
-    public final int hoard() {
+    public int hoard() {
         return 4;
     }
 

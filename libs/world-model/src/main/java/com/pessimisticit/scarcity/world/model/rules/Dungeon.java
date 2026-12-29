@@ -14,12 +14,15 @@ import java.util.stream.Stream;
 
 /**
  * The dungeon a game goes down (docs/areas.md, "Wings"): its {@code main} branch, whose areas have the entrances
- * ({@link DungeonBranch#wingEntrances}), and the {@code wings} that may lie behind them.
+ * ({@link DungeonBranch#wingEntrances}), the {@code wings} that may lie behind them, those that every game has
+ * ({@code everyGames}), and the {@code crafted} floors.
  */
-public record Dungeon(SpawnTable main, List<SpawnTable> wings, List<SpawnTable> crafted) {
+public record Dungeon(SpawnTable main, List<SpawnTable> wings, List<SpawnTable> everyGames,
+        List<SpawnTable> crafted) {
 
     public Dungeon {
         wings = List.copyOf(wings);
+        everyGames = List.copyOf(everyGames);
         crafted = List.copyOf(crafted);
     }
 
@@ -28,9 +31,13 @@ public record Dungeon(SpawnTable main, List<SpawnTable> wings, List<SpawnTable> 
         List<DungeonBranch> others = Content.get().branches().stream()
                 .filter(branch -> !branch.name().equals(SpawnTable.DUNGEON)).toList();
         return new Dungeon(SpawnTable.of(SpawnTable.DUNGEON),
-                others.stream().filter(branch -> !branch.crafted())
-                        .map(branch -> SpawnTable.of(branch.name())).toList(),
-                others.stream().filter(DungeonBranch::crafted).map(branch -> SpawnTable.of(branch.name())).toList());
+                tables(others.stream().filter(branch -> !branch.crafted() && !branch.inEveryGame())),
+                tables(others.stream().filter(DungeonBranch::inEveryGame)),
+                tables(others.stream().filter(DungeonBranch::crafted)));
+    }
+
+    private static List<SpawnTable> tables(Stream<DungeonBranch> branches) {
+        return branches.map(branch -> SpawnTable.of(branch.name())).toList();
     }
 
     /**
@@ -39,17 +46,19 @@ public record Dungeon(SpawnTable main, List<SpawnTable> wings, List<SpawnTable> 
      * @throws IllegalArgumentException if there is none
      */
     public SpawnTable branch(String name) {
-        return name == null ? main : Stream.of(List.of(main), wings, crafted).flatMap(List::stream)
+        return name == null ? main : Stream.of(List.of(main), wings, everyGames, crafted).flatMap(List::stream)
                 .filter(table -> table.dungeonBranch().name().equals(name)).findFirst()
                 .orElseThrow(() -> new IllegalArgumentException("branch: there is no " + name));
     }
 
     /**
      * The wings entered from the main area at {@code depth}, in the game made from {@code seed}: always the same ones,
-     * and no wing twice in a game. Fewer than the entrances there when no more fit, and none without a seed.
+     * and no wing twice in a game; those of every game last. Of the others fewer than the entrances there when no more
+     * fit. None without a seed.
      */
     public List<DungeonBranch> wingsFrom(int depth, GameSeed seed) {
-        return seed == null ? List.of() : plan(seed).getOrDefault(depth, List.of());
+        return seed == null ? List.of() : Stream.concat(plan(seed).getOrDefault(depth, List.of()).stream(),
+                everyGames.stream().map(SpawnTable::dungeonBranch).filter(wing -> wing.enteredFrom(depth))).toList();
     }
 
     /**

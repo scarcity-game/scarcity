@@ -63,7 +63,8 @@ public final class MainDungeon implements DungeonBranch {
                     Crow.PROTOTYPE, Wildcat.PROTOTYPE, Ghost.PROTOTYPE, Imp.PROTOTYPE, WildBoar.PROTOTYPE,
                     Eagle.PROTOTYPE, Lynx.PROTOTYPE, Panther.PROTOTYPE, WildBull.PROTOTYPE,
                     BrownBear.PROTOTYPE, Lion.PROTOTYPE, GreaterDemon.PROTOTYPE, AncientDragon.PROTOTYPE,
-                    ElderWyrm.PROTOTYPE, FrostWyrm.PROTOTYPE, Archdemon.PROTOTYPE));
+                    ElderWyrm.PROTOTYPE, FrostWyrm.PROTOTYPE, Archdemon.PROTOTYPE,
+                    BarrowKing.PROTOTYPE, BoneDragon.PROTOTYPE));
 
     /**
      * The level each floor from 0 to 16 is meant for (#1642): what a character is expected to be on reaching it, after
