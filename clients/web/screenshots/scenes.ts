@@ -971,6 +971,12 @@ export const scenes: Scene[] = [
   { name: 'floor-cells', show: floorCells },
   { name: 'floor-cell-selected', show: floorCellSelected },
   { name: 'fog', path: FOG_PATH, title: 'Dungeon 3', show: async () => {} },
+  {
+    name: 'fog-in-sight',
+    path: FOG_PATH,
+    title: 'Dungeon 3',
+    show: (page) => page.getByLabel('In sight only').check(),
+  },
   { name: 'fog-floor-cells', path: FOG_PATH, title: 'Dungeon 3', show: floorCells },
   { name: 'fog-floor-hover', path: FOG_PATH, title: 'Dungeon 3', show: rememberedFloorHover },
   { name: 'fog-remembered-hover', path: FOG_PATH, title: 'Dungeon 3', show: rememberedHover },

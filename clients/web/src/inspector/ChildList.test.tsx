@@ -15,7 +15,7 @@ const alice = entity('entity:alice', 'alice', { entityKind: 'player', ...at(0) }
 const dagger = { ...entity('item:dagger', 'dagger', {}), resourceKind: 'item' };
 const things = [
   entity('entity:w1', 'granite wall', { entityKind: 'fixed', prototype: 'wall', ...at(1) }),
-  entity('entity:corpse', 'rat corpse', { entityKind: 'corpse', ...at(2) }),
+  entity('entity:corpse', 'rat corpse', { entityKind: 'fixed', prototype: 'corpse', ...at(2) }),
   entity('entity:down', 'stairs down', {
     entityKind: 'fixed',
     prototype: 'stairs-down',
@@ -27,6 +27,7 @@ const things = [
   entity('entity:wolf', 'wolf', { entityKind: 'mob', prototype: 'wolf', ...at(4) }),
   entity('entity:bat', 'cave bat', { entityKind: 'mob', prototype: 'cave-bat', ...at(8) }),
   entity('entity:w2', 'granite wall', { entityKind: 'fixed', prototype: 'wall', ...at(5) }),
+  entity('entity:lamp', 'wall lamp', { entityKind: 'fixed', prototype: 'wall-lamp', ...at(6) }),
   alice,
 ];
 const area: Resource = {
@@ -58,10 +59,10 @@ function sortBy(order: string) {
 beforeEach(() => window.localStorage.clear());
 
 describe('what is in an area', () => {
-  it('has who is there first, then stashes and stairs, and the walls folded away', () => {
+  it('has who is there first, then stashes and stairs, and the fixtures folded away', () => {
     show(alice);
     expect(names()).toEqual(['alice', 'cave bat', 'wolf', 'stash', 'stairs down', 'rat corpse']);
-    expect(screen.getByText('2 walls').closest('details')).not.toHaveAttribute('open');
+    expect(screen.getByText('2 walls, 1 fixture').closest('details')).not.toHaveAttribute('open');
     expect(screen.getByText('dagger')).toBeInTheDocument();
   });
 
@@ -80,6 +81,27 @@ describe('what is in an area', () => {
     show();
     expect(within(screen.getByRole('combobox')).getAllByRole('option')).toHaveLength(2);
     expect(names().slice(0, 4)).toEqual(['alice', 'cave bat', 'wolf', 'stash']);
+  });
+
+  it('leaves out what is only remembered when asked to, and keeps the choice', () => {
+    const wolf = resources.get('entity:wolf')!;
+    const wall = resources.get('entity:w1')!;
+    const remembering = new Map<string, Resource>(resources)
+      .set(wolf.id, { ...wolf, remembered: true })
+      .set(wall.id, { ...wall, remembered: true });
+    render(<ChildList parent={area} resources={remembering} own={alice} onSelect={vi.fn()} />);
+    expect(names()).toContain('wolf');
+    fireEvent.click(screen.getByRole('checkbox', { name: 'In sight only' }));
+    expect(names()).toEqual(['alice', 'cave bat', 'stash', 'stairs down', 'rat corpse']);
+    expect(screen.getByText('1 wall, 1 fixture')).toBeInTheDocument();
+    expect(window.localStorage.getItem('scarcity.childrenInSight.v1')).toBe('true');
+  });
+
+  it('offers a spectator, who sees all, no such choice', () => {
+    window.localStorage.setItem('scarcity.childrenInSight.v1', 'true');
+    show();
+    expect(screen.queryByRole('checkbox')).toBeNull();
+    expect(names()).toContain('wolf');
   });
 
   it('selects a row', () => {

@@ -1,8 +1,15 @@
 import { formatQuantity } from '../format/units.ts';
 import { PREFS } from '../prefs/catalogue.ts';
 import { usePreference } from '../prefs/store.ts';
-import type { Resource } from '../resources/cache.ts';
-import { CHILD_ORDERS, isWall, metresBetween, ordered, type ChildOrder } from './childOrder.ts';
+import { isRemembered, type Resource } from '../resources/cache.ts';
+import {
+  CHILD_ORDERS,
+  isFixture,
+  isWall,
+  metresBetween,
+  ordered,
+  type ChildOrder,
+} from './childOrder.ts';
 import { nameOf } from './facts.ts';
 
 type Loaded = ReadonlyMap<string, Resource>;
@@ -72,6 +79,21 @@ function OrderControl({ measured }: { measured: boolean }) {
   );
 }
 
+/** Whether to list only what the user's entity sees now, not what it remembers. */
+function SightControl() {
+  const [inSight, setInSight] = usePreference(PREFS.childrenInSight);
+  return (
+    <label className="inspector-order">
+      <input
+        type="checkbox"
+        checked={inSight}
+        onChange={(event) => setInSight(event.target.checked)}
+      />{' '}
+      In sight only
+    </label>
+  );
+}
+
 interface ChildListProps {
   parent: Resource;
   resources: Loaded;
@@ -93,24 +115,40 @@ export function ChildList(props: ChildListProps) {
   );
 }
 
-/** What is in an area, sorted as the user likes, its many walls folded away at the end. */
+/** "112 walls, 9 fixtures", without the ones there are none of. */
+function countOf(fixtures: readonly Resource[]): string {
+  const walls = fixtures.filter((each) => isWall(each)).length;
+  const others = fixtures.length - walls;
+  return [
+    walls === 0 ? '' : `${walls} ${walls === 1 ? 'wall' : 'walls'}`,
+    others === 0 ? '' : `${others} ${others === 1 ? 'fixture' : 'fixtures'}`,
+  ]
+    .filter((count) => count !== '')
+    .join(', ');
+}
+
+/** What is in an area, sorted as the user likes, its walls and other fixtures folded away at the end. */
 function AreaList(props: ChildListProps & { children: Resource[] }) {
   const { parent, resources, own, onSelect, children } = props;
   const [order] = usePreference(PREFS.childOrder);
-  const sorted = ordered(children, order, own);
-  const walls = sorted.filter((child) => isWall(child));
+  const [inSight] = usePreference(PREFS.childrenInSight);
+  // A spectator sees everything: there is nothing to leave out, nor a way to say so.
+  const shown = own && inSight ? children.filter((child) => !isRemembered(child)) : children;
+  const sorted = ordered(shown, order, own);
+  const fixtures = sorted.filter((child) => isFixture(child));
   const rest = { resources, onSelect, from: order === 'nearest' ? own : undefined };
   return (
     <>
       <OrderControl measured={own !== undefined} />
+      {own && <SightControl />}
       <ul className="inspector-children" aria-label={`In ${nameOf(parent)}`}>
-        <Rows rows={sorted.filter((child) => !isWall(child))} {...rest} />
+        <Rows rows={sorted.filter((child) => !isFixture(child))} {...rest} />
       </ul>
-      {walls.length > 0 && (
-        <details className="inspector-walls">
-          <summary>{walls.length === 1 ? '1 wall' : `${walls.length} walls`}</summary>
-          <ul className="inspector-children" aria-label={`Walls of ${nameOf(parent)}`}>
-            <Rows rows={walls} {...rest} />
+      {fixtures.length > 0 && (
+        <details className="inspector-fixtures">
+          <summary>{countOf(fixtures)}</summary>
+          <ul className="inspector-children" aria-label={`Fixtures of ${nameOf(parent)}`}>
+            <Rows rows={fixtures} {...rest} />
           </ul>
         </details>
       )}
