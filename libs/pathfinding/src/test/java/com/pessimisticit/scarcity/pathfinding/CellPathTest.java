@@ -199,6 +199,26 @@ class CellPathTest {
         }
     }
 
+    /** Beside a rock the near side of the one walked to was shut, and the way went round the whole rock. */
+    @ParameterizedTest
+    @MethodSource("seeds")
+    void theWayToACreatureIsTheWayToWhereItStands(long seed) {
+        Layout layout = new WorldGen(new Tessellation.Hexagons(), new CaveGenerator(CaveGenerator.Settings.DEFAULT))
+                .make(new WorldGen.Frame(24.0, 18.0, WorldGen.cellSize(RADIUS), new Outline.Box()), RADIUS,
+                        new SplittableRandom(seed));
+        for (Cell cell : layout.cells()) {
+            Position there = cell.position();
+            if (!cell.kind().open() || cell.clearance() < RADIUS || there.distanceTo(layout.up()) < 2 * RADIUS
+                    || there.distanceTo(layout.up()) > 6.0) {
+                continue;
+            }
+            Position from = layout.up();
+            assertThat(new Pathfinder(level(layout, diverAt(there.x(), there.y())), DIVER).path(there))
+                    .as("from %s to %s", from, there)
+                    .isEqualTo(new Pathfinder(level(layout), DIVER).path(there));
+        }
+    }
+
     private static Position at(AreaView view) {
         return view.peek(DIVER).position();
     }
