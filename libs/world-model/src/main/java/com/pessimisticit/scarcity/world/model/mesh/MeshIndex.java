@@ -3,144 +3,129 @@ package com.pessimisticit.scarcity.world.model.mesh;
 import com.pessimisticit.scarcity.world.model.Cell;
 import com.pessimisticit.scarcity.world.model.ConvexOutline;
 import com.pessimisticit.scarcity.world.model.Position;
+import com.pessimisticit.scarcity.world.model.Segment;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.SortedMap;
 import java.util.SortedSet;
 import java.util.TreeMap;
 import java.util.TreeSet;
 
 /**
- * The mutable state of a {@link CellMesh}: each cell's kind and polygon, every directed edge's
+ * The mutable state of a {@link CellMesh}: each cell's kind and outline, every directed edge's
  * owner (an edge's twin is the reverse edge, so the cell across edge a to b owns b to a), the cells
  * at each vertex, and the derived {@code clearance} and {@code width}. Vertices are compared exactly.
  */
 final class MeshIndex {
 
-    /** A directed edge of one cell, counter-clockwise round it. */
-    record Edge(Position from, Position to) {
+    /** A floor-to-floor edge and its two cells: {@code edge} is as {@code cell} has it. */
+    record Opening(String cell, String across, Segment edge) {
     }
 
-    /** An undirected edge, the key of its {@code width}: its ends in a fixed order. */
-    record Link(Position a, Position b) {
-        static Link of(Position first, Position second) {
-            int order = Double.compare(first.x(), second.x()) != 0
-                    ? Double.compare(first.x(), second.x()) : Double.compare(first.y(), second.y());
-            return order <= 0 ? new Link(first, second) : new Link(second, first);
-        }
+    /**
+     * What the index knows of one cell by itself.
+     *
+     * @param version   null for a cell that isn't stored yet
+     * @param clearance null for a solid cell, and until it is computed
+     */
+    private record IndexedCell(Cell.Kind kind, ConvexOutline outline, Long version, Double clearance) {
     }
 
-    /** A floor-to-floor edge: its two cells and its ends. */
-    record Opening(String cell, String across, Position from, Position to) {
-    }
-
-    private final Map<String, Cell.Kind> kinds;
-    private final Map<String, List<Position>> polygons;
-    private final Map<String, Long> versions;
-    private final Map<Edge, String> owners;
+    private final SortedMap<String, IndexedCell> cells;
+    private final Map<Segment, String> owners;
     private final Map<Position, Set<String>> byVertex;
-    private final Map<String, Double> clearances;
-    private final Map<Link, Double> widths;
+    /** By {@link Segment#undirected()} edge. */
+    private final Map<Segment, Double> widths;
 
     MeshIndex() {
-        this.kinds = new TreeMap<>();
-        this.polygons = new HashMap<>();
-        this.versions = new HashMap<>();
+        this.cells = new TreeMap<>();
         this.owners = new HashMap<>();
         this.byVertex = new HashMap<>();
-        this.clearances = new HashMap<>();
         this.widths = new HashMap<>();
     }
 
     /** Adds a cell, owning its edges; throws if another cell owns one of them already (the cells overlap). */
     void add(String id, Cell.Kind kind, List<Position> polygon, Long version) {
-        int polygonSize = polygon.size();
-        for (int i = 0; i < polygonSize; i++) {
-            Edge edge = new Edge(polygon.get(i), polygon.get((i + 1) % polygonSize));
+        add(id, new IndexedCell(kind, new ConvexOutline(List.copyOf(polygon)), version, null));
+    }
+
+    private void add(String id, IndexedCell cell) {
+        for (Segment edge : cell.outline().edges()) {
             String owner = owners.putIfAbsent(edge, id);
             if (owner != null) {
                 throw new IllegalArgumentException("polygon: " + id + " and " + owner + " share the edge "
                         + edge.from() + " to " + edge.to() + " the same way round: they overlap");
             }
-            byVertex.computeIfAbsent(polygon.get(i), vertex -> new HashSet<>()).add(id);
+            byVertex.computeIfAbsent(edge.from(), vertex -> new HashSet<>()).add(id);
         }
-        kinds.put(id, kind);
-        polygons.put(id, List.copyOf(polygon));
-        if (version != null) {
-            versions.put(id, version);
+        cells.put(id, cell);
+    }
+
+    /** Removes a cell and its edges; the widths stay for the caller to prune. */
+    void remove(String id) {
+        for (Segment edge : cells.remove(id).outline().edges()) {
+            owners.remove(edge);
+            Set<String> at = byVertex.get(edge.from());
+            at.remove(id);
+            if (at.isEmpty()) {
+                byVertex.remove(edge.from());
+            }
         }
     }
 
-    /** Removes a cell and its edges; its clearance goes, the widths stay for the caller to prune. */
-    void remove(String id) {
-        List<Position> polygon = polygons.remove(id);
-        int polygonSize = polygon.size();
-        for (int i = 0; i < polygonSize; i++) {
-            owners.remove(new Edge(polygon.get(i), polygon.get((i + 1) % polygonSize)));
-            Set<String> at = byVertex.get(polygon.get(i));
-            at.remove(id);
-            if (at.isEmpty()) {
-                byVertex.remove(polygon.get(i));
-            }
-        }
-        kinds.remove(id);
-        versions.remove(id);
-        clearances.remove(id);
+    /** Gives a cell another polygon; its kind, version and clearance stay. */
+    void reshape(String id, List<Position> polygon) {
+        IndexedCell cell = cells.get(id);
+        remove(id);
+        add(id, new IndexedCell(cell.kind(), new ConvexOutline(List.copyOf(polygon)), cell.version(),
+                cell.clearance()));
     }
 
     boolean contains(String id) {
-        return kinds.containsKey(id);
+        return cells.containsKey(id);
     }
 
     /** Every cell's id, ascending. */
     SortedSet<String> ids() {
-        return new TreeSet<>(kinds.keySet());
+        return new TreeSet<>(cells.keySet());
     }
 
     Cell.Kind kind(String id) {
-        return kinds.get(id);
+        return cells.get(id).kind();
     }
 
     void setKind(String id, Cell.Kind kind) {
-        kinds.put(id, kind);
+        cells.computeIfPresent(id,
+                (_, cell) -> new IndexedCell(kind, cell.outline(), cell.version(), cell.clearance()));
     }
 
     boolean open(String id) {
-        return id != null && kinds.get(id).open();
+        return id != null && kind(id).open();
     }
 
-    List<Position> polygon(String id) {
-        return polygons.get(id);
+    ConvexOutline outline(String id) {
+        return cells.get(id).outline();
     }
 
     /** The cell's centroid, computed as {@code Cell} computes its position. */
     Position centroid(String id) {
-        return new ConvexOutline(polygons.get(id)).centroid();
+        return outline(id).centroid();
     }
 
-    Long version(String id) {
-        return versions.get(id);
-    }
-
-    /** The cell across edge {@code i} of {@code id}, or null where the tiling ends. */
-    String across(String id, int i) {
-        List<Position> polygon = polygons.get(id);
-        return owners.get(new Edge(polygon.get((i + 1) % polygon.size()), polygon.get(i)));
-    }
-
-    /** The owner of the directed edge {@code from} to {@code to}, or null. */
-    String owner(Position from, Position to) {
-        return owners.get(new Edge(from, to));
+    /** The cell across {@code edge}, as a cell on one side of it has it; null where the tiling ends. */
+    String across(Segment edge) {
+        return owners.get(edge.reversed());
     }
 
     /** The cells across its edges, without repeats or nulls. */
     Set<String> edgeNeighbours(String id) {
         Set<String> found = new TreeSet<>();
-        for (int i = 0; i < polygons.get(id).size(); i++) {
-            String other = across(id, i);
+        for (Segment edge : outline(id).edges()) {
+            String other = across(edge);
             if (other != null) {
                 found.add(other);
             }
@@ -151,59 +136,57 @@ final class MeshIndex {
     /** The other cells that share a vertex with it (its edge neighbours among them). */
     Set<String> touching(String id) {
         Set<String> found = new TreeSet<>();
-        for (Position v : polygons.get(id)) {
-            found.addAll(byVertex.get(v));
+        for (Position vertex : outline(id).vertices()) {
+            found.addAll(byVertex.get(vertex));
         }
         found.remove(id);
         return found;
     }
 
     Double clearance(String id) {
-        return clearances.get(id);
+        return cells.get(id).clearance();
     }
 
-    void setClearance(String id, Double value) {
-        if (value == null) {
-            clearances.remove(id);
-        } else {
-            clearances.put(id, value);
-        }
+    /** Null for none. */
+    void setClearance(String id, Double clearance) {
+        cells.computeIfPresent(id,
+                (_, cell) -> new IndexedCell(cell.kind(), cell.outline(), cell.version(), clearance));
     }
 
-    Double width(Link link) {
-        return widths.get(link);
+    /** The width of {@code edge}, whichever way round it is given; null if it has none. */
+    Double width(Segment edge) {
+        return widths.get(edge.undirected());
     }
 
-    void setWidth(Link link, double value) {
-        widths.put(link, value);
+    void setWidth(Segment edge, double value) {
+        widths.put(edge.undirected(), value);
     }
 
     /** Drops the widths of edges that are no longer between two floor cells. */
     void pruneWidths() {
-        Set<Link> live = new HashSet<>();
-        openings().forEach(opening -> live.add(Link.of(opening.from(), opening.to())));
+        Set<Segment> live = new HashSet<>();
+        openings().forEach(opening -> live.add(opening.edge().undirected()));
         widths.keySet().retainAll(live);
     }
 
     /** Every floor-to-floor edge once, from the cell with the lower id. */
     List<Opening> openings() {
         List<Opening> found = new ArrayList<>();
-        for (String id : kinds.keySet()) {
-            if (kinds.get(id).open()) {
+        cells.forEach((id, cell) -> {
+            if (cell.kind().open()) {
                 found.addAll(openingsOf(id));
             }
-        }
+        });
         return found;
     }
 
     /** The floor-to-floor edges of a floor cell to a cell with a higher id. */
     List<Opening> openingsOf(String id) {
         List<Opening> found = new ArrayList<>();
-        List<Position> polygon = polygons.get(id);
-        for (int i = 0; i < polygon.size(); i++) {
-            String other = across(id, i);
+        for (Segment edge : outline(id).edges()) {
+            String other = across(edge);
             if (open(other) && id.compareTo(other) < 0) {
-                found.add(new Opening(id, other, polygon.get(i), polygon.get((i + 1) % polygon.size())));
+                found.add(new Opening(id, other, edge));
             }
         }
         return found;
@@ -211,18 +194,15 @@ final class MeshIndex {
 
     /** The cell as a resource, its neighbours and derived values as they are now. */
     Cell cell(String id) {
-        List<Position> polygon = polygons.get(id);
-        int polygonSize = polygon.size();
-        List<Cell.Neighbour> neighbours = new ArrayList<>(polygonSize);
-        for (int i = 0; i < polygonSize; i++) {
-            String other = across(id, i);
-            Double width = open(id) && open(other)
-                    ? widths.get(Link.of(polygon.get(i), polygon.get((i + 1) % polygonSize)))
-                    : null;
-            neighbours.add(new Cell.Neighbour(other, width));
+        IndexedCell indexed = cells.get(id);
+        boolean open = indexed.kind().open();
+        List<Cell.Neighbour> neighbours = new ArrayList<>(indexed.outline().vertices().size());
+        for (Segment edge : indexed.outline().edges()) {
+            String other = across(edge);
+            neighbours.add(new Cell.Neighbour(other, open && open(other) ? width(edge) : null));
         }
-        Cell cell = Cell.of(id, kinds.get(id), polygon, neighbours, open(id) ? clearances.get(id) : null);
-        Long version = versions.get(id);
-        return version == null ? cell : cell.withVersion(version);
+        Cell cell = Cell.of(id, indexed.kind(), indexed.outline().vertices(), neighbours,
+                open ? indexed.clearance() : null);
+        return indexed.version() == null ? cell : cell.withVersion(indexed.version());
     }
 }

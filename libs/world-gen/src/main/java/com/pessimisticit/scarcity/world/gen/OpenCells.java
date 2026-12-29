@@ -4,6 +4,7 @@ import com.pessimisticit.scarcity.world.model.Cell;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Prototypes;
+import com.pessimisticit.scarcity.world.model.Shape;
 import com.pessimisticit.scarcity.world.model.mesh.CellMesh;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -48,7 +49,8 @@ final class OpenCells {
         List<List<Position>> walls = rim();
         double sizes = 0.0;
         for (List<Position> wall : walls) {
-            sizes += extent(wall);
+            Shape.BoundingBox box = Shape.BoundingBox.around(wall);
+            sizes += Math.max(box.width(), box.height());
         }
         return new PolygonGrid(walls, walls.isEmpty() ? 1.0 : Math.max(0.05, sizes / walls.size()));
     }
@@ -69,20 +71,6 @@ final class OpenCells {
             }
         }
         return rim;
-    }
-
-    private static double extent(List<Position> polygon) {
-        double x0 = Double.POSITIVE_INFINITY;
-        double x1 = Double.NEGATIVE_INFINITY;
-        double y0 = Double.POSITIVE_INFINITY;
-        double y1 = Double.NEGATIVE_INFINITY;
-        for (Position p : polygon) {
-            x0 = Math.min(x0, p.x());
-            x1 = Math.max(x1, p.x());
-            y0 = Math.min(y0, p.y());
-            y1 = Math.max(y1, p.y());
-        }
-        return Math.max(x1 - x0, y1 - y0);
     }
 
     /**

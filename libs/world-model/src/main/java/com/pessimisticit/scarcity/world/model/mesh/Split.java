@@ -1,5 +1,6 @@
 package com.pessimisticit.scarcity.world.model.mesh;
 
+import com.pessimisticit.scarcity.world.model.ConvexOutline;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Segment;
 import java.util.ArrayList;
@@ -23,8 +24,8 @@ record Split(List<Position> left, List<Position> right, List<Crossing> crossed) 
     /** The least thickness of a piece (twice its area over its perimeter), in metres. */
     static final double MIN_THICKNESS = 0.02;
 
-    /** The line crosses the edge {@code from} to {@code to} at {@code at}. */
-    record Crossing(Position from, Position to, Position at) {
+    /** The line crosses {@code edge} at {@code at}. */
+    record Crossing(Segment edge, Position at) {
     }
 
     /**
@@ -48,7 +49,8 @@ record Split(List<Position> left, List<Position> right, List<Crossing> crossed) 
         List<Position> right = new ArrayList<>();
         List<Crossing> crossed = new ArrayList<>();
         for (int i = 0; i < polygonSize; i++) {
-            Position vertex = polygon.get(i);
+            Segment edge = new ConvexOutline(polygon).edge(i);
+            Position vertex = edge.from();
             if (side[i] >= 0.0) {
                 left.add(vertex);
             }
@@ -57,10 +59,10 @@ record Split(List<Position> left, List<Position> right, List<Crossing> crossed) 
             }
             int j = (i + 1) % polygonSize;
             if (side[i] * side[j] < 0.0) {
-                Position at = new Segment(vertex, polygon.get(j)).along(side[i] / (side[i] - side[j]));
+                Position at = edge.along(side[i] / (side[i] - side[j]));
                 left.add(at);
                 right.add(at);
-                crossed.add(new Crossing(vertex, polygon.get(j), at));
+                crossed.add(new Crossing(edge, at));
             }
         }
         require(left, "left");
@@ -69,53 +71,34 @@ record Split(List<Position> left, List<Position> right, List<Crossing> crossed) 
     }
 
     private static void require(List<Position> piece, String which) {
-        double area = area(piece);
+        ConvexOutline outline = new ConvexOutline(piece);
+        double area = outline.area();
         if (piece.size() < 3 || area < MIN_AREA) {
             throw new IllegalArgumentException("line: the " + which + " piece would be " + area
                     + " m², under " + MIN_AREA + " (or the line misses the cell)");
         }
-        double thickness = 2.0 * area / perimeter(piece);
+        double thickness = 2.0 * area / outline.perimeter();
         if (thickness < MIN_THICKNESS) {
             throw new IllegalArgumentException("line: the " + which + " piece would be " + thickness
                     + " m thick, under " + MIN_THICKNESS);
         }
     }
 
-    private static double area(List<Position> piece) {
-        double sum = 0.0;
-        int pieceSize = piece.size();
-        for (int i = 0; i < pieceSize; i++) {
-            Position p0 = piece.get(i);
-            Position p1 = piece.get((i + 1) % pieceSize);
-            sum += p0.x() * p1.y() - p1.x() * p0.y();
-        }
-        return sum / 2.0;
-    }
-
-    private static double perimeter(List<Position> piece) {
-        double sum = 0.0;
-        int pieceSize = piece.size();
-        for (int i = 0; i < pieceSize; i++) {
-            sum += piece.get(i).distanceTo(piece.get((i + 1) % pieceSize));
-        }
-        return sum;
-    }
-
     /**
-     * {@code polygon} (of the cell across a crossed edge, where the edge runs {@code to} then
-     * {@code from}) with {@code at} put between them.
+     * {@code polygon} (of the cell across a crossed edge, where the edge runs the other way) with {@code at} put into
+     * that edge.
      */
     static List<Position> insert(List<Position> polygon, Crossing crossing) {
         List<Position> result = new ArrayList<>(polygon.size() + 1);
-        int polygonSize = polygon.size();
-        for (int i = 0; i < polygonSize; i++) {
-            result.add(polygon.get(i));
-            if (polygon.get(i).equals(crossing.to()) && polygon.get((i + 1) % polygonSize).equals(crossing.from())) {
+        Segment twin = crossing.edge().reversed();
+        for (Segment edge : new ConvexOutline(polygon).edges()) {
+            result.add(edge.from());
+            if (edge.equals(twin)) {
                 result.add(crossing.at());
             }
         }
-        if (result.size() != polygonSize + 1) {
-            throw new IllegalStateException("polygon: has no edge " + crossing.to() + " to " + crossing.from());
+        if (result.size() != polygon.size() + 1) {
+            throw new IllegalStateException("polygon: has no edge " + twin.from() + " to " + twin.to());
         }
         return result;
     }

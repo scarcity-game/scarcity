@@ -31,7 +31,7 @@ public sealed interface Shape {
     /** Half the diagonal of the bounding box: as far as the shape reaches from its centre, or more. */
     default double extent() {
         BoundingBox box = boundingBox();
-        return Math.hypot(box.maxX() - box.minX(), box.maxY() - box.minY()) / 2;
+        return Math.hypot(box.width(), box.height()) / 2;
     }
 
     /** An axis-aligned box, in area coordinates. */
@@ -42,6 +42,29 @@ public sealed interface Shape {
             Check.of("minY").finite(minY);
             Check.of("maxX").finite(maxX);
             Check.of("maxY").finite(maxY);
+        }
+
+        /** The smallest box that holds every one of {@code points}. */
+        public static BoundingBox around(List<Position> points) {
+            double minX = Double.POSITIVE_INFINITY;
+            double minY = Double.POSITIVE_INFINITY;
+            double maxX = Double.NEGATIVE_INFINITY;
+            double maxY = Double.NEGATIVE_INFINITY;
+            for (Position point : points) {
+                minX = Math.min(minX, point.x());
+                minY = Math.min(minY, point.y());
+                maxX = Math.max(maxX, point.x());
+                maxY = Math.max(maxY, point.y());
+            }
+            return new BoundingBox(minX, minY, maxX, maxY);
+        }
+
+        public double width() {
+            return maxX - minX;
+        }
+
+        public double height() {
+            return maxY - minY;
         }
     }
 
@@ -98,11 +121,12 @@ public sealed interface Shape {
             if (new HashSet<>(vertices).size() != vertices.size()) {
                 throw new IllegalArgumentException("polygon: no two vertices may be equal");
             }
-            if (!(twiceArea(vertices) > 0.0)) {
+            ConvexOutline outline = new ConvexOutline(vertices);
+            if (!(outline.area() > 0.0)) {
                 throw new IllegalArgumentException("polygon: must be counter-clockwise and enclose an area");
             }
             for (int i = 0; i < vertices.size(); i++) {
-                requireAllLeft(vertices, i);
+                requireAllLeft(vertices, outline.edge(i));
             }
         }
 
@@ -114,7 +138,7 @@ public sealed interface Shape {
 
         /** The enclosed area, in square metres. */
         public double area() {
-            return twiceArea(vertices) / 2.0;
+            return new ConvexOutline(vertices).area();
         }
 
         /** The centre of mass of the enclosed area. */
@@ -122,28 +146,13 @@ public sealed interface Shape {
             return new ConvexOutline(vertices).centroid();
         }
 
-        private static double twiceArea(List<Position> vertices) {
-            double sum = 0.0;
-            for (int i = 0; i < vertices.size(); i++) {
-                Position first = vertices.get(i);
-                Position second = vertices.get((i + 1) % vertices.size());
-                sum += first.x() * second.y() - second.x() * first.y();
-            }
-            return sum;
-        }
-
-        /**
-         * Every vertex is on the left of, or on, the edge from vertex {@code i} to the next: that is convex and
-         * counter-clockwise.
-         */
-        private static void requireAllLeft(List<Position> vertices, int i) {
-            Position from = vertices.get(i);
-            Position to = vertices.get((i + 1) % vertices.size());
+        /** Every vertex is on the left of, or on, {@code edge}: that is convex and counter-clockwise. */
+        private static void requireAllLeft(List<Position> vertices, Segment edge) {
             for (Position other : vertices) {
-                if (from.cross(to, other) < -TOLERANCE * from.distanceTo(to)) {
+                if (edge.from().cross(edge.to(), other) < -TOLERANCE * edge.length()) {
                     throw new IllegalArgumentException(
                             "polygon: must be convex and counter-clockwise; vertex " + other
-                                    + " is right of the edge " + from + " to " + to);
+                                    + " is right of the edge " + edge.from() + " to " + edge.to());
                 }
             }
         }
@@ -160,17 +169,7 @@ public sealed interface Shape {
 
         @Override
         public BoundingBox boundingBox() {
-            double minX = Double.POSITIVE_INFINITY;
-            double minY = Double.POSITIVE_INFINITY;
-            double maxX = Double.NEGATIVE_INFINITY;
-            double maxY = Double.NEGATIVE_INFINITY;
-            for (Position v : vertices) {
-                minX = Math.min(minX, v.x());
-                minY = Math.min(minY, v.y());
-                maxX = Math.max(maxX, v.x());
-                maxY = Math.max(maxY, v.y());
-            }
-            return new BoundingBox(minX, minY, maxX, maxY);
+            return BoundingBox.around(vertices);
         }
     }
 }

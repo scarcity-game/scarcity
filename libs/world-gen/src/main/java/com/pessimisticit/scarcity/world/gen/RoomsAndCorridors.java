@@ -143,24 +143,6 @@ public final class RoomsAndCorridors implements Generator {
         return new Plan(open, up, down, spawns);
     }
 
-    /** A convex polygon's width: the least distance between two parallel lines either side of it. */
-    static double width(List<Position> polygon) {
-        double width = Double.POSITIVE_INFINITY;
-        for (int i = 0; i < polygon.size(); i++) {
-            Position vertexA = polygon.get(i);
-            Position vertexB = polygon.get((i + 1) % polygon.size());
-            double length = vertexA.distanceTo(vertexB);
-            double far = 0.0;
-            for (Position p : polygon) {
-                double cross = (vertexB.x() - vertexA.x()) * (p.y() - vertexA.y())
-                        - (vertexB.y() - vertexA.y()) * (p.x() - vertexA.x());
-                far = Math.max(far, Math.abs(cross) / length);
-            }
-            width = Math.min(width, far);
-        }
-        return width;
-    }
-
     /** The rooms and their corridors, before any widening. */
     public Rooms rooms(CellGraph graph, Chance chance) {
         BitSet open = new BitSet(graph.size());

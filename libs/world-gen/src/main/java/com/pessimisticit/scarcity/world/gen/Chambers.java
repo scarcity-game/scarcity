@@ -133,16 +133,6 @@ final class Chambers {
         return biggest;
     }
 
-    static double area(List<Position> polygon) {
-        double twice = 0.0;
-        for (int i = 0; i < polygon.size(); i++) {
-            Position firstVertex = polygon.get(i);
-            Position nextVertex = polygon.get((i + 1) % polygon.size());
-            twice += firstVertex.x() * nextVertex.y() - nextVertex.x() * firstVertex.y();
-        }
-        return Math.abs(twice) / 2;
-    }
-
     private static List<Integer> seeds(CellGraph graph, double spacing) {
         List<Integer> order = IntStream.range(0, graph.size()).filter(cell -> !graph.onBorder(cell)).boxed()
                 .sorted(Comparator.<Integer>comparingDouble(cell -> graph.centroid(cell).y())
