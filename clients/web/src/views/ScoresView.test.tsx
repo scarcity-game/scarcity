@@ -122,6 +122,8 @@ describe('the summary of a score', () => {
     };
     const api = serve([[mine]], {
       [`GET /api/world/resources/${encodeURIComponent(GAME)}`]: () => json(200, archived),
+      [`GET /api/world/games/${encodeURIComponent(GAME)}/aggregates`]: () =>
+        json(200, { game: GAME, totals: {}, events: [] }),
     });
     renderAt('/scores');
     fireEvent.click(await screen.findByRole('link', { name: 'Alia' }));

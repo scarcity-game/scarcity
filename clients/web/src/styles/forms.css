@@ -98,6 +98,15 @@
   margin: 0.5rem 0 0;
 }
 
+.game-events {
+  margin: 0.5rem 0 0;
+  padding-left: 1.5rem;
+}
+
+.game-event-when {
+  opacity: 0.7;
+}
+
 .new-game-form input[type='number'] {
   font: inherit;
   width: 6rem;

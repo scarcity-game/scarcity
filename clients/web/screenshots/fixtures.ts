@@ -1575,3 +1575,24 @@ export const fog = {
   floor: 'clay',
   children: [...fogEntities.map((each) => each.id), ...fogCells.map((each) => each.id)],
 };
+
+/** What is kept of every game but the first, which is from before anything was counted. */
+export const keptTotals = {
+  areasGenerated: 3,
+  damageDealt: 187.4193,
+  damageTaken: 63.0218,
+  metresTravelled: 812.3391,
+  mobsKilled: 14,
+};
+function floorReached(depth: number, time: number, wallTime: string) {
+  const body = { depth, area: `Dungeon ${depth + 1}` };
+  return { kind: 'depth', body, time, wallTime };
+}
+export const keptEvents = [
+  floorReached(1, 1322.4, '2026-12-24T16:20:00Z'),
+  floorReached(2, 2890.1, '2026-12-24T17:31:00Z'),
+  {
+    ...{ kind: 'status', body: { status: 'closed', closedBecause: 'died' } },
+    ...{ time: 3722.5, wallTime: '2026-12-24T18:00:00.123Z' },
+  },
+];

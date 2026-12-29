@@ -8,6 +8,7 @@ import { getResource } from '../resources/worldApi.ts';
 import { findFollowedArea } from '../resources/followedArea.ts';
 import { areaPath, segmentToId } from '../resources/routeIds.ts';
 import { AreaListPanel } from './AreaListPanel.tsx';
+import { GameRecordPanel } from './GameRecordPanel.tsx';
 import { GameResultPanel } from './GameResultPanel.tsx';
 import { GameStatusPanel } from './GameStatusPanel.tsx';
 import { endedAt, gameResult, gameStatus, isPlayable } from './gameFacts.ts';
@@ -151,6 +152,7 @@ function GameLoaded({ gameId }: { gameId: string }) {
       </p>
       {game && <GameStatusPanel game={game} onAbandoned={setGame} />}
       {result && <GameResultPanel result={result} at={endedAt(game)} />}
+      {game && <GameRecordPanel gameId={game.id} version={game.version} />}
       <AreaStatus game={game} error={error} />
     </>
   );

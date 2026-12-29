@@ -39,6 +39,15 @@ beforeEach(() => {
     'GET /api/auth/me': () => json(200, ALICE),
     'GET /api/world/resources?type=game': () =>
       json(200, { items: games, page: 0, size: 50, total: 4 }),
+    'GET /api/world/games/totals': () =>
+      json(200, {
+        items: [
+          {
+            game: games[1]!.id,
+            totals: { mobsKilled: 1, areasGenerated: 3, metresTravelled: 312.4 },
+          },
+        ],
+      }),
   });
 });
 
@@ -49,6 +58,13 @@ describe('the games list', () => {
     expect(row('Test area')).toHaveTextContent(/Test area\s*Open\s*game:/);
     expect(row('My arena')).toHaveTextContent('Idle · Made by you');
     expect(row("Bob's arena")).toHaveTextContent('Closed: abandoned by its owner · Made by bob');
+  });
+
+  it('says what was done in a game that has totals', async () => {
+    renderAt('/games');
+    await screen.findByText(/1 kill, 3 areas, 312.4 m travelled/);
+    expect(row('My arena')).toHaveTextContent('1 kill, 3 areas');
+    expect(row('Test area')).not.toHaveTextContent('kill');
   });
 
   it('reads a game without a status as open, and names no owner for a game nobody made', async () => {
