@@ -3,7 +3,6 @@ package com.pessimisticit.scarcity.world.db;
 import com.pessimisticit.scarcity.resourcemodel.ChangeBatch;
 import com.pessimisticit.scarcity.resourcemodel.ChangeBatch.Change;
 import com.pessimisticit.scarcity.resourcemodel.ChangePublisher;
-import com.pessimisticit.scarcity.resourcemodel.Page;
 import com.pessimisticit.scarcity.resourcemodel.ResourceNotFoundException;
 import com.pessimisticit.scarcity.resourcemodel.ResourceStore;
 import com.pessimisticit.scarcity.world.engine.AdvanceResult;
@@ -110,17 +109,9 @@ public final class AreaRepository {
         return entities;
     }
 
-    /** Every child of {@code kind}, all pages. */
+    /** Every direct child of {@code kind}, in one query: every advance reads the area's thousands of cells. */
     private List<Resource> children(String areaId, ResourceKind kind) {
-        List<Resource> found = new ArrayList<>();
-        int page = 0;
-        Page<Resource> pageOfResources;
-        do {
-            pageOfResources = resourceStore.children(areaId, kind, page, ResourceStore.MAX_SIZE);
-            found.addAll(pageOfResources.items());
-            page++;
-        } while ((long) page * ResourceStore.MAX_SIZE < pageOfResources.total());
-        return found;
+        return resourceStore.inArea(areaId, kind).getOrDefault(areaId, List.of());
     }
 
     private static Set<Long> actionSeqs(List<Entity> entities) {
