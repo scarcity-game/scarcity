@@ -3,6 +3,8 @@ package com.pessimisticit.scarcity.auth.user;
 import com.pessimisticit.scarcity.auth.AuthProperties;
 import com.pessimisticit.scarcity.auth.jwt.TokenService;
 import com.pessimisticit.scarcity.auth.jwt.TokenService.IssuedToken;
+import com.pessimisticit.scarcity.auth.session.RefreshToken;
+import com.pessimisticit.scarcity.auth.session.Sessions;
 import com.pessimisticit.scarcity.auth.user.AuthExceptions.BadCredentialsException;
 import com.pessimisticit.scarcity.auth.user.AuthExceptions.InvalidRequestException;
 import com.pessimisticit.scarcity.auth.user.AuthExceptions.InvalidTokenException;
@@ -22,16 +24,18 @@ public class AuthService {
     private final TokenService tokenService;
     private final BCryptPasswordEncoder encoder;
     private final AuditLog auditLog;
+    private final Sessions sessions;
     /** Hash of a random password, compared against when the user doesn't exist (timing). */
     private final String dummyHash;
 
     public AuthService(UserRepository userRepository, TokenService tokenService, AuthProperties authProperties,
-            AuditLog auditLog) {
+            AuditLog auditLog, Sessions sessions) {
         this.userRepository = userRepository;
         this.tokenService = tokenService;
         this.encoder = new BCryptPasswordEncoder(authProperties.password().bcryptStrength());
         this.dummyHash = encoder.encode(UUID.randomUUID().toString());
         this.auditLog = auditLog;
+        this.sessions = sessions;
     }
 
     public User register(String username, String password) {
@@ -59,7 +63,11 @@ public class AuthService {
         return created;
     }
 
-    public IssuedToken login(String username, String password) {
+    /** What a login or a renewal gives: an access token, and the refresh token that gets the next. */
+    public record Tokens(IssuedToken access, RefreshToken refresh) {
+    }
+
+    public Tokens login(String username, String password) {
         List<FieldError> missing = new ArrayList<>();
         if (username == null) {
             missing.add(new FieldError("username", "is required"));
@@ -82,8 +90,25 @@ public class AuthService {
             throw new BadCredentialsException();
         }
         IssuedToken token = tokenService.mint(user.get().id(), user.get().username());
+        RefreshToken refresh = sessions.begin(user.get().id());
         auditLog.loggedIn(user.get().id());
-        return token;
+        return new Tokens(token, refresh);
+    }
+
+    /** New tokens for {@code userId}, whose session {@code refresh} is of; null: the request had none. */
+    public Tokens refresh(RefreshToken refresh, UUID userId) {
+        if (refresh == null || userId == null) {
+            throw new InvalidTokenException(true);
+        }
+        RefreshToken next = sessions.renew(refresh, userId).orElseThrow(() -> new InvalidTokenException(false));
+        User user = userRepository.findById(userId).orElseThrow(() -> new InvalidTokenException(false));
+        return new Tokens(tokenService.mint(user.id(), user.username()), next);
+    }
+
+    public void logout(RefreshToken refresh) {
+        if (refresh != null) {
+            sessions.end(refresh);
+        }
     }
 
     /**

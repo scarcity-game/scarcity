@@ -294,6 +294,79 @@ describe('SubscriptionsClient', () => {
   });
 });
 
+describe('a session that can be renewed', () => {
+  function renewable(renew: () => Promise<boolean>, handlers: SubscriptionsHandlers = {}) {
+    const session: { token: string | null } = { token: 'jwt-1' };
+    const client = new SubscriptionsClient({
+      url: URL,
+      getToken: () => session.token,
+      renew,
+      handlers,
+      WebSocketImpl: StubWebSocket,
+      random: () => 0.999_999,
+    });
+    client.start();
+    goLive(StubWebSocket.last);
+    return { client, session };
+  }
+
+  it('comes back after 4401 with the new token, and reports no failure', async () => {
+    const onUnauthorized = vi.fn();
+    const { client, session } = renewable(
+      () => {
+        session.token = 'jwt-2';
+        return Promise.resolve(true);
+      },
+      { onUnauthorized },
+    );
+    StubWebSocket.last.serverClose(4401);
+    expect(client.status).toBe('reconnecting');
+    await vi.advanceTimersByTimeAsync(1000);
+    StubWebSocket.last.open();
+    expect(StubWebSocket.last.sent).toEqual([{ type: 'auth', token: 'jwt-2' }]);
+    expect(onUnauthorized).not.toHaveBeenCalled();
+  });
+
+  it('waits longer each time when new tokens are refused too', async () => {
+    const { client } = renewable(() => Promise.resolve(true));
+    for (let i = 0; i < 20; i++) {
+      StubWebSocket.last.serverClose(4401);
+      await vi.advanceTimersByTimeAsync(3000);
+    }
+    expect(StubWebSocket.instances.length).toBeLessThan(8);
+    client.stop();
+  });
+
+  it('keeps trying when the renewal meets an outage', async () => {
+    const { client } = renewable(() => Promise.resolve(false));
+    StubWebSocket.last.serverClose(4401);
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(StubWebSocket.instances).toHaveLength(2);
+    client.stop();
+  });
+
+  it('gives up when the session is over, and stays shut when the page was left meanwhile', async () => {
+    const onUnauthorized = vi.fn();
+    const over = renewable(
+      () => {
+        over.session.token = null;
+        return Promise.resolve(false);
+      },
+      { onUnauthorized },
+    );
+    StubWebSocket.last.serverClose(4401);
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(onUnauthorized).toHaveBeenCalledTimes(1);
+    expect(StubWebSocket.instances).toHaveLength(1);
+
+    const left = renewable(() => Promise.resolve(true));
+    StubWebSocket.last.serverClose(4401);
+    left.client.stop();
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(StubWebSocket.instances).toHaveLength(2);
+  });
+});
+
 describe('defaultSocketUrl', () => {
   it('uses wss on https and ws on http', () => {
     expect(defaultSocketUrl({ protocol: 'https:', host: 'a.example' })).toBe(

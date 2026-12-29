@@ -9,6 +9,7 @@ import static org.mockito.Mockito.when;
 
 import com.pessimisticit.scarcity.auth.AuthProperties;
 import com.pessimisticit.scarcity.auth.jwt.TokenService;
+import com.pessimisticit.scarcity.auth.session.Sessions;
 import com.pessimisticit.scarcity.auth.user.AuthExceptions.UsernameTakenException;
 import java.time.Duration;
 import org.junit.jupiter.api.Test;
@@ -34,8 +35,8 @@ class AuthServiceAuditTest {
         when(users.insert(any(), anyString(), anyString())).thenThrow(new DuplicateKeyException("users_username_key"));
         AuthService auth = new AuthService(users, mock(TokenService.class),
                 new AuthProperties(new AuthProperties.Jwt(null, Duration.ofHours(1)),
-                        new AuthProperties.Password(10), null, null),
-                new AuditLog());
+                        new AuthProperties.Password(10), null, null, null),
+                new AuditLog(), mock(Sessions.class));
 
         assertThatThrownBy(() -> auth.register("Racer_1", PASSWORD)).isInstanceOf(UsernameTakenException.class);
 

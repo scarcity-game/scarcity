@@ -6,6 +6,7 @@ import static org.mockito.Mockito.mock;
 
 import com.pessimisticit.scarcity.auth.AuthProperties;
 import com.pessimisticit.scarcity.auth.jwt.TokenService;
+import com.pessimisticit.scarcity.auth.session.Sessions;
 import com.pessimisticit.scarcity.auth.user.AuthExceptions.InvalidRequestException;
 import java.time.Duration;
 import org.junit.jupiter.api.Test;
@@ -84,7 +85,7 @@ class CredentialsTest {
     void registrationCollectsAllErrors() {
         AuthService auth = new AuthService(mock(UserRepository.class), mock(TokenService.class),
                 new AuthProperties(new AuthProperties.Jwt(null, Duration.ofHours(1)),
-                        new AuthProperties.Password(10), null, null), new AuditLog());
+                        new AuthProperties.Password(10), null, null, null), new AuditLog(), mock(Sessions.class));
 
         assertThatThrownBy(() -> auth.register(null, null)).isInstanceOfSatisfying(InvalidRequestException.class,
                 refusal -> assertThat(refusal.errors()).hasSize(2));

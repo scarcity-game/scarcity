@@ -14,13 +14,15 @@ import org.springframework.validation.annotation.Validated;
 @ConfigurationProperties("auth")
 @Validated
 public record AuthProperties(@Valid Jwt jwt, @Valid Password password, @Valid ServiceToken serviceToken,
-        @Valid Unavailable unavailable) {
+        @Valid Unavailable unavailable, @Valid Session session) {
 
     public AuthProperties {
         jwt = jwt != null ? jwt : new Jwt(null, Duration.ofHours(1));
         password = password != null ? password : new Password(12);
         serviceToken = serviceToken != null ? serviceToken : new ServiceToken(null, Duration.ofMinutes(15));
         unavailable = unavailable != null ? unavailable : new Unavailable(Duration.ofSeconds(5));
+        session = session != null ? session : new Session(Duration.ofDays(7), Duration.ofDays(30),
+                Duration.ofMinutes(1));
     }
 
     /**
@@ -37,6 +39,17 @@ public record AuthProperties(@Valid Jwt jwt, @Valid Password password, @Valid Se
      * @param ttl the service token's lifetime
      */
     public record ServiceToken(String keysDir, @NotNull @DefaultValue("15m") Duration ttl) {
+    }
+
+    /**
+     * How long a login lasts without the password.
+     *
+     * @param idle how long after it was last renewed it can be again
+     * @param longest how long it can be renewed for in all
+     * @param reuse how long a refresh token still works after its first use
+     */
+    public record Session(@NotNull @DefaultValue("7d") Duration idle, @NotNull @DefaultValue("30d") Duration longest,
+            @NotNull @DefaultValue("1m") Duration reuse) {
     }
 
     /**

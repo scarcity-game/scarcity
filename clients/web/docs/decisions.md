@@ -12,16 +12,22 @@ Read before changing the auth flow, form errors or a pinned version.
   session**, so an outage doesn't log players out.
 - **A 401 ends the session only if it is for the current token**, so a late
   answer for an old token can't log out a newer session.
-- **Expiry** uses the client's clock. It is checked by a timer, when the tab
-  regains focus and before each `authRequest`, because background tabs throttle
-  timers.
+- **Renewal:** an open page renews its session at two thirds of the token's life, on
+  return to a tab whose timers were paused, and after any 401, when it also sends the
+  request once more. A 401 comes before the server does anything, so that is safe for
+  a POST too. Watching counts as being there, so no key or click is asked for. Only a
+  refusal by auth ends the session, never an outage.
+- **The page's clock decides only when to renew,** never that a session is over, and
+  no two renewals are due within a minute: a wrong clock costs requests, not the login.
+- **The refresh token is a cookie that scripts can't read**, shared by all tabs. The
+  page says whose session it wants renewed, as another user may have logged in since.
 - **Return-to:** `?next=` is user input, so it always goes through `safeReturnTo`.
   Allowed: a same-origin path with exactly one leading `/`. Rejected: `//`,
   backslashes, whitespace, control characters, and `/login` or `/register`.
   Anything else becomes `/`.
-- **Logout** is client side only; a JWT can't be revoked. It clears the session
-  and navigates home inside one `startTransition`, so `RequireAuth` doesn't
-  redirect to `/login?next=...` on the way.
+- **Logout** forgets the session at once and tells auth never to renew it, without
+  waiting for the answer. It navigates home inside one `startTransition`, so
+  `RequireAuth` doesn't redirect to `/login?next=...` on the way.
 - **Errors:** the server's `detail` wins over the client's own text. A 409 on
   register also marks the Username field and moves focus to it.
 - **Validation:** register mirrors the server's credentials policy, counted in

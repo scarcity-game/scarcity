@@ -42,6 +42,10 @@ auth:
     # PKCS#8 PEM RSA private key. Blank -> ephemeral key (dev/test only, logs a WARN).
     private-key-path: ${AUTH_JWT_PRIVATE_KEY_PATH:}
     ttl: 1h
+  session:
+    # A login is renewed by refresh token (AGENTS.md, "Sessions"): how long after the last renewal, and in all.
+    idle: 7d
+    longest: 30d
   service-token:
     # Service principals' API keys: one file per principal (name = principal, content = key),
     # the k8s secret `service-api-keys` mounted as a volume. Blank: no keys, every exchange is a 401.

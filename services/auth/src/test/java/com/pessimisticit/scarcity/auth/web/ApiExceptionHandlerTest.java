@@ -17,7 +17,7 @@ import org.springframework.transaction.CannotCreateTransactionException;
 class ApiExceptionHandlerTest {
 
     private final ApiExceptionHandler handler = new ApiExceptionHandler(new AuthProperties(null, null, null,
-            new AuthProperties.Unavailable(Duration.ofSeconds(3))));
+            new AuthProperties.Unavailable(Duration.ofSeconds(3)), null));
 
     @Test
     void connectionFailuresAre503WithRetryAfter() {

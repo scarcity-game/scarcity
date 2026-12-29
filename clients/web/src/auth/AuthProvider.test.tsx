@@ -2,7 +2,7 @@ import { act, render, screen, waitFor, within } from '@testing-library/react';
 import { StrictMode, useState } from 'react';
 import { MemoryRouter } from 'react-router';
 import { App } from '../App.tsx';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { errorMessage } from '../api/client.ts';
 import {
   ALICE,
@@ -12,10 +12,10 @@ import {
   problem,
   readStoredSession,
   storeTestSession,
+  tokenResponse,
 } from '../test/mockApi.ts';
 import { currentLocation, renderAt } from '../test/renderAt.tsx';
 import { AuthProvider, useAuth } from './AuthProvider.tsx';
-import { SESSION_STORAGE_KEY } from './sessionStore.ts';
 
 function header() {
   return within(screen.getByRole('banner'));
@@ -58,9 +58,12 @@ describe('session restore', () => {
     expect(await screen.findByText(/Welcome, alice\./)).toBeInTheDocument();
   });
 
-  it('clears the session when /me answers 401', async () => {
+  it('clears the session when /me answers 401 and it cannot be renewed', async () => {
     storeTestSession();
-    mockApi({ 'GET /api/auth/me': () => problem(401, { detail: 'Invalid token' }) });
+    mockApi({
+      'GET /api/auth/me': () => problem(401, { detail: 'Invalid token' }),
+      'POST /api/auth/refresh': () => problem(401),
+    });
     renderAt('/');
 
     expect(await header().findByRole('link', { name: 'Log in' })).toBeInTheDocument();
@@ -77,41 +80,17 @@ describe('session restore', () => {
     expect(readStoredSession()).not.toBeNull();
   });
 
-  it('clears an already expired stored token on load without calling the server', () => {
+  it('renews a stored session whose token has run out', async () => {
     storeTestSession({ expiresAt: new Date(Date.now() - 1000).toISOString() });
-    const api = mockApi({});
-    renderAt('/');
-
-    expect(header().getByRole('link', { name: 'Log in' })).toBeInTheDocument();
-    expect(window.sessionStorage.getItem(SESSION_STORAGE_KEY)).toBeNull();
-    expect(api.requests).toHaveLength(0);
-  });
-
-  it('ends the session when the token expires while the app is running', async () => {
-    storeTestSession({ expiresAt: new Date(Date.now() + 300).toISOString() });
-    mockApi({ 'GET /api/auth/me': () => json(200, ALICE) });
-    renderAt('/');
-
-    expect(await screen.findByText(/Welcome, alice\./)).toBeInTheDocument();
-    expect(
-      await header().findByRole('link', { name: 'Log in' }, { timeout: 2000 }),
-    ).toBeInTheDocument();
-    expect(readStoredSession()).toBeNull();
-  });
-
-  it('re-checks expiry when the tab regains focus (timers can be paused)', async () => {
-    const session = storeTestSession();
-    mockApi({ 'GET /api/auth/me': () => json(200, ALICE) });
-    renderAt('/');
-    expect(await screen.findByText(/Welcome, alice\./)).toBeInTheDocument();
-
-    const later = Date.parse(session.expiresAt) + 1;
-    vi.spyOn(Date, 'now').mockReturnValue(later);
-    act(() => {
-      window.dispatchEvent(new Event('focus'));
+    const api = mockApi({
+      'GET /api/auth/me': () => problem(401),
+      'POST /api/auth/refresh': () => tokenResponse('next-jwt'),
     });
-    expect(header().getByRole('link', { name: 'Log in' })).toBeInTheDocument();
-    expect(readStoredSession()).toBeNull();
+    renderAt('/');
+
+    expect(await screen.findByText(/Welcome, alice\./)).toBeInTheDocument();
+    expect(readStoredSession()?.token).toBe('next-jwt');
+    expect(api.requests.at(-1)?.body).toEqual({ user: ALICE.id });
   });
 
   it('works when sessionStorage throws', async () => {
@@ -126,10 +105,91 @@ describe('session restore', () => {
   });
 });
 
+describe('renewal while the page is open', () => {
+  const MINUTE = 60_000;
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  async function openWith(refresh: () => Response | Promise<Response>) {
+    storeTestSession();
+    const api = mockApi({
+      'GET /api/auth/me': () => json(200, ALICE),
+      'POST /api/auth/refresh': refresh,
+    });
+    renderAt('/');
+    await act(() => vi.advanceTimersByTimeAsync(0));
+    expect(screen.getByText(/Welcome, alice\./)).toBeInTheDocument();
+    return () => api.requests.filter((request) => request.path === '/api/auth/refresh').length;
+  }
+
+  /** Minute by minute, so that each renewal's timer is set before time goes on. */
+  async function pass(minutes: number) {
+    for (let minute = 0; minute < minutes; minute++) {
+      await act(() => vi.advanceTimersByTimeAsync(MINUTE));
+    }
+  }
+
+  it('renews ahead of the expiry, again and again', async () => {
+    const renewals = await openWith(() => tokenResponse('next-jwt'));
+    await pass(39);
+    expect(renewals()).toBe(0);
+    await pass(2);
+    expect(renewals()).toBe(1);
+    expect(readStoredSession()?.token).toBe('next-jwt');
+    await pass(5 * 60);
+    expect(renewals()).toBeGreaterThan(6);
+    expect(screen.getByText(/Welcome, alice\./)).toBeInTheDocument();
+  });
+
+  it('ends the session when the server refuses to renew it', async () => {
+    await openWith(() => problem(401));
+    await pass(41);
+    expect(header().getByRole('link', { name: 'Log in' })).toBeInTheDocument();
+    expect(readStoredSession()).toBeNull();
+  });
+
+  it('keeps the session through an outage, trying once a minute', async () => {
+    let up = false;
+    const renewals = await openWith(() => (up ? tokenResponse('next-jwt') : problem(503)));
+    await pass(70);
+    expect(screen.getByText(/Welcome, alice\./)).toBeInTheDocument();
+    expect(renewals()).toBeLessThan(31);
+    up = true;
+    await pass(1);
+    expect(readStoredSession()?.token).toBe('next-jwt');
+  });
+
+  it('renews at once on return to a tab whose timers were paused', async () => {
+    const renewals = await openWith(() => tokenResponse('next-jwt'));
+    vi.setSystemTime(Date.now() + 3 * 60 * MINUTE);
+    await act(async () => {
+      window.dispatchEvent(new Event('focus'));
+      await vi.advanceTimersByTimeAsync(0);
+    });
+    expect(renewals()).toBe(1);
+    expect(readStoredSession()?.token).toBe('next-jwt');
+  });
+
+  it('does not hammer the server when the clock of the page is far ahead', async () => {
+    const past = new Date(Date.now() - 60 * MINUTE).toISOString();
+    const renewals = await openWith(() => tokenResponse('next-jwt', past));
+    await pass(50);
+    expect(renewals()).toBeLessThan(12);
+  });
+});
+
 describe('logout', () => {
   it('clears the session client side and shows the logged-out header', async () => {
     storeTestSession();
-    const api = mockApi({ 'GET /api/auth/me': () => json(200, ALICE) });
+    const api = mockApi({
+      'GET /api/auth/me': () => json(200, ALICE),
+      'POST /api/auth/logout': () => new Response(null, { status: 204 }),
+    });
     renderAt('/play');
     expect(await screen.findByRole('heading', { name: 'Play' })).toBeInTheDocument();
 
@@ -142,8 +202,10 @@ describe('logout', () => {
     expect(header().getByRole('link', { name: 'Register' })).toBeInTheDocument();
     expect(header().queryByText('alice')).toBeNull();
     expect(currentLocation()).toBe('/');
-    // No server call: JWTs are not revocable.
-    expect(api.requests.map((request) => request.path)).toEqual(['/api/auth/me']);
+    expect(api.requests.map((request) => request.path)).toEqual([
+      '/api/auth/me',
+      '/api/auth/logout',
+    ]);
   });
 });
 
@@ -169,7 +231,46 @@ describe('authRequest', () => {
     );
   }
 
-  it('sends the Bearer token, and a 401 ends the session', async () => {
+  async function call() {
+    render(
+      <AuthProvider>
+        <Probe />
+      </AuthProvider>,
+    );
+    expect(await screen.findByText('status: authenticated')).toBeInTheDocument();
+    screen.getByRole('button', { name: 'call' }).click();
+  }
+
+  it('renews after a 401 and sends the request once more', async () => {
+    storeTestSession({ token: 'stored-jwt' });
+    const api = mockApi({
+      'GET /api/auth/me': () => json(200, ALICE),
+      'GET /api/world/me': [() => problem(401), () => json(200, { hp: 4.2 })],
+      'POST /api/auth/refresh': () => tokenResponse('next-jwt'),
+    });
+    await call();
+    expect(await screen.findByText('result: hp 4.2')).toBeInTheDocument();
+    const sent = api.requests.filter((request) => request.path === '/api/world/me');
+    expect(sent.map((request) => request.headers.get('Authorization'))).toEqual([
+      'Bearer stored-jwt',
+      'Bearer next-jwt',
+    ]);
+    expect(screen.getByText('status: authenticated')).toBeInTheDocument();
+  });
+
+  it('ends the session when the new token is refused too', async () => {
+    storeTestSession();
+    mockApi({
+      'GET /api/auth/me': () => json(200, ALICE),
+      'GET /api/world/me': () => problem(401, { detail: 'Unknown key' }),
+      'POST /api/auth/refresh': () => tokenResponse('next-jwt'),
+    });
+    await call();
+    expect(await screen.findByText('result: Unknown key')).toBeInTheDocument();
+    expect(await screen.findByText('status: anonymous')).toBeInTheDocument();
+  });
+
+  it('sends the Bearer token, and a 401 ends a session that cannot be renewed', async () => {
     storeTestSession({ token: 'stored-jwt' });
     const api = mockApi({
       'GET /api/auth/me': () => json(200, ALICE),
@@ -177,6 +278,7 @@ describe('authRequest', () => {
         () => json(200, { hp: 4.2 }),
         () => problem(401, { detail: 'Token expired' }),
       ],
+      'POST /api/auth/refresh': () => problem(401),
     });
     render(
       <AuthProvider>

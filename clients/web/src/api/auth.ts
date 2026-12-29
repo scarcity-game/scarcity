@@ -40,6 +40,20 @@ export async function login(
     body: credentials,
     signal,
   });
+  return expectToken(body);
+}
+
+/** POST /api/auth/refresh: 200 the next token of the session of `user`; 401 when it is over. Its cookie is the browser's. */
+export async function refresh(user: string): Promise<TokenResponse> {
+  return expectToken(await apiRequest<unknown>('/api/auth/refresh', { body: { user } }));
+}
+
+/** POST /api/auth/logout: 204, and nothing renews the session any more. */
+export async function logout(): Promise<void> {
+  await apiRequest<void>('/api/auth/logout', { method: 'POST' });
+}
+
+function expectToken(body: unknown): TokenResponse {
   if (
     isObject(body) &&
     typeof body.token === 'string' &&

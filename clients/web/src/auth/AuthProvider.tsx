@@ -13,12 +13,11 @@ import type { Credentials, User } from '../api/auth.ts';
 import { apiRequest, isAbortError, isApiError, type RequestOptions } from '../api/client.ts';
 import {
   clearStoredSession,
-  isExpired,
   loadStoredSession,
-  msUntilExpiry,
   storeSession,
   type Session,
 } from './sessionStore.ts';
+import { useRenew, useRenewalTimer, type Renew } from './useRenewal.ts';
 
 /**
  * - `checking`: a session was restored from sessionStorage and is being
@@ -31,7 +30,7 @@ export type AuthState =
   | { status: 'anonymous'; reason: SessionEndReason | null }
   | { status: 'authenticated'; session: Session };
 
-/** `logout`: the player chose to; `expired`: past expiresAt; `unauthorized`: a 401. */
+/** `logout`: the player chose to; `expired`: it can't be renewed; `unauthorized`: a new token was refused too. */
 export type SessionEndReason = 'logout' | 'expired' | 'unauthorized';
 
 export type AuthStatus = AuthState['status'];
@@ -40,39 +39,28 @@ export interface AuthContextValue {
   status: AuthStatus;
   /** The logged-in user (also set while `checking`, from storage). */
   user: User | null;
-  token: string | null;
+  /** How a socket gets the token to send now, and a session past one the server refused. Never changes. */
+  socketAuth: { getToken: () => string | null; renew: Renew };
   /** Why the last session ended, while `anonymous` (null if there was none). */
   endReason: SessionEndReason | null;
   /** POST /login, then GET /me with the new token; starts the session. */
   login(credentials: Credentials): Promise<User>;
   /** POST /register only; the caller logs in afterwards. */
   register(credentials: Credentials): Promise<User>;
-  /** Forgets the session (client side only; JWTs are not revocable). */
+  /** Forgets the session, and tells the server never to renew it. */
   logout(): void;
   /**
-   * Ends the session because the server rejected the token (e.g. the
-   * WebSocket closed with 4401), like a 401 from `authRequest` does.
-   */
-  rejectSession(reason: 'unauthorized' | 'expired'): void;
-  /**
-   * `apiRequest` with the session's Bearer token. A 401 ends the session
-   * (and is rethrown), so protected views fall back to the login page.
+   * `apiRequest` with the session's Bearer token. After a 401 the session is renewed and the request
+   * sent once more. If it can't be, the session ends and protected views fall back to the login page.
    */
   authRequest<T>(path: string, options?: Omit<RequestOptions, 'token'>): Promise<T>;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
-// setTimeout's delay is a signed 32-bit int; longer delays fire immediately.
-const MAX_TIMER_DELAY = 2_147_483_647;
-
 function initialState(): AuthState {
   const stored = loadStoredSession();
   if (!stored) return { status: 'anonymous', reason: null };
-  if (isExpired(stored)) {
-    clearStoredSession();
-    return { status: 'anonymous', reason: 'expired' };
-  }
   return { status: 'checking', session: stored };
 }
 
@@ -116,8 +104,8 @@ function useSessionControls(): SessionControls {
 }
 
 // Validate a restored session against the server.
-function useSessionCheck(controls: SessionControls): void {
-  const { state, setState, sessionRef, startSession, endSessionIfCurrent } = controls;
+function useSessionCheck(controls: SessionControls, renew: Renew): void {
+  const { state, setState, sessionRef, startSession } = controls;
   const checkingToken = state.status === 'checking' ? state.session.token : null;
   useEffect(() => {
     if (checkingToken === null) return;
@@ -130,117 +118,59 @@ function useSessionCheck(controls: SessionControls): void {
       },
       (err: unknown) => {
         if (controller.signal.aborted || isAbortError(err)) return;
-        if (isUnauthorized(err)) {
-          endSessionIfCurrent(checkingToken, 'unauthorized');
-          return;
-        }
-        // Server unreachable or erroring: keep the stored session rather than
-        // logging the player out because of an outage. The next authenticated
-        // call will end it if the token really is bad.
-        const current = sessionRef.current;
-        if (current?.token === checkingToken) {
-          setState({ status: 'authenticated', session: current });
-        }
+        if (isUnauthorized(err)) void renew(checkingToken).then((renewed) => renewed || keep());
+        else keep();
       },
     );
+    // Server unreachable or erroring: keep the stored session rather than logging the player out because of an
+    // outage. The next authenticated call will end it if it really is over.
+    function keep() {
+      const current = sessionRef.current;
+      if (!controller.signal.aborted && current?.token === checkingToken) {
+        setState({ status: 'authenticated', session: current });
+      }
+    }
     return () => controller.abort();
-  }, [checkingToken, sessionRef, setState, startSession, endSessionIfCurrent]);
-}
-
-// Arms the expiry timer for `expiry`. A clamped timeout that fires early
-// calls `rearm` instead of ending the session.
-function armExpiryTimer(
-  expiry: Pick<Session, 'expiresAt'>,
-  end: () => void,
-  rearm: () => void,
-): (() => void) | null {
-  const delay = msUntilExpiry(expiry);
-  if (delay <= 0) {
-    end();
-    return null;
-  }
-  const timer = window.setTimeout(
-    () => {
-      if (isExpired(expiry)) end();
-      else rearm();
-    },
-    Math.min(delay, MAX_TIMER_DELAY),
-  );
-  return () => window.clearTimeout(timer);
-}
-
-// End the session when the token expires: a timer, plus a check whenever
-// the tab regains focus (timers are throttled or paused in background tabs
-// and while the machine sleeps).
-function useExpiry(session: Session | null, controls: SessionControls): void {
-  const { endSessionIfCurrent } = controls;
-  // Re-arms the expiry timer when a clamped timeout fires early.
-  const [expiryTick, setExpiryTick] = useState(0);
-  const activeToken = session?.token ?? null;
-  const activeExpiresAt = session?.expiresAt ?? null;
-  useEffect(() => {
-    if (activeToken === null || activeExpiresAt === null) return;
-    const expiry = { expiresAt: activeExpiresAt };
-    function end() {
-      endSessionIfCurrent(activeToken!, 'expired');
-    }
-    function check() {
-      if (isExpired(expiry)) end();
-    }
-    const cancelTimer = armExpiryTimer(expiry, end, function rearm() {
-      setExpiryTick((tick) => tick + 1);
-    });
-    if (cancelTimer === null) return;
-    function onVisibility() {
-      if (document.visibilityState === 'visible') check();
-    }
-    window.addEventListener('focus', check);
-    document.addEventListener('visibilitychange', onVisibility);
-    return () => {
-      cancelTimer();
-      window.removeEventListener('focus', check);
-      document.removeEventListener('visibilitychange', onVisibility);
-    };
-  }, [activeToken, activeExpiresAt, expiryTick, endSessionIfCurrent]);
+  }, [checkingToken, sessionRef, setState, startSession, renew]);
 }
 
 type AuthRequest = AuthContextValue['authRequest'];
 
-function useAuthRequest(controls: SessionControls): AuthRequest {
+function useAuthRequest(controls: SessionControls, renew: Renew): AuthRequest {
   const { sessionRef, endSessionIfCurrent } = controls;
   return useCallback(
     async <T,>(path: string, options: Omit<RequestOptions, 'token'> = {}): Promise<T> => {
-      const token = usableToken(sessionRef.current, endSessionIfCurrent);
-      try {
-        return await apiRequest<T>(path, { ...options, token });
-      } catch (err) {
-        if (token !== null && isUnauthorized(err)) endSessionIfCurrent(token, 'unauthorized');
-        throw err;
+      function send(token: string | null) {
+        return apiRequest<T>(path, { ...options, token });
       }
+      const token = sessionRef.current?.token ?? null;
+      try {
+        return await send(token);
+      } catch (err) {
+        if (token === null || !isUnauthorized(err) || !(await renew(token))) throw err;
+      }
+      const renewed = sessionRef.current!.token;
+      return send(renewed).catch((err: unknown) => {
+        if (isUnauthorized(err)) endSessionIfCurrent(renewed, 'unauthorized');
+        throw err;
+      });
     },
-    [sessionRef, endSessionIfCurrent],
+    [sessionRef, endSessionIfCurrent, renew],
   );
-}
-
-// The session's token, or null if there is none or it has expired (which ends it).
-function usableToken(
-  current: Session | null,
-  endSessionIfCurrent: SessionControls['endSessionIfCurrent'],
-): string | null {
-  if (!current) return null;
-  if (!isExpired(current)) return current.token;
-  endSessionIfCurrent(current.token, 'expired');
-  return null;
 }
 
 function isUnauthorized(err: unknown): boolean {
   return isApiError(err) && err.status === 401;
 }
 
-type AuthActions = Pick<AuthContextValue, 'login' | 'register' | 'logout' | 'rejectSession'>;
+type AuthActions = Pick<AuthContextValue, 'login' | 'register' | 'logout'>;
 
 function useAuthActions({ startSession, endSession }: SessionControls): AuthActions {
-  const logout = useCallback(() => endSession('logout'), [endSession]);
+  const logout = useCallback(() => {
+    endSession('logout');
+    // Unreachable: the session is forgotten here anyway, and ends by itself on the server.
+    authApi.logout().catch(() => {});
+  }, [endSession]);
   const login = useCallback(
     async (credentials: Credentials) => {
       const issued = await authApi.login(credentials);
@@ -250,36 +180,35 @@ function useAuthActions({ startSession, endSession }: SessionControls): AuthActi
     },
     [startSession],
   );
-  const rejectSession = useCallback(
-    (reason: 'unauthorized' | 'expired') => endSession(reason),
-    [endSession],
-  );
   const register = useCallback((credentials: Credentials) => authApi.register(credentials), []);
-  return useMemo(
-    () => ({ login, register, logout, rejectSession }),
-    [login, register, logout, rejectSession],
-  );
+  return useMemo(() => ({ login, register, logout }), [login, register, logout]);
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const controls = useSessionControls();
   const { state } = controls;
   const session = state.status === 'anonymous' ? null : state.session;
-  useSessionCheck(controls);
-  useExpiry(session, controls);
+  const renew = useRenew(controls);
+  useSessionCheck(controls, renew);
+  useRenewalTimer(session, renew);
   const actions = useAuthActions(controls);
-  const authRequest = useAuthRequest(controls);
+  const authRequest = useAuthRequest(controls, renew);
+  const { sessionRef } = controls;
+  const socketAuth = useMemo(
+    () => ({ getToken: () => sessionRef.current?.token ?? null, renew }),
+    [sessionRef, renew],
+  );
 
   const value = useMemo<AuthContextValue>(
     () => ({
       status: state.status,
       user: session?.user ?? null,
-      token: session?.token ?? null,
+      socketAuth,
       endReason: state.status === 'anonymous' ? state.reason : null,
       ...actions,
       authRequest,
     }),
-    [state, session, actions, authRequest],
+    [state, session, actions, authRequest, socketAuth],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

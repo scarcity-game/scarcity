@@ -38,7 +38,7 @@ be its own module under `clients/`.
   `services/auth/AGENTS.md`.
 - The JWT lives in memory, with `sessionStorage` as the fallback that survives a
   reload. Views make authenticated calls with `useAuth().authRequest(...)`: it
-  adds the token, checks expiry and ends the session on a 401.
+  adds the token, and renews the session after a 401.
 - World API and socket: "Games and the live area" below.
 
 ## Build/test
