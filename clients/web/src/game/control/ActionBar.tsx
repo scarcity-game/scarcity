@@ -1,3 +1,4 @@
+import type { Option } from '../../api/options.ts';
 import type { Resource } from '../../resources/cache.ts';
 import { WaitAction } from '../WaitControl.tsx';
 import type { ItemsPanelKind } from './ItemsPanel.tsx';
@@ -20,6 +21,7 @@ interface Props {
   onTogglePanel: (kind: PanelKind) => void;
   navigation: Navigation;
   view: ReadonlyMap<string, Resource>;
+  options: readonly Option[];
   selectedId: string | null;
   onSelect: (entityId: string) => void;
 }
@@ -63,7 +65,7 @@ function skillsLabel(entity: Resource): string {
  * turn; the server decides whether it is valid.
  */
 function Action({ type, ...props }: { type: string } & Props) {
-  const { entity, myTurn, navigation, view, selectedId, onSelect } = props;
+  const { entity, myTurn, navigation, view, options, selectedId, onSelect } = props;
   switch (type) {
     case 'step':
       return <NavigateAction {...{ entity, myTurn, navigation }} />;
@@ -72,11 +74,11 @@ function Action({ type, ...props }: { type: string } & Props) {
     case 'wait':
       return <WaitAction entity={entity} myTurn={myTurn} held={navigation.walking} />;
     case 'strike':
-      return <StrikeAction {...{ entity, myTurn, view, selectedId, onSelect }} />;
+      return <StrikeAction {...{ entity, myTurn, view, options, selectedId, onSelect }} />;
     case 'throw':
-      return <ThrowAction {...{ entity, myTurn, view, selectedId, onSelect }} />;
+      return <ThrowAction {...{ entity, myTurn, view, options, selectedId, onSelect }} />;
     case 'traverse':
-      return <StairsAction entity={entity} myTurn={myTurn} view={view} />;
+      return <StairsAction {...{ entity, myTurn, view, options }} />;
     case 'yell':
       return <YellAction entity={entity} myTurn={myTurn} held={navigation.walking} />;
     default:

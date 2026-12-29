@@ -453,6 +453,30 @@ It is a 422 too when the thrower doesn't carry the item, or it can't be thrown.
 Out of the player's sight (`resources.md`, "What a player sees"), a target is a
 `422` and a striker a `404`.
 
+### Options
+`GET /api/world/options?entity=<entity>` (a user's or a service's JWT) says what the entity
+could do now from where it stands, were it its turn. It tries every choice with the rules an
+intent is started by, over what the player sees. **Clients never copy a reach, a wall
+check or what fits a slot.** It draws and changes nothing.
+
+```json
+{"time": 1042.0, "options": [
+  {"type": "strike", "params": {"target": "entity:…"}, "distance": 0.41, "reach": 0.9},
+  {"type": "strike", "params": {"target": "entity:…"}, "distance": 5.1, "reach": 0.9, "refusal": "too-far"},
+  {"type": "equip", "params": {"item": "item:…"}}]}
+```
+
+- `type` and `params` are what to send as `actionSpec`.
+- `distance` and `reach`, in metres, are measured as that action measures them. Only an action
+  aimed at something has them.
+- `refusal` is absent for what can start. `too-far` and `in-the-way` (a wall between) are the
+  only two there are: what can't start wherever the entity stands isn't listed.
+- **An action lists its own choices** (`Action.choices`, `Action.range`). One that isn't a choice
+  among things (`step`, `rest`, `yell`) has none.
+
+400 when the parameter is missing, 401 as above, 404 for an entity that is unknown or
+out of sight.
+
 ### Sheet
 `GET /api/world/sheet?entity=<entity>` says what a creature's numbers are and do
 now: its health, level, defence, what each stat affects and what it can do

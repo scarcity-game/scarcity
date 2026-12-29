@@ -3,16 +3,9 @@ import { draughtWords, enchantmentWords } from '../../format/effectWords.ts';
 import type { Resource } from '../../resources/cache.ts';
 import { resourceName } from '../../resources/resourceName.ts';
 import type { ItemActionType } from '../../api/intents.ts';
-import {
-  canEquip,
-  carriedItems,
-  filling,
-  groundItems,
-  isEquipped,
-  slotLabel,
-  slotsOf,
-  textList,
-} from './itemRules.ts';
+import type { Option } from '../../api/options.ts';
+import { choicesOf, startable } from './choices.ts';
+import { carriedItems, filling, isEquipped, slotLabel, slotsOf, textList } from './itemRules.ts';
 import { useActionPost } from './useActionPost.ts';
 
 export type ItemsPanelKind = 'inventory' | 'equipment';
@@ -21,6 +14,7 @@ interface Props {
   kind: ItemsPanelKind;
   entity: Resource;
   view: ReadonlyMap<string, Resource>;
+  options: readonly Option[];
   myTurn: boolean;
 }
 
@@ -28,8 +22,10 @@ interface Props {
 interface Doing {
   /** Posts `type` on `item`. */
   run: (type: ItemActionType, item: string) => void;
-  /** It is the entity's turn, nothing is in flight, and the entity has this action, or a potion offers it. */
-  can: (type: ItemActionType) => boolean;
+  /** It is the entity's turn, and nothing is in flight. */
+  ready: boolean;
+  /** The items that `type` could start on now, as the server says. */
+  itemsFor: (type: ItemActionType) => Resource[];
 }
 
 /** "3 ×" for a count item, its mass otherwise; the exact value on hover. */
@@ -58,10 +54,11 @@ function ActionButton(props: {
   label: string;
 }) {
   const { doing, type, item, label } = props;
+  if (!doing.itemsFor(type).includes(item)) return null;
   return (
     <button
       type="button"
-      disabled={!doing.can(type)}
+      disabled={!doing.ready}
       aria-label={`${label} ${resourceName(item)}`}
       onClick={() => doing.run(type, item.id)}
     >
@@ -70,34 +67,15 @@ function ActionButton(props: {
   );
 }
 
-/** What can be done with an item: one on the ground is picked up, one carried is used or dropped. */
-function ItemButtons({ item, entity, doing, ground }: RowProps) {
-  if (ground) {
-    return <ActionButton doing={doing} type="pick-up" item={item} label="Pick up" />;
-  }
-  return (
-    <>
-      {draughtWords(item) && <ActionButton doing={doing} type="drink" item={item} label="Drink" />}
-      {canEquip(item, entity) && (
-        <ActionButton doing={doing} type="equip" item={item} label="Equip" />
-      )}
-      {isEquipped(item) && (
-        <ActionButton doing={doing} type="unequip" item={item} label="Unequip" />
-      )}
-      <ActionButton doing={doing} type="drop" item={item} label="Drop" />
-    </>
-  );
-}
+const ITEM_ACTIONS: readonly { type: ItemActionType; label: string }[] = [
+  { type: 'pick-up', label: 'Pick up' },
+  { type: 'drink', label: 'Drink' },
+  { type: 'equip', label: 'Equip' },
+  { type: 'unequip', label: 'Unequip' },
+  { type: 'drop', label: 'Drop' },
+];
 
-interface RowProps {
-  item: Resource;
-  entity: Resource;
-  doing: Doing;
-  ground: boolean;
-}
-
-function ItemRow(props: RowProps) {
-  const { item } = props;
+function ItemRow({ item, doing }: { item: Resource; doing: Doing }) {
   const slots = textList(item, 'slots')
     .map((slot) => slotLabel(slot))
     .join(', ');
@@ -112,45 +90,46 @@ function ItemRow(props: RowProps) {
         </span>
       )}
       <span className="item-buttons">
-        <ItemButtons {...props} />
+        {ITEM_ACTIONS.map((action) => (
+          <ActionButton key={action.type} {...{ ...action, doing, item }} />
+        ))}
       </span>
     </li>
   );
 }
 
-function ItemList(props: { items: Resource[]; entity: Resource; doing: Doing; ground: boolean }) {
-  const { items, ...rest } = props;
+function ItemList({ items, doing }: { items: Resource[]; doing: Doing }) {
   return (
     <ul className="items-list">
       {items.map((item) => (
-        <ItemRow key={item.id} item={item} {...rest} />
+        <ItemRow key={item.id} item={item} doing={doing} />
       ))}
     </ul>
   );
 }
 
-function Inventory(props: Omit<Props, 'kind' | 'myTurn'> & { doing: Doing }) {
+function Inventory(props: Pick<Props, 'entity' | 'view'> & { doing: Doing }) {
   const { entity, view, doing } = props;
   const carried = carriedItems(entity, view);
-  const ground = groundItems(entity, view);
+  const ground = doing.itemsFor('pick-up');
   return (
     <>
       {carried.length === 0 ? (
         <p className="items-empty">Carrying nothing.</p>
       ) : (
-        <ItemList items={carried} entity={entity} doing={doing} ground={false} />
+        <ItemList items={carried} doing={doing} />
       )}
       <h4>On the ground</h4>
       {ground.length === 0 ? (
         <p className="items-empty">Nothing within reach.</p>
       ) : (
-        <ItemList items={ground} entity={entity} doing={doing} ground />
+        <ItemList items={ground} doing={doing} />
       )}
     </>
   );
 }
 
-function Equipment(props: Omit<Props, 'kind' | 'myTurn'> & { doing: Doing }) {
+function Equipment(props: Pick<Props, 'entity' | 'view'> & { doing: Doing }) {
   const { entity, view, doing } = props;
   const slots = slotsOf(entity);
   if (slots.length === 0) return <p className="items-empty">This creature can wear nothing.</p>;
@@ -178,12 +157,12 @@ function Equipment(props: Omit<Props, 'kind' | 'myTurn'> & { doing: Doing }) {
 }
 
 /** What the entity carries and what lies within reach, or what it wears; the buttons post the item actions. */
-export function ItemsPanel({ kind, entity, view, myTurn }: Props) {
+export function ItemsPanel({ kind, entity, view, options, myTurn }: Props) {
   const actions = useActionPost(entity, myTurn);
-  const owned = textList(entity, 'actions');
   const doing: Doing = {
     run: (type, item) => actions.post({ type, params: { item } }),
-    can: (type) => actions.ready && (type === 'drink' || owned.includes(type)),
+    ready: actions.ready,
+    itemsFor: (type) => startable(choicesOf(options, type, 'item', view)).map(({ aim }) => aim),
   };
   const title = kind === 'inventory' ? 'Inventory' : 'Equipment';
   const Body = kind === 'inventory' ? Inventory : Equipment;

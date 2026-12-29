@@ -3,6 +3,7 @@ package com.pessimisticit.scarcity.combat;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.InvalidAction;
 import com.pessimisticit.scarcity.world.model.rules.AreaView;
+import com.pessimisticit.scarcity.world.model.rules.Range;
 import com.pessimisticit.scarcity.world.model.rules.RayCast;
 
 /** A blow's reach from {@code striker} to {@code target}, as both stand. */
@@ -20,6 +21,11 @@ public record Reach(Entity striker, Entity target) {
     public boolean inReach(AreaView areaView) {
         return gap() <= new Arms(striker).reach()
                 && new RayCast(areaView).wallBetween(striker, target, 0.0).isEmpty();
+    }
+
+    /** How far apart they are, for a blow of {@code metres}. */
+    Range within(double metres) {
+        return new Range(gap(), metres);
     }
 
     /**

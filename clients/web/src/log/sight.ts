@@ -1,7 +1,6 @@
 // What a character sees: the server's rule (`docs/actions.md`, "Line of sight"; `Sight` in `libs/world-model`) on what
 // the client holds. The narrative says what comes into view; nothing is hidden or decided by it.
 import { polygonOf, entityPoint } from '../components/shapes.ts';
-import { crossesPolygon } from '../game/control/inReach.ts';
 import type { Resource } from '../resources/cache.ts';
 import { numberField, type Point } from '../resources/fields.ts';
 import { numberAt } from '../resources/timedEffects.ts';
@@ -36,6 +35,22 @@ export function wallsOf(resources: ReadonlyMap<string, Resource>): Wall[] {
     .map((entity) => polygonOf(entity, resources))
     .filter((polygon): polygon is Point[] => polygon !== null)
     .map((polygon) => wallOf(polygon));
+}
+
+/** Whether the segment from `from` to `to` passes through the convex, counter-clockwise `polygon`. */
+function crossesPolygon(from: Point, to: Point, polygon: Point[]): boolean {
+  let enter = 0;
+  let leave = 1;
+  for (const [index, corner] of polygon.entries()) {
+    const next = polygon[(index + 1) % polygon.length] ?? corner;
+    const normal = { x: next.y - corner.y, y: corner.x - next.x };
+    const outside = (from.x - corner.x) * normal.x + (from.y - corner.y) * normal.y;
+    const along = (to.x - from.x) * normal.x + (to.y - from.y) * normal.y;
+    if (along === 0 && outside >= 0) return false;
+    if (along < 0) enter = Math.max(enter, -outside / along);
+    if (along > 0) leave = Math.min(leave, -outside / along);
+  }
+  return enter < leave;
 }
 
 /** Whether `wall`'s circle comes near the line from `from` to `to`. */

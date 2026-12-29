@@ -83,6 +83,12 @@ public final class Train implements Action<Train.Params> {
         }
     }
 
+    /** A point at a time. */
+    @Override
+    public List<Params> choices(Actor self) {
+        return self.entity().skills().keySet().stream().map(skill -> new Params(skill, 1)).toList();
+    }
+
     @Override
     public List<EffectCall<?>> onEnd(Params params, Actor self) {
         return List.of(raiseSkill.call(new RaiseSkill.Params(self.id(), params.skill(), params.points())));

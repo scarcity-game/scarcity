@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
+import type { Option } from '../../api/options.ts';
 import { entityPoint } from '../../components/shapes.ts';
 import { PREFS } from '../../prefs/catalogue.ts';
 import { usePreference } from '../../prefs/store.ts';
@@ -63,6 +64,8 @@ export interface Navigation {
 export interface NavigationScene {
   area: Resource | undefined;
   view: ReadonlyMap<string, Resource>;
+  /** What the user's entity could do now. */
+  options: readonly Option[];
   /** No advance is being played on the map. */
   settled: boolean;
 }
@@ -177,12 +180,12 @@ function stepKeys({ entity, myTurn }: OwnEntity, { step, walking, leave }: Moves
 function useDestination(
   entity: Resource | undefined,
   goal: Goal | null,
-  view: NavigationScene['view'],
+  options: readonly Option[],
 ) {
   const [stopAt] = usePreference(PREFS.stopAt);
   return useMemo(
-    () => (entity && goal ? destinationOf(entity, goal, stopAt, view) : null),
-    [entity, goal, stopAt, view],
+    () => (entity && goal ? destinationOf(goal, stopAt, options) : null),
+    [entity, goal, stopAt, options],
   );
 }
 
@@ -206,12 +209,12 @@ function readinessOf(own: OwnEntity | null, scene: NavigationScene, step: StepPo
 /** The goal walked to or under the pointer, and the way there; a walk goes on along it. */
 function useGoing(own: OwnEntity | null, scene: NavigationScene, step: StepPost) {
   const entity = own?.entity;
-  const { view, settled } = scene;
+  const { view, options, settled } = scene;
   const aim = useAim(entity, view);
   const walking = useWalk();
   const { walk } = walking;
   const goal = walk ? walk.goal : aim.hovered;
-  const destination = useDestination(entity, goal, view);
+  const destination = useDestination(entity, goal, options);
   const { isCurrent, canAct } = readinessOf(own, scene, step);
   useWalkOn(walking, { entity, view, isCurrent, ready: canAct && settled, destination }, step);
   const answer = useWay(entity, walk || canAct ? destination : null, walk ? 0 : PREVIEW_DELAY_MS);

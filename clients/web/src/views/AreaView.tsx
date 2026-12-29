@@ -10,9 +10,11 @@ import { useGameOver } from './useGameOver.ts';
 import { useFollowing, type Following } from './useFollowing.ts';
 import { errorMessage, isAbortError } from '../api/client.ts';
 import { useAuth } from '../auth/AuthProvider.tsx';
+import type { Option } from '../api/options.ts';
 import { ControlHud } from '../game/control/ControlHud.tsx';
 import { useOwnEntity } from '../game/control/useOwnEntity.ts';
 import { useNavigation, type Navigation } from '../game/control/useNavigation.ts';
+import { useOptions } from '../game/control/useOptions.ts';
 import { StuckTurnNotice } from '../game/StuckTurnNotice.tsx';
 import { ownEntity, type OwnEntity } from '../game/turn.ts';
 import type { MaterialPatterns } from '../components/materials.ts';
@@ -425,16 +427,19 @@ interface AreaRoomProps {
 function useAreaControl({ gameId, scene, following, replaying }: AreaRoomProps) {
   const found = useOwnEntity(scene.area, scene.view, following);
   const own = replaying ? null : found;
-  const navigation = useNavigation(own, scene);
+  const options = useOptions(own?.entity, scene.now);
+  const navigation = useNavigation(own, { ...scene, options });
   const result = useGameOver(gameId, found);
   const game = useGame(gameId);
   const materialPatterns = game?.materialPatterns as MaterialPatterns | undefined;
   const waiting = useAwaited(replaying || result ? undefined : scene.area, found, game);
-  return { own, navigation, result: replaying ? null : result, waiting, materialPatterns };
+  const ended = replaying ? null : result;
+  return { own, options, navigation, result: ended, waiting, materialPatterns };
 }
 
 interface AreaControlsProps {
   own: OwnEntity | null;
+  options: readonly Option[];
   result: EndedGame | null;
   navigation: Navigation;
   scene: AreaRoomProps['scene'];
@@ -444,7 +449,7 @@ interface AreaControlsProps {
 
 /** Under the map: the controls for the user's own entity, when they have one here, or how the game went once it is over. */
 function AreaControls(props: AreaControlsProps) {
-  const { own, result, navigation, scene, following, selection } = props;
+  const { own, options, result, navigation, scene, following, selection } = props;
   if (result) return <GameResultPanel result={result} />;
   if (own === null) return null;
   const id = own.entity.id;
@@ -452,6 +457,7 @@ function AreaControls(props: AreaControlsProps) {
     <ControlHud
       own={own}
       view={scene.view}
+      options={options}
       now={scene.now}
       centred={following.followedId === id}
       onCentre={() => following.follow(id)}
@@ -472,7 +478,7 @@ function AreaHoverCard({ scene, selection }: Pick<AreaRoomProps, 'scene' | 'sele
 
 function AreaRoom(props: AreaRoomProps) {
   const { scene, highlightId, replaying, loadError, selection, following, mapRef } = props;
-  const { own, navigation, result, waiting, materialPatterns } = useAreaControl(props);
+  const { own, options, navigation, result, waiting, materialPatterns } = useAreaControl(props);
   return (
     <div className="area-room" data-replay={replaying ? 'true' : undefined} ref={mapRef}>
       {scene.area ? (
@@ -496,7 +502,7 @@ function AreaRoom(props: AreaRoomProps) {
       )}
       <AreaHoverCard scene={scene} selection={selection} />
       <StuckTurnNotice gameId={props.gameId} waiting={waiting} view={scene.view} />
-      <AreaControls {...{ own, result, navigation, scene, following, selection }} />
+      <AreaControls {...{ own, options, result, navigation, scene, following, selection }} />
     </div>
   );
 }

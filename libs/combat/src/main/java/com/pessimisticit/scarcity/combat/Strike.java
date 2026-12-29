@@ -16,7 +16,9 @@ import com.pessimisticit.scarcity.world.model.rules.Effect;
 import com.pessimisticit.scarcity.world.model.rules.EffectCall;
 import com.pessimisticit.scarcity.world.model.rules.LogTag;
 import com.pessimisticit.scarcity.world.model.rules.MessageType;
+import com.pessimisticit.scarcity.world.model.rules.Range;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * {@code strike}: a blow at {@code target}, which must be within the reach of the striker's weapon (the one it
@@ -95,6 +97,17 @@ public final class Strike implements Action<Strike.Params> {
             throw new InvalidAction("target: " + params.target() + " has no radius; only a circle can be struck");
         }
         new Reach(striker, target).check(self.areaView(), new Arms(striker).reach());
+    }
+
+    @Override
+    public List<Params> choices(Actor self) {
+        return new Targets(self).ids().stream().map(Params::new).toList();
+    }
+
+    @Override
+    public Optional<Range> range(Params params, Actor self) {
+        return Optional.of(new Reach(self.entity(), self.areaView().peek(params.target()))
+                .within(new Arms(self.entity()).reach()));
     }
 
     @Override

@@ -63,6 +63,7 @@ const fate = {
   world: world as unknown[],
   carried: [] as unknown[],
   odds: {} as Record<string, () => Response>,
+  options: [] as unknown[],
 };
 function odds(target: string) {
   return `GET /api/world/odds/strike?striker=${enc(PLAYER)}&target=${enc(target)}`;
@@ -73,6 +74,12 @@ function chanceOf(chance: number) {
     damage: { mean: 4.213, sd: 0.4213 },
     duration: 1.1,
   };
+}
+
+/** An option aimed at something `distance` away. */
+function option(type: string, params: Record<string, string>, distance: number, reach: number) {
+  const refused = distance > reach ? { refusal: 'too-far' } : {};
+  return { type, params, distance, reach, ...refused };
 }
 
 function mockWorld() {
@@ -89,6 +96,7 @@ function mockWorld() {
     'POST /api/world/intents': () => json(200, { area: AREA, time: 11, logSeq: 9, version: 6 }),
     [odds(GOBLIN)]: () => json(200, chanceOf(0.63)),
     [odds(RAT)]: () => json(200, chanceOf(0.41)),
+    'GET /api/world/options': () => json(200, { time: 10, options: fate.options }),
     ...fate.odds,
   });
 }
@@ -108,8 +116,8 @@ async function posted(api: ReturnType<typeof mockWorld>) {
   await waitFor(() => expect(intents()).toHaveLength(1));
   return intents()[0]!.body;
 }
-function strikeControl() {
-  return within(screen.getByRole('group', { name: 'Strike' }));
+async function strikeControl() {
+  return within(await screen.findByRole('group', { name: 'Strike' }));
 }
 function playerGoes() {
   act(() =>
@@ -129,6 +137,11 @@ beforeEach(() => {
   fate.world = world;
   fate.carried = [];
   fate.odds = {};
+  fate.options = [
+    option('strike', { target: RAT }, 0.7, 1),
+    option('strike', { target: GOBLIN }, 0.3, 1),
+    option('traverse', { stairs: STAIRS }, 0, 1),
+  ];
   StubWebSocket.reset();
   vi.stubGlobal('WebSocket', StubWebSocket);
   vi.spyOn(console, 'debug').mockImplementation(() => {});
@@ -139,8 +152,8 @@ afterEach(() => vi.unstubAllGlobals());
 describe('striking', () => {
   it('aims at the nearest creature within reach', async () => {
     const api = await openArea();
-    expect(strikeControl().getByRole('combobox', { name: 'Target' })).toHaveValue(GOBLIN);
-    fireEvent.click(strikeControl().getByRole('button', { name: 'Strike' }));
+    expect((await strikeControl()).getByRole('combobox', { name: 'Target' })).toHaveValue(GOBLIN);
+    fireEvent.click((await strikeControl()).getByRole('button', { name: 'Strike' }));
     expect(await posted(api)).toEqual({
       entity: PLAYER,
       actionSpec: { type: 'strike', params: { target: GOBLIN } },
@@ -151,8 +164,8 @@ describe('striking', () => {
   it('aims at the creature clicked on the map', async () => {
     const api = await openArea();
     fireEvent.click(document.querySelector(`[data-entity-id="${RAT}"]`)!);
-    expect(strikeControl().getByRole('combobox', { name: 'Target' })).toHaveValue(RAT);
-    fireEvent.click(strikeControl().getByRole('button', { name: 'Strike' }));
+    expect((await strikeControl()).getByRole('combobox', { name: 'Target' })).toHaveValue(RAT);
+    fireEvent.click((await strikeControl()).getByRole('button', { name: 'Strike' }));
     expect(await posted(api)).toMatchObject({ actionSpec: { params: { target: RAT } } });
   });
 });
@@ -167,8 +180,8 @@ describe('throwing', () => {
   function oddsOf(target: string, thrown: string) {
     return `GET /api/world/odds/throw?thrower=${enc(PLAYER)}&target=${enc(target)}&item=${enc(thrown)}`;
   }
-  function throwControl() {
-    return within(screen.getByRole('group', { name: 'Throw' }));
+  async function throwControl() {
+    return within(await screen.findByRole('group', { name: 'Throw' }));
   }
   const far = { ...chanceOf(0.5), range: 12.5, distance: 13 };
   const near = { ...chanceOf(0.52), range: 12.5, distance: 8.5 };
@@ -186,6 +199,11 @@ describe('throwing', () => {
       entity(RAT, 'giant rat', 13.5),
     ];
     fate.carried = carried;
+    fate.options = [PEBBLES, DAGGER].flatMap((thrown) => [
+      option('throw', { item: thrown, target: GOBLIN }, 8.5, 12.5),
+      option('throw', { item: thrown, target: RAT }, 13, 12.5),
+    ]);
+    fate.options.push(option('strike', { target: GOBLIN }, 8.5, 1));
     fate.odds = {
       [oddsOf(GOBLIN, PEBBLES)]: () => json(200, near),
       [oddsOf(GOBLIN, DAGGER)]: () => json(200, { ...near, ...chanceOf(0.7) }),
@@ -196,16 +214,16 @@ describe('throwing', () => {
   it('throws the picked item at a creature beyond the reach of a strike', async () => {
     const api = await openArea();
     expect(screen.queryByRole('button', { name: 'Strike' })).toBeNull();
-    const items = throwControl().getByRole('combobox', { name: 'Item' });
+    const items = (await throwControl()).getByRole('combobox', { name: 'Item' });
     expect(
       within(items)
         .getAllByRole('option')
         .map((each) => each.textContent),
     ).toEqual(['pebble (12)', 'dagger, equipped']);
-    expect(await throwControl().findByText(/^52% to hit/)).toBeInTheDocument();
+    expect(await (await throwControl()).findByText(/^52% to hit/)).toBeInTheDocument();
     fireEvent.change(items, { target: { value: DAGGER } });
-    expect(await throwControl().findByText(/^70% to hit/)).toBeInTheDocument();
-    fireEvent.click(throwControl().getByRole('button', { name: 'Throw' }));
+    expect(await (await throwControl()).findByText(/^70% to hit/)).toBeInTheDocument();
+    fireEvent.click((await throwControl()).getByRole('button', { name: 'Throw' }));
     expect(await posted(api)).toMatchObject({
       actionSpec: { type: 'throw', params: { item: DAGGER, target: GOBLIN } },
     });
@@ -213,11 +231,13 @@ describe('throwing', () => {
 
   it('says when the target is out of range, and offers no throw', async () => {
     await openArea();
-    fireEvent.change(throwControl().getByRole('combobox', { name: 'Target' }), {
+    fireEvent.change((await throwControl()).getByRole('combobox', { name: 'Target' }), {
       target: { value: RAT },
     });
-    expect(await throwControl().findByText('out of range, it flies 12.5 m')).toBeInTheDocument();
-    expect(throwControl().getByRole('button', { name: 'Throw' })).toBeDisabled();
+    expect(
+      await (await throwControl()).findByText('out of range, it flies 12.5 m'),
+    ).toBeInTheDocument();
+    expect((await throwControl()).getByRole('button', { name: 'Throw' })).toBeDisabled();
   });
 });
 
@@ -225,6 +245,7 @@ describe('what cannot be done', () => {
   it('has no control: nothing to strike, no stairs, nothing to throw', async () => {
     const thrower = { ...player, actions: ['step', 'wait', 'strike', 'traverse', 'throw'] };
     fate.world = [thrower, entity(GOBLIN, 'goblin', 9)];
+    fate.options = [option('strike', { target: GOBLIN }, 8.5, 1)];
     await openArea();
     expect(screen.getByRole('button', { name: 'Navigate' })).toBeInTheDocument();
     for (const name of [/Strike/, /stairs/, /Throw/])
@@ -244,13 +265,13 @@ describe('the inspector', () => {
 
 describe('the exact values', () => {
   it("are on hover, for the target's distance and the odds", async () => {
-    fate.world = [player, entity(GOBLIN, 'goblin', 1.23456)];
+    fate.options = [option('strike', { target: GOBLIN }, 0.73456, 1)];
     await openArea();
-    const target = strikeControl().getByRole('combobox', { name: 'Target' });
+    const target = (await strikeControl()).getByRole('combobox', { name: 'Target' });
     expect(target).toHaveTextContent('goblin, 73 cm');
     expect(target.title).toMatch(/^0\.73456\d* m$/);
     expect(within(target).getByRole('option')).toHaveAttribute('title', target.title);
-    const shown = await strikeControl().findByText(/^63% to hit/);
+    const shown = await (await strikeControl()).findByText(/^63% to hit/);
     expect(shown.title).toContain('a chance of 0.63.');
     expect(shown.title).toContain('takes 1.1 s.');
   });
@@ -260,18 +281,18 @@ describe('the odds', () => {
   it('are those of the target, and follow it', async () => {
     await openArea();
     expect(
-      await strikeControl().findByText('63% to hit, 4.213 ± 0.4213 damage, 1.1 s'),
+      await (await strikeControl()).findByText('63% to hit, 4.213 ± 0.4213 damage, 1.1 s'),
     ).toBeInTheDocument();
-    fireEvent.change(strikeControl().getByRole('combobox', { name: 'Target' }), {
+    fireEvent.change((await strikeControl()).getByRole('combobox', { name: 'Target' }), {
       target: { value: RAT },
     });
-    expect(await strikeControl().findByText(/^41% to hit/)).toBeInTheDocument();
-    expect(strikeControl().queryByText(/63%/)).toBeNull();
+    expect(await (await strikeControl()).findByText(/^41% to hit/)).toBeInTheDocument();
+    expect((await strikeControl()).queryByText(/63%/)).toBeNull();
   });
 
   it('are read again when the target changes', async () => {
     const api = await openArea();
-    await strikeControl().findByText(/^63% to hit/);
+    await (await strikeControl()).findByText(/^63% to hit/);
     function reads() {
       return api.requests.filter((request) => `GET ${request.path}` === odds(GOBLIN)).length;
     }
@@ -325,7 +346,7 @@ describe('training', () => {
 describe('the stairs', () => {
   it('are taken from beside them', async () => {
     const api = await openArea();
-    fireEvent.click(screen.getByRole('button', { name: 'Take the stairs down' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Take the stairs down' }));
     expect(await posted(api)).toMatchObject({
       actionSpec: { type: 'traverse', params: { stairs: STAIRS } },
     });

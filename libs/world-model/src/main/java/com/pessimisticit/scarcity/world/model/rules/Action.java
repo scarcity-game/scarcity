@@ -137,6 +137,20 @@ public interface Action<P extends Record> {
         return Description.NONE;
     }
 
+    /**
+     * The ways {@code self} could take it with what it carries and sees, for its controller to choose from
+     * (docs/actions.md, "Options"). Whether each can start is {@link #validate}'s, so one that can't may be among them.
+     * None for an action that isn't a choice among things.
+     */
+    default List<P> choices(Actor self) {
+        return List.of();
+    }
+
+    /** How far away what one of its {@link #choices} is aimed at is; empty for an action that is aimed at nothing. */
+    default Optional<Range> range(P params, Actor self) {
+        return Optional.empty();
+    }
+
     /** This action with {@code params}, as an effect or a behaviour names it. */
     default ActionSpec spec(P params) {
         return new ActionSpec(name(), WorldJson.MODEL.toObject(params));
