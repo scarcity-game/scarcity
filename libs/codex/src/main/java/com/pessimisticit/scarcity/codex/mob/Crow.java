@@ -4,6 +4,7 @@ import com.pessimisticit.scarcity.world.model.BloodColor;
 import com.pessimisticit.scarcity.world.model.Body;
 import com.pessimisticit.scarcity.world.model.DamageTypes;
 import com.pessimisticit.scarcity.world.model.mob.SpeciesProfile;
+import java.util.List;
 import java.util.Map;
 
 /** The crow: a {@link Bird} of the {@link Winged}. */
@@ -54,5 +55,10 @@ public final class Crow extends Bird implements Winged {
     @Override
     protected Map<String, String> colours() {
         return COLOURS;
+    }
+
+    @Override
+    protected List<String> voices() {
+        return List.of("caw");
     }
 }

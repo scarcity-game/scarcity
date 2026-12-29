@@ -17,6 +17,7 @@ public final class Hear implements Effect<Hear.Params> {
      * @param loudness how loud the noise was where the listener is
      * @param direction roughly where it came from; null when it was right here
      * @param seen whether the listener sees what made it
+     * @param voice what a mob's yell sounds like; null for a plain one, and any other noise
      */
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record Params(
@@ -24,12 +25,18 @@ public final class Hear implements Effect<Hear.Params> {
             @JsonProperty(required = true) Noise.Kind kind,
             @JsonProperty(required = true) double loudness,
             Compass direction,
-            @JsonProperty(required = true) boolean seen) {
+            @JsonProperty(required = true) boolean seen,
+            String voice) {
 
         public Params {
             Check.of("listener").text(listener);
             Check.of("kind").required(kind);
             Check.of("loudness").positive(loudness);
+        }
+
+        /** A noise of its kind's own sound. */
+        public Params(String listener, Noise.Kind kind, double loudness, Compass direction, boolean seen) {
+            this(listener, kind, loudness, direction, seen, null);
         }
     }
 

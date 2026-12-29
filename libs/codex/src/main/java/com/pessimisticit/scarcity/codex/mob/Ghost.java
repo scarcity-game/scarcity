@@ -2,6 +2,7 @@ package com.pessimisticit.scarcity.codex.mob;
 
 import com.pessimisticit.scarcity.world.model.DamageTypes;
 import com.pessimisticit.scarcity.world.model.mob.SpeciesProfile;
+import java.util.List;
 import java.util.Map;
 
 /** The ghost: a {@link Spectre} of the {@link Undead}. */
@@ -51,5 +52,10 @@ public final class Ghost extends Spectre implements Undead {
     @Override
     protected Map<String, String> colours() {
         return COLOURS;
+    }
+
+    @Override
+    protected List<String> voices() {
+        return List.of("moan");
     }
 }

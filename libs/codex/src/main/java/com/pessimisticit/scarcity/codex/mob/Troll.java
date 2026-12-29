@@ -6,6 +6,7 @@ import com.pessimisticit.scarcity.world.model.DamageTypes;
 import com.pessimisticit.scarcity.world.model.Progression;
 import com.pessimisticit.scarcity.world.model.Protection;
 import com.pessimisticit.scarcity.world.model.mob.SpeciesProfile;
+import java.util.List;
 import java.util.Map;
 
 /** The troll: a {@link Giant} of the {@link Giantkin}. It heals fast, and half of that even while it is being hit. */
@@ -60,5 +61,10 @@ public final class Troll extends Giant implements Giantkin {
     @Override
     protected Map<String, String> colours() {
         return COLOURS;
+    }
+
+    @Override
+    protected List<String> voices() {
+        return List.of("roar");
     }
 }

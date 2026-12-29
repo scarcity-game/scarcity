@@ -191,6 +191,10 @@ describe('a noise', () => {
   it.each([
     [{}, 'you hear fighting to the north-east (loudness 2.346)'],
     [{ kind: 'yell', direction: 'west' }, 'you hear a yell to the west (loudness 2.346)'],
+    [
+      { kind: 'yell', voice: 'howl', direction: 'west' },
+      'you hear a howl to the west (loudness 2.346)',
+    ],
     [{ kind: 'step', direction: 'south' }, 'you hear footsteps to the south (loudness 2.346)'],
     [{ direction: undefined }, 'you hear fighting right here (loudness 2.346)'],
     [{ kind: 'song' }, 'you hear a noise to the north-east (loudness 2.346)'],
@@ -225,6 +229,8 @@ describe('a noise', () => {
     const yell = { kind: 'yell', loudness: 495, from: { x: 8, y: 0 } };
     expect(after(effect(2, 'noise', { ...yell, by: ME }))).toEqual(['you yell!']);
     expect(after(effect(2, 'noise', { ...yell, by: GOBLIN }))).toEqual(['the goblin yells!']);
+    const screech = { ...yell, by: GOBLIN, voice: 'screech' };
+    expect(after(effect(2, 'noise', screech))).toEqual(['the goblin screeches!']);
     expect(after(effect(2, 'noise', { ...yell, by: GOBLIN, kind: 'fight' }))).toEqual([]);
     const hidden = snapshot({ [ME]: me, [GOBLIN]: creature('goblin', 8) });
     expect(told([hidden, effect(2, 'noise', { ...yell, by: GOBLIN })], walled())).toEqual([]);

@@ -5,6 +5,7 @@ import com.pessimisticit.scarcity.world.model.Body;
 import com.pessimisticit.scarcity.world.model.DamageTypes;
 import com.pessimisticit.scarcity.world.model.Protection;
 import com.pessimisticit.scarcity.world.model.mob.SpeciesProfile;
+import java.util.List;
 import java.util.Map;
 
 /** The lesser demon: a {@link Demon} of the {@link Demonic}. */
@@ -57,5 +58,10 @@ public final class LesserDemon extends Demon implements Demonic {
     @Override
     protected Map<String, String> colours() {
         return COLOURS;
+    }
+
+    @Override
+    protected List<String> voices() {
+        return List.of("shriek");
     }
 }

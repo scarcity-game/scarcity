@@ -9,6 +9,7 @@ import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Heard;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Shape;
+import com.pessimisticit.scarcity.world.model.mob.Species;
 import java.util.List;
 import java.util.Objects;
 
@@ -36,6 +37,7 @@ public final class Noise implements Effect<Noise.Params> {
      * @param from where it sounds, or where the leg that was walked begins
      * @param to where that leg ends; null: it sounds at {@code from} alone
      * @param by the entity that made it; null for none
+     * @param voice what a mob's yell sounds like ({@link Species#voice}); null for a plain one, and any other noise
      */
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record Params(
@@ -43,12 +45,18 @@ public final class Noise implements Effect<Noise.Params> {
             @JsonProperty(required = true) double loudness,
             @JsonProperty(required = true) Position from,
             Position to,
-            String by) {
+            String by,
+            String voice) {
 
         public Params {
             Check.of("kind").required(kind);
             Check.of("loudness").positive(loudness);
             Check.of("from").required(from);
+        }
+
+        /** A noise of its kind's own sound. */
+        public Params(Kind kind, double loudness, Position from, Position to, String by) {
+            this(kind, loudness, from, to, by, null);
         }
 
         /** The place it sounds at that is nearest to {@code place}. */
@@ -121,7 +129,7 @@ public final class Noise implements Effect<Noise.Params> {
     private static Hear.Params heard(Params params, String id, EffectContext ctx) {
         Position at = ctx.peek(id).position();
         return new Hear.Params(id, params.kind(), params.loudnessAt(at), at.compassTo(params.nearestTo(at)),
-                sees(params, id, ctx));
+                sees(params, id, ctx), params.voice());
     }
 
     /** Whether the listener perceives what made the noise, or, when nothing here did, the place it came from. */

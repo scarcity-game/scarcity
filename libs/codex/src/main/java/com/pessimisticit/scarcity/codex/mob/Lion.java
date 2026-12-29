@@ -5,6 +5,7 @@ import com.pessimisticit.scarcity.world.model.Body;
 import com.pessimisticit.scarcity.world.model.DamageTypes;
 import com.pessimisticit.scarcity.world.model.Protection;
 import com.pessimisticit.scarcity.world.model.mob.SpeciesProfile;
+import java.util.List;
 import java.util.Map;
 
 /** The lion: a {@link Feline} of the {@link Beast}. */
@@ -62,5 +63,10 @@ public final class Lion extends Feline implements Beast {
     @Override
     public boolean packs() {
         return true;
+    }
+
+    @Override
+    protected List<String> voices() {
+        return List.of("roar");
     }
 }

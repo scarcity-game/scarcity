@@ -337,7 +337,7 @@ const NOISE_ENTRIES = [
     level: 7,
     loggedEffect: {
       type: 'hear',
-      params: { ...HEAR, kind: 'yell', loudness: 3.4182739, direction: 'west' },
+      params: { ...HEAR, kind: 'yell', voice: 'howl', loudness: 3.4182739, direction: 'west' },
     },
   },
   {
@@ -362,6 +362,21 @@ const NOISE_ENTRIES = [
     loggedEffect: {
       type: 'hear',
       params: { ...HEAR, kind: 'fight', loudness: 2.4188834, direction: 'north-west' },
+    },
+  },
+  {
+    time: 103.8,
+    type: 'noise',
+    level: 2,
+    loggedEffect: {
+      type: 'noise',
+      params: {
+        by: FOG_KOBOLD,
+        kind: 'yell',
+        voice: 'yap',
+        loudness: 255,
+        from: { x: 12.8, y: 5 },
+      },
     },
   },
   {
@@ -442,7 +457,7 @@ async function noises(page: Page): Promise<void> {
         changes: NOISE_CHANGES,
       }),
     );
-  await page.getByText(/you hear a yell to the west/).waitFor();
+  await page.getByText(/you hear a (yell|howl) to the west/).waitFor();
   await page.locator(`[data-asleep="${FOG_KOBOLD}"]`).waitFor({ state: 'attached' }); // the map has played the entries
   await page.mouse.move(4, 700);
 }
