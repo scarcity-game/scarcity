@@ -29,7 +29,6 @@ const player = entity(PLAYER, 'alice', 0, {
     actions: ['step', 'wait', 'strike', 'traverse', 'train'],
     skills: { swords: 1, toughness: 0 },
     skillPoints: 2,
-    aptitudes: { toughness: 1.2 },
     wielding: { weapon: { reach: 1 }, mass: 9 },
   },
 });
@@ -38,6 +37,16 @@ const world = [
   entity(GOBLIN, 'goblin', 0.8),
   entity(RAT, 'giant rat', -1.2),
   entity(STAIRS, 'stairs down', 0, { prototype: 'stairs-down', damageable: false }),
+];
+const skills = [
+  {
+    ...{ skill: 'swords', now: { level: 1, factor: 1.1054 } },
+    trained: { level: 2, factor: 1.2007 },
+  },
+  {
+    ...{ skill: 'toughness', now: { level: 0, factor: 1 } },
+    trained: { level: 1.2, factor: 1.1252 },
+  },
 ];
 const RESULT = {
   ...{ character: 'alice', race: 'human', characterClass: 'fighter', background: 'adventurer' },
@@ -96,6 +105,7 @@ function mockWorld() {
     'POST /api/world/intents': () => json(200, { area: AREA, time: 11, logSeq: 9, version: 6 }),
     [odds(GOBLIN)]: () => json(200, chanceOf(0.63)),
     [odds(RAT)]: () => json(200, chanceOf(0.41)),
+    [`GET /api/world/sheet?entity=${enc(PLAYER)}`]: () => json(200, { time: 10, skills }),
     'GET /api/world/options': () => json(200, { time: 10, options: fate.options }),
     ...fate.odds,
   });
@@ -313,9 +323,10 @@ describe('training', () => {
     return { button, row: button.closest('li')! };
   }
 
-  it('shows what a point would do, by aptitude, and spends one', async () => {
+  it('shows what a point would do, as the server says, and spends one', async () => {
     const api = await openArea();
     fireEvent.click(screen.getByRole('button', { name: 'Skills (2)' }));
+    await screen.findByRole('button', { name: 'Train swords' });
     expect(skill('swords').row).toHaveTextContent('1 (×1.105)+→2 (×1.201)');
     expect(skill('toughness').row).toHaveTextContent('0 (×1)+→1.2 (×1.125)');
     expect(screen.getByText('Points to spend: 2, no refunds.')).toBeInTheDocument();
@@ -330,6 +341,7 @@ describe('training', () => {
   it('offers nothing to train once the points are spent', async () => {
     await openArea();
     fireEvent.click(screen.getByRole('button', { name: 'Skills (2)' }));
+    await screen.findByRole('button', { name: 'Train swords' });
     act(() =>
       StubWebSocket.last.receive({
         ...{ type: 'changes', area: AREA },

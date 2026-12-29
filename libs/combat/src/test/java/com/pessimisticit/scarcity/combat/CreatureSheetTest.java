@@ -182,6 +182,20 @@ class CreatureSheetTest {
     }
 
     @Test
+    void aSkillSaysWhatATrainingMakesOfIt() {
+        CreatureSheet sheet = sheet(context(skilled(), 15.0));
+        assertThat(sheet.skills()).extracting(CreatureSheet.SkillSheet::skill)
+                .containsExactlyElementsOf(skills().keySet());
+        assertThat(sheet.skills()).allSatisfy(skill -> {
+            Entity trained = new Growth(skilled().withSkillPoints(1)).raised(skill.skill(), 1);
+            assertThat(skill.now().level()).isEqualTo(skills().get(skill.skill()));
+            assertThat(skill.trained().level()).isEqualTo(trained.skill(skill.skill()));
+        });
+        assertThat(sheet.skills().getFirst().now().factor())
+                .isCloseTo(1 + Math.log(1 + 2.0 / 9.0), within(1e-12));
+    }
+
+    @Test
     void aBlowIsTheRulesOwn() {
         FakeContext ctx = armed(skilled(), 15.0);
         CreatureSheet sheet = sheet(ctx);

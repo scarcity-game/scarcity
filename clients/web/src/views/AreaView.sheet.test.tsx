@@ -101,6 +101,7 @@ function sheetOf(hp: number): CreatureSheet {
         },
       },
     ],
+    skills: [],
     senses: { hearing: given(1.34), vision: given(15) },
     defence: {
       ...{ evasion: given(1.4), pieces: [] },

@@ -1,9 +1,9 @@
 import type { Option } from '../../api/options.ts';
 import type { Resource } from '../../resources/cache.ts';
+import { numberField } from '../../resources/fields.ts';
 import { WaitAction } from '../WaitControl.tsx';
 import type { ItemsPanelKind } from './ItemsPanel.tsx';
 import { NavigateAction } from './NavigateAction.tsx';
-import { skillPointsOf } from './skillRules.ts';
 import { RestAction } from './RestAction.tsx';
 import { StairsAction } from './StairsAction.tsx';
 import { StrikeAction } from './StrikeAction.tsx';
@@ -55,7 +55,7 @@ function PanelToggle(
 
 /** "Skills", with the points there are to spend: "Skills (2)". */
 function skillsLabel(entity: Resource): string {
-  const unspent = skillPointsOf(entity);
+  const unspent = numberField(entity, 'skillPoints') ?? 0;
   return unspent > 0 ? `Skills (${unspent})` : 'Skills';
 }
 

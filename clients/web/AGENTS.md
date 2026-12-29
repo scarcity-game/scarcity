@@ -101,11 +101,12 @@ view. Contracts: `docs/resources.md`, `docs/websocket.md`, `docs/actions.md`.
   move arrow or Follow), and never say what it does now, such as that it sleeps.
 - **The server decides.** Controls offer what `/api/world/options` says can be done now
   (`docs/actions.md`, "Options"; `useOptions`, `choices.ts`): no reach, wall check or slot rule
-  here. A refusal is always possible and is shown. `skillRules.ts` in `src/game/control/` is
-  still a copy and must match the contract docs. Strike and throw odds come
+  here. A refusal is always possible and is shown. Strike and throw odds come
   from the server too ("Odds"); never work them out here. The same goes for the way somewhere,
   how near is near enough, when a walk or a rest to full is over ("Going somewhere", "Resting
   until whole"), and where an entity went ("Where an entity is").
+  What time does to a number is the one rule kept here (`resources/timedEffects.ts`, by
+  `docs/creatures.md`, "Timed effects"): a replay draws moments the server can't be asked about.
 - **The user's turn** is `area.activeEntity.entity` being their entity, read
   from the cached area. Post one intent at a time, with `ifVersion`, and only once
   the view holds the version the last answer gave.
