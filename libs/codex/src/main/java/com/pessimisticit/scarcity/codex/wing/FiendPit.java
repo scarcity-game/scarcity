@@ -18,9 +18,9 @@ public final class FiendPit extends Wing {
     Map<Rarity, List<String>> natives() {
         return Map.of(
                 Rarity.COMMON, List.of(
-                        "lesser-demon", "greater-demon", "pit-fiend", "demon-lord"),
+                        "lesser-demon", "greater-demon", "pit-fiend", "demon-lord", "hellhound"),
                 Rarity.UNCOMMON, List.of(
-                        "imp", "fire-drake", "fire-giant"),
+                        "imp", "fire-drake", "fire-giant", "archdemon"),
                 Rarity.RARE, List.of(
                         "elder-gazer", "fire-ant", "wraith", "dread-wraith"));
     }

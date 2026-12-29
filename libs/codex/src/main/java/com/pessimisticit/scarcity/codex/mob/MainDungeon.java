@@ -28,7 +28,8 @@ public final class MainDungeon implements DungeonBranch {
                     GoblinChief.PROTOTYPE, Crocodile.PROTOTYPE, CaveDrake.PROTOTYPE, OrcChieftain.PROTOTYPE,
                     Troll.PROTOTYPE, OgreWarlord.PROTOTYPE, CaveBear.PROTOTYPE, HillGiant.PROTOTYPE,
                     StoneBasilisk.PROTOTYPE, GraveLord.PROTOTYPE, TrollKing.PROTOTYPE, StormDrake.PROTOTYPE,
-                    FireGiant.PROTOTYPE, BoneTyrant.PROTOTYPE),
+                    FireGiant.PROTOTYPE, BoneTyrant.PROTOTYPE, StormGiant.PROTOTYPE, GreatSerpent.PROTOTYPE,
+                    DeathKnight.PROTOTYPE),
             Rarity.UNCOMMON, List.of(
                     FireAnt.PROTOTYPE, Mouse.PROTOTYPE, GiantWasp.PROTOTYPE, Toadstool.PROTOTYPE,
                     FloatingEye.PROTOTYPE, GreenSlime.PROTOTYPE, WildDog.PROTOTYPE, Cutthroat.PROTOTYPE,
@@ -38,12 +39,14 @@ public final class MainDungeon implements DungeonBranch {
                     Wraith.PROTOTYPE, BanditCaptain.PROTOTYPE, Gazer.PROTOTYPE, Basilisk.PROTOTYPE,
                     Wight.PROTOTYPE, BlackPudding.PROTOTYPE, FireDrake.PROTOTYPE, FrostGiant.PROTOTYPE,
                     ElderGazer.PROTOTYPE, BroodQueen.PROTOTYPE, DreadWraith.PROTOTYPE, NightPanther.PROTOTYPE,
-                    PitFiend.PROTOTYPE, DemonLord.PROTOTYPE),
+                    PitFiend.PROTOTYPE, DemonLord.PROTOTYPE, Hellhound.PROTOTYPE, Warlord.PROTOTYPE,
+                    PrimalBear.PROTOTYPE, AbyssalOoze.PROTOTYPE, SoulReaper.PROTOTYPE, DireCentipede.PROTOTYPE,
+                    TyrantGazer.PROTOTYPE, MountainGiant.PROTOTYPE),
             Rarity.RARE, List.of(
                     Crow.PROTOTYPE, Wildcat.PROTOTYPE, Ghost.PROTOTYPE, Imp.PROTOTYPE, WildBoar.PROTOTYPE,
                     Eagle.PROTOTYPE, Lynx.PROTOTYPE, Panther.PROTOTYPE, WildBull.PROTOTYPE,
                     BrownBear.PROTOTYPE, Lion.PROTOTYPE, GreaterDemon.PROTOTYPE, AncientDragon.PROTOTYPE,
-                    ElderWyrm.PROTOTYPE));
+                    ElderWyrm.PROTOTYPE, FrostWyrm.PROTOTYPE, Archdemon.PROTOTYPE));
 
     /**
      * The level each floor from 0 to 16 is meant for (#1642): what a character is expected to be on reaching it, after

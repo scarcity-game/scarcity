@@ -18,9 +18,10 @@ public final class Fortress extends Wing {
     Map<Rarity, List<String>> natives() {
         return Map.of(
                 Rarity.COMMON, List.of(
-                        "hill-giant", "frost-giant", "fire-giant", "troll-king", "ogre-warlord"),
+                        "hill-giant", "frost-giant", "fire-giant", "troll-king", "ogre-warlord",
+                        "storm-giant", "mountain-giant"),
                 Rarity.UNCOMMON, List.of(
-                        "troll", "ogre", "bandit-captain", "orc-chieftain", "grave-lord"),
+                        "troll", "ogre", "bandit-captain", "orc-chieftain", "grave-lord", "warlord"),
                 Rarity.RARE, List.of(
                         "lion", "dire-wolf", "bandit", "cutthroat", "storm-drake"));
     }
