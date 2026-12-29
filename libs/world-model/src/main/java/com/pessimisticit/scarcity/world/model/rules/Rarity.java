@@ -7,7 +7,9 @@ package com.pessimisticit.scarcity.world.model.rules;
 public enum Rarity {
     COMMON(10.0),
     UNCOMMON(2.5),
-    RARE(0.5);
+    RARE(0.5),
+    /** Not of the place at all: what may turn up in a themed branch from elsewhere. */
+    STRAY(0.15);
 
     private final double weight;
 

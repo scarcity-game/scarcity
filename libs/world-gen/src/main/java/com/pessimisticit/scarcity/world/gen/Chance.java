@@ -51,9 +51,12 @@ public final class Chance {
      * in its order by each material's {@code weight}, leaving out the materials with weight 0 (bedrock), which
      * changes neither the weights nor their order. A game's material patterns are drawn from its seed instead
      * ({@code MaterialPatterns}, libs/world-model).
+     *
+     * @param names those it may be; empty: any
      */
-    public Material wallMaterial() {
-        List<Material> all = Materials.standard().all().stream().filter(Material::drawable).toList();
+    public Material wallMaterial(List<String> names) {
+        List<Material> all = Materials.standard().all().stream().filter(Material::drawable)
+                .filter(material -> names.isEmpty() || names.contains(material.name())).toList();
         return all.get(categorical(all.stream().map(Material::weight).toList()));
     }
 

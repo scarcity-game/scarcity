@@ -22,6 +22,7 @@ Stairs are the prototypes `stairs-down` and `stairs-up` (crossing:
 | key | meaning |
 |---|---|
 | `leadsTo` | the name of the area they lead to (`Dungeon 3`), said before that area is made. Absent on the stairs up at depth 0, and on stairs made before this key |
+| `branch` | the branch they lead into, on the entrance of a wing (below). Absent: the one their own area is in |
 | `to` | the id of the paired stairs on the other level. Absent while that level isn't made, and on the stairs up at depth 0, which lead nowhere |
 | `toArea` | the id of the area that holds them. Absent exactly when `to` is |
 | `taken` | `{"entity", "side", "at"}`: the player or npc that left by them last, its side (absent for none) and the area's time then. Mobs may follow it (`actions.md`, "Pursuit"). Gone once that entity is back in this area. A mob leaves no trail |
@@ -33,9 +34,33 @@ for each. An area of the main dungeon has two to five down, fewer if there is no
 room, at least 3 m apart but for the first of each kind, and as far along the
 floor from the others as it can be.
 
-A branch has a **bottom** (`DungeonBranch.bottom`; the main dungeon's is floor 16).
-An area there has no stairs down; the branch's prize (`items.md`, "The prize") lies
-where the first of them would have been.
+A branch has a **bottom** (`DungeonBranch.isBottom`; the main dungeon's is floor 16).
+An area there has no stairs down; the branch's prize (`items.md`, "The prize") or its
+hoard (below) lies where the first of them would have been.
+
+## Wings
+A **wing** is a themed branch beside the main dungeon: who lives there, what lies
+there and how it looks. Each is a class in `libs/codex` (`Wing`). An area's
+**`branch`** names the one it is in, absent on a hand-built area and on one made
+before this key, which is in the main dungeon.
+
+- Floors 4, 8 and 12 have **two entrances** each, stairs down beside those that lead
+  further down, that say which wing it is (`leadsTo`).
+- **Which wings a game has follows from its `seed`** (`Dungeon.wingsFrom`), none of
+  them twice. Nothing stores or shows the plan, so a new wing in the code changes
+  what lies behind the entrances not made yet in running games.
+- A wing is **1 floor deep from floor 4, 4 from floor 8 and 8 from floor 12**, and its
+  mobs' levels follow from that too. A theme says which floors it can be entered
+  from: those its own creatures are strong enough for.
+- `depth` goes on counting in a wing: the first floor of one from floor 8 is at depth
+  9. So the depth and the branch are all it takes to know how far down it an area is.
+- **Every species can turn up in a wing**, but those that aren't its own only as a
+  `STRAY`.
+- A theme also narrows the ways its areas are laid out, its wall materials and its
+  floors (`DungeonBranch.ways`, `walls`, `floors`).
+- At its bottom lies a **hoard**: four different finds in one stash, none of the
+  wing's common ones, and all gear fine or masterwork.
+- The dive's diver never enters a wing: it would be stuck at the bottom.
 
 ## Too big for an area
 A generated area's ways are made for the biggest creature it is made with, and
@@ -153,8 +178,7 @@ its texture in grey, so no floor's own colours are greys.
 An area's **floor** is its `depth`: floor 0 is the top one. The main dungeon's
 areas are named after it (`Dungeon 3`). A generated area is made with its mobs
 in it, drawn from the **spawn table** of its branch: a class in `libs/codex`
-that implements `DungeonBranch`. A themed branch is another such class, with
-its own mobs and rarities. A species' chance is its weight over the sum of all:
+that implements `DungeonBranch`. A species' chance is its weight over the sum of all:
 
     weight = rarity × exp(−(ln(meant / level) / sd)² / 2)
 
@@ -212,6 +236,9 @@ how a theme gets its look**. Depth doesn't matter.
 | `wall-lamp` | on a wall's face. It sheds no light: there is no darkness |
 | `lichen` | on the ground |
 | `statue` | on the ground, solid |
+| `gravestone`, `stalagmite`, `brazier` | on the ground, solid, seen over. A brazier burns nobody |
+| `banner` | on a wall's face |
+| `reeds` | on the ground |
 
 - `opaque: true`: it hides what is behind it, for everyone, as a wall does
   (`Entity.hides`), by its circle.

@@ -52,6 +52,9 @@ public final class MainDungeon implements DungeonBranch {
     private static final List<Double> MOB_LEVELS = List.of(0.8, 2.0, 4.5, 7.0, 8.5, 10.0, 12.5, 15.0, 17.0, 22.0, 24.5,
             27.0, 28.5, 30.0, 32.5, 35.0, 40.0);
 
+    /** The depth of its last floor. */
+    private static final int BOTTOM = 16;
+
     /** How much higher each floor below those is meant for than the one above it. */
     private static final double DEEPER = 4.0;
 
@@ -73,12 +76,17 @@ public final class MainDungeon implements DungeonBranch {
     /** The first floor and the last. */
     @Override
     public Set<Integer> extraLargeDepths() {
-        return Set.of(0, bottom());
+        return Set.of(0, BOTTOM);
     }
 
     @Override
-    public int bottom() {
-        return 16;
+    public boolean isBottom(int depth) {
+        return depth >= BOTTOM;
+    }
+
+    @Override
+    public Map<Integer, Integer> wingEntrances() {
+        return Map.of(4, 2, 8, 2, 12, 2);
     }
 
     @Override

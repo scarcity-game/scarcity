@@ -15,6 +15,8 @@ import java.util.List;
  * children are its entities. {@code passage} is the radius of the widest body its ways were made to let through; a
  * wider one passes walls as if it were that wide (docs/areas.md, "Too big for an area"). Absent: no body does.
  * {@code floor} is what its floor is made of, drawn when it was generated; absent for a hand-built one.
+ * {@code branch} is the name of the branch of the dungeon it is in (docs/areas.md, "Wings"); absent for a hand-built
+ * one, and on one of the main dungeon made before areas said.
  * It has no size: its walls are its edges
  * (docs/areas.md, "Walls"). The {@code width} and {@code height} that
  * areas stored before #298 have are ignored on read, and gone once it is
@@ -30,6 +32,7 @@ public final class Area extends Resource {
     private List<Turn> pending;
     private Double passage;
     private Floor floor;
+    private String branch;
 
     /** For Jackson. */
     private Area() {
@@ -99,6 +102,11 @@ public final class Area extends Resource {
         return floor;
     }
 
+    /** The name of the branch of the dungeon it is in; null when it wasn't said. */
+    public String branch() {
+        return branch;
+    }
+
     @Override
     protected void validate() {
         super.validate();
@@ -142,6 +150,13 @@ public final class Area extends Resource {
     public Area withFloor(Floor newFloor) {
         Area copy = copy();
         copy.floor = newFloor;
+        copy.validate();
+        return copy;
+    }
+
+    public Area withBranch(String name) {
+        Area copy = copy();
+        copy.branch = name;
         copy.validate();
         return copy;
     }

@@ -2,7 +2,7 @@ package com.pessimisticit.scarcity.combat.sim;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.pessimisticit.scarcity.world.model.rules.SpawnTable;
+import com.pessimisticit.scarcity.world.model.rules.Dungeon;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -20,8 +20,7 @@ class FloorsReportTest {
 
     @Test
     void theCommittedReportIsCurrent() throws IOException {
-        SpawnTable dungeon = SpawnTable.of(SpawnTable.DUNGEON);
-        String report = new Floors(dungeon, Roster.standard(), FLOORS, FIGHTS, Simulation.SEED).markdown();
+        String report = new Floors(Dungeon.standard(), Roster.standard(), FLOORS, FIGHTS, Simulation.SEED).markdown();
         if (Boolean.getBoolean("combat.sim.write")) {
             Files.writeString(REPORT, report);
         }

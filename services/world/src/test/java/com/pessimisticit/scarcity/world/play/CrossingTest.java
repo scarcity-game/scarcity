@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.pessimisticit.scarcity.resourcemodel.ChangeBatch;
 import com.pessimisticit.scarcity.resourcemodel.TurnNotice;
+import com.pessimisticit.scarcity.world.MiceOnly;
 import com.pessimisticit.scarcity.world.TestSupport;
 import com.pessimisticit.scarcity.world.WorldTest;
 import com.pessimisticit.scarcity.world.model.Area;
@@ -128,6 +129,30 @@ class CrossingTest extends WorldTest {
         assertThat(pair.leadsTo()).isEqualTo(area().name());
         assertThat(pair.position()).isNotEqualTo(entity(taken.to()).position());
         assertThat(entity(HERO).position()).isEqualTo(entity(taken.to()).position());
+    }
+
+    @Test
+    void theEntranceOfAWingLeadsIntoItsBranchAndTheStairsThereFurtherDownIt() throws Exception {
+        setUp();
+        String entrance = "entity:00000000-0000-4000-8000-0000000000d4";
+        tx.executeWithoutResult(_ -> {
+            Stairs besideIt = (Stairs) entity(STAIRS);
+            store.update(besideIt.into(MiceOnly.WING, "Burrow 1"));
+            store.create(Stairs.down("stairs").withLeadsTo("Mice 1").withPosition(new Position(5.0, 5.0))
+                    .withId(entrance), WorldIds.AREA);
+        });
+        crossFirst();
+
+        Area wing = (Area) resource(store.areaOf(HERO).orElseThrow());
+        assertThat(wing.branch()).isEqualTo(MiceOnly.WING);
+        assertThat(wing.name()).isEqualTo("Burrow 1");
+        assertThat(((Stairs) entity(entrance)).unmade()).as("the way on down the main dungeon").isTrue();
+        assertThat(store.children(wing.id(), ResourceKind.ENTITY, 0, 50).items())
+                .filteredOn(resource -> resource instanceof Stairs stairs && stairs.leadsDown())
+                .singleElement().satisfies(down -> {
+                    assertThat(((Stairs) down).leadsTo()).isEqualTo("Burrow 2");
+                    assertThat(((Stairs) down).branch()).isNull();
+                });
     }
 
     private void acts(String body, String token) throws Exception {

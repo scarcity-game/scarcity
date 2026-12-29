@@ -13,7 +13,7 @@ class WallMaterialTest {
 
     @Test
     void aLevelsMaterialIsOneCategoricalDrawByWeight() {
-        Material material = new Chance(new SplittableRandom(1)).wallMaterial();
+        Material material = new Chance(new SplittableRandom(1)).wallMaterial(List.of());
 
         int index = new Draws(new SplittableRandom(1)).categorical(LEGACY_WEIGHTS).value();
         assertThat(Materials.standard().get(LEGACY_NAMES.get(index))).isEqualTo(material);
@@ -29,7 +29,7 @@ class WallMaterialTest {
     void theLevelMaterialDrawIsAsItWasBeforeBedrock() {
         for (long seed = 0; seed < 5000; seed++) {
             SplittableRandom rng = new SplittableRandom(seed);
-            Material material = new Chance(rng).wallMaterial();
+            Material material = new Chance(rng).wallMaterial(List.of());
 
             SplittableRandom expected = new SplittableRandom(seed);
             int index = new Draws(expected).categorical(LEGACY_WEIGHTS).value();
@@ -42,7 +42,7 @@ class WallMaterialTest {
     void bedrockIsNeverDrawn() {
         SplittableRandom rng = new SplittableRandom(3);
         for (int i = 0; i < 20_000; i++) {
-            assertThat(new Chance(rng).wallMaterial().name()).isNotEqualTo(Materials.BEDROCK);
+            assertThat(new Chance(rng).wallMaterial(List.of()).name()).isNotEqualTo(Materials.BEDROCK);
         }
     }
 
@@ -52,7 +52,7 @@ class WallMaterialTest {
         int granite = 0;
         int oak = 0;
         for (int i = 0; i < 2000; i++) {
-            String name = new Chance(rng).wallMaterial().name();
+            String name = new Chance(rng).wallMaterial(List.of()).name();
             granite += name.equals("granite") ? 1 : 0;
             oak += name.equals("oak") ? 1 : 0;
         }

@@ -29,7 +29,7 @@ public class Stairway {
     /**
      * The stairs down in the turn's area that it has the shortest way to, if there are any; with a way to none, the
      * nearest. The shortest way only gets shorter as it is walked, so it doesn't turn back halfway for other stairs, as
-     * it could by the straight distance.
+     * it could by the straight distance. The entrance of a wing isn't one of them: a wing ends before the bottom.
      */
     public synchronized Optional<Stairs> down(Situation turn) {
         if (turn != situation) {
@@ -54,7 +54,8 @@ public class Stairway {
     private void choose(Situation turn) {
         Position from = turn.entity().position();
         List<Stairs> nearestFirst = turn.areaView().entities().values().stream()
-                .filter(entity -> entity instanceof Stairs downStairs && downStairs.leadsDown())
+                .filter(entity -> entity instanceof Stairs downStairs && downStairs.leadsDown()
+                        && downStairs.branch() == null)
                 .map(Stairs.class::cast)
                 .sorted(Comparator.comparingDouble(downStairs -> downStairs.position().distanceTo(from)))
                 .toList();

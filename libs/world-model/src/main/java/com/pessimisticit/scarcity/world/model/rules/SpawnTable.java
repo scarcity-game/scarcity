@@ -6,11 +6,14 @@ import com.pessimisticit.scarcity.world.model.Draws;
 import com.pessimisticit.scarcity.world.model.Item;
 import com.pessimisticit.scarcity.world.model.ItemPrototypes;
 import com.pessimisticit.scarcity.world.model.ItemTemplate;
+import com.pessimisticit.scarcity.world.model.Materials;
+import com.pessimisticit.scarcity.world.model.Quality;
 import com.pessimisticit.scarcity.world.model.Scenery;
 import com.pessimisticit.scarcity.world.model.item.Equippable;
 import com.pessimisticit.scarcity.world.model.mob.Mobs;
 import com.pessimisticit.scarcity.world.model.mob.Species;
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -28,8 +31,10 @@ import java.util.stream.Collectors;
  */
 public record SpawnTable(DungeonBranch dungeonBranch) {
 
-    /** The name of the main dungeon, the only branch so far. */
+    /** The name of the main dungeon. */
     public static final String DUNGEON = "dungeon";
+
+    private static final Set<Rarity> EVERY = EnumSet.allOf(Rarity.class);
 
     /** @throws IllegalArgumentException if the branch names no species, or a species or an item there isn't or twice */
     public SpawnTable {
@@ -54,6 +59,7 @@ public record SpawnTable(DungeonBranch dungeonBranch) {
         if (dungeonBranch.prize() != null) {
             ItemPrototypes.standard().get(dungeonBranch.prize());
         }
+        dungeonBranch.walls().forEach(Materials.standard()::get);
         dungeonBranch.scenery().values().forEach(pieces -> pieces.forEach(Scenery::of));
     }
 
@@ -111,10 +117,10 @@ public record SpawnTable(DungeonBranch dungeonBranch) {
         return shares(weights(depth, Double.POSITIVE_INFINITY));
     }
 
-    /** The weight on the floor at {@code depth} of each find, in the draw's order. */
-    private Map<Find, Double> findWeights(int depth) {
+    /** The weight on the floor at {@code depth} of each find of {@code rarities}, in the draw's order. */
+    private Map<Find, Double> findWeights(int depth, Set<Rarity> rarities) {
         Map<Find, Double> weights = new LinkedHashMap<>();
-        for (Rarity rarity : Rarity.values()) {
+        for (Rarity rarity : rarities) {
             for (Find find : dungeonBranch.finds().getOrDefault(rarity, List.of())) {
                 weights.put(find, rarity.weight() * suits((depth + 1) / find.homeFloor(),
                         dungeonBranch.findSpreadAboveHome(), dungeonBranch.findSpreadBelowHome()));
@@ -125,7 +131,7 @@ public record SpawnTable(DungeonBranch dungeonBranch) {
 
     /** The chance of each find on the floor at {@code depth}, in the draw's order. */
     public Map<Find, Double> findChances(int depth) {
-        return shares(findWeights(depth));
+        return shares(findWeights(depth, EVERY));
     }
 
     /** {@code weights}, each over the sum of all. */
@@ -155,7 +161,7 @@ public record SpawnTable(DungeonBranch dungeonBranch) {
      * ({@link ItemTemplate#make}). The branch must have finds.
      */
     public Item find(RandomGenerator rng, int depth) {
-        Find find = pick(rng, findWeights(depth));
+        Find find = pick(rng, findWeights(depth, EVERY));
         ItemTemplate template = withQuality(rng, new ItemTemplate(find.prototype()), qualityWeights(depth));
         int count = find.most() == 1 ? 1 : (int) new Draws(rng).uniform(1.0, find.most() + 1.0).value();
         Item item = template.make(rng);
@@ -163,6 +169,32 @@ public record SpawnTable(DungeonBranch dungeonBranch) {
             item = item.combine(template.make(rng));
         }
         return item;
+    }
+
+    /**
+     * The hoard at the branch's bottom, at {@code depth}, without ids: as many finds as it says
+     * ({@link DungeonBranch#hoard}), no two alike, none of the common ones, and each that takes a quality of a
+     * good one.
+     */
+    public List<Item> hoard(RandomGenerator rng, int depth) {
+        Map<Find, Double> left = findWeights(depth, EnumSet.complementOf(EnumSet.of(Rarity.COMMON)));
+        List<Item> hoard = new ArrayList<>();
+        while (hoard.size() < dungeonBranch.hoard() && !left.isEmpty()) {
+            Find find = pick(rng, left);
+            left.remove(find);
+            ItemTemplate item = new ItemTemplate(find.prototype());
+            hoard.add((takesQuality(item) ? new ItemTemplate(find.prototype(), pick(rng, goodQualities(depth))) : item)
+                    .make(rng));
+        }
+        return hoard;
+    }
+
+    /** The weight at {@code depth} of each of the branch's qualities that is better than plain. */
+    private Map<Quality, Double> goodQualities(int depth) {
+        Map<Quality, Double> weights = new LinkedHashMap<>();
+        dungeonBranch.qualities().stream().filter(each -> each.quality() != Quality.CRUDE)
+                .forEach(each -> weights.put(each.quality(), weight(each, depth)));
+        return weights;
     }
 
     /** One piece of scenery, drawn by its rarity, unlogged and as its prototype is. The branch must have some. */
@@ -190,17 +222,23 @@ public record SpawnTable(DungeonBranch dungeonBranch) {
     private List<Double> qualityWeights(int depth) {
         List<Double> weights = new ArrayList<>();
         weights.add(dungeonBranch.plainWeight());
-        dungeonBranch.qualities().forEach(each -> weights.add(each.weight()
-                * suits((depth + 1) / each.homeFloor(), dungeonBranch.qualitySpreadAboveHome(),
-                        dungeonBranch.qualitySpreadBelowHome())));
+        dungeonBranch.qualities().forEach(each -> weights.add(weight(each, depth)));
         return weights;
+    }
+
+    private double weight(DungeonBranch.QualityWeight quality, int depth) {
+        return quality.weight() * suits((depth + 1) / quality.homeFloor(), dungeonBranch.qualitySpreadAboveHome(),
+                dungeonBranch.qualitySpreadBelowHome());
+    }
+
+    private static boolean takesQuality(ItemTemplate item) {
+        return ItemPrototypes.standard()
+                .get(item.prototype()) instanceof Equippable equippable && equippable.takesQuality();
     }
 
     /** {@code item} of a quality drawn by {@code weights}; itself, with no draw, if it names one or takes none. */
     private ItemTemplate withQuality(RandomGenerator rng, ItemTemplate item, List<Double> weights) {
-        boolean takesOne = ItemPrototypes.standard()
-                .get(item.prototype()) instanceof Equippable equippable && equippable.takesQuality();
-        if (item.quality() != null || !takesOne) {
+        if (item.quality() != null || !takesQuality(item)) {
             return item;
         }
         int index = new Draws(rng).categorical(weights).value();

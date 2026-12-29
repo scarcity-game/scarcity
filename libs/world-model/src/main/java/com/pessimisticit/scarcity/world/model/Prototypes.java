@@ -31,7 +31,12 @@ public final class Prototypes {
             Map.entry(Stain.BLOODSTAIN, Stain.class),
             Map.entry(Scenery.WALL_LAMP, Scenery.class),
             Map.entry(Scenery.LICHEN, Scenery.class),
-            Map.entry(Scenery.STATUE, Scenery.class));
+            Map.entry(Scenery.STATUE, Scenery.class),
+            Map.entry(Scenery.GRAVESTONE, Scenery.class),
+            Map.entry(Scenery.STALAGMITE, Scenery.class),
+            Map.entry(Scenery.BRAZIER, Scenery.class),
+            Map.entry(Scenery.BANNER, Scenery.class),
+            Map.entry(Scenery.REEDS, Scenery.class));
 
     private static final Prototypes STANDARD = new Prototypes();
 

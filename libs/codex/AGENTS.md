@@ -15,8 +15,9 @@ The game's content. Depends on `libs/world-model` only, and is pure like it
   whatever gives it.
 - **A new race, class or background** is one class in `codex.character` and one line in
   `Codex`. A race's appearance is its line in `appearances.json`.
-- **A new dungeon branch** is one class beside `MainDungeon`, implementing
-  `DungeonBranch`, and one line in `Codex`.
+- **A new wing** is one class in `codex.wing`, extending `Wing`, and one line in
+  `Codex`. `DungeonTest` checks its own creatures are of a level for every floor it can
+  be entered from; `libs/combat-sim`'s `floors.md` shows how a fighter fares there.
 - Kits, factions and appearances are the JSON files in `src/main/resources`.
 - `Codex` is found through `META-INF/services`. Anything that builds entities or reads
   stored resources needs this module on its classpath: runtime scope for services, test

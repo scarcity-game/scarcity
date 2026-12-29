@@ -1,6 +1,7 @@
 package com.pessimisticit.scarcity.world.model.rules;
 
 import com.pessimisticit.scarcity.world.model.Check;
+import com.pessimisticit.scarcity.world.model.Floor;
 import com.pessimisticit.scarcity.world.model.Quality;
 import java.util.List;
 import java.util.Locale;
@@ -33,14 +34,50 @@ public interface DungeonBranch {
         return 1;
     }
 
-    /** The depth of its bottom: an area there, or below, has no stairs down, and the {@link #prize} instead. */
-    default int bottom() {
-        return Integer.MAX_VALUE;
+    /**
+     * Whether the area at {@code depth} is its bottom: it has no stairs down, and the {@link #prize} and the
+     * {@link #hoard} instead.
+     */
+    default boolean isBottom(int depth) {
+        return false;
+    }
+
+    /** How many wings each of its depths has an entrance to; none for the others (docs/areas.md, "Wings"). */
+    default Map<Integer, Integer> wingEntrances() {
+        return Map.of();
+    }
+
+    /** Whether it can be a wing entered from the main dungeon at {@code depth}. */
+    default boolean enteredFrom(int depth) {
+        return false;
     }
 
     /** The prototype of the item at its bottom, where stairs down would have been; null for none. */
     default String prize() {
         return null;
+    }
+
+    /** How many items lie in a heap at its bottom, where stairs down would have been: the reward of a wing. */
+    default int hoard() {
+        return 0;
+    }
+
+    /**
+     * How likely each way to make its areas is, by name ({@code Levels}, libs/world-seed); those not named are never
+     * used. Empty: every way, as likely as they are by themselves.
+     */
+    default Map<String, Double> ways() {
+        return Map.of();
+    }
+
+    /** The materials its walls may be of ({@code Materials}), each as likely as its own weight says; empty: any. */
+    default List<String> walls() {
+        return List.of();
+    }
+
+    /** What its floors may be made of, each as likely. */
+    default List<Floor> floors() {
+        return List.of(Floor.values());
     }
 
     /** The depths whose areas are far bigger than the others. */

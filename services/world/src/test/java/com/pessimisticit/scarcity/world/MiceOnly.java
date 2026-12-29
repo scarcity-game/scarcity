@@ -1,5 +1,6 @@
 package com.pessimisticit.scarcity.world;
 
+import com.pessimisticit.scarcity.world.model.rules.Dungeon;
 import com.pessimisticit.scarcity.world.model.rules.DungeonBranch;
 import com.pessimisticit.scarcity.world.model.rules.Find;
 import com.pessimisticit.scarcity.world.model.rules.Rarity;
@@ -15,13 +16,14 @@ import org.springframework.context.annotation.Primary;
  * are about crossings, turns and the wire. What lives on a floor is libs/world-seed's and libs/codex's to test.
  */
 @TestConfiguration(proxyBeanMethods = false)
-class MiceOnly {
+public class MiceOnly {
 
-    static final SpawnTable TABLE = new SpawnTable(new DungeonBranch() {
-        @Override
-        public String name() {
-            return "mice";
-        }
+    static final SpawnTable TABLE = new SpawnTable(new Mice("mice"));
+
+    /** A wing of theirs, which no entrance leads to by itself. */
+    public static final String WING = "burrow";
+
+    private record Mice(String name) implements DungeonBranch {
 
         @Override
         public double mobLevel(int depth) {
@@ -47,11 +49,11 @@ class MiceOnly {
         public Map<Rarity, List<Find>> finds() {
             return Map.of(Rarity.COMMON, List.of(new Find("pebble", 1.0, 5)));
         }
-    });
+    }
 
     @Bean
     @Primary
-    SpawnTable miceOnly() {
-        return TABLE;
+    Dungeon miceOnly() {
+        return new Dungeon(TABLE, List.of(new SpawnTable(new Mice(WING))));
     }
 }
