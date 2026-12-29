@@ -1,6 +1,8 @@
 package com.pessimisticit.scarcity.world.gen;
 
+import com.pessimisticit.scarcity.world.model.ConvexOutline;
 import com.pessimisticit.scarcity.world.model.Position;
+import com.pessimisticit.scarcity.world.model.Segment;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.BitSet;
@@ -101,7 +103,7 @@ final class Navigation {
         @Override
         public void visit(int wall) {
             if (!blocked) {
-                blocked = way.distanceTo(walls.polygon(wall)) < need;
+                blocked = new ConvexOutline(walls.polygon(wall)).distance(way) < need;
             }
         }
     }

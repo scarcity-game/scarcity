@@ -3,8 +3,6 @@ package com.pessimisticit.scarcity.world.model.mesh;
 import com.pessimisticit.scarcity.world.model.Cell;
 import com.pessimisticit.scarcity.world.model.ConvexOutline;
 import com.pessimisticit.scarcity.world.model.Position;
-import com.pessimisticit.scarcity.world.model.Segment;
-import com.pessimisticit.scarcity.world.model.mesh.MeshIndex.Link;
 import com.pessimisticit.scarcity.world.model.mesh.MeshIndex.Opening;
 import java.util.Collection;
 import java.util.List;
@@ -69,11 +67,11 @@ public final class CellMesh {
         }
         for (Cell cell : cells) {
             mesh.index.setClearance(cell.id(), cell.clearance());
-            List<Position> polygon = cell.polygon();
-            for (int i = 0; i < polygon.size(); i++) {
+            ConvexOutline outline = new ConvexOutline(cell.polygon());
+            for (int i = 0; i < cell.neighbours().size(); i++) {
                 Double width = cell.neighbours().get(i).width();
                 if (width != null) {
-                    mesh.index.setWidth(Link.of(polygon.get(i), polygon.get((i + 1) % polygon.size())), width);
+                    mesh.index.setWidth(outline.edge(i), width);
                 }
             }
         }
@@ -104,7 +102,7 @@ public final class CellMesh {
         if (index.open(id)) {
             return MeshChange.NONE;
         }
-        Set<String> touched = derivedNear(index.polygon(id));
+        Set<String> touched = derivedNear(index.outline(id));
         index.setKind(id, Cell.Kind.FLOOR);
         touched.add(id);
         return afterKindChange(id, touched);
@@ -119,7 +117,7 @@ public final class CellMesh {
         if (!index.open(id)) {
             return MeshChange.NONE;
         }
-        Set<String> touched = derivedNear(index.polygon(id));
+        Set<String> touched = derivedNear(index.outline(id));
         index.setKind(id, Cell.Kind.ROCK);
         index.setClearance(id, null);
         touched.add(id);
@@ -136,19 +134,13 @@ public final class CellMesh {
      */
     public MeshChange split(String id, Position from, Position to, CellIds cellIds) {
         require(id);
-        Split split = Split.of(index.polygon(id), from, to);
+        Split split = Split.of(index.outline(id).vertices(), from, to);
         Cell.Kind kind = index.kind(id);
         Set<String> touched = new TreeSet<>(index.edgeNeighbours(id));
         for (Split.Crossing crossing : split.crossed()) {
-            String across = index.owner(crossing.to(), crossing.from());
+            String across = index.across(crossing.edge());
             if (across != null) {
-                List<Position> grown = Split.insert(index.polygon(across), crossing);
-                Cell.Kind acrossKind = index.kind(across);
-                Long version = index.version(across);
-                Double clearance = index.clearance(across);
-                index.remove(across);
-                index.add(across, acrossKind, grown, version);
-                index.setClearance(across, clearance);
+                index.reshape(across, Split.insert(index.outline(across).vertices(), crossing));
             }
         }
         index.remove(id);
@@ -181,18 +173,17 @@ public final class CellMesh {
      * a change of the blocked region at {@code region} may change, before it changes; each value
      * is recomputed after. A value can change only if the region is no farther than it.
      */
-    private Set<String> derivedNear(List<Position> region) {
+    private Set<String> derivedNear(ConvexOutline region) {
         Set<String> near = new TreeSet<>();
         for (String id : index.ids()) {
             Double clearance = index.clearance(id);
-            if (clearance != null && new ConvexOutline(region).distance(index.centroid(id)) <= clearance + NEAR) {
+            if (clearance != null && region.distance(index.centroid(id)) <= clearance + NEAR) {
                 near.add(id);
             }
         }
         for (Opening opening : index.openings()) {
-            Double width = index.width(Link.of(opening.from(), opening.to()));
-            if (width == null || new ConvexOutline(region)
-                    .distance(new Segment(opening.from(), opening.to())) <= width / 2.0 + NEAR) {
+            Double width = index.width(opening.edge());
+            if (width == null || region.distance(opening.edge()) <= width / 2.0 + NEAR) {
                 near.add(opening.cell());
                 near.add(opening.across());
             }
@@ -235,8 +226,7 @@ public final class CellMesh {
     }
 
     private void measure(Opening opening) {
-        Segment edge = new Segment(opening.from(), opening.to());
-        index.setWidth(Link.of(opening.from(), opening.to()), blocked.width(opening.cell(), opening.across(), edge));
+        index.setWidth(opening.edge(), blocked.width(opening.cell(), opening.across(), opening.edge()));
     }
 
     private void recomputeAll() {

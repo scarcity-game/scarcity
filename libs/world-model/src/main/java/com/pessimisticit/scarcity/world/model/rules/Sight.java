@@ -145,7 +145,7 @@ public final class Sight {
             Position one = inside(corners.get(corner), middle);
             Position next = inside(corners.get((corner + 1) % corners.size()), middle);
             return clear(one, corners)
-                    || clear(new Position((one.x() + next.x()) / 2, (one.y() + next.y()) / 2), corners);
+                    || clear(one.midpoint(next), corners);
         });
     }
 

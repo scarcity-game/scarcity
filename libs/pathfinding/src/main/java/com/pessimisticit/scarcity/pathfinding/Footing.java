@@ -1,5 +1,6 @@
 package com.pessimisticit.scarcity.pathfinding;
 
+import com.pessimisticit.scarcity.world.model.ConvexOutline;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Segment;
@@ -97,8 +98,8 @@ public record Footing(AreaView areaView, String moverId) {
     /** The point of the polygon's outline nearest {@code point}. */
     private static Position nearestOn(List<Position> polygon, Position point) {
         Position best = polygon.getFirst();
-        for (int i = 0; i < polygon.size(); i++) {
-            Position candidate = new Segment(polygon.get(i), polygon.get((i + 1) % polygon.size())).nearest(point);
+        for (Segment edge : new ConvexOutline(polygon).edges()) {
+            Position candidate = edge.nearest(point);
             if (candidate.distanceTo(point) < best.distanceTo(point)) {
                 best = candidate;
             }

@@ -1,6 +1,8 @@
 package com.pessimisticit.scarcity.world.gen;
 
+import com.pessimisticit.scarcity.world.model.ConvexOutline;
 import com.pessimisticit.scarcity.world.model.Position;
+import com.pessimisticit.scarcity.world.model.Segment;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -22,35 +24,22 @@ record BoxClip(double width, double height) {
         clipped = cut(clipped, BoxSide.BOTTOM, 0.0);
         clipped = cut(clipped, BoxSide.TOP, height);
         clipped = distinct(clipped);
-        return clipped.size() >= 3 && area(clipped) > 0.0 ? clipped : null;
+        return clipped.size() >= 3 && new ConvexOutline(clipped).area() > 0.0 ? clipped : null;
     }
 
     /** Keeps the part of {@code polygon} on the box's side of {@code boxSide}, which lies at {@code at}. */
     private static List<Position> cut(List<Position> polygon, BoxSide boxSide, double at) {
         List<Position> out = new ArrayList<>();
-        for (int i = 0; i < polygon.size(); i++) {
-            Position positionA = polygon.get(i);
-            Position positionB = polygon.get((i + 1) % polygon.size());
-            boolean aIn = boxSide.holds(positionA, at);
-            boolean bIn = boxSide.holds(positionB, at);
-            if (aIn) {
-                out.add(positionA);
+        for (Segment edge : new ConvexOutline(polygon).edges()) {
+            boolean fromIn = boxSide.holds(edge.from(), at);
+            if (fromIn) {
+                out.add(edge.from());
             }
-            if (aIn != bIn) {
-                out.add(boxSide.crossing(positionA, positionB, at));
+            if (fromIn != boxSide.holds(edge.to(), at)) {
+                out.add(boxSide.crossing(edge.from(), edge.to(), at));
             }
         }
         return out;
-    }
-
-    private static double area(List<Position> polygon) {
-        double twice = 0.0;
-        for (int i = 0; i < polygon.size(); i++) {
-            Position positionA = polygon.get(i);
-            Position positionB = polygon.get((i + 1) % polygon.size());
-            twice += positionA.x() * positionB.y() - positionB.x() * positionA.y();
-        }
-        return twice / 2;
     }
 
     private static List<Position> distinct(List<Position> polygon) {

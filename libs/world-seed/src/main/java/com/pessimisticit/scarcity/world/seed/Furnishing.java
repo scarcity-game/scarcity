@@ -3,10 +3,12 @@ package com.pessimisticit.scarcity.world.seed;
 import com.pessimisticit.scarcity.world.gen.Chance;
 import com.pessimisticit.scarcity.world.gen.Layout;
 import com.pessimisticit.scarcity.world.model.Cell;
+import com.pessimisticit.scarcity.world.model.ConvexOutline;
 import com.pessimisticit.scarcity.world.model.Draws;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Scenery;
+import com.pessimisticit.scarcity.world.model.Segment;
 import com.pessimisticit.scarcity.world.model.rules.SpawnTable;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -168,21 +170,22 @@ record Furnishing(SpawnTable spawnTable, double widest) {
         layout.cells().forEach(cell -> cells.put(cell.id(), cell));
         List<Spot> faces = new ArrayList<>();
         for (Cell cell : layout.cells()) {
-            List<Position> corners = cell.polygon();
-            for (int edge = 0; cell.kind().open() && edge < corners.size(); edge++) {
+            ConvexOutline outline = new ConvexOutline(cell.polygon());
+            for (int edge = 0; cell.kind().open() && edge < cell.neighbours().size(); edge++) {
                 Cell across = cells.get(cell.neighbours().get(edge).cell());
                 if (across != null && across.kind() == Cell.Kind.WALL) {
-                    faces.add(face(corners.get(edge), corners.get((edge + 1) % corners.size())));
+                    faces.add(face(outline.edge(edge)));
                 }
             }
         }
         return faces;
     }
 
-    /** On the edge {@code from}, {@code to} of a floor cell, which lies to its left: cells go counter-clockwise. */
-    private static Spot face(Position from, Position to) {
+    /** On an edge of a floor cell, which lies to its left: cells go counter-clockwise. */
+    private static Spot face(Segment edge) {
+        Position from = edge.from();
+        Position to = edge.to();
         double inward = Math.atan2(to.y() - from.y(), to.x() - from.x()) + Math.PI / 2;
-        return new Spot(new Position((from.x() + to.x()) / 2 + OFF_WALL * Math.cos(inward),
-                (from.y() + to.y()) / 2 + OFF_WALL * Math.sin(inward)), 0.0, inward);
+        return new Spot(from.midpoint(to).toward(inward, OFF_WALL), 0.0, inward);
     }
 }

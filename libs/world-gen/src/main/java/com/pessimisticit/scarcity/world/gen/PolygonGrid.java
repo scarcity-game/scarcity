@@ -1,5 +1,6 @@
 package com.pessimisticit.scarcity.world.gen;
 
+import com.pessimisticit.scarcity.world.model.ConvexOutline;
 import com.pessimisticit.scarcity.world.model.Position;
 import java.util.ArrayList;
 import java.util.List;
@@ -175,13 +176,7 @@ final class PolygonGrid {
 
         @Override
         public void visit(int polygon) {
-            List<Position> vertices = polygons.get(polygon);
-            double best = Double.POSITIVE_INFINITY;
-            for (int index = 0; index < vertices.size(); index++) {
-                Segment edge = new Segment(vertices.get(index), vertices.get((index + 1) % vertices.size()));
-                best = Math.min(best, edge.distanceTo(position));
-            }
-            least = Math.min(least, best);
+            least = Math.min(least, new ConvexOutline(polygons.get(polygon)).edgeDistance(position));
         }
     }
 

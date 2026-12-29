@@ -3,6 +3,21 @@ package com.pessimisticit.scarcity.world.model;
 /** The straight line between two points, ends included. */
 public record Segment(Position from, Position to) {
 
+    public double length() {
+        return from.distanceTo(to);
+    }
+
+    public Segment reversed() {
+        return new Segment(to, from);
+    }
+
+    /** The same line whichever end it is given from: the lower end first, by x and then y. */
+    public Segment undirected() {
+        int order = Double.compare(from.x(), to.x()) != 0
+                ? Double.compare(from.x(), to.x()) : Double.compare(from.y(), to.y());
+        return order <= 0 ? this : reversed();
+    }
+
     /** The point a fraction {@code fraction} of the way from {@code from} to {@code to}. */
     public Position along(double fraction) {
         return new Position(from.x() + (to.x() - from.x()) * fraction, from.y() + (to.y() - from.y()) * fraction);

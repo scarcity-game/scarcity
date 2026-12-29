@@ -25,58 +25,53 @@ final class Blocked {
     private static final int REFINE = 40;
     private static final double GOLDEN = (Math.sqrt(5.0) - 1.0) / 2.0;
 
-    /** Something that blocks: a non-floor cell's polygon, or an edge where the tiling ends. */
-    private record Blocker(ConvexOutline convexOutline, Segment segment) {
-        double distance(Position point) {
-            return convexOutline != null ? convexOutline.distance(point) : segment.distance(point);
+    /** A part of the tiling: it blocks, unless it is a floor cell. */
+    private sealed interface Part {
+        double distance(Position point);
+
+        /** From the nearest point of {@code segment}. */
+        double distance(Segment segment);
+    }
+
+    private record Tile(String id, ConvexOutline outline) implements Part {
+        @Override
+        public double distance(Position point) {
+            return outline.distance(point);
         }
 
-        /** From the nearest point of {@code edge}. */
-        double distance(Segment edge) {
-            return convexOutline != null ? convexOutline.distance(edge) : edge.distance(segment);
+        @Override
+        public double distance(Segment segment) {
+            return outline.distance(segment);
+        }
+    }
+
+    /** An edge where the tiling ends. */
+    private record End(Segment edge) implements Part {
+        @Override
+        public double distance(Position point) {
+            return edge.distance(point);
+        }
+
+        @Override
+        public double distance(Segment segment) {
+            return segment.distance(edge);
         }
     }
 
     /** What the search measures from: a point or a segment. */
     private interface Query {
-        double toOutline(ConvexOutline outline);
-
-        double toSegment(Segment segment);
+        double to(Part part);
     }
 
-    private record FromPoint(Position position) implements Query {
-        @Override
-        public double toOutline(ConvexOutline outline) {
-            return outline.distance(position);
-        }
-
-        @Override
-        public double toSegment(Segment segment) {
-            return segment.distance(position);
-        }
-    }
-
-    private record FromSegment(Segment segment) implements Query {
-        @Override
-        public double toOutline(ConvexOutline outline) {
-            return outline.distance(segment);
-        }
-
-        @Override
-        public double toSegment(Segment other) {
-            return segment.distance(other);
-        }
-    }
-
-    /** A cell or a tiling-end edge waiting in the search, by its distance from the query. */
-    private record Entry(double distance, String cell, Segment segment) {
+    /** A part waiting in the search, by its distance from the query. */
+    private record Entry(double distance, Part part) {
     }
 
     /** Told each blocker as it is found, nearest first; the search stops at {@link #bound}. */
     private interface Visitor {
         double bound();
 
-        void found(Blocker blocker, double distance);
+        void found(Part blocker, double distance);
     }
 
     /** The distance to the nearest blocker found. */
@@ -93,7 +88,7 @@ final class Blocked {
         }
 
         @Override
-        public void found(Blocker blocker, double found) {
+        public void found(Part blocker, double found) {
             distance = Math.min(distance, found);
         }
     }
@@ -104,7 +99,7 @@ final class Blocked {
     private static final class Widest implements Visitor {
         private final Segment segment;
         private final double halfStep;
-        private final List<Blocker> blockers;
+        private final List<Part> blockers;
         private final double[] steps;
         private double bound;
 
@@ -123,7 +118,7 @@ final class Blocked {
         }
 
         @Override
-        public void found(Blocker blocker, double distance) {
+        public void found(Part blocker, double distance) {
             blockers.add(blocker);
             double highest = 0.0;
             for (int k = 0; k <= SAMPLES; k++) {
@@ -145,7 +140,7 @@ final class Blocked {
             // than that from every point there is never the nearest one.
             double reach = steps[best] + halfStep;
             Segment window = new Segment(segment.along(lo), segment.along(hi));
-            List<Blocker> near = blockers.stream().filter(blocker -> blocker.distance(window) <= reach).toList();
+            List<Part> near = blockers.stream().filter(blocker -> blocker.distance(window) <= reach).toList();
             return refine(steps, best, fraction -> nearest(near, segment.along(fraction)));
         }
     }
@@ -159,7 +154,7 @@ final class Blocked {
     /** From the centroid of a floor cell to the nearest blocker. */
     double clearance(String floor, Position centroid) {
         Closest closest = new Closest();
-        search(new FromPoint(centroid), List.of(floor), closest);
+        search(part -> part.distance(centroid), List.of(floor), closest);
         return closest.distance;
     }
 
@@ -175,7 +170,7 @@ final class Blocked {
      */
     double width(String first, String second, Segment edge) {
         Widest widest = new Widest(edge);
-        search(new FromSegment(edge), List.of(first, second), widest);
+        search(part -> part.distance(edge), List.of(first, second), widest);
         return 2.0 * widest.greatest();
     }
 
@@ -183,36 +178,39 @@ final class Blocked {
         PriorityQueue<Entry> queue =
                 new PriorityQueue<>((left, right) -> Double.compare(left.distance(), right.distance()));
         Set<String> seen = new HashSet<>(seeds);
-        seeds.forEach(id -> queue.add(new Entry(query.toOutline(new ConvexOutline(index.polygon(id))), id, null)));
+        seeds.forEach(id -> add(query, tile(id), queue));
         while (!queue.isEmpty() && queue.peek().distance() < visitor.bound()) {
             Entry entry = queue.poll();
-            if (entry.cell() == null) {
-                visitor.found(new Blocker(null, entry.segment()), entry.distance());
-            } else if (!index.open(entry.cell())) {
-                visitor.found(new Blocker(new ConvexOutline(index.polygon(entry.cell())), null), entry.distance());
+            if (entry.part() instanceof Tile tile && index.open(tile.id())) {
+                expand(query, tile, seen, queue);
             } else {
-                expand(query, entry.cell(), seen, queue);
+                visitor.found(entry.part(), entry.distance());
             }
         }
     }
 
-    private void expand(Query query, String id, Set<String> seen, PriorityQueue<Entry> queue) {
-        List<Position> polygon = index.polygon(id);
-        int size = polygon.size();
-        for (int i = 0; i < size; i++) {
-            String other = index.across(id, i);
+    private void expand(Query query, Tile floor, Set<String> seen, PriorityQueue<Entry> queue) {
+        for (Segment edge : floor.outline().edges()) {
+            String other = index.across(edge);
             if (other == null) {
-                Segment edge = new Segment(polygon.get(i), polygon.get((i + 1) % size));
-                queue.add(new Entry(query.toSegment(edge), null, edge));
+                add(query, new End(edge), queue);
             } else if (seen.add(other)) {
-                queue.add(new Entry(query.toOutline(new ConvexOutline(index.polygon(other))), other, null));
+                add(query, tile(other), queue);
             }
         }
     }
 
-    private static double nearest(List<Blocker> blockers, Position point) {
+    private Tile tile(String id) {
+        return new Tile(id, index.outline(id));
+    }
+
+    private void add(Query query, Part part, PriorityQueue<Entry> queue) {
+        queue.add(new Entry(query.to(part), part));
+    }
+
+    private static double nearest(List<Part> blockers, Position point) {
         double best = Double.POSITIVE_INFINITY;
-        for (Blocker blocker : blockers) {
+        for (Part blocker : blockers) {
             best = Math.min(best, blocker.distance(point));
         }
         return best;

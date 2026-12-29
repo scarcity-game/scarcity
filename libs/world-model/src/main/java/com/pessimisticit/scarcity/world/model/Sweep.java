@@ -36,16 +36,15 @@ public record Sweep(Position position, double vx, double vy, double reach) {
      * edge's span) and each vertex (a circle of radius {@code reach}).
      */
     public double polygon(List<Position> vertices) {
-        Nearest near = nearest(vertices);
+        ConvexOutline outline = new ConvexOutline(vertices);
+        Nearest near = nearest(outline);
         if (near.distance() <= reach + TOUCH) {
             return near.nx() * vx + near.ny() * vy < 0.0 ? 0.0 : Double.POSITIVE_INFINITY;
         }
         double minTime = Double.POSITIVE_INFINITY;
-        int size = vertices.size();
-        for (int i = 0; i < size; i++) {
-            Position currentVertex = vertices.get(i);
-            minTime = Math.min(minTime, edge(currentVertex, vertices.get((i + 1) % size)));
-            minTime = Math.min(minTime, circle(currentVertex));
+        for (int i = 0; i < vertices.size(); i++) {
+            minTime = Math.min(minTime, edge(outline.edge(i)));
+            minTime = Math.min(minTime, circle(vertices.get(i)));
         }
         return minTime;
     }
@@ -57,15 +56,15 @@ public record Sweep(Position position, double vx, double vy, double reach) {
     private record Nearest(double distance, double nx, double ny) {
     }
 
-    private Nearest nearest(List<Position> vertices) {
+    private Nearest nearest(ConvexOutline outline) {
         Nearest outside = new Nearest(Double.POSITIVE_INFINITY, 0.0, 0.0);
         Nearest inside = new Nearest(0.0, 0.0, 0.0);
         double depth = Double.NEGATIVE_INFINITY;
         boolean in = true;
-        int size = vertices.size();
-        for (int i = 0; i < size; i++) {
-            Position currentVertex = vertices.get(i);
-            Position nextVertex = vertices.get((i + 1) % size);
+        for (int i = 0; i < outline.vertices().size(); i++) {
+            Segment edge = outline.edge(i);
+            Position currentVertex = edge.from();
+            Position nextVertex = edge.to();
             double len = Math.hypot(nextVertex.x() - currentVertex.x(), nextVertex.y() - currentVertex.y());
             double nx = (nextVertex.y() - currentVertex.y()) / len;
             double ny = -(nextVertex.x() - currentVertex.x()) / len;
@@ -75,7 +74,7 @@ public record Sweep(Position position, double vx, double vy, double reach) {
                 depth = side;
                 inside = new Nearest(0.0, nx, ny);
             }
-            Nearest toEdge = nearest(new Segment(currentVertex, nextVertex));
+            Nearest toEdge = nearest(edge);
             if (toEdge.distance() < outside.distance()) {
                 outside = toEdge;
             }
@@ -93,10 +92,12 @@ public record Sweep(Position position, double vx, double vy, double reach) {
     }
 
     /**
-     * When the point reaches the edge {@code from} to {@code to}'s line moved out by {@code reach}, if that point is
-     * within the edge's span; infinity if it isn't, or if the point isn't moving toward the edge.
+     * When the point reaches {@code edge}'s line moved out by {@code reach}, if that point is within the edge's span;
+     * infinity if it isn't, or if the point isn't moving toward the edge.
      */
-    private double edge(Position from, Position to) {
+    private double edge(Segment edge) {
+        Position from = edge.from();
+        Position to = edge.to();
         double len = Math.hypot(to.x() - from.x(), to.y() - from.y());
         double ex = (to.x() - from.x()) / len;
         double ey = (to.y() - from.y()) / len;

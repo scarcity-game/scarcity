@@ -1,6 +1,9 @@
 package com.pessimisticit.scarcity.world.gen;
 
+import com.pessimisticit.scarcity.world.model.ConvexOutline;
 import com.pessimisticit.scarcity.world.model.Position;
+import com.pessimisticit.scarcity.world.model.Segment;
+import com.pessimisticit.scarcity.world.model.Shape;
 import java.util.ArrayList;
 import java.util.BitSet;
 import java.util.HashMap;
@@ -40,23 +43,15 @@ class PolygonGraph implements CellGraph {
      * cell is on the part's edge, anywhere. The bounds are the box round the polygons.
      */
     static PolygonGraph part(List<List<Position>> polygons) {
-        double[] box = {Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY,
-            Double.NEGATIVE_INFINITY};
-        for (List<Position> polygon : polygons) {
-            for (Position p : polygon) {
-                box[0] = Math.min(box[0], p.x());
-                box[1] = Math.min(box[1], p.y());
-                box[2] = Math.max(box[2], p.x());
-                box[3] = Math.max(box[3], p.y());
-            }
-        }
-        return new PolygonGraph(polygons, new Position(box[0], box[1]), new Position(box[2], box[3]), false);
+        Shape.BoundingBox box = Shape.BoundingBox.around(polygons.stream().flatMap(List::stream).toList());
+        return new PolygonGraph(polygons, new Position(box.minX(), box.minY()), new Position(box.maxX(), box.maxY()),
+                false);
     }
 
     private PolygonGraph(List<List<Position>> polygons, Position lower, Position upper, boolean onBox) {
         this.polygons = List.copyOf(polygons);
         this.centroids = this.polygons.stream().map(VoronoiCells::centroid).toList();
-        Map<List<Position>, List<Integer>> holders = holders(this.polygons);
+        Map<Segment, List<Integer>> holders = holders(this.polygons);
         if (onBox) {
             check(holders, this.polygons, lower, upper);
         }
@@ -67,10 +62,10 @@ class PolygonGraph implements CellGraph {
     }
 
     /** Which cells hold each edge: two for an edge between cells, one for an edge on the box. */
-    private static Map<List<Position>, List<Integer>> holders(List<List<Position>> polygons) {
-        Map<List<Position>, List<Integer>> holders = new HashMap<>();
+    private static Map<Segment, List<Integer>> holders(List<List<Position>> polygons) {
+        Map<Segment, List<Integer>> holders = new HashMap<>();
         for (int c = 0; c < polygons.size(); c++) {
-            for (List<Position> edge : edges(polygons.get(c))) {
+            for (Segment edge : edges(polygons.get(c))) {
                 holders.computeIfAbsent(edge, _ -> new ArrayList<>()).add(c);
             }
         }
@@ -80,51 +75,51 @@ class PolygonGraph implements CellGraph {
     /**
      * Throws unless every edge is held by two cells, or by one and on a side of the box. First fault by cell and edge.
      */
-    private static void check(Map<List<Position>, List<Integer>> holders, List<List<Position>> polygons,
+    private static void check(Map<Segment, List<Integer>> holders, List<List<Position>> polygons,
             Position lower, Position upper) {
         for (int c = 0; c < polygons.size(); c++) {
-            for (List<Position> edge : edges(polygons.get(c))) {
+            for (Segment edge : edges(polygons.get(c))) {
                 List<Integer> cells = holders.get(edge);
                 if (cells.size() > 2) {
                     throw new IllegalArgumentException("cells " + cells + " all hold the edge "
-                            + edge.get(0) + " to " + edge.get(1) + ": an edge is shared by two cells at most");
+                            + edge.from() + " to " + edge.to() + ": an edge is shared by two cells at most");
                 }
                 if (cells.size() == 1 && !onSide(edge, lower, upper)) {
-                    throw new IllegalArgumentException("cell " + c + " has the edge " + edge.get(0) + " to "
-                            + edge.get(1) + " with no cell across it, inside the box " + lower + " to " + upper
+                    throw new IllegalArgumentException("cell " + c + " has the edge " + edge.from() + " to "
+                            + edge.to() + " with no cell across it, inside the box " + lower + " to " + upper
                             + " (a T-junction or a gap)");
                 }
             }
         }
     }
 
-    private static boolean onSide(List<Position> edge, Position lower, Position upper) {
-        Position first = edge.get(0);
-        Position second = edge.get(1);
+    private static boolean onSide(Segment edge, Position lower, Position upper) {
+        Position first = edge.from();
+        Position second = edge.to();
         boolean onX = first.x() == second.x() && (first.x() == lower.x() || first.x() == upper.x());
         boolean onY = first.y() == second.y() && (first.y() == lower.y() || first.y() == upper.y());
         return onX || onY;
     }
 
-    private static BitSet border(Map<List<Position>, List<Integer>> holders, int cells) {
+    private static BitSet border(Map<Segment, List<Integer>> holders, int cells) {
         BitSet border = new BitSet(cells);
         holders.values().stream().filter(holder -> holder.size() == 1).forEach(holder -> border.set(holder.getFirst()));
         return border;
     }
 
-    private static double minEdge(Map<List<Position>, List<Integer>> holders) {
+    private static double minEdge(Map<Segment, List<Integer>> holders) {
         return holders.entrySet().stream().filter(entry -> entry.getValue().size() > 1)
-                .mapToDouble(entry -> entry.getKey().get(0).distanceTo(entry.getKey().get(1)))
+                .mapToDouble(entry -> entry.getKey().length())
                 .min()
                 .orElse(Double.POSITIVE_INFINITY);
     }
 
-    private static List<List<Integer>> neighbours(Map<List<Position>, List<Integer>> holders,
+    private static List<List<Integer>> neighbours(Map<Segment, List<Integer>> holders,
             List<List<Position>> polygons) {
         List<List<Integer>> neighbours = new ArrayList<>(polygons.size());
         for (int c = 0; c < polygons.size(); c++) {
             List<Integer> mine = new ArrayList<>();
-            for (List<Position> edge : edges(polygons.get(c))) {
+            for (Segment edge : edges(polygons.get(c))) {
                 for (int other : holders.get(edge)) {
                     if (other != c) {
                         mine.add(other);
@@ -136,16 +131,9 @@ class PolygonGraph implements CellGraph {
         return neighbours;
     }
 
-    /** The polygon's edges as unordered pairs (the lower vertex first, by x then y). */
-    private static List<List<Position>> edges(List<Position> polygon) {
-        List<List<Position>> edges = new ArrayList<>(polygon.size());
-        for (int k = 0; k < polygon.size(); k++) {
-            Position current = polygon.get(k);
-            Position next = polygon.get((k + 1) % polygon.size());
-            boolean currentFirst = current.x() < next.x() || (current.x() == next.x() && current.y() < next.y());
-            edges.add(currentFirst ? List.of(current, next) : List.of(next, current));
-        }
-        return edges;
+    /** The polygon's edges, each the same way round in both cells that hold it. */
+    private static List<Segment> edges(List<Position> polygon) {
+        return new ConvexOutline(polygon).edges().stream().map(Segment::undirected).toList();
     }
 
     @Override

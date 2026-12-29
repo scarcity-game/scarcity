@@ -1,9 +1,43 @@
 package com.pessimisticit.scarcity.world.model;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /** The outline of a convex counter-clockwise polygon. It holds the list it is given, and doesn't check it. */
 public record ConvexOutline(List<Position> vertices) {
+
+    /** The enclosed area, in square metres: negative if the vertices go clockwise. */
+    public double area() {
+        double sum = 0.0;
+        for (int i = 0; i < vertices.size(); i++) {
+            Segment edge = edge(i);
+            sum += edge.from().x() * edge.to().y() - edge.to().x() * edge.from().y();
+        }
+        return sum / 2.0;
+    }
+
+    public double perimeter() {
+        double sum = 0.0;
+        for (int i = 0; i < vertices.size(); i++) {
+            sum += edge(i).length();
+        }
+        return sum;
+    }
+
+    /** The least distance between two parallel lines either side of the polygon. */
+    public double width() {
+        double width = Double.POSITIVE_INFINITY;
+        for (int i = 0; i < vertices.size(); i++) {
+            Segment edge = edge(i);
+            double length = edge.length();
+            double far = 0.0;
+            for (Position vertex : vertices) {
+                far = Math.max(far, Math.abs(edge.from().cross(edge.to(), vertex)) / length);
+            }
+            width = Math.min(width, far);
+        }
+        return width;
+    }
 
     /** The centre of mass of the polygon's area. */
     public Position centroid() {
@@ -24,23 +58,26 @@ public record ConvexOutline(List<Position> vertices) {
 
     /** Whether {@code point} is inside the polygon or on its boundary. */
     public boolean covers(Position point) {
-        int size = vertices.size();
-        for (int i = 0; i < size; i++) {
-            if (vertices.get(i).cross(vertices.get((i + 1) % size), point) < 0.0) {
+        // The innermost loop of the mesh and of level generation: no Segment per edge.
+        Position from = vertices.getLast();
+        for (Position to : vertices) {
+            if (from.cross(to, point) < 0.0) {
                 return false;
             }
+            from = to;
         }
         return true;
     }
 
     /** From {@code point} to the polygon: 0 inside it. */
     public double distance(Position point) {
-        if (covers(point)) {
-            return 0.0;
-        }
+        return covers(point) ? 0.0 : edgeDistance(point);
+    }
+
+    /** From {@code point}, inside the polygon or not, to its nearest edge. */
+    public double edgeDistance(Position point) {
         double best = Double.POSITIVE_INFINITY;
-        int size = vertices.size();
-        for (int i = 0; i < size; i++) {
+        for (int i = 0; i < vertices.size(); i++) {
             best = Math.min(best, edge(i).distance(point));
         }
         return best;
@@ -52,8 +89,7 @@ public record ConvexOutline(List<Position> vertices) {
             return 0.0;
         }
         double best = Double.POSITIVE_INFINITY;
-        int size = vertices.size();
-        for (int i = 0; i < size; i++) {
+        for (int i = 0; i < vertices.size(); i++) {
             best = Math.min(best, segment.distance(edge(i)));
         }
         return best;
@@ -62,5 +98,14 @@ public record ConvexOutline(List<Position> vertices) {
     /** The edge from vertex {@code i} to the next. */
     public Segment edge(int i) {
         return new Segment(vertices.get(i), vertices.get((i + 1) % vertices.size()));
+    }
+
+    /** Its edges in order, the first from the first vertex. */
+    public List<Segment> edges() {
+        List<Segment> edges = new ArrayList<>(vertices.size());
+        for (int i = 0; i < vertices.size(); i++) {
+            edges.add(edge(i));
+        }
+        return edges;
     }
 }

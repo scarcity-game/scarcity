@@ -1,6 +1,8 @@
 package com.pessimisticit.scarcity.world.gen;
 
+import com.pessimisticit.scarcity.world.model.ConvexOutline;
 import com.pessimisticit.scarcity.world.model.Position;
+import com.pessimisticit.scarcity.world.model.Segment;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.BitSet;
@@ -73,7 +75,7 @@ final class Footing {
     }
 
     double area(int cell) {
-        return Chambers.area(graph.polygon(cell));
+        return new ConvexOutline(graph.polygon(cell)).area();
     }
 
     /** The cells a search takes in. */
@@ -92,7 +94,7 @@ final class Footing {
                 Segment way = new Segment(graph.centroid(cell), graph.centroid(next));
                 if (next > cell && throughSharedEdge(cell, next, way)) {
                     List<Integer> opens = inside(cell,
-                            near -> near == next || way.distanceTo(graph.polygon(near)) < need);
+                            near -> near == next || new ConvexOutline(graph.polygon(near)).distance(way) < need);
                     if (!opens.isEmpty()) {
                         found.get(cell).add(new Step(next, opens));
                         found.get(next).add(new Step(cell, opens));
@@ -107,21 +109,16 @@ final class Footing {
     private boolean throughSharedEdge(int cell, int next, Segment way) {
         List<Position> other = graph.polygon(next);
         return edges(cell).stream()
-                .filter(edge -> other.contains(edge.from()) && other.contains(edge.to())).anyMatch(way::crosses);
+                .filter(edge -> other.contains(edge.from()) && other.contains(edge.to())).anyMatch(way::meets);
     }
 
     private List<Segment> edges(int cell) {
-        List<Position> polygon = graph.polygon(cell);
-        List<Segment> edges = new ArrayList<>();
-        for (int i = 0; i < polygon.size(); i++) {
-            edges.add(new Segment(polygon.get(i), polygon.get((i + 1) % polygon.size())));
-        }
-        return edges;
+        return new ConvexOutline(graph.polygon(cell)).edges();
     }
 
     private List<Integer> landing(int cell, double clear) {
         Position centre = graph.centroid(cell);
-        return inside(cell, near -> edges(near).stream().anyMatch(edge -> edge.distanceTo(centre) < clear));
+        return inside(cell, near -> edges(near).stream().anyMatch(edge -> edge.distance(centre) < clear));
     }
 
     /** {@link #flood}, or none if a border cell is among its cells. */

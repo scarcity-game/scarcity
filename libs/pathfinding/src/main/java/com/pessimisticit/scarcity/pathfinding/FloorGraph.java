@@ -1,6 +1,7 @@
 package com.pessimisticit.scarcity.pathfinding;
 
 import com.pessimisticit.scarcity.world.model.Cell;
+import com.pessimisticit.scarcity.world.model.ConvexOutline;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Segment;
 import java.util.ArrayList;
@@ -75,16 +76,15 @@ final class FloorGraph {
     }
 
     private void openings(Cell cell, Map<String, Integer> index, List<Link> links) {
-        List<Position> polygon = cell.polygon();
-        for (int k = 0; k < polygon.size(); k++) {
+        ConvexOutline outline = new ConvexOutline(cell.polygon());
+        for (int k = 0; k < cell.neighbours().size(); k++) {
             Cell.Neighbour across = cell.neighbours().get(k);
-            Position start = polygon.get(k);
-            Position end = polygon.get((k + 1) % polygon.size());
+            Segment edge = outline.edge(k);
             Integer j = across.cell() == null ? null : index.get(across.cell());
             if (across.cell() == null) {
-                solids.add(List.of(start, end));
+                solids.add(List.of(edge.from(), edge.to()));
             } else if (j != null && across.width() != null) {
-                links.add(new Link(j, across.width(), end, start));
+                links.add(new Link(j, across.width(), edge.to(), edge.from()));
             }
         }
     }
@@ -170,13 +170,13 @@ final class FloorGraph {
     static double distance(List<Position> polygon, Position position) {
         boolean inside = true;
         double best = Double.POSITIVE_INFINITY;
+        ConvexOutline outline = new ConvexOutline(polygon);
         for (int k = 0; k < polygon.size(); k++) {
-            Position start = polygon.get(k);
-            Position end = polygon.get((k + 1) % polygon.size());
-            if (start.cross(end, position) < 0.0) {
+            Segment edge = outline.edge(k);
+            if (edge.from().cross(edge.to(), position) < 0.0) {
                 inside = false;
             }
-            best = Math.min(best, new Segment(start, end).hypotDistance(position));
+            best = Math.min(best, edge.hypotDistance(position));
         }
         return inside ? 0.0 : best;
     }

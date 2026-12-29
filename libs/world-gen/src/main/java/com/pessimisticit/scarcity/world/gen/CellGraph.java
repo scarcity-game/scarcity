@@ -1,6 +1,7 @@
 package com.pessimisticit.scarcity.world.gen;
 
 import com.pessimisticit.scarcity.world.model.Cell;
+import com.pessimisticit.scarcity.world.model.ConvexOutline;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Position;
 import java.util.BitSet;
@@ -57,14 +58,14 @@ public interface CellGraph {
      * for.
      */
     default double meanSide() {
-        double area = IntStream.range(0, size()).mapToDouble(cell -> Chambers.area(polygon(cell))).sum();
+        double area = IntStream.range(0, size()).mapToDouble(cell -> new ConvexOutline(polygon(cell)).area()).sum();
         return Math.sqrt(area / size());
     }
 
-    /** Whether every cell is at least {@code width} wide ({@link RoomsAndCorridors#width}). */
+    /** Whether every cell is at least {@code width} wide ({@link ConvexOutline#width}). */
     default boolean atLeastAsWideAs(double width) {
         for (int c = 0; c < size(); c++) {
-            if (RoomsAndCorridors.width(polygon(c)) < width) {
+            if (new ConvexOutline(polygon(c)).width() < width) {
                 return false;
             }
         }
