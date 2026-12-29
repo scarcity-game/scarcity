@@ -2,16 +2,12 @@ package com.pessimisticit.scarcity.world.model.rules;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.pessimisticit.scarcity.world.model.Capacity;
 import com.pessimisticit.scarcity.world.model.Check;
 import com.pessimisticit.scarcity.world.model.Controller;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Heard;
 import com.pessimisticit.scarcity.world.model.Position;
-import com.pessimisticit.scarcity.world.model.Shape;
 import com.pessimisticit.scarcity.world.model.mob.Species;
-import java.util.List;
-import java.util.Objects;
 
 /**
  * {@code noise}: something sounded (docs/actions.md, "Hearing"). Of the creatures that hear it, but the one that made
@@ -135,11 +131,7 @@ public final class Noise implements Effect<Noise.Params> {
     /** Whether the listener perceives what made the noise, or, when nothing here did, the place it came from. */
     private static boolean sees(Params params, String id, EffectContext ctx) {
         Entity listener = ctx.peek(id);
-        double vision = listener.vision() == null ? Double.POSITIVE_INFINITY
-                : listener.changed(Capacity.VISION, listener.vision(), ctx.time());
-        List<Shape.Polygon> walls = ctx.entities().values().stream()
-                .map(Entity::hides).filter(Objects::nonNull).toList();
-        Sight sight = new Sight(listener, vision, walls);
+        Sight sight = Sight.of(listener, ctx);
         return params.by() != null && ctx.exists(params.by()) ? sight.perceives(ctx.peek(params.by()))
                 : sight.sees(params.nearestTo(listener.position()));
     }

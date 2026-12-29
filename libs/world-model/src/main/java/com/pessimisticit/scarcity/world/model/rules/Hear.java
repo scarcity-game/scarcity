@@ -64,6 +64,7 @@ public final class Hear implements Effect<Hear.Params> {
 
     @Override
     public void run(Params params, EffectContext ctx) {
+        ctx.alert(params.listener());
         if (!params.seen() && ctx.exists(params.listener())
                 && !ctx.peek(params.listener()).skills().containsKey(Hearing.LISTENING)) {
             ctx.trigger(discoverSkill.call(new DiscoverSkill.Params(params.listener(), Hearing.LISTENING)));

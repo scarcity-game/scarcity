@@ -91,6 +91,14 @@ public interface Action<P extends Record> {
     }
 
     /**
+     * Whether it also ends when its entity hears something, or a mob comes into its sight (docs/actions.md,
+     * "Interruption").
+     */
+    default boolean watchful() {
+        return false;
+    }
+
+    /**
      * The action's change to its own entity when it is interrupted now: none
      * by default (a channel stays where it has got to, an {@code end} action
      * never applies its effect). Pure. The log entry's {@code result} is the

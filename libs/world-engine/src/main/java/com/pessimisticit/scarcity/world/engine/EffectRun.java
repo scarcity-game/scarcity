@@ -52,6 +52,7 @@ final class EffectRun implements EffectContext {
     private final Set<String> actedUpon;
     private final Set<String> created;
     private final Set<String> woken;
+    private final Set<String> alerted;
     private ObjectNode result;
 
     /**
@@ -68,6 +69,7 @@ final class EffectRun implements EffectContext {
         this.actedUpon = new LinkedHashSet<>();
         this.created = new HashSet<>();
         this.woken = new LinkedHashSet<>();
+        this.alerted = new LinkedHashSet<>();
         this.areaRun = areaRun;
         this.rng = rng;
         this.self = self;
@@ -310,6 +312,16 @@ final class EffectRun implements EffectContext {
      */
     List<String> actedUpon() {
         return actedUpon.stream().filter(id -> !created.contains(id)).toList();
+    }
+
+    @Override
+    public void alert(String id) {
+        alerted.add(id);
+    }
+
+    /** Whom something happened to notice: a watchful action of theirs ends. */
+    Set<String> alerted() {
+        return alerted;
     }
 
     /** The dormant mobs that heard something: the ones to wake. */

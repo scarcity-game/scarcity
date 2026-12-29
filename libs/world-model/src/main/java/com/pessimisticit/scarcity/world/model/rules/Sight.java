@@ -1,5 +1,6 @@
 package com.pessimisticit.scarcity.world.model.rules;
 
+import com.pessimisticit.scarcity.world.model.Capacity;
 import com.pessimisticit.scarcity.world.model.Cell;
 import com.pessimisticit.scarcity.world.model.ConvexOutline;
 import com.pessimisticit.scarcity.world.model.Entity;
@@ -10,6 +11,7 @@ import com.pessimisticit.scarcity.world.model.Shape;
 import com.pessimisticit.scarcity.world.model.Sweep;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
@@ -48,6 +50,14 @@ public final class Sight {
         this.blockers = walls.stream().map(Blocker::new)
                 .sorted(Comparator.comparingDouble(blocker -> blocker.centre().distanceTo(from) - blocker.radius()))
                 .toList();
+    }
+
+    /** What {@code viewer} perceives in {@code areaView} as it is now, as far as it sees at the area's time. */
+    public static Sight of(Entity viewer, AreaView areaView) {
+        double vision = viewer.vision() == null ? Double.POSITIVE_INFINITY
+                : viewer.changed(Capacity.VISION, viewer.vision(), areaView.time());
+        return new Sight(viewer, vision, areaView.entities().values().stream()
+                .map(Entity::hides).filter(Objects::nonNull).toList());
     }
 
     /** A wall, and a circle round it, which most lines miss. */

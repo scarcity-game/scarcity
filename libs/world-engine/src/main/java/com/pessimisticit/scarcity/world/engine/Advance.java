@@ -18,7 +18,6 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.Deque;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -45,8 +44,8 @@ final class Advance {
     private final long areaVersion;
     private final Deque<Work> work;
     private final Map<String, String> blocked;
-    /** When each idle entity became idle: the snapshot's turns, then every action's end. */
-    private final Map<String, Double> idleSince;
+    private final Lookout lookout;
+    private final TurnQueue turns;
     /** Every channel has been moved on to this time (docs/actions.md, "Actions"): the area's time at the start. */
     private double progressedTo;
     private int steps;
@@ -55,20 +54,20 @@ final class Advance {
         this.decider = decider;
         this.work = new ArrayDeque<>();
         this.blocked = new TreeMap<>();
-        this.idleSince = new HashMap<>();
         this.areaRun = new AreaRun(areaSnapshot);
         this.ledger = new Ledger(nextSeq, areaSnapshot.roots());
         this.rng = rng;
         this.catalogue = catalogue;
+        this.lookout = new Lookout(areaRun, catalogue);
         this.forecast = new Forecast(areaRun, (id, state) -> resume(id, state.actionInProgress())
                 .motion(actor(id, state)));
         this.areaVersion = areaSnapshot.area().version();
         this.progressedTo = areaRun.time();
-        areaSnapshot.area().queue().forEach(turn -> idleSince.put(turn.entity(), turn.since()));
+        this.turns = new TurnQueue(areaRun, areaSnapshot.area().queue());
     }
 
     AdvanceResult areaRun(Intent intent) {
-        List<Turn> before = queue();
+        List<Turn> before = turns.queue();
         BoundAction<?> bound = new Admission(areaRun, catalogue).check(intent,
                 before.isEmpty() ? null : before.getFirst().entity());
         begin(intent, bound);
@@ -115,21 +114,29 @@ final class Advance {
             }
             stopAt = decisionNeeded(until) ? Double.valueOf(areaRun.time()) : null;
         }
-        areaRun.close(queue());
+        areaRun.close(turns.queue());
         return new AdvanceResult(areaRun.area().withVersion(areaVersion + 1), areaVersion + 1, areaRun.writes(),
                 ledger.finish(areaRun::writtenVersion), areaRun.departures(), areaRun.deaths(), blocked);
     }
 
     private void runEvents(Double firstStop, double until) {
         Double stopAt = firstStop;
+        lookOut();
         for (Forecast.Event e = next(); e != null && e.time() <= until && (stopAt == null || e.time() <= stopAt);
                 e = next()) {
             areaRun.moveTo(e.time());
             step();
             happen(e);
             drain();
+            lookOut();
             stopAt = stopAt == null && decisionNeeded(until) ? Double.valueOf(areaRun.time()) : stopAt;
         }
+    }
+
+    /** Ends each watchful action whose entity sees a mob it didn't: the cause is the action's own start. */
+    private void lookOut() {
+        lookout.look().forEach(sighting -> interrupt(sighting.watcher(), new Work.Origin(areaRun.time(),
+                sighting.action(), ledger.rootOf(sighting.action()), null), true, sighting.result()));
     }
 
     private void happen(Forecast.Event event) {
@@ -144,7 +151,7 @@ final class Advance {
 
     /** Starts the decider's action for the turn up; false (a rejected one in {@code blocked}) ends the advance. */
     private boolean decideNext() {
-        List<Turn> queue = queue();
+        List<Turn> queue = turns.queue();
         if (queue.isEmpty() || !decider.decides(queue.getFirst().controller())) {
             return false;
         }
@@ -181,7 +188,7 @@ final class Advance {
      * entities give: nothing starts and no time passes. Empty when the stored queue is right.
      */
     Optional<AdvanceResult> refresh() {
-        List<Turn> queue = queue();
+        List<Turn> queue = turns.queue();
         if (queue.equals(areaRun.area().queue())) {
             return Optional.empty();
         }
@@ -190,22 +197,6 @@ final class Advance {
         areaRun.close(queue);
         return Optional.of(new AdvanceResult(areaRun.area().withVersion(areaVersion + 1), areaVersion + 1,
                 areaRun.writes(), ledger.finish(areaRun::writtenVersion), List.of(), List.of(), blocked));
-    }
-
-    /**
-     * The controlled idle entities, by {@code since} then id (docs/actions.md, "Turns"): the first is up. One with no
-     * known start (created idle) is queued from now. An area with no player, npc or arrival gives no turns.
-     */
-    private List<Turn> queue() {
-        if (!areaRun.occupied(areaRun.time())) {
-            return List.of();
-        }
-        return areaRun.entities().entrySet().stream()
-                .filter(entry -> entry.getValue().controller() != null && entry.getValue().idle())
-                .map(entry -> new Turn(entry.getKey(), entry.getValue().controller(),
-                        idleSince.getOrDefault(entry.getKey(), areaRun.time())))
-                .sorted(Comparator.comparingDouble(Turn::since).thenComparing(Turn::entity))
-                .toList();
     }
 
     /** The earliest event, ties by id; null when none is left. */
@@ -357,7 +348,7 @@ final class Advance {
         ActionInProgress action = bound.inProgress(actor(id, state), origin.time(), seq);
         Entity started = state.withAction(action);
         if (!bound.instant()) {
-            idleSince.remove(id);
+            turns.busy(id);
         }
         Applied applied = bound.timing() == Timing.START ? bound.apply(actor(id, started)) : Applied.of(started);
         areaRun.put(id, applied.entity());
@@ -407,6 +398,7 @@ final class Advance {
         actedUpon.stream().filter(EffectEntry.ActedUpon::interrupted)
                 .forEach(acted -> interrupt(acted.resource(), self, true));
         ctx.woken().forEach(id -> interrupt(id, self, true));
+        ctx.alerted().stream().filter(lookout::watches).forEach(id -> interrupt(id, self, true));
         ctx.departures().forEach(areaRun::depart);
         ctx.deaths().forEach(areaRun::died);
         pushAll(ctx.followUps());
@@ -434,6 +426,11 @@ final class Advance {
      * cause, and no end effects. The behaviour, if it has one and {@code pickNext}, picks again at once.
      */
     private void interrupt(String id, Work.Origin cause, boolean pickNext) {
+        interrupt(id, cause, pickNext, null);
+    }
+
+    /** The same, with what the entry says of it; null: what the action's own change says. */
+    private void interrupt(String id, Work.Origin cause, boolean pickNext, ObjectNode why) {
         Entity state = areaRun.peek(id);
         ActionInProgress action = state.actionInProgress();
         BoundAction<?> bound = resume(id, action);
@@ -441,7 +438,7 @@ final class Advance {
         Entity after = settle(id, applied, cause.time());
         LogEntry.Head head = new LogEntry.Head(ledger.allocate(), cause.time(), cause.cause(), cause.root());
         ledger.add(new ActionInterruptedEntry(new LogEntry.Heading(bound.logTag(id, areaRun), head), id,
-                action.endingAt(cause.time()), applied.resultJson(), after));
+                action.endingAt(cause.time()), why == null ? applied.resultJson() : why, after));
         if (pickNext && after.behaviour() != null) {
             startBehaviour(id, cause.time());
         }
@@ -454,7 +451,7 @@ final class Advance {
     private Entity settle(String id, Applied applied, double time) {
         Entity after = applied.entity().withAction(null).asOf(time);
         areaRun.put(id, after);
-        idleSince.putIfAbsent(id, time);
+        turns.idle(id, time);
         return after;
     }
 

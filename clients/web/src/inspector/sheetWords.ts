@@ -148,6 +148,7 @@ const NEED_WORDS: Record<string, string> = {
 const ACTION_EFFECT_WORDS: Record<string, string> = {
   step: 'Goes in a straight line, until something stops it.',
   wait: 'Lets game time pass, for as long as it chooses.',
+  rest: 'Lets game time pass until something happens: a noise, a blow, or a mob that comes into sight.',
   sleep: 'Sleeps until a noise or a blow wakes it.',
   depart: 'Takes the stairs to the next level, with all it carries.',
   take: 'Takes the item up.',

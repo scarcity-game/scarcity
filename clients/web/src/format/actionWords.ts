@@ -4,6 +4,7 @@ import { field } from '../resources/fields.ts';
 const DOING: Readonly<Record<string, string>> = {
   step: 'moving',
   wait: 'waiting',
+  rest: 'resting',
   sleep: 'asleep',
   strike: 'striking at',
   bash: 'bashing',

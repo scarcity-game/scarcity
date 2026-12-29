@@ -3,6 +3,7 @@ import { WaitAction } from '../WaitControl.tsx';
 import type { ItemsPanelKind } from './ItemsPanel.tsx';
 import { NavigateAction } from './NavigateAction.tsx';
 import { skillPointsOf } from './skillRules.ts';
+import { RestAction } from './RestAction.tsx';
 import { StairsAction } from './StairsAction.tsx';
 import { StrikeAction } from './StrikeAction.tsx';
 import { ThrowAction } from './ThrowAction.tsx';
@@ -15,6 +16,8 @@ export type PanelKind = ItemsPanelKind | 'skills';
 interface Props {
   entity: Resource;
   myTurn: boolean;
+  /** The area's game time. */
+  now: number | undefined;
   openPanel: PanelKind | null;
   onTogglePanel: (kind: PanelKind) => void;
   navigation: Navigation;
@@ -32,6 +35,11 @@ export function actionsOf(entity: Resource): string[] {
   return Array.isArray(actions)
     ? actions.filter((action): action is string => typeof action === 'string')
     : [];
+}
+
+/** One that can `rest` has no use for a plain `wait`, which is an npc's and an older character's. */
+function isRested(actions: readonly string[]): boolean {
+  return actions.includes('rest');
 }
 
 function PanelToggle(
@@ -57,10 +65,12 @@ function skillsLabel(entity: Resource): string {
  * turn; the server decides whether it is valid.
  */
 function Action({ type, ...props }: { type: string } & Props) {
-  const { entity, myTurn, navigation, view, selectedId, onSelect } = props;
+  const { entity, myTurn, now, navigation, view, selectedId, onSelect } = props;
   switch (type) {
     case 'step':
       return <NavigateAction {...{ entity, myTurn, navigation }} />;
+    case 'rest':
+      return <RestAction {...{ entity, myTurn, now }} held={navigation.walking} />;
     case 'wait':
       return <WaitAction entity={entity} myTurn={myTurn} held={navigation.walking} />;
     case 'strike':
@@ -82,7 +92,7 @@ export function ActionBar(props: Props) {
   return (
     <div className="action-bar" role="toolbar" aria-label="Actions">
       {actions
-        .filter((type) => !PANEL_ACTIONS.includes(type))
+        .filter((type) => !PANEL_ACTIONS.includes(type) && !(type === 'wait' && isRested(actions)))
         .map((type) => (
           <Action key={type} type={type} {...props} />
         ))}

@@ -83,6 +83,9 @@ public interface EffectContext extends AreaView {
      */
     void heard(String id, Heard heard);
 
+    /** Something happened that {@code id} notices: a watchful action of its ends ({@link Action#watchful}). */
+    void alert(String id);
+
     /** Triggers another effect (cause: this effect). */
     void trigger(EffectCall<?> call);
 

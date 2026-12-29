@@ -38,6 +38,8 @@ public final class FakeContext implements EffectContext {
     public final List<Death> deaths = new ArrayList<>();
     /** The last noise each mob was told of. */
     public final Map<String, Heard> heard = new HashMap<>();
+    /** Whom something happened to notice. */
+    public final List<String> alerted = new ArrayList<>();
     /** Whose action set the effect off; null: nobody's that is here. */
     public String source;
     public final SortedMap<String, Item> items = new TreeMap<>();
@@ -180,6 +182,11 @@ public final class FakeContext implements EffectContext {
     @Override
     public void heard(String id, Heard noise) {
         heard.put(id, noise);
+    }
+
+    @Override
+    public void alert(String id) {
+        alerted.add(id);
     }
 
     @Override
