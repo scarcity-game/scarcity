@@ -46,7 +46,7 @@ abstract class CraftedFloor implements DungeonBranch {
     /** Its mobs' mean level, wherever it is entered from. */
     @Override
     public final double mobLevel(int depth) {
-        return plan.all(FloorPlan.Mob.class).stream().mapToDouble(FloorPlan.Mob::level).average().orElseThrow();
+        return plan.all(FloorPlan.Mob.class).stream().mapToDouble(mob -> mob.variant().level()).average().orElseThrow();
     }
 
     /** Those on its plan. */

@@ -23,7 +23,7 @@ import java.util.Map;
  * @param naturalWeapon what it strikes with, unarmed
  * @param naturalProtection its hide, scales or chitin; null for none
  * @param regeneration the share of its max hp it regains each game second; null for the usual
- * @param skills the skills it has discovered, each at its level, in the order they are varied when a mob is made
+ * @param skills the skills it has discovered, each at its level
  */
 public record SpeciesProfile(double mass, double speed, double vision, double radius, double hp,
         Attributes attributes, double challenge, List<String> actions, Body body, BloodColor bloodColor,

@@ -11,7 +11,6 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.OptionalDouble;
 import java.util.Set;
-import java.util.random.RandomGenerator;
 
 /**
  * A mob, an npc or a player: an entity that may have a {@link Body} (docs/creatures.md, "Bodies"),
@@ -162,11 +161,6 @@ public abstract class Creature extends Affected {
         return copy;
     }
 
-    /** The same creature with its natural weapon varied about its own ({@link WeaponStats#vary}, unlogged). */
-    public final Creature withNaturalWeaponVaried(RandomGenerator rng) {
-        return naturalWeapon == null ? this : withNaturalWeapon(naturalWeapon.vary(rng));
-    }
-
     /** Its hide, scales or chitin; null when it has none. */
     public Protection naturalProtection() {
         return naturalProtection;
@@ -177,11 +171,6 @@ public abstract class Creature extends Affected {
         Creature copy = copy();
         copy.naturalProtection = newNaturalProtection;
         return copy;
-    }
-
-    /** The same creature with its natural armour varied about its own ({@link Protection#vary}, unlogged). */
-    public final Creature withNaturalProtectionVaried(RandomGenerator rng) {
-        return naturalProtection == null ? this : withNaturalProtection(naturalProtection.vary(rng));
     }
 
     /** What its equipped items add to its armour; null when they add none. */

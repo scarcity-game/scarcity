@@ -4,11 +4,10 @@ Part of the game-state contract; the core is [`resources.md`](resources.md).
 What creatures do is in [`actions.md`](actions.md) and
 [`action-types.md`](action-types.md).
 
-**Variation.** A mob or character is made with its mass, radius, speed,
-attributes, natural weapon and protection, `hpPerLevel` and skills above 0
-varied about its template's by `Draws.vary` (sd 5%). These draws are not
-logged. Everything else (`hp`, `vision`, `regeneration`, aptitudes) is the
-template's own.
+**Variation.** A mob is made with its mass and radius varied about its template's by
+`Draws.vary` (sd 5%), a character with its speed, attributes, natural weapon and
+protection, `hpPerLevel` and skills above 0 as well. These draws are not
+logged. Everything else is the template's own.
 
 ## Physical attributes (SI units)
 Every entity but a placeholder (which holds an arriving entity's place), a
@@ -63,25 +62,22 @@ it is lost.
 - **`challenge` is the species'**, not a key of the entity: how hard it is for a
   character of its level, as the hp a fight costs that character for each kill. 1 is
   an equal, and what a character's own death counts. `libs/combat-sim` measures it.
-  Mobs of a species share it, whatever their level and build: another level must
-  leave a mob as hard for *that* level (`libs/combat-sim/floors.md`, "Mobs of
-  another level or build, and enchanted ones"). Its own enchantment multiplies it. `Species.atLevel` is tuned for it.
+  Mobs of a species share it, whatever their build, which must leave one as hard
+  (`libs/combat-sim/floors.md`, "Mobs of another build, and enchanted ones"). Its own enchantment multiplies it.
 - **Speed counts**, because a fast mob can't be outrun. A duel doesn't measure it.
 - **The first levels take less,** since what a new character kills is worth less.
 - **Worth and cost grow alike** after them, so a character's level follows the level of what it
   kills more than how many: half the kills leave it under 3 levels behind.
 
 ### Variants
-A generated area's mobs are **variants** of their species (`Variant`): each has a
-level and a build of its own. Its `prototype` stays the species', and its `name`
-says what is unusual: `mighty huge goblin`.
+**Every mob of a species is of its species' level**, and as strong: two of a kind differ in
+mass and radius (`Draws.vary`), which only makes a small one a little harder to hit, and in the
+kit they drew. A harder one is another species, with a name and look of its own.
 
-- **Level:** 0.6 to 1.6 times the species', and at most 6 levels off, so the
-  species still tells what to expect. It is drawn about halfway from the species'
-  to the one the floor is meant for. Hp, strength, skills, and natural weapon and
-  armour follow it; size, speed and dexterity don't, nor does its kit.
-- **`weak`, `strong`, `mighty`** go by where its level is in that range, so a
-  strong bat is far weaker than a weak ogre.
+A generated area's mobs are **variants** of their species (`Variant`): a few have a
+build or an enchantment of their own. Its `prototype` stays the species', and its `name`
+says what is unusual: `huge goblin (quick)`.
+
 - **Build:** one in twenty is `huge` (more hp and reach, slower, easier to hit), one
   in twenty `tiny`, the other way round. Its level is the same: they are about as
   hard as a usual one.
@@ -92,15 +88,15 @@ says what is unusual: `mighty huge goblin`.
   `libs/codex`), each `worth` what `libs/combat-sim/floors.md` measures. A charge it has
   starts full.
 - Don't use these words in a species' own name.
-- A den's mobs are of the usual level and build, varied a little.
+- A den's mobs are of the usual build.
 
 ## Max hp
     maxHp = body × (1 + ln(1 + strength / 10) + ln(1 + dexterity / 10)) × toughness factor
 
 - `body` is its race's or species' share plus `hpPerLevel` for each level gained. It isn't
   stored: a rule scales `maxHp` by how much it changes a factor (`Growth`). A race or
-  species states its `maxHp` at its usual attributes, a species of another level or
-  build at those of that one.
+  species states its `maxHp` at its usual attributes, one of another build at those of
+  that one.
 - **Strength and dexterity are its own,** without what multiplies them for a while or its
   might: max hp would jump up and down.
 - The toughness factor ("Skills") counts the levels that what it wears adds (`items.md`,

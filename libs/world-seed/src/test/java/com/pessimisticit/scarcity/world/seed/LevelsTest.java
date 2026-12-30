@@ -5,7 +5,6 @@ import static org.assertj.core.api.Assertions.tuple;
 import static org.assertj.core.api.Assertions.within;
 
 import com.pessimisticit.scarcity.world.gen.Chance;
-import com.pessimisticit.scarcity.world.model.Attributes;
 import com.pessimisticit.scarcity.world.model.Cell;
 import com.pessimisticit.scarcity.world.model.Draws;
 import com.pessimisticit.scarcity.world.model.Entity;
@@ -392,21 +391,19 @@ class LevelsTest {
     }
 
     @Test
-    void theMouseIsVariedAroundItsPrototype() {
+    void onlyTheMousesRadiusAndMassAreVariedAroundItsPrototype() {
         Entity prototype = Prototypes.standard().get("mouse");
         for (int seed = 0; seed < 50; seed++) {
             Entity mouse = new Levels(SMALL, Mice.TABLE).make(0, new SplittableRandom(seed)).mobs().getFirst()
                     .creature();
+            if (!mouse.name().equals("mouse")) {
+                continue; // a huge or a tiny one
+            }
             assertVaried(mouse.radius(), prototype.radius());
             assertVaried(mouse.mass(), prototype.mass());
-            assertVaried(mouse.speed(), prototype.speed());
+            assertThat(mouse.speed()).isEqualTo(prototype.speed());
             assertThat(mouse.faction()).isEqualTo("vermin");
-            Attributes attributes = mouse.attributes();
-            Attributes base = prototype.attributes();
-            assertVaried(attributes.level(), base.level());
-            assertVaried(attributes.strength(), base.strength());
-            assertVaried(attributes.dexterity(), base.dexterity());
-            assertVaried(attributes.intelligence(), base.intelligence());
+            assertThat(mouse.attributes()).isEqualTo(prototype.attributes());
         }
     }
 

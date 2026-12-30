@@ -14,7 +14,7 @@ import java.util.Objects;
 import java.util.stream.Stream;
 
 /**
- * Whether a mob of another level or build is as hard for its level as its species is: experience takes that for
+ * Whether a mob of another build is as hard for its level as its species is: experience takes that for
  * granted, as {@code challenge} is the species'.
  */
 record Variants(Roster roster, int fights, long seed) {
@@ -25,14 +25,9 @@ record Variants(Roster roster, int fights, long seed) {
     /**
      * One way to differ, of any species.
      *
-     * @param toward how far its level is from its species' toward the highest it has, 1 being there; below 0 toward the
-     * lowest
+     * @param mobEnchantment null for none
      */
-    private record Way(String name, double toward, Build build, MobEnchantment mobEnchantment) {
-
-        Way(String name, double toward, Build build) {
-            this(name, toward, build, null);
-        }
+    private record Way(String name, Build build, MobEnchantment mobEnchantment) {
 
         /** What its enchantment multiplies its experience by. */
         double worth() {
@@ -40,16 +35,14 @@ record Variants(Roster roster, int fights, long seed) {
         }
 
         Variant of(Species species) {
-            double own = species.attributes().level();
-            double end = toward < 0 ? species.leastLevel() : species.mostLevel();
-            return new Variant(species, own + Math.abs(toward) * (end - own), build, mobEnchantment);
+            return new Variant(species, build, mobEnchantment);
         }
     }
 
     String markdown() {
         StringBuilder text = new StringBuilder("""
 
-                ## Mobs of another level or build, and enchanted ones
+                ## Mobs of another build, and enchanted ones
 
                 Their challenge (`docs/creatures.md`, "Experience") over their species', measured alike, for every
                 species of level 2 or more: 100% is as hard for its level, which its experience takes for granted; an
@@ -58,14 +51,10 @@ record Variants(Roster roster, int fights, long seed) {
                 | a mob | a tenth are below | half | a tenth are above |
                 |---|---|---|---|
                 """);
-        List.of(new Way("of the lowest level its species has", -1.0, Build.USUAL),
-                new Way("halfway there", -0.5, Build.USUAL),
-                new Way("halfway to the highest", 0.5, Build.USUAL),
-                new Way("of the highest", 1.0, Build.USUAL),
-                new Way(Build.HUGE.word(), 0.0, Build.HUGE),
-                new Way(Build.TINY.word(), 0.0, Build.TINY)).forEach(way -> text.append(row(way)));
+        List.of(Build.HUGE, Build.TINY)
+                .forEach(build -> text.append(row(new Way(build.word(), build, null))));
         Stream.concat(Content.get().mobEnchantments().stream(), planned()).forEach(kind -> text.append(row(
-                new Way(String.format(Locale.ROOT, "(%s), worth %.2f", kind.word(), kind.worth()), 0.0, Build.USUAL,
+                new Way(String.format(Locale.ROOT, "(%s), worth %.2f", kind.word(), kind.worth()), Build.USUAL,
                         kind))));
         return text.toString();
     }

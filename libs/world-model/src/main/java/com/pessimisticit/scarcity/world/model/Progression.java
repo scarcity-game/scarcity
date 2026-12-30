@@ -69,7 +69,7 @@ public record Progression(double level) {
     /** The speed, in m/s, of something that walks: a kill's worth is unchanged by it. */
     private static final double USUAL_SPEED = 1.0;
 
-    /** The character level: the floor of {@code level}, at least 1 (a level varied below 1.0 is still level 1). */
+    /** The character level: the floor of {@code level}, at least 1 (a mob's below 1.0 is still level 1). */
     public int characterLevel() {
         return (int) Math.max(1.0, Math.floor(level));
     }

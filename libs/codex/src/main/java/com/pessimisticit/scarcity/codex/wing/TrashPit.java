@@ -62,7 +62,7 @@ public final class TrashPit extends CraftedFloor {
 
     public TrashPit() {
         super("trash pit", new FloorPlan(MAP, "voronoi", 1.0, "limestone", Floor.DIRT, Map.of(
-                'b', new Mob("brown-bear", 8.0, MONSTROUS),
+                'b', new Mob("brown-bear", MONSTROUS),
                 't', new Lying(Treasure.enchanted(GEAR, Set.of())),
                 'i', new Furniture(Scenery.STALAGMITE),
                 'm', new Furniture(Scenery.LICHEN),

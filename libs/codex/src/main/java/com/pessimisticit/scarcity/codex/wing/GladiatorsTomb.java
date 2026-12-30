@@ -38,9 +38,9 @@ public final class GladiatorsTomb extends CraftedFloor {
 
     public GladiatorsTomb() {
         super("gladiator's tomb", new FloorPlan(MAP, "squares", 1.0, "sandstone", Floor.FLAGSTONE, Map.ofEntries(
-                Map.entry('o', new Mob("orc", 6.0, null)),
-                Map.entry('w', new Mob("orc-warrior", 8.5, null)),
-                Map.entry('c', new Mob("orc-chieftain", 11.0, null)),
+                Map.entry('o', new Mob("orc", null)),
+                Map.entry('w', new Mob("orc-warrior", null)),
+                Map.entry('c', new Mob("orc-chieftain", null)),
                 Map.entry('1', fine("dirk")),
                 Map.entry('2', fine("longsword")),
                 Map.entry('3', fine("battle-axe")),

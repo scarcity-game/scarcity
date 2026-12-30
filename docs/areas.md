@@ -217,7 +217,7 @@ that implements `DungeonBranch`. A species' chance is its weight over the sum of
   without it a cave that mostly closed up holds a full level's mobs in one room.
 - **Floors 0 and 16 are extra large**, but floor 0 has the mobs of an ordinary
   floor: it is where new characters are weakest.
-- Each mob gets a level and a build of its own (`creatures.md`, "Variants").
+- Each mob is of its species' level, and gets a build of its own (`creatures.md`, "Variants").
 - It is made as a den makes one (`action-types.md`, `spawn-make`), away
   from every stairs up where there is room. A piece of its kit that names no
   quality may get one, better ones likelier deeper.

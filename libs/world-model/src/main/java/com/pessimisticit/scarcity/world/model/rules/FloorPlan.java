@@ -37,17 +37,16 @@ public record FloorPlan(String drawing, String tiles, double side, String wall, 
     }
 
     /**
-     * A mob, always as strong and never of a special build.
+     * A mob, never of a special build.
      *
      * @param mobEnchantment its own; null for none
      */
-    public record Mob(String species, double level, MobEnchantment mobEnchantment) implements Mark {
+    public record Mob(String species, MobEnchantment mobEnchantment) implements Mark {
 
         /** What it is made from. */
         public Variant variant() {
             return new Variant(Mobs.standard().prototype(species).orElseThrow(
-                    () -> new IllegalArgumentException("plan: there is no " + species)), level, Build.USUAL,
-                    mobEnchantment);
+                    () -> new IllegalArgumentException("plan: there is no " + species)), Build.USUAL, mobEnchantment);
         }
     }
 

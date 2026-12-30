@@ -256,7 +256,7 @@ class DungeonTest {
                     .allMatch(item -> ((Equippable) item).enchantment() != null);
             Entity made = new Spawned(new SplittableRandom(seed)).varied(beast.entity());
             Entity usual = new Spawned(new SplittableRandom(seed)).varied(
-                    new Variant(beast.species(), beast.level(), beast.build(), null).entity());
+                    new Variant(beast.species(), beast.build(), null).entity());
             assertThat(made.maxHp() / usual.maxHp()).as(made.name()).isBetween(2.9, 3.1);
             assertThat(made.hp()).as("whole").isEqualTo(made.maxHp());
         }
