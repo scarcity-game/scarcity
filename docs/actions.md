@@ -560,7 +560,7 @@ unknown or out of sight, with the same body, so that it tells nothing.
 
 ### Going somewhere
 `POST /api/world/go` (a user's or a service's JWT) walks a creature toward a point, or up to
-another creature, for at most a second of game time. **The caller sends it again while the
+another creature, for at most ten seconds of game time. **The caller sends it again while the
 answer says `more`**, and stops a walk by not doing so: `world` keeps nothing between two.
 
 ```json
@@ -572,7 +572,9 @@ answer says `more`**, and stops a walk by not doing so: `world` keeps nothing be
   nine tenths of the reach of what it strikes with, or of the range of `item`, which it
   carries. Anywhere within the whole reach is near enough.
 - **Near enough counts only with no wall between.** Else it walks on round the wall.
-- It is one ordinary `step`, an intent like any other, along the way as planned now ("The way there").
+- It is ordinary `step`s of a second at most, along the way as planned now ("The way there"), **all in one
+  advance** (`March`). The first is an intent like any other. Another follows only while no mob is in
+  sight, the last one went as far as it was to, no hp was lost and nothing of `pickUp` is in reach.
   Toward a creature in sight the step ends the moment it is near enough
   (`upTo`), however the two move.
 - **A creature that is only remembered** is walked to where it was last seen, never to where it is.
@@ -604,9 +606,9 @@ The answer is an intent's, with `more`, and once that is false why in `ended`:
 | `blocked` | something it touches keeps it from a step, or it can get no nearer |
 | `gone` | the creature isn't in the player's view, or isn't where it was last seen |
 | `out-of-sight` | it is near enough to where the creature was last seen, and doesn't see it |
-| `hurt` | the step cost it hp, whatever it regained meanwhile |
-| `mob-in-sight` | a mob is in sight that wasn't before the step: `mob`, the nearest. Never the one gone up to |
-| `cut-short` | the step was interrupted |
+| `hurt` | the walk cost it hp, whatever it regained meanwhile |
+| `mob-in-sight` | a mob is in sight that wasn't before: `mob`, the nearest. Never the one gone up to |
+| `cut-short` | its last step was interrupted |
 | `one-step` | to a point or to loot, with a mob in sight when it set out |
 | `nothing-left` | there is no more of `pickUp` that the player knows of |
 
@@ -643,7 +645,7 @@ statuses are an intent's, then too.
 `GET /api/world/way?entity=<entity>&x=<m>&y=<m>`, or `…&to=<entity>&distance=<distance>&item=<item>`
 as in `go`, or `…&to=loot&pickUp=<kind>,<kind>` (a user's or a service's JWT), says how the entity would get there by `go`, round walls and
 whoever stands in the way now (`libs/pathfinding`). It draws and changes nothing. **Clients never
-plan a way themselves**, and ask again after each step.
+plan a way themselves**, and ask again after each answer.
 
 ```json
 {"way": {"legs": [{"x": 4.1, "y": 2.35}, {"x": 7.6, "y": 5.5}],  // the end of each straight leg

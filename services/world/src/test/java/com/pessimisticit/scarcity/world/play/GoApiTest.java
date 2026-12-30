@@ -19,6 +19,7 @@ import com.pessimisticit.scarcity.world.seed.WorldIds;
 import java.net.URI;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -129,31 +130,44 @@ class GoApiTest extends WorldTest {
         return entity(HERO).position().distanceTo(entity(id).position()) - BODIES;
     }
 
-    /** The params of the last step the hero took. */
-    private JsonNode lastStep() throws Exception {
-        JsonNode step = null;
+    /** The params of each step the hero took. */
+    private List<JsonNode> steps() throws Exception {
+        List<JsonNode> steps = new ArrayList<>();
         for (JsonNode entry : json(get(port, "/api/world/log?area=" + WorldIds.AREA + "&limit=500", TOKEN))
                 .path("entries")) {
-            step = entry.path("kind").asString().equals("intent") ? entry.path("actionSpec").path("params") : step;
+            if (entry.path("kind").asString().equals("intent")) {
+                steps.add(entry.path("actionSpec").path("params"));
+            }
         }
-        return step;
+        return steps;
     }
 
     @Test
-    void toAPointItGoesASecondAtATimeUntilItIsThere() throws Exception {
+    void toAPointItGoesTenSecondsAtATimeUntilItIsThere() throws Exception {
         hero(2.0, 2.0, 10.0);
-        JsonNode first = go(to(4.5, 2.0));
+        jdbc.update("UPDATE resources SET state = jsonb_set(state, '{speed}', '0.5') WHERE id = ?", HERO);
+        JsonNode first = go(to(8.0, 2.0));
         assertThat(first.path("more").asBoolean()).isTrue();
-        assertThat(first.path("time").asDouble()).isEqualTo(1.0);
+        assertThat(first.path("time").asDouble()).isEqualTo(10.0);
         assertThat(first.path("area").asString()).isEqualTo(WorldIds.AREA);
         assertThat(first.path("version").asLong()).isEqualTo(resource(HERO).version());
-        assertThat(entity(HERO).position()).isEqualTo(new Position(3.0, 2.0));
-        assertThat(lastStep().properties()).as("an ordinary step").hasSize(1);
+        assertThat(entity(HERO).position()).isEqualTo(new Position(7.0, 2.0));
+        assertThat(steps()).as("ordinary steps of a second").hasSize(10)
+                .allSatisfy(step -> assertThat(step.properties()).hasSize(1));
 
-        JsonNode last = walk(to(4.5, 2.0));
+        JsonNode last = go(to(8.0, 2.0));
         assertEnded(last, "arrived");
-        assertThat(last.path("time").asDouble()).isEqualTo(2.5);
-        assertThat(entity(HERO).position()).isEqualTo(new Position(4.5, 2.0));
+        assertThat(last.path("time").asDouble()).isEqualTo(12.0);
+        assertThat(entity(HERO).position()).isEqualTo(new Position(8.0, 2.0));
+    }
+
+    @Test
+    void whatItPassesOnTheWayIsSeen() throws Exception {
+        hero(2.0, 2.0, 3.0);
+        lying(1, "longsword", 5.0, 4.0);
+        assertEnded(go(to(8.0, 2.0)), "arrived");
+        assertThat(json(get(port, "/api/world/resources/" + STASH + 1, TOKEN)).path("remembered").asBoolean())
+                .as("in sight from the middle of the way only").isTrue();
     }
 
     @Test
@@ -357,9 +371,10 @@ class GoApiTest extends WorldTest {
         jdbc.update("UPDATE resources SET state = jsonb_set(state, '{position}', '{\"x\":3.6,\"y\":0.8}') WHERE id = ?",
                 GOBLIN);
         assertThat(way("&to=" + GOBLIN + "&distance=1")).isEqualTo(before);
-        assertThat(go(upTo(GOBLIN, "1")).path("more").asBoolean()).isTrue();
-        assertThat(lastStep().has("upTo")).as("the engine isn't told whom it goes to").isFalse();
-        assertThat(lastStep().path("to")).isEqualTo(stepToward(before.path("legs").path(0)));
+        int stepsBefore = steps().size();
+        go(upTo(GOBLIN, "1"));
+        assertThat(steps()).as("the engine isn't told whom it goes to").noneMatch(step -> step.has("upTo"));
+        assertThat(steps().get(stepsBefore).path("to")).isEqualTo(stepToward(before.path("legs").path(0)));
     }
 
     /** A metre from (2, 2) toward {@code leg}, as JSON. */

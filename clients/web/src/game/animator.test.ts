@@ -257,6 +257,21 @@ describe('AreaAnimator: the backlog', () => {
     expect(animator.busy).toBe(false);
   });
 
+  it('is behind while entries are waited for or an advance is queued, not while the last one plays', () => {
+    const animator = new AreaAnimator();
+    const told = vi.fn(() => animator.behind);
+    animator.subscribe(told);
+    animator.hold(before(), T0);
+    expect(animator.behind).toBe(true);
+    animator.push(longAdvance(), after(), T0);
+    expect([animator.busy, animator.behind]).toEqual([true, false]);
+    stepPusher(animator, after())(70, 12, T0 + 10);
+    expect(animator.behind).toBe(true);
+    animator.tick(T0 + 500); // the first is over, the second plays
+    expect([animator.busy, animator.behind]).toEqual([true, false]);
+    expect(told).toHaveLastReturnedWith(false);
+  });
+
   it('duration 0 (off) snaps every advance to its end state at once, even a lone one', () => {
     const animator = new AreaAnimator({ duration: () => 0 });
     animator.push(longAdvance(), before(), T0);

@@ -20,8 +20,13 @@ class CountedIntents {
 
     /** {@link Intents#post}. */
     Intents.Advanced post(Controller caller, IntentRequest request) {
+        return post(caller, request, Extras.NONE);
+    }
+
+    /** The same with {@code extras}; still one intent. */
+    Intents.Advanced post(Controller caller, IntentRequest request, Extras extras) {
         try {
-            Intents.Advanced advanced = intents.post(caller, request);
+            Intents.Advanced advanced = intents.post(caller, request, extras);
             count("ok");
             return advanced;
         } catch (IntentRejected e) {

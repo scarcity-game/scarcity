@@ -130,7 +130,7 @@ function useAreaControl(props: ControlScene) {
   const own = replaying || result ? null : found;
   const options = useOptions(own?.entity, scene.now);
   const actions = useOwnActions(own, {
-    ...{ area: scene.area, view: scene.view, options, settled: !animation.isBusy() },
+    ...{ area: scene.area, view: scene.view, options, settled: !animation.isBehind() },
     selectedId: selection.selectedId,
     onStash: (stash) => windows.show({ kind: 'stash', id: stash.id }),
   });

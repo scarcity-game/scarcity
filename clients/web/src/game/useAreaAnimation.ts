@@ -19,6 +19,8 @@ export interface AreaAnimation {
   follow(entries: readonly LogEntry[], truth: Resources): void;
   /** Whether something other than the truth is on the map: an advance plays, or is waited for. */
   isBusy(): boolean;
+  /** Whether more than the advance playing is still to be shown. */
+  isBehind(): boolean;
   /** Moves the running advance on to now. */
   tick(): void;
   /** What to draw: the truth, or the truth's older state with the running advance on it. */
@@ -52,7 +54,7 @@ interface Wiring {
 }
 
 /**
- * Wires an `AreaAnimator` to a view, which is drawn anew when an animation begins and ends; the map draws
+ * Wires an `AreaAnimator` to a view, which is drawn anew when an animation begins, falls behind or ends; the map draws
  * the frames between (`useAnimationFrame`). Works out which log entries are new. The history read when the view
  * opens (and anything before the first change batch) is never animated.
  * `now` is the wall clock, injected so a test can drive it.
@@ -62,8 +64,11 @@ export function useAreaAnimation(areaId: string, now: () => number = Date.now): 
   const cursorRef = useRef(newCursor());
   const nowRef = useRef(now);
   nowRef.current = now;
-  const [, setBusy] = useState(false);
-  useEffect(() => animator.subscribe(() => setBusy(animator.busy)), [animator]);
+  const [, setState] = useState('');
+  useEffect(
+    () => animator.subscribe(() => setState(`${animator.busy} ${animator.behind}`)),
+    [animator],
+  );
 
   useEffect(() => {
     cursorRef.current = newCursor();
@@ -111,6 +116,7 @@ function animationOf({ areaId, animator, cursor, now }: Wiring): AreaAnimation {
       animator.letGo();
     },
     isBusy: () => animator.busy,
+    isBehind: () => animator.behind,
     tick: () => animator.tick(now.current()),
     frame: (truth) => animator.frame(truth, now.current()),
   };

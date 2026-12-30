@@ -56,7 +56,7 @@ export interface Navigation {
 export interface NavigationScene {
   area: Resource | undefined;
   view: ReadonlyMap<string, Resource>;
-  /** No advance is being played on the map. */
+  /** The map has at most one advance left to play, the one it is playing. */
   settled: boolean;
   /** What is chosen to throw: how near a walk up to throw it has to come. */
   missile: string | undefined;
@@ -176,7 +176,7 @@ function useGoing(own: OwnEntity | null, scene: NavigationScene, step: StepPost)
 }
 
 /**
- * The ways the user's entity moves. To a goal, a step at a time for as long as the server says that there is more; the
+ * The ways the user's entity moves. To a goal, a stretch at a time for as long as the server says that there is more; the
  * way there shows while the pointer rests on it. And the arrow keys, always: each steps 1 m.
  */
 export function useNavigation(own: OwnEntity | null, scene: NavigationScene): Navigation {

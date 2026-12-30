@@ -78,6 +78,11 @@ export class AreaAnimator {
     return this.base !== null;
   }
 
+  /** Whether more waits than the advance playing: a queued one, or log entries still to come. */
+  get behind(): boolean {
+    return this.queue.length > 0 || (this.busy && this.playing === null);
+  }
+
   /** How many advances snapped to their end state instead of playing. */
   get skipped(): number {
     return this.skippedCount;
@@ -115,19 +120,18 @@ export class AreaAnimator {
   }
 
   tick(now: number): void {
-    const before = this.busy;
+    const [busy, behind] = [this.busy, this.behind];
     while (this.playing !== null && now - this.playing.startedAt >= this.playing.duration) {
       this.finishAdvance();
     }
-    if (
-      this.playing === null &&
-      this.base !== null &&
-      this.heldUntil !== null &&
-      now >= this.heldUntil
-    ) {
-      this.release();
-    }
-    if (before !== this.busy) this.emit();
+    if (this.isHoldOver(now)) this.release();
+    if (busy !== this.busy || behind !== this.behind) this.emit();
+  }
+
+  /** Whether the entries waited for didn't come in time. */
+  private isHoldOver(now: number): boolean {
+    const isHolding = this.playing === null && this.base !== null;
+    return isHolding && this.heldUntil !== null && now >= this.heldUntil;
   }
 
   frame(truth: Resources, now: number): Frame {

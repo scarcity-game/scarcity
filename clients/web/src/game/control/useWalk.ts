@@ -12,7 +12,7 @@ export interface Situation {
   view: ReadonlyMap<string, Resource>;
   /** The view holds everything the last advance did. */
   isCurrent: boolean;
-  /** It is the entity's turn, too, and the map has finished playing the last advance. */
+  /** It is the entity's turn, too, and the map is at most playing the last advance: the next comes meanwhile. */
   ready: boolean;
   destination: Destination | null;
 }
