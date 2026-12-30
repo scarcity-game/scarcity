@@ -5,7 +5,9 @@ import static org.assertj.core.data.Offset.offset;
 
 import com.pessimisticit.scarcity.combat.Reach;
 import com.pessimisticit.scarcity.combat.Strike;
+import com.pessimisticit.scarcity.combat.Throw;
 import com.pessimisticit.scarcity.controller.Choice;
+import com.pessimisticit.scarcity.controller.CommonProperties;
 import com.pessimisticit.scarcity.controller.TurnFrame;
 import com.pessimisticit.scarcity.hunting.Alarm;
 import com.pessimisticit.scarcity.hunting.Paths;
@@ -29,6 +31,8 @@ import com.pessimisticit.scarcity.world.model.Prototypes;
 import com.pessimisticit.scarcity.world.model.Shape;
 import com.pessimisticit.scarcity.world.model.Stairs;
 import com.pessimisticit.scarcity.world.model.rules.AreaView;
+import com.pessimisticit.scarcity.world.model.rules.DrinkAction;
+import com.pessimisticit.scarcity.world.model.rules.EquipAction;
 import com.pessimisticit.scarcity.world.model.rules.FakeContext;
 import com.pessimisticit.scarcity.world.model.rules.Noise;
 import com.pessimisticit.scarcity.world.model.rules.ScriptedRandom;
@@ -44,8 +48,8 @@ import java.util.random.RandomGeneratorFactory;
 import org.junit.jupiter.api.Test;
 
 /**
- * Exactly one choice is feasible on every turn: yell at a new foe, strike the quarry in reach, step toward it out of
- * reach, wait with nobody to fight. Whom it fights is the game's faction relations and its foes.
+ * One that carries nothing has exactly one choice on every turn: yell at a new foe, strike the quarry in reach, step
+ * toward it out of reach, wait with nobody to fight. Whom it fights is the game's faction relations and its foes.
  */
 class ChoicesTest {
 
@@ -60,21 +64,26 @@ class ChoicesTest {
     static final Factions ARENA = new Factions(Map.of("goblin", new Faction(List.of("beast")),
             "beast", new Faction(List.of("goblin"))));
 
+    /** Every way to fight is switched on. */
+    static final CommonProperties ALL_ALLOWED = new CommonProperties("brawler", CommonProperties.Mode.ENDPOINT, 1L,
+            Map.of("strike", 1.0, "throw", 1.0, "equip", 1.0, "drink", 1.0, "step", 1.0), null);
+
     private final Paths paths = new Paths(ObservationRegistry.NOOP, "brawler");
     private final Quarry quarry = new Quarry(paths);
-    private final BrawlerProperties properties = new BrawlerProperties(new BrawlerProperties.StepSettings(1.0),
-            new BrawlerProperties.SearchSettings(60.0, 20.0), new BrawlerProperties.AlarmSettings(60.0),
-            new BrawlerProperties.SleepSettings(30.0),
-            new BrawlerProperties.WaitSettings(1.0));
+    private final Fight fight = new Fight(quarry, 1.0, ALL_ALLOWED);
     // Seeded so a blocked roam (all TRIES) cannot flake the tests (#600).
     private final Roaming roaming =
             new Roaming(1.0, 60.0, 20.0, RandomGeneratorFactory.of("L64X128MixRandom").create(600L), paths);
     private final Trail trail = new Trail(quarry, paths, 1.0);
     private final Alarm alarm = new Alarm(quarry, 60.0, true);
-    private final List<Choice> choices = List.of(new YellChoice(alarm), new CalmChoice(new StrikeChoice(quarry), alarm),
+    private final List<Choice> choices = List.of(new YellChoice(alarm),
+            new CalmChoice(new FightChoice(Strike.NAME, fight), alarm),
+            new CalmChoice(new FightChoice(Throw.NAME, fight), alarm),
+            new CalmChoice(new FightChoice(EquipAction.NAME, fight), alarm),
+            new CalmChoice(new FightChoice(DrinkAction.NAME, fight), alarm),
             new CalmChoice(new TraverseChoice(trail), alarm),
-            new CalmChoice(new StepChoice(quarry, trail, roaming, properties), alarm),
-            new CalmChoice(new WaitChoice(quarry, trail, roaming, properties), alarm));
+            new CalmChoice(new StepChoice(fight, quarry, trail, roaming), alarm),
+            new CalmChoice(new WaitChoice(fight, trail, roaming, 1.0), alarm));
 
     /** A goblin of the prototype at {@code (x, y)}: radius 0.25, reach its radius. */
     static Entity goblin(String id, double x, double y) {

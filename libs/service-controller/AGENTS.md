@@ -34,9 +34,10 @@ Security.
   game's.
 
 ## A turn
-1. **Every eligible choice plans first**: those among the entity's `actions` with a
-   weight above 0. Each gives an action, or says why it isn't feasible.
-2. One feasible choice is drawn by weight.
+1. **Every eligible choice plans first**: those the entity can take, by its `actions` or by what
+   it wears or carries, with a weight above 0. Each gives an action, or says why it isn't feasible.
+2. One feasible choice is drawn by weight, times what its plan is worth this turn
+   (`Plan.withWorth`; 1 unless it says).
 3. The intent's `reported` holds the feasible choices, and why the others weren't.
    **No draw is reported.**
 

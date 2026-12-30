@@ -5,6 +5,7 @@ import com.pessimisticit.scarcity.world.model.ActionSpec;
 import com.pessimisticit.scarcity.world.model.Check;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.InvalidAction;
+import com.pessimisticit.scarcity.world.model.Item;
 import com.pessimisticit.scarcity.world.model.Timing;
 import com.pessimisticit.scarcity.world.model.WorldJson;
 import com.pessimisticit.scarcity.world.model.rules.Action;
@@ -26,7 +27,7 @@ import java.util.Optional;
  */
 public final class Throw implements Action<Throw.Params> {
 
-    public static final String NAME = "throw";
+    public static final String NAME = Item.THROW;
 
     /** Seconds a throw takes the unpractised. */
     public static final double THROW_TIME = 2.0;

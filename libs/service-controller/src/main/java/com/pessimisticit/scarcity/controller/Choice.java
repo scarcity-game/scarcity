@@ -86,7 +86,7 @@ public interface Choice {
         }
 
         /**
-         * The turn as the entity sees it, from the request alone: the entity itself and the others in
+         * The turn as the entity sees it, from the request alone: the entity itself with what it carries, the others in
          * range, each wall resolved against its cell. A wall whose cell isn't among the cells is dropped,
          * not an error: the view is then without it. The entity's own cell must be there.
          */
@@ -103,7 +103,8 @@ public interface Choice {
             }
             entities.put(request.self().id(), request.self());
             Area area = new Area(request.area(), request.since()).withPassage(request.passage());
-            AreaView view = AreaView.of(request.area(), area, entities, cells);
+            AreaView view = AreaView.of(request.area(), area, entities, cells)
+                    .holding(request.self(), request.items());
             TurnFrame frame = new TurnFrame(request.area(), request.entity(), request.version(), request.since());
             return new Situation(frame, request.self(), view, request.factions(), request.memory());
         }
@@ -140,28 +141,34 @@ public interface Choice {
      * What a choice decided: the action ({@code null}: not feasible now, and {@code reason} says
      * why). The draws it made to plan it are not reported. {@code mind} is what to keep in mind for the entity if it
      * is the one taken, sent back with its next turn (docs/actions.md, "Memory"); null leaves what there is. Only an
-     * intelligence service (endpoint mode) has one.
+     * intelligence service (endpoint mode) has one. {@code worth}, above 0, is how good it is this turn against the
+     * other choices' plans: its choice's weight times that is what the draw goes by.
      */
-    record Plan(ActionSpec actionSpec, String reason, Mind mind) {
+    record Plan(ActionSpec actionSpec, String reason, Mind mind, double worth) {
         public Plan {
             if (actionSpec == null) {
                 Objects.requireNonNull(reason, "reason");
             }
         }
 
-        /** A feasible plan. */
+        /** A feasible plan, worth 1. */
         public static Plan of(ActionSpec actionSpec) {
-            return new Plan(Objects.requireNonNull(actionSpec, "actionSpec"), null, null);
+            return new Plan(Objects.requireNonNull(actionSpec, "actionSpec"), null, null, 1.0);
         }
 
         /** The same plan, keeping {@code newMind} in mind. */
         public Plan withMind(Mind newMind) {
-            return new Plan(actionSpec, reason, newMind);
+            return new Plan(actionSpec, reason, newMind, worth);
+        }
+
+        /** The same plan, worth {@code newWorth}. */
+        public Plan withWorth(double newWorth) {
+            return new Plan(actionSpec, reason, mind, newWorth);
         }
 
         /** Not feasible now. */
         public static Plan none(String reason) {
-            return new Plan(null, reason, null);
+            return new Plan(null, reason, null, 1.0);
         }
 
         /** Whether world should accept it now. */

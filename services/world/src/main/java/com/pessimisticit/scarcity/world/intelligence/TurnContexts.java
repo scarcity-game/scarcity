@@ -6,7 +6,9 @@ import com.pessimisticit.scarcity.world.model.Cell;
 import com.pessimisticit.scarcity.world.model.Creature;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Factions;
+import com.pessimisticit.scarcity.world.model.Item;
 import com.pessimisticit.scarcity.world.model.Memory;
+import com.pessimisticit.scarcity.world.model.Resource;
 import com.pessimisticit.scarcity.world.model.Stairs;
 import com.pessimisticit.scarcity.world.model.Stash;
 import com.pessimisticit.scarcity.world.model.TurnRequest;
@@ -21,13 +23,13 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
- * What an intelligence service is told of a turn (docs/actions.md, "Intelligence services"): the
- * entity, the cells within range of it that it sees or has seen (and any wall between it and one it perceives), the
- * walls of those cells, the other entities in range that it perceives ({@link LookRound}), and the faction relations of
- * the area's game. Entities others may stand on or over ({@code overlap}: blood, corpses, stashes, dens) are sent only
- * to a service registered with {@code overlapping} (#592): an area's marks pile up into hundreds, and no service that
- * plays fighters looks at them. Stairs it perceives are sent to all, as a mob may follow someone by them, and a stash
- * with a prize in it, which mobs go for.
+ * What an intelligence service is told of a turn (docs/actions.md, "Intelligence services"): the entity and what it
+ * carries, the cells within range of it that it sees or has seen (and any wall between it and one it perceives), the
+ * walls of those cells, the other entities in range that it perceives ({@link LookRound}), and the faction relations
+ * of the area's game. Entities others may stand on or over ({@code overlap}: blood, corpses, stashes, dens) are sent
+ * only to a service registered with {@code overlapping} (#592): an area's marks pile up into hundreds, and no service
+ * that plays fighters looks at them. Stairs it perceives are sent to all, as a mob may follow someone by them, and a
+ * stash with a prize in it, which mobs go for.
  *
  * @param service whose turn it is: how far it sees, and what it is sent
  * @param areaMemories what the area's mobs remembered before this turn; a request has its entity's with this turn's
@@ -45,7 +47,8 @@ record TurnContexts(IntelligenceProperties.Service service, AreaMemories areaMem
      */
     Optional<TurnRequest> of(AreaSnapshot snapshot, String entity, double since) {
         return of(snapshot.area().id(), snapshot.entities(), snapshot.cells().values(), entity,
-                new Reach(since, snapshot.area().time(), snapshot.factions(), snapshot.area().passage()));
+                new Reach(since, snapshot.area().time(), snapshot.factions(), snapshot.area().passage(),
+                        snapshot.items().getOrDefault(entity, List.of())));
     }
 
     /**
@@ -60,14 +63,15 @@ record TurnContexts(IntelligenceProperties.Service service, AreaMemories areaMem
                 .map(entry -> asSent(entry.getKey(), entry.getValue()))
                 .toList();
         return of(areaView.areaId(), all, areaView.cells().values(), entity,
-                new Reach(since, areaView.time(), areaView.factions(), areaView.area().passage()));
+                new Reach(since, areaView.time(), areaView.factions(), areaView.area().passage(),
+                        areaView.itemsIn(entity).stream().map(id -> asSent(id, areaView.peekItem(id))).toList()));
     }
 
-    private static Entity asSent(String id, Entity entity) {
-        if (entity.stored()) {
-            return entity;
+    private static <T extends Resource> T asSent(String id, T resource) {
+        if (resource.stored()) {
+            return resource;
         }
-        Entity withId = entity.id() == null ? entity.withId(id) : entity;
+        T withId = resource.id() == null ? resource.withId(id) : resource;
         return withId.withVersion(FIRST_VERSION);
     }
 
@@ -90,7 +94,7 @@ record TurnContexts(IntelligenceProperties.Service service, AreaMemories areaMem
         List<Entity> entities = Stream.concat(perceived.stream(),
                 all.stream().filter(wall -> wall.cell() != null && cellIds.contains(wall.cell()))).toList();
         return Optional.of(TurnRequest.builder().area(areaId).entity(entity).version(self.version())
-                .since(reach.since()).range(range).self(self).entities(entities).cells(cells)
+                .since(reach.since()).range(range).self(self).items(reach.carried()).entities(entities).cells(cells)
                 .factions(reach.factions())
                 .memory(reach.remembered(self, entities, look.sight(), areaMemories.of(self.id())))
                 .passage(reach.passage()).build());
@@ -105,8 +109,8 @@ record TurnContexts(IntelligenceProperties.Service service, AreaMemories areaMem
         return service.overlapping() || !entity.overlap() || entity instanceof Stairs || prized;
     }
 
-    /** The turn's own parts: since when, the game time now, the game's factions, and the area's passage. */
-    private record Reach(double since, double time, Factions factions, Double passage) {
+    /** The turn's own parts: since when, the game time now, the game's factions, the area's passage, and its items. */
+    private record Reach(double since, double time, Factions factions, Double passage, List<Item> carried) {
 
         /**
          * What {@code self} remembers once it has looked round: the creatures it is hostile to among {@code entities}.

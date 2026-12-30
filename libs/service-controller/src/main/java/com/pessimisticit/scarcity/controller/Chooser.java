@@ -12,9 +12,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 /**
- * Draws the next choice by weight. The candidates are the {@link #eligible} ones (among the
- * entity's {@code actions}, weight above 0); {@link Player} plans each and the draw is only among
- * those whose plan is feasible. Nothing is remembered between turns: a choice that was
+ * Draws the next choice by weight, times what each plan says it is worth this turn. The candidates are the
+ * {@link #eligible} ones (among the actions the entity can take, weight above 0); {@link Planner} plans each and the
+ * draw is only among those whose plan is feasible. Nothing is remembered between turns: a choice that was
  * infeasible, or that world refused, is a candidate again on the next turn.
  */
 @Service
@@ -61,12 +61,17 @@ public class Chooser {
         return List.copyOf(eligible);
     }
 
-    /** The next pick among {@code feasible}, some of the {@link #eligible} choices, or empty if there are none. */
-    public synchronized Optional<Pick> pick(List<Choice> feasible) {
+    /**
+     * The next pick among the choices of {@code plans}, some of the {@link #eligible} ones, whose plan is feasible, by
+     * weight times {@link Choice.Plan#worth}; empty if there are none.
+     */
+    public synchronized Optional<Pick> pick(Map<Choice, Choice.Plan> plans) {
+        List<Choice> feasible = plans.keySet().stream().filter(choice -> plans.get(choice).feasible()).toList();
         if (feasible.isEmpty()) {
             return Optional.empty();
         }
-        int index = new Draws(rng).categorical(feasible.stream().map(weights::get).toList()).value();
+        int index = new Draws(rng).categorical(feasible.stream()
+                .map(choice -> weights.get(choice) * plans.get(choice).worth()).toList()).value();
         return Optional.of(new Pick(feasible.get(index), feasible.stream().map(Choice::name).toList()));
     }
 

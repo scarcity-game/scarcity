@@ -1,33 +1,27 @@
 package com.pessimisticit.scarcity.brawler;
 
-import com.pessimisticit.scarcity.combat.Reach;
 import com.pessimisticit.scarcity.controller.Choice;
-import com.pessimisticit.scarcity.hunting.Quarry;
 import com.pessimisticit.scarcity.hunting.Roaming;
 import com.pessimisticit.scarcity.hunting.Trail;
-import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.rules.Wait;
-import java.util.Optional;
 
 /**
  * {@code wait}, feasible when there is nobody to fight in range or to follow ({@link Trail}) and nowhere to roam to
- * ({@link Roaming}), or the quarry is out of reach with
- * no way to it ({@link Quarry#step}): something is in the way, and waiting gives it its turn to move.
+ * ({@link Roaming}), or nothing to do about the quarry ({@link Fight}), as with no way to it: something is in the way,
+ * and waiting gives it its turn to move.
  */
 public final class WaitChoice implements Choice {
 
-    private final Quarry quarry;
+    private final Fight fight;
     private final Trail trail;
     private final Roaming roaming;
-    private final double maxDistance;
     private final Wait.Params params;
 
-    public WaitChoice(Quarry quarry, Trail trail, Roaming roaming, BrawlerProperties brawlerProperties) {
-        this.quarry = quarry;
+    WaitChoice(Fight fight, Trail trail, Roaming roaming, double duration) {
+        this.fight = fight;
         this.trail = trail;
         this.roaming = roaming;
-        this.maxDistance = brawlerProperties.stepSettings().maxDistance();
-        this.params = new Wait.Params(brawlerProperties.waitSettings().duration());
+        this.params = new Wait.Params(duration);
     }
 
     @Override
@@ -37,19 +31,14 @@ public final class WaitChoice implements Choice {
 
     @Override
     public Plan plan(Situation situation) {
-        Optional<Entity> target = quarry.target(situation);
-        if (target.isPresent() && new Reach(situation.entity(), target.get()).inReach(situation.areaView())) {
-            return Plan.none(target.get().id() + " is in reach");
+        if (fight.on(situation)) {
+            return fight.plans(situation).isEmpty() ? Plan.of(Wait.INSTANCE.spec(params))
+                    : Plan.none("there is something to do about the quarry");
         }
         if (trail.plan(situation).feasible()) {
             return Plan.none("there is somebody to follow");
         }
-        if (target.isEmpty() && roaming.plan(situation).feasible()) {
-            return Plan.none("there is somewhere to roam to");
-        }
-        if (target.isPresent() && quarry.step(situation, maxDistance).isPresent()) {
-            return Plan.none("there is a way to " + target.get().id());
-        }
-        return Plan.of(Wait.INSTANCE.spec(params));
+        return roaming.plan(situation).feasible() ? Plan.none("there is somewhere to roam to")
+                : Plan.of(Wait.INSTANCE.spec(params));
     }
 }

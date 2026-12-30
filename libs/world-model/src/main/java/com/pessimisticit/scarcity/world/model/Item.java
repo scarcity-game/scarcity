@@ -21,6 +21,9 @@ import java.util.random.RandomGenerator;
     "mass", "slots", "weapon", "armour", "shield", "throwable", "equipped", "look"})
 public abstract class Item extends Resource {
 
+    /** The action that a {@link #throwable} item offers (libs/combat's {@code Throw}). */
+    public static final String THROW = "throw";
+
     /** How an item is reckoned: by number (pebbles), by weight (rubble), or as one of a kind (a sword). */
     public enum Measure {
         @JsonProperty("count") COUNT,
@@ -95,11 +98,16 @@ public abstract class Item extends Resource {
     }
 
     /**
-     * The actions it lets the creature that carries it take, equipped or not (docs/actions.md, "Start rules"); none by
-     * default. What it offers only while equipped is {@code Equippable}'s.
+     * The actions it lets the creature that carries it take, equipped or not (docs/actions.md, "Start rules"):
+     * {@code throw} for a {@link #throwable} one. What it offers only while equipped is {@code Equippable}'s.
      */
     public List<String> offered() {
-        return List.of();
+        return throwable() ? List.of(THROW) : List.of();
+    }
+
+    /** Whether it and {@code other} fill a slot in common, so that only one of them can be equipped at once. */
+    public final boolean sharesSlot(Item other) {
+        return slots().stream().anyMatch(other.slots()::contains);
     }
 
     /** Whether the creature that holds it wears or wields it; never, for an item that can't be equipped. */

@@ -29,7 +29,7 @@ public final class Equip extends HeldItemEffect {
         List<String> unequipped = new ArrayList<>();
         for (String other : ctx.itemsIn(holder)) {
             Item worn = ctx.peekItem(other);
-            if (!other.equals(id) && worn.equipped() && worn.slots().stream().anyMatch(item.slots()::contains)) {
+            if (!other.equals(id) && worn.equipped() && worn.sharesSlot(item)) {
                 ctx.updateItem(other, worn.withEquipped(false));
                 unequipped.add(other);
             }

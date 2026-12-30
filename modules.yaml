@@ -273,7 +273,7 @@ modules:
     image: ghcr.io/scarcity-game/scarcity-microbe
 
   # Plays the fighters (#454): an intelligence service, world POSTs it each turn of an entity whose
-  # controller is brawler; it strikes, chases or waits by the game's faction relations.
+  # controller is brawler; it fights, chases or waits by the game's faction relations.
   - name: brawler
     kind: service
     path: services/brawler

@@ -8,7 +8,7 @@ import com.pessimisticit.scarcity.world.model.rules.Step;
 
 /**
  * {@code step}, the one choice for every way of stepping, as {@code controller.weights} are by action
- * name: chase the quarry ({@link ChaseChoice}) when there is one in range; with none, go to the stairs it
+ * name: go for the quarry ({@link Fight}) when there is one in range; with none, go to the stairs it
  * left by ({@link Trail}), or roam ({@link RoamChoice}). They never apply together, so at most one is feasible.
  */
 public final class StepChoice implements Choice {
@@ -17,15 +17,10 @@ public final class StepChoice implements Choice {
     private final Trail trail;
     private final Choice roam;
 
-    public StepChoice(Quarry quarry, Trail trail, Roaming roaming, BrawlerProperties brawlerProperties) {
-        this(new ChaseChoice(quarry, brawlerProperties.stepSettings().maxDistance()), trail,
-                new RoamChoice(quarry, trail, roaming));
-    }
-
-    StepChoice(Choice chase, Trail trail, Choice roam) {
-        this.chase = chase;
+    StepChoice(Fight fight, Quarry quarry, Trail trail, Roaming roaming) {
+        this.chase = new FightChoice(name(), fight);
         this.trail = trail;
-        this.roam = roam;
+        this.roam = new RoamChoice(quarry, trail, roaming);
     }
 
     @Override

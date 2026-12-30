@@ -5,6 +5,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.pessimisticit.scarcity.world.model.Cell;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Factions;
+import com.pessimisticit.scarcity.world.model.Item;
+import com.pessimisticit.scarcity.world.model.ItemPrototypes;
 import com.pessimisticit.scarcity.world.model.Materials;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Prototypes;
@@ -12,6 +14,8 @@ import com.pessimisticit.scarcity.world.model.ResourceKind;
 import com.pessimisticit.scarcity.world.model.TurnRequest;
 import com.pessimisticit.scarcity.world.model.WorldJson;
 import com.pessimisticit.scarcity.world.model.mesh.CellMesh;
+import com.pessimisticit.scarcity.world.model.rules.Actor;
+import com.pessimisticit.scarcity.world.model.rules.AreaView;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.net.URI;
@@ -121,6 +125,18 @@ class TurnEndpointTest {
         TurnRequest withFactions = turn(mouse()).factions(Factions.standard()).passage(0.3).build();
         assertThat(Choice.Situation.of(withFactions).factions()).isEqualTo(Factions.standard());
         assertThat(Choice.Situation.of(withFactions).areaView().area().passage()).isEqualTo(0.3);
+    }
+
+    @Test
+    void whatTheMobCarriesReachesTheChoicesAndSaysWhatItCanDo() {
+        Item dart = ItemPrototypes.standard().get("dart").withId("item:00000000-0000-4000-8000-000000000006")
+                .withVersion(1);
+        AreaView view = Choice.Situation.of(turn(mouse()).items(List.of(dart)).build()).areaView();
+        assertThat(view.itemsIn(MOUSE)).containsExactly(dart.id());
+        assertThat(view.peekItem(dart.id())).isEqualTo(dart);
+        assertThat(new Actor(MOUSE, view.peek(MOUSE), view).availableActions()).contains("throw");
+        AreaView without = Choice.Situation.of(turn(mouse()).build()).areaView();
+        assertThat(new Actor(MOUSE, without.peek(MOUSE), without).availableActions()).doesNotContain("throw");
     }
 
     @Test
