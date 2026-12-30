@@ -7,8 +7,8 @@ each turn and it answers with an action. What it does, in what order, is
 are [`libs/hunting`](../../libs/hunting/AGENTS.md)'s; the endpoint, token check and
 planning are [`libs/service-controller`](../../libs/service-controller/AGENTS.md)'s.
 
-- Each species says who plays it (`Species.intelligence()`, `libs/codex`). Until
-  world is told of grazer (#1512), it sends its species' turns here too.
+- Each species says who plays it (`Species.intelligence()`, `libs/codex`). Never list
+  species here.
 - It calls nobody and keeps nothing between turns but the mind it answers with
   (`docs/actions.md`, "Memory"), so any replica answers any turn.
 - **In a fight it weighs what it can do** with `Tactics` (`libs/combat`), which the

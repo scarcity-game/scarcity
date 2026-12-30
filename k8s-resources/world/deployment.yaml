@@ -87,9 +87,9 @@ spec:
               value: http://predator:8080
             - name: WORLD_INTELLIGENCE_SERVICES_PREDATOR_RANGE
               value: "8.0"
-            # grazer names the passive species (#1514); brawler plays them until their own service exists (#1512).
+            # grazer plays the creatures that wander until confronted (#1512).
             - name: WORLD_INTELLIGENCE_SERVICES_GRAZER_BASEURL
-              value: http://brawler:8080
+              value: http://grazer:8080
             - name: WORLD_INTELLIGENCE_SERVICES_GRAZER_RANGE
               value: "8.0"
             - name: AUTH_URL

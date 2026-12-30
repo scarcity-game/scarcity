@@ -257,8 +257,7 @@ the context it needs, and the response carries the chosen action.
   is which it has, in what order, and how it draws among them.
 - **The registry** (`world.intelligence.services`) maps each principal to
   `{base-url, range, overlapping}`. A service principal that isn't in it is an
-  npc service and gets `turn` frames instead. Until `grazer` is seen to run (#1512), k8s
-  registers it with brawler's base URL.
+  npc service and gets `turn` frames instead.
 - **The turn request.** `POST <base-url>/turn` with `world`'s service token
   (`sub=world`, `kind=service`) as `Authorization: Bearer`. The service rejects
   any other caller with `403`. The body:

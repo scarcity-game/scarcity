@@ -38,7 +38,7 @@ public abstract class Species extends Mob implements FactionMember {
     /** Hunts, and flees at low health: the predator service. */
     protected static final String PREDATOR = "predator";
 
-    /** Wanders until confronted: the grazer service (#1512; k8s routes it to brawler until that is seen to run). */
+    /** Wanders until confronted: the grazer service. */
     protected static final String GRAZER = "grazer";
 
     /** Unthinking: the microbe service. */
