@@ -7,6 +7,10 @@ import { ChildList } from '../inspector/ChildList.tsx';
 import { ResourceIcon } from '../inspector/EntityPanel.tsx';
 import { Inspector } from '../inspector/Inspector.tsx';
 import type { Selection } from '../inspector/useSelection.ts';
+import type { LogPlace } from '../log/LogDock.tsx';
+import { LogPanel, type LogPanelProps } from '../log/LogPanel.tsx';
+import { PREFS } from '../prefs/catalogue.ts';
+import { usePreference } from '../prefs/store.ts';
 import type { Resource } from '../resources/cache.ts';
 import { resourceName } from '../resources/resourceName.ts';
 import { keyOfWindow, type Windows, type WindowSpec } from '../windows/useWindows.ts';
@@ -24,6 +28,8 @@ export interface AreaWindowsProps {
   own: OwnEntity | null;
   options: readonly Option[];
   isStale: (id: string) => boolean;
+  log: LogPanelProps;
+  logPlace: LogPlace;
 }
 
 /** The user's own entity, in a replay and once the game is over too. */
@@ -53,6 +59,7 @@ const TITLES = {
   equipment: 'Equipment',
   skills: 'Skills',
   stash: 'On the ground',
+  log: 'Log',
 } as const;
 
 /** The windows about the user's own entity: they need one that is played. */
@@ -70,9 +77,23 @@ function OwnBody({ spec, own, ...props }: AreaWindowsProps & { spec: WindowSpec;
       return <ItemsPanel {...acting} kind={spec.kind} />;
     case 'stash':
       return <ItemsPanel {...acting} kind="stash" stash={scene.view.get(spec.id)} />;
+    case 'log':
     case 'thing':
       return null;
   }
+}
+
+/** The log, large: put back, it is under the actions again. */
+function LogFrame({ windows, log, logPlace }: AreaWindowsProps) {
+  return (
+    <WindowFrame
+      {...{ name: 'log', title: TITLES.log, windows }}
+      onDock={() => windows.close('log')}
+      onClose={logPlace.hide}
+    >
+      <LogPanel {...log} />
+    </WindowFrame>
+  );
 }
 
 /** A window that was opened; it follows the game, and says so when what it shows is gone. */
@@ -80,6 +101,7 @@ function OpenWindow({ spec, ...props }: AreaWindowsProps & { spec: WindowSpec })
   const { windows, scene, own } = props;
   const name = keyOfWindow(spec);
   const frame = { name, windows, onClose: () => windows.close(name) };
+  if (spec.kind === 'log') return <LogFrame {...props} />;
   if (spec.kind !== 'thing')
     return (
       own && (
@@ -105,6 +127,7 @@ function SelectedWindow(props: AreaWindowsProps) {
   const { scene, selection, windows } = props;
   const shown = scene.view.get(selection.selectedId ?? '');
   if (!shown) return null;
+  const kept: WindowSpec = { kind: 'thing', id: shown.id };
   return (
     <WindowFrame
       {...{ name: 'selected', windows }}
@@ -112,11 +135,16 @@ function SelectedWindow(props: AreaWindowsProps) {
       icon={<ResourceIcon resource={shown} resources={scene.view} size={24} />}
       label="Selected"
       onClose={() => selection.select(null)}
+      // It is kept: else it would go with the selection.
+      onPopOut={() => {
+        windows.show(kept);
+        windows.popOut(keyOfWindow(kept), resourceName(shown));
+      }}
       extra={
         <button
           type="button"
           title="Keeps it open beside the next thing you select"
-          onClick={() => windows.show({ kind: 'thing', id: shown.id })}
+          onClick={() => windows.show(kept)}
         >
           Keep
         </button>
@@ -130,7 +158,8 @@ function SelectedWindow(props: AreaWindowsProps) {
 /** What is in the area, near the user's own entity first when they say so. */
 function Nearby({ scene, selection }: AreaWindowsProps) {
   const own = useOwnResource(scene);
-  if (!scene.area) return null;
+  const [hidden] = usePreference(PREFS.nearbyHidden);
+  if (!scene.area || (own && hidden)) return null;
   return (
     <section className="nearby" aria-label="Nearby">
       <h2>Nearby</h2>

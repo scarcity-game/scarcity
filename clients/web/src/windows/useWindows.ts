@@ -1,9 +1,10 @@
 import { useCallback, useMemo, useState } from 'react';
+import { usePopups, type Popups } from './usePopups.ts';
 import { type Preference, readPreference, writePreference } from '../prefs/store.ts';
 
-/** What a window shows: one of the user's own things, or a `stash` or any other `thing` by its id. */
+/** What a window shows: one of the user's own things, the log, or a `stash` or any other `thing` by its id. */
 export type WindowSpec =
-  | { kind: 'character' | 'inventory' | 'equipment' | 'skills' }
+  | { kind: 'character' | 'inventory' | 'equipment' | 'skills' | 'log' }
   | { kind: 'stash' | 'thing'; id: string };
 
 /** Pixels from the top left of the area screen. */
@@ -29,17 +30,21 @@ const PLACES: Preference<Places> = {
       : undefined,
 };
 
+/** Those too wide for the column always float: the log at the bottom left, over the actions and some of the map. */
+const UNDOCKED: Places = { log: { x: 8, y: 330 } };
+
 /** A window's key: there is one for each thing it can show. */
 export function keyOfWindow(spec: WindowSpec): string {
   return 'id' in spec ? `${spec.kind} ${spec.id}` : spec.kind;
 }
 
-export interface Windows {
+export interface Windows extends Pick<Popups, 'popupOf' | 'popOut' | 'focus'> {
   /** In the order they were opened. */
   open: readonly WindowSpec[];
   /** Opens it, or brings it to the front. */
   show: (spec: WindowSpec) => void;
   close: (key: string) => void;
+  /** Opens or closes it; one in a browser window comes to the front instead. */
   toggle: (spec: WindowSpec) => void;
   isOpen: (spec: WindowSpec) => boolean;
   /** Where it floats; undefined while it is docked in its column. */
@@ -71,30 +76,47 @@ function usePlaces() {
   return { places, move };
 }
 
+/** Which is in front of which: the last one raised is. */
+function useLayers() {
+  const [stack, setStack] = useState<readonly string[]>([]);
+  return useMemo(
+    () => ({
+      layerOf: (key: string) => stack.indexOf(key) + 1,
+      raise(key: string) {
+        if (stack.at(-1) !== key) setStack([...stack.filter((each) => each !== key), key]);
+      },
+    }),
+    [stack],
+  );
+}
+
 /** The open windows of an area page, where they float, and which is in front. */
 export function useWindows(): Windows {
   const [open, setOpen] = useState<readonly WindowSpec[]>([]);
-  const [stack, setStack] = useState<readonly string[]>([]);
+  const layers = useLayers();
   const { places, move } = usePlaces();
+  const popups = usePopups();
   return useMemo(() => {
-    function raise(key: string) {
-      if (stack.at(-1) !== key) setStack([...stack.filter((each) => each !== key), key]);
-    }
     function isOpen(spec: WindowSpec) {
       return open.some((each) => keyOfWindow(each) === keyOfWindow(spec));
     }
     function show(spec: WindowSpec) {
       if (!isOpen(spec)) setOpen([...open, spec]);
-      raise(keyOfWindow(spec));
+      layers.raise(keyOfWindow(spec));
+      popups.focus(keyOfWindow(spec));
     }
     function close(key: string) {
       setOpen(open.filter((each) => keyOfWindow(each) !== key));
+      popups.closePopup(key);
     }
     return {
-      ...{ open, show, close, isOpen, move, raise },
-      toggle: (spec) => (isOpen(spec) ? close(keyOfWindow(spec)) : show(spec)),
-      placeOf: (key) => places[key],
-      layerOf: (key) => stack.indexOf(key) + 1,
+      ...{ ...layers, open, show, close, isOpen, move },
+      ...{ popupOf: popups.popupOf, popOut: popups.popOut, focus: popups.focus },
+      toggle(spec) {
+        if (!isOpen(spec)) show(spec);
+        else if (!popups.focus(keyOfWindow(spec))) close(keyOfWindow(spec));
+      },
+      placeOf: (key) => places[key] ?? UNDOCKED[key],
     };
-  }, [open, stack, places, move]);
+  }, [open, layers, places, move, popups]);
 }

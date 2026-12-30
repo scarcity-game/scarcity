@@ -429,6 +429,8 @@ kbd {
 
 /* It keeps its room when there is nothing to say: what is under it must not move. */
 .action-status {
+  grid-column: span 2;
+  align-self: center;
   min-height: 2.6em;
   margin: 0;
   font-size: 0.85rem;

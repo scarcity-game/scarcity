@@ -268,7 +268,8 @@ describe('the inventory panel', () => {
   it('disables every button when it is not my turn', async () => {
     mockWorld(spectator(), { entity: NEAR, controller: { kind: 'service' }, since: 0 });
     const panel = await openPanel('Inventory');
-    const buttons = within(panel).getAllByRole('button', { name: /^(?!Close)/ });
+    const body = panel.querySelector<HTMLElement>('.window-body')!;
+    const buttons = within(body).getAllByRole('button');
     for (const each of buttons) expect(each).toBeDisabled();
   });
 

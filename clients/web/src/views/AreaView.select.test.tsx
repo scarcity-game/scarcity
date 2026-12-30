@@ -1,5 +1,6 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { fakePopup } from '../test/fakePopup.ts';
 import { ALICE, json, mockApi, storeTestSession } from '../test/mockApi.ts';
 import { renderAt } from '../test/renderAt.tsx';
 import { StubWebSocket } from '../test/stubWebSocket.ts';
@@ -113,6 +114,20 @@ describe('area view selection', () => {
     fireEvent.click(nearby.getByRole('button', { name: 'pillar' }));
     expect(titleOf(selected())).toBe('pillar');
     expect(titleOf(screen.getByRole('region', { name: 'mouse' }))).toBe('mouse');
+  });
+
+  it('keeps one in its browser window, whatever is selected next and closed with Esc', async () => {
+    const popup = fakePopup();
+    const { mark } = await openArea();
+    fireEvent.click(mark);
+    fireEvent.click(screen.getByRole('button', { name: 'Selected in its own browser window' }));
+    expect(fact(popup.document.body, 'mass')).toBe('20 g');
+    const nearby = within(screen.getByRole('region', { name: 'Nearby' }));
+    fireEvent.click(nearby.getByRole('button', { name: 'pillar' }));
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(selected()).toBeNull();
+    expect(popup.close).not.toHaveBeenCalled();
+    expect(fact(popup.document.body, 'mass')).toBe('20 g');
   });
 
   it('clears the selection on a click on the empty map', async () => {

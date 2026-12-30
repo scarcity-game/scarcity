@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import type { Option } from '../../api/options.ts';
 import { CommandButton } from '../../keys/CommandButton.tsx';
 import type { Resource } from '../../resources/cache.ts';
@@ -24,8 +25,15 @@ function actOf({ spec, run }: Deed, { ready, post }: ActionPost, held: boolean) 
   return spec && ready && !held ? () => post(spec) : null;
 }
 
-function Buttons(props: { deeds: Deed[]; action: ActionPost; held: boolean }) {
-  const { deeds, action, held } = props;
+interface ButtonsProps {
+  deeds: Deed[];
+  action: ActionPost;
+  held: boolean;
+  /** What they have to tell, in the room the last row leaves. */
+  children: ReactNode;
+}
+
+function Buttons({ deeds, action, held, children }: ButtonsProps) {
   return (
     <div className="action-grid" role="toolbar" aria-label="Actions">
       {deeds.map((deed) => (
@@ -36,6 +44,7 @@ function Buttons(props: { deeds: Deed[]; action: ActionPost; held: boolean }) {
           onAct={actOf(deed, action, held)}
         />
       ))}
+      {children}
     </div>
   );
 }
@@ -52,7 +61,9 @@ export function ActionGrid({ entity, myTurn, view, options, actions, selected }:
   const rests = own.includes('rest');
   return (
     <>
-      <Buttons {...{ deeds, action }} held={resting.resting} />
+      <Buttons {...{ deeds, action }} held={resting.resting}>
+        <ActionStatus {...{ entity, navigation }} rested={resting.stopped} error={action.error} />
+      </Buttons>
       {!rests && own.includes('wait') && (
         <WaitAction {...{ entity, myTurn }} held={navigation.walking} />
       )}
@@ -61,7 +72,6 @@ export function ActionGrid({ entity, myTurn, view, options, actions, selected }:
         draughts={fights ? draughts : null}
         rest={rests ? rest : null}
       />
-      <ActionStatus {...{ entity, navigation }} rested={resting.stopped} error={action.error} />
     </>
   );
 }

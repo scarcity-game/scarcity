@@ -12,6 +12,8 @@ interface NarrativeProps extends TabProps {
   full: LogIndex;
   /** The signed-in user (`sub`): their entity is "you". */
   userId?: string;
+  /** Only the lines that say this; all of them when empty. */
+  search?: string;
 }
 
 interface Surroundings {
@@ -40,15 +42,30 @@ interface NarrativeIndex {
   rowOfSeq: Map<number, number>;
 }
 
-function useNarrative({ full, resources, userId }: NarrativeProps): NarrativeIndex {
+function useNarrative({ full, resources, userId, search = '' }: NarrativeProps): NarrativeIndex {
   const surroundings = useSurroundings(resources);
+  const lines = useMemo(
+    () => narrate(full.rows, { ...surroundings, userId }),
+    [full, surroundings, userId],
+  );
   return useMemo(() => {
-    const rows = narrate(full.rows, { ...surroundings, userId });
+    const wanted = search.trim().toLowerCase();
+    const rows = lines.filter(({ parts }) => textOf(parts).toLowerCase().includes(wanted));
     const rowOfSeq = new Map<number, number>();
     for (const [row, { entry }] of rows.entries())
       if (!rowOfSeq.has(entry.seq)) rowOfSeq.set(entry.seq, row);
     return { rows, rowOfSeq };
-  }, [full, surroundings, userId]);
+  }, [lines, search]);
+}
+
+/** A line as it reads. */
+function textOf(parts: readonly Part[]): string {
+  return parts
+    .map((part) => {
+      if (typeof part === 'string') return part;
+      return 'entity' in part ? part.name : part.shown;
+    })
+    .join('');
 }
 
 function NameButton({ part, view }: { part: Named; view: EntryView }) {
@@ -117,7 +134,9 @@ export function NarrativeTab(props: NarrativeProps) {
   return (
     <div className="log-scroll" ref={scroll.scrollRef} onScroll={scroll.onScroll}>
       {index.rows.length === 0 ? (
-        <p className="log-empty">Nothing has happened yet.</p>
+        <p className="log-empty">
+          {props.search ? 'Nothing says that.' : 'Nothing has happened yet.'}
+        </p>
       ) : (
         <WindowedRows index={index} scroll={scroll} window={window}>
           {index.rows.slice(window.start, window.end).map((line) => (
