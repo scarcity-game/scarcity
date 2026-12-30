@@ -6,7 +6,6 @@ import {
   PREFERENCE_SECTIONS,
   type ChoiceItem,
   type PreferenceItem,
-  type SubsetItem,
   type SwitchItem,
 } from './catalogue.ts';
 import { MessagesPreferences } from './MessagesPreferences.tsx';
@@ -59,33 +58,6 @@ function ChoiceControl({ item }: { item: ChoiceItem }) {
   );
 }
 
-function SubsetControl({ item }: { item: SubsetItem }) {
-  const [chosen, set] = usePreference(item.preference);
-  const hintId = useId();
-  return (
-    <div className="pref-item" role="group" aria-label={item.label} aria-describedby={hintId}>
-      <span>{item.label}</span>
-      {item.options.map(({ value, label }) => (
-        <label key={value}>
-          <input
-            type="checkbox"
-            checked={chosen.includes(value)}
-            onChange={(event) =>
-              set(
-                event.target.checked ? [...chosen, value] : chosen.filter((each) => each !== value),
-              )
-            }
-          />
-          {label}
-        </label>
-      ))}
-      <p id={hintId} className="pref-hint">
-        {item.hint}
-      </p>
-    </div>
-  );
-}
-
 /** The control for one item, by its kind. */
 function PreferenceControl({ item }: { item: PreferenceItem }) {
   switch (item.kind) {
@@ -93,8 +65,6 @@ function PreferenceControl({ item }: { item: PreferenceItem }) {
       return <SwitchControl item={item} />;
     case 'choice':
       return <ChoiceControl item={item} />;
-    case 'subset':
-      return <SubsetControl item={item} />;
   }
 }
 

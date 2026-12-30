@@ -203,7 +203,7 @@ function collect({ navigation, wanted }: Situation): Deed {
   const deed: Deed = {
     command: 'collect',
     hint: wanted.length > 0 ? wanted.map((kind) => WANTED[kind]).join(', ') : 'nothing wanted',
-    title: 'Walks to what you know of and picks it up. Preferences say which kinds',
+    title: 'Walks to what you know of and picks it up',
   };
   return wanted.length > 0 ? { ...deed, run: () => navigation.go({ loot: true }) } : deed;
 }

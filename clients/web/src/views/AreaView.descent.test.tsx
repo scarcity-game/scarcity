@@ -280,13 +280,11 @@ describe('throwing', () => {
   it('throws the chosen item at the target', async () => {
     const api = await openArea();
     await waitFor(() => expect(command('Throw')).toHaveAccessibleDescription(/^52%/));
-    const items = screen.getByRole('combobox', { name: 'Throw' });
-    expect(
-      within(items)
-        .getAllByRole('option')
-        .map((each) => each.textContent),
-    ).toEqual(['pebble (12)', 'dagger, equipped']);
-    fireEvent.change(items, { target: { value: DAGGER } });
+    fireEvent.click(command('Settings: Throw'));
+    const settings = within(screen.getByRole('region', { name: 'Throw: settings' }));
+    const items = settings.getAllByRole('radio').map((each) => each.closest('label')!.textContent);
+    expect(items).toEqual(['pebble (12)', 'dagger, equipped']);
+    fireEvent.click(settings.getByRole('radio', { name: 'dagger, equipped' }));
     await waitFor(() => expect(command('Throw')).toHaveAccessibleDescription(/^70%/));
     fireEvent.click(command('Throw'));
     expect(await posted(api)).toMatchObject({

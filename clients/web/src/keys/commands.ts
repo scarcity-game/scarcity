@@ -26,6 +26,20 @@ export const COMMANDS = [
 
 export type Command = (typeof COMMANDS)[number]['id'];
 
+/** Those whose button has settings of its own. */
+const CONFIGURED = [
+  'throw',
+  'go',
+  'rest',
+  'drink',
+  'collect',
+] as const satisfies readonly Command[];
+export type ConfiguredCommand = (typeof CONFIGURED)[number];
+
+export function isConfigured(command: Command): command is ConfiguredCommand {
+  return CONFIGURED.some((each) => each === command);
+}
+
 export const COMMAND_GROUPS = ['Actions', 'View', 'Map'] as const;
 
 export function labelOf(command: Command): string {

@@ -9,7 +9,6 @@ import {
   AREA,
   BEDROCK_WALL,
   DESCENT,
-  DESCENT_DAGGER,
   DESCENT_GIANT,
   DESCENT_GOBLIN,
   DESCENT_PLAYER,
@@ -94,7 +93,8 @@ async function navigateHover(page: Page, east: number, north: number): Promise<v
 }
 /** The way up to the giant rat in sight, 8 m south, to go to 3 m from it. */
 async function navigateChase(page: Page): Promise<void> {
-  await page.getByLabel('Right click').selectOption({ label: 'go to 3 m' });
+  await page.getByRole('button', { name: 'Settings: Go to' }).click();
+  await page.getByRole('radio', { name: '3 m' }).click();
   await navigateHover(page, 0, -7.96);
   await page.getByText(/Up to giant rat/).waitFor();
 }
@@ -594,6 +594,13 @@ async function loginPage(page: Page): Promise<void> {
   await page.getByRole('heading', { name: 'Log in' }).waitFor();
 }
 
+// What two of the buttons go by, each in its window.
+async function buttonSettings(page: Page): Promise<void> {
+  await page.getByRole('button', { name: 'Settings: Throw' }).click();
+  await page.getByRole('button', { name: 'Settings: Collect' }).click();
+  await page.mouse.move(4, 700);
+}
+
 // The character's sheet, from its picture in the unit frame.
 async function characterSheet(page: Page): Promise<void> {
   await page.getByRole('button', { name: 'Character sheet of alice' }).click();
@@ -685,7 +692,8 @@ async function selectGoblin(page: Page): Promise<void> {
 // The dagger to be thrown at the giant, which is out of its range.
 async function throwTooFar(page: Page): Promise<void> {
   await mark(page, DESCENT_GIANT).click();
-  await page.getByRole('combobox', { name: 'Throw' }).selectOption(DESCENT_DAGGER);
+  await page.getByRole('button', { name: 'Settings: Throw' }).click();
+  await page.getByRole('radio', { name: 'dagger' }).click();
   await page.getByText('it flies').waitFor();
   await page.mouse.move(4, 700);
 }
@@ -693,7 +701,7 @@ async function throwTooFar(page: Page): Promise<void> {
 // A pebble to be thrown at the giant, beyond the sword's reach.
 async function throwPebble(page: Page): Promise<void> {
   await mark(page, DESCENT_GIANT).click();
-  await page.getByRole('button', { name: 'Throw' }).getByText('%').waitFor();
+  await page.getByRole('button', { name: 'Throw', exact: true }).getByText('%').waitFor();
   await page.mouse.move(4, 700);
 }
 
@@ -962,6 +970,12 @@ export const scenes: Scene[] = [
     path: `${DESCENT_BASE}1${DESCENT_AREA}`,
     title: 'Dungeon 2',
     show: logSearched,
+  },
+  {
+    name: 'button-settings',
+    path: `${DESCENT_BASE}1${DESCENT_AREA}`,
+    title: 'Dungeon 2',
+    show: buttonSettings,
   },
   {
     name: 'windows',

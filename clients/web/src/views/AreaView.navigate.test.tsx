@@ -51,25 +51,28 @@ describe('going somewhere', () => {
   });
 
   it.each([
-    ['strike', [], { distance: 'strike' }],
-    ['3', [], { distance: 3 }],
-    ['throw', [PEBBLE.id], { distance: 'throw', item: PEBBLE.id }],
-    ['throw', [], { distance: 'strike' }],
+    [/to strike/, [], { distance: 'strike' }],
+    ['3 m', [], { distance: 3 }],
+    [/to throw/, [PEBBLE.id], { distance: 'throw', item: PEBBLE.id }],
+    [/to throw/, [], { distance: 'strike' }],
   ])('goes up to a creature with the distance chosen, %s', async (click, children, near) => {
     const world = walkWorld({ me: { children }, others: [mobAt(23, 20), PEBBLE] });
     const { svg } = await openMap();
-    fireEvent.change(screen.getByLabelText('Right click'), { target: { value: click } });
+    fireEvent.click(screen.getByRole('button', { name: 'Settings: Go to' }));
+    fireEvent.click(screen.getByRole('radio', { name: click }));
     goTo(svg, 3, 0);
     await waitFor(() => expect(world.goes()).toHaveLength(3));
     expect(world.goes()[2]).toEqual({ to: GOBLIN, ...near });
   });
 
-  it('says what to pick up on the way, as the preferences have it', async () => {
-    localStorage.setItem('scarcity.pickUp.v1', JSON.stringify(['potion', 'nonsense']));
-    const world = walkWorld();
+  it('says what to pick up on the way, as the settings of Collect have it', async () => {
+    const world = walkWorld({ me: { actions: ['step', 'pick-up'] } });
     const { svg } = await openMap();
+    fireEvent.click(screen.getByRole('button', { name: 'Settings: Collect' }));
+    for (const kind of ['What is made to be thrown', 'Jewellery', 'Armour and shields'])
+      fireEvent.click(screen.getByRole('checkbox', { name: kind }));
     goTo(svg, 1, 0);
-    await waitFor(() => expect(world.picks()).toEqual([['potion']]));
+    await waitFor(() => expect(world.picks()).toEqual([['potion', 'armour']]));
   });
 
   it('collects by its key until there is nothing left, and says so', async () => {

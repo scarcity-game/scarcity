@@ -30,13 +30,13 @@ export const PREFS = {
   nearbyHidden: booleanPreference('scarcity.nearbyHidden.v1'),
   /** The log under the actions is hidden; chosen there, or by its button. */
   logHidden: booleanPreference('scarcity.logHidden.v1'),
-  /** What a right click on a creature does; chosen among the action settings. */
+  /** What a right click on a creature does; chosen in the settings of Go to. */
   creatureClick: choicePreference<CreatureClick>('scarcity.creatureClick.v1', 'strike', [
     'strike',
     'throw',
     ...STOP_DISTANCES,
   ]),
-  /** What a walk picks up in passing, and Collect goes for. */
+  /** What a walk picks up in passing, and Collect goes for; chosen in the settings of Collect. */
   pickUp: subsetPreference<PickUpKind>(
     'scarcity.pickUp.v1',
     ['throwable', 'potion', 'jewellery'],
@@ -69,16 +69,7 @@ export interface ChoiceItem {
   options: readonly { value: number; label: string }[];
 }
 
-/** Any of a few things. */
-export interface SubsetItem {
-  kind: 'subset';
-  preference: Preference<readonly PickUpKind[]>;
-  label: string;
-  hint: string;
-  options: readonly { value: PickUpKind; label: string }[];
-}
-
-export type PreferenceItem = SwitchItem | ChoiceItem | SubsetItem;
+export type PreferenceItem = SwitchItem | ChoiceItem;
 
 export interface PreferenceSection {
   title: string;
@@ -102,25 +93,6 @@ export const PREFERENCE_SECTIONS: PreferenceSection[] = [
         preference: PREFS.skipBacklog,
         label: 'Skip animations when behind',
         hint: 'When actions arrive faster than they animate, jump the older ones to their end (no effect while animation is off).',
-      },
-    ],
-  },
-  {
-    title: 'Walking',
-    items: [
-      {
-        kind: 'subset',
-        preference: PREFS.pickUp,
-        label: 'Pick up in passing',
-        hint: 'A walk stops for these where they lie on its way, a second each, while no creature is in sight. Collect walks to them. What you dropped yourself stays there.',
-        options: [
-          { value: 'throwable', label: 'What is made to be thrown' },
-          { value: 'potion', label: 'Potions' },
-          { value: 'jewellery', label: 'Jewellery' },
-          { value: 'weapon', label: 'Other weapons' },
-          { value: 'armour', label: 'Armour and shields' },
-          { value: 'other', label: 'Everything else' },
-        ],
       },
     ],
   },

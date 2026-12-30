@@ -6,7 +6,7 @@ import { usePreference } from '../../prefs/store.ts';
 import type { Resource } from '../../resources/cache.ts';
 import type { Point } from '../../resources/fields.ts';
 import type { OwnEntity } from '../turn.ts';
-import { DEFAULT_REST, type ItemChoice } from './ActionSettings.tsx';
+import { DEFAULT_REST, type ItemChoice, type Means } from './SettingsWindow.tsx';
 import { thingAt } from './approach.ts';
 import { choicesOf, optionOf } from './choices.ts';
 import type { Situation } from './deeds.ts';
@@ -78,7 +78,7 @@ function useOrders(own: OwnEntity | null, scene: ActionScene, missile: Resource 
 }
 
 /** What the entity could throw, drink and rest, and what the user chose of it. */
-function useMeans(scene: ActionScene) {
+function useMeans(scene: ActionScene): Means {
   const missiles = useItemChoice(scene, 'throw');
   const draughts = useItemChoice(scene, 'drink');
   const [duration, onChange] = useState<number>(DEFAULT_REST);
@@ -105,7 +105,7 @@ export function useOwnActions(own: OwnEntity | null, scene: ActionScene) {
     if ('stash' in order) onStash(order.stash);
     else if (action.ready && !resting.resting) action.post(order.spec);
   }
-  return { ...means, ...orders, navigation, action, resting, wanted, target, odds, give };
+  return { means, ...means, ...orders, navigation, action, resting, wanted, target, odds, give };
 }
 
 export type OwnActions = ReturnType<typeof useOwnActions>;
