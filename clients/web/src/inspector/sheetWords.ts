@@ -1,5 +1,5 @@
 // The words for the keys of a creature's sheet (`docs/actions.md` "Sheet"). A key without any shows as itself.
-import type { Stat, StatEffect, Step } from '../api/sheet.ts';
+import type { Source, Stat, StatEffect, Step } from '../api/sheet.ts';
 
 /** What a step's value is. One that is a skill or an item is called by its name. */
 const STEP_WORDS: Record<string, string> = {
@@ -67,35 +67,35 @@ const NAMED_WORDS: Record<string, (name: string) => string> = {
 
 /** What a stat affects. */
 const EFFECT_WORDS: Record<string, string> = {
-  accuracy: 'Accuracy',
-  'blow-damage': 'Damage of a blow',
-  'throw-damage': 'Damage of a throw',
-  'throw-range': 'Range of a throw',
-  'throw-accuracy': 'Accuracy of a throw',
-  'throw-time': 'Time a throw takes',
-  'strike-time': 'Time a strike takes',
-  evasion: 'Evasion',
-  hearing: 'Keenness of hearing',
-  'step-noise': 'Loudness of a step',
-  regeneration: 'Regeneration’s multiplier',
-  'worn-load': 'Weight of what is worn',
-  'shield-evasion': 'Evasion from a shield',
-  'bash-accuracy': 'Accuracy of a bash',
-  'bash-damage': 'Damage of a bash',
-  'bash-time': 'Time a bash takes',
-  'max-hp': 'Max hp',
-  'max-hp-factor': 'Max hp’s multiplier',
+  accuracy: 'accuracy',
+  'blow-damage': 'damage of a blow',
+  'throw-damage': 'damage of a throw',
+  'throw-range': 'range of a throw',
+  'throw-accuracy': 'accuracy of a throw',
+  'throw-time': 'time a throw takes',
+  'strike-time': 'time a strike takes',
+  evasion: 'evasion',
+  hearing: 'keenness of hearing',
+  'step-noise': 'loudness of a step',
+  regeneration: 'regeneration',
+  'worn-load': 'weight of what is worn',
+  'shield-evasion': 'evasion from a shield',
+  'bash-accuracy': 'accuracy of a bash',
+  'bash-damage': 'damage of a bash',
+  'bash-time': 'time a bash takes',
+  'max-hp': 'max hp',
+  'max-hp-factor': 'max hp',
 };
 
 const LOAD_WORDS: Record<string, string> = {
-  worn: 'Worn weight',
-  wielded: 'Weapon’s weight',
+  worn: 'worn weight',
+  wielded: 'weapon’s weight',
 };
 
 /** A weapon's skill acts only on blows with that kind of weapon. */
 const WITH_THE_WEAPON = new Set(['accuracy', 'blow-damage', 'strike-time']);
 
-function plain(key: string): string {
+export function plain(key: string): string {
   return key.replaceAll('-', ' ');
 }
 
@@ -103,20 +103,36 @@ export function capital(text: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
-export function stepWords({ label, name }: Step): string {
+export function stepWords({ label, name }: Pick<Step, 'label' | 'name'>): string {
   if (name !== undefined) return NAMED_WORDS[label]?.(name) ?? name;
   return STEP_WORDS[label] ?? plain(label);
 }
 
+/** Those whose words as a step don't fit a sum. */
+const SOURCE_WORDS: Record<string, string> = {
+  'level-of-its-own': 'its own level',
+  body: 'from race and levels',
+  size: 'from its size',
+  one: 'to start from',
+  always: 'the same for everyone',
+  'share-of-max-hp': 'a share of max hp each second',
+};
+
+/** What adds to a number: a skill by its name alone, for its group says that it is one. */
+export function sourceWords({ label, name }: Source): string {
+  if (label === 'skill' && name !== undefined) return name;
+  const words = name === undefined ? SOURCE_WORDS[label] : undefined;
+  return words ?? stepWords({ label, name });
+}
+
 export function effectWords({ effect }: StatEffect, { kind, stat }: Stat): string {
-  const words = EFFECT_WORDS[effect] ?? capital(plain(effect));
+  const words = EFFECT_WORDS[effect] ?? plain(effect);
   if (kind !== 'skill' || !WITH_THE_WEAPON.has(effect)) return words;
   return stat === 'unarmed' ? `${words}, unarmed` : `${words} with ${stat}`;
 }
 
 export function statWords({ stat, kind }: Stat): string {
-  if (kind === 'skill') return `${capital(stat)} skill`;
-  return LOAD_WORDS[stat] ?? capital(plain(stat));
+  return kind === 'load' ? (LOAD_WORDS[stat] ?? plain(stat)) : plain(stat);
 }
 
 /** An action's numbers. */

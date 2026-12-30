@@ -7,6 +7,7 @@ import { ActionSettings } from './ActionSettings.tsx';
 import { ActionStatus } from './ActionStatus.tsx';
 import { deedsOf, type Deed } from './deeds.ts';
 import { textList } from './itemRules.ts';
+import { useShowWindow } from '../../windows/ShowWindow.ts';
 import type { ActionPost } from './useActionPost.ts';
 import type { OwnActions } from './useOwnActions.ts';
 
@@ -26,6 +27,7 @@ function actOf({ spec, run }: Deed, { ready, post }: ActionPost, held: boolean) 
 }
 
 interface ButtonsProps {
+  entity: Resource;
   deeds: Deed[];
   action: ActionPost;
   held: boolean;
@@ -33,15 +35,17 @@ interface ButtonsProps {
   children: ReactNode;
 }
 
-function Buttons({ deeds, action, held, children }: ButtonsProps) {
+function Buttons({ entity, deeds, action, held, children }: ButtonsProps) {
+  const show = useShowWindow();
   return (
     <div className="action-grid" role="toolbar" aria-label="Actions">
-      {deeds.map((deed) => (
+      {deeds.map(({ aim, ...deed }) => (
         <CommandButton
           key={deed.command}
           {...{ command: deed.command, label: deed.label, hint: deed.hint }}
           {...{ title: deed.title, pressed: deed.pressed }}
           onAct={actOf(deed, action, held)}
+          onExplain={aim && (() => show({ kind: 'odds', id: entity.id, ...aim }))}
         />
       ))}
       {children}
@@ -61,7 +65,7 @@ export function ActionGrid({ entity, myTurn, view, options, actions, selected }:
   const rests = own.includes('rest');
   return (
     <>
-      <Buttons {...{ deeds, action }} held={resting.resting}>
+      <Buttons {...{ entity, deeds, action }} held={resting.resting}>
         <ActionStatus {...{ entity, navigation }} rested={resting.stopped} error={action.error} />
       </Buttons>
       {!rests && own.includes('wait') && (

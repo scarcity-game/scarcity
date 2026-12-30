@@ -9,7 +9,7 @@ const KEPT_PX = 60;
 /** Where an expanded one goes: beside its column, each a little lower than the one before. */
 const EXPANDED = { width: 424, top: 8, lower: 28, steps: 8 };
 
-interface WindowFrameProps {
+export interface WindowFrameProps {
   /** Its key among the `windows`. */
   name: string;
   title: string;

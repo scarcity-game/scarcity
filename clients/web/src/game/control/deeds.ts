@@ -21,6 +21,8 @@ export interface Deed {
   title?: string;
   label?: string;
   pressed?: boolean;
+  /** Whom it is aimed at, and with what: there are odds of it. */
+  aim?: { target: string; item?: string };
   /** What to post, or to run; absent when it can't be done now. */
   spec?: ActionSpec;
   run?: () => void;
@@ -66,7 +68,11 @@ function strike({ options, target, odds }: Situation): Deed {
     ready: odds.strike ? oddsShort(odds.strike) : resourceName(target),
     missing: 'not that',
   });
-  return { ...deed, title: exactly(odds.strike) };
+  return { ...deed, title: exactly(odds.strike), aim: { target: target.id } };
+}
+
+function aimAt(target: Resource | undefined, item: Resource): Deed['aim'] {
+  return target && { target: target.id, item: item.id };
 }
 
 function throwing(now: Situation): Deed {
@@ -83,6 +89,7 @@ function throwing(now: Situation): Deed {
       missing: target ? 'not at that' : 'nobody in sight',
     }),
     title: exactly(odds),
+    aim: aimAt(target, missile),
   };
 }
 

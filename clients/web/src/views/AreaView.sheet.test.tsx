@@ -40,21 +40,37 @@ const rat = {
 };
 
 function given(value: number, label = 'body') {
-  return { value, steps: [{ label, operation: 'base' as const, value, result: value }] };
+  return {
+    value,
+    steps: [{ label, operation: 'base' as const, value, result: value }],
+    sources: [{ label, adds: value }],
+  };
 }
-const strengthGain = 0.70507582;
+const strengthGain = Math.log1p(4.1 / 4);
+const strengthSteps = [
+  { label: 'strength', operation: 'base' as const, value: 4.1, result: 4.1 },
+  { label: 'diminishing', operation: 'soft' as const, value: 4, result: strengthGain },
+];
 const strengthFactor = {
   value: 1 + strengthGain,
+  sources: [],
   steps: [
     { label: 'one', operation: 'base' as const, value: 1, result: 1 },
     {
       ...{ label: 'strength', operation: 'add' as const, value: strengthGain },
       result: 1 + strengthGain,
-      steps: [
-        { label: 'strength', operation: 'base' as const, value: 4.1, result: 4.1 },
-        { label: 'diminishing', operation: 'soft' as const, value: 4, result: strengthGain },
-      ],
+      steps: strengthSteps,
     },
+  ],
+};
+
+/** 2.471 of a short sword, and 70.5% more by strength. */
+const swordDamage = {
+  value: 2.471 * (1 + strengthGain),
+  steps: [],
+  sources: [
+    { label: 'weapon', name: 'short sword', adds: 2.471 },
+    { label: 'strength', share: strengthGain, adds: 2.471 * strengthGain, steps: strengthSteps },
   ],
 };
 
@@ -86,7 +102,7 @@ function sheetOf(hp: number): CreatureSheet {
             ...{ weapon: 'short sword', skill: 'swords', accuracy: given(1.7) },
             damageTypes: { slashing: 0.5, piercing: 0.5, bludgeoning: 0 },
             damageDraw: {
-              ...{ dist: 'gaussian', mean: given(4.21345), sd: given(0.421345) },
+              ...{ dist: 'gaussian', mean: swordDamage, sd: given(0.421345) },
               ...{ min: 0, max: Number.MAX_VALUE },
             },
           },
@@ -113,7 +129,10 @@ function sheetOf(hp: number): CreatureSheet {
 }
 
 function oddsOf(chance: number) {
-  return { hit: { mean: 0.1, sd: 0.7, chance }, damage: { mean: 2, sd: 0.2 }, duration: 1 };
+  return {
+    hit: { mean: 0.1, sd: 0.7, chance, accuracy: 1.7, evasion: 1.5382 },
+    ...{ damage: { mean: 2, sd: 0.2 }, duration: 1 },
+  };
 }
 
 function page(items: unknown[]) {
@@ -147,14 +166,19 @@ function inspector(name = 'Character') {
   return within(screen.getByRole('region', { name }));
 }
 
-function changed(version: number, hp: number) {
+function evasion(of = 'mouse') {
+  return screen.getByRole('region', { name: `${of}: evasion` });
+}
+
+function frame(changes: unknown[]) {
   act(() => {
     StubWebSocket.last.receive({ type: 'ready', user: ALICE.id, username: ALICE.username });
-    StubWebSocket.last.receive({
-      ...{ type: 'changes', area: AREA },
-      changes: [{ id: HERO, resourceKind: 'entity', version, set: { hp } }],
-    });
+    StubWebSocket.last.receive({ type: 'changes', area: AREA, changes });
   });
+}
+
+function changed(version: number, hp: number) {
+  frame([{ id: HERO, resourceKind: 'entity', version, set: { hp } }]);
 }
 
 beforeEach(() => {
@@ -166,22 +190,17 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 
 describe('the sheet of my character', () => {
-  it('opens from the picture in the unit frame, with exact numbers on hover', async () => {
+  it('opens from the picture in the unit frame, a line for each number, exact on hover', async () => {
     const { picture } = await openArea(() => json(200, sheetOf(3.21987)));
     fireEvent.click(picture);
     const health = within(await inspector().findByRole('region', { name: 'Health' }));
+    expect(health.getByText(/^32.2% \(/)).toHaveTextContent('32.2% (3.22 / 10)');
     expect(health.getByText('3.22')).toHaveAttribute('title', '3.21987');
     expect(health.getByText('3:43')).toHaveAttribute('title', '222.72 s');
-    expect(health.getByText('Regeneration')).toBeInTheDocument();
-    expect(health.getByText(/^In game time, from/)).toBeInTheDocument();
-    const strike = within(inspector().getByRole('group', { name: 'Strike: short sword' }));
-    expect(strike.getByText(/^gaussian, mean 4.213, sd 0.4213/)).toHaveAttribute(
-      'title',
-      'gaussian, mean 4.21345, sd 0.421345, truncated to [0, 1.7976931348623157e+308)',
-    );
+    const strike = within(inspector().getByRole('region', { name: 'Strike: short sword' }));
+    expect(strike.getByText('4.214')).toBeInTheDocument();
     expect(strike.getByText('50% slashing, 50% piercing')).toBeInTheDocument();
-    expect(inspector().getByRole('region', { name: 'Level 2' })).toBeInTheDocument();
-    expect(inspector().getByText('Stopped of 10 hp slashing')).toBeInTheDocument();
+    expect(inspector().getByRole('region', { name: 'Defence' })).toHaveTextContent('stops 28.8%');
     expect(inspector().getByText('heroes')).toBeInTheDocument();
   });
 
@@ -194,30 +213,43 @@ describe('the sheet of my character', () => {
     expect(inspector('Selected').queryByRole('region', { name: 'Against each other' })).toBeNull();
   });
 
-  it('lists every action, one the client has no words for too', async () => {
+  it('opens every action, one the client has no words for too', async () => {
     const { picture } = await openArea(() => json(200, sheetOf(3)));
     fireEvent.click(picture);
     const actions = within(await inspector().findByRole('region', { name: 'Actions' }));
-    const strike = actions.getByText('Strike').closest('details')!;
-    expect(strike).toHaveTextContent('Needs a target in reach, no wall between them.');
+    fireEvent.click(actions.getByRole('button', { name: 'Strike' }));
+    const strike = await screen.findByRole('region', { name: 'alice: strike' });
+    await waitFor(() =>
+      expect(strike).toHaveTextContent('Needs a target in reach, no wall between them.'),
+    );
     expect(within(strike).getByText('1.1 s')).toBeInTheDocument();
-    const juggle = actions.getByText('Juggle fire').closest('details')!;
-    expect(juggle).toHaveTextContent('Fire show.Needs three torches.Burning time2 s');
+    fireEvent.click(actions.getByRole('button', { name: 'Juggle fire' }));
+    const juggle = await screen.findByRole('region', { name: 'alice: juggle fire' });
+    await waitFor(() =>
+      expect(juggle).toHaveTextContent('Fire show.Needs three torches.burning time2 s'),
+    );
   });
 
-  it('opens a number to its steps, and a step to its own', async () => {
-    const { picture } = await openArea(() => json(200, sheetOf(3)));
+  it('opens a number to its sum, a share to its curve, and a stat to what it does', async () => {
+    const { picture, reads } = await openArea(() => json(200, sheetOf(3)));
     fireEvent.click(picture);
-    const strength = within(await inspector().findByRole('group', { name: 'Strength' }));
-    const total = strength.getByText('×1.705');
-    expect(total).toHaveAttribute('title', `×${1 + strengthGain}`);
-    const row = total.closest('details')!;
-    expect(row).not.toHaveAttribute('open');
-    // A summary is focusable and opened by Enter and Space natively, which jsdom gives as the click.
-    fireEvent.click(total.closest('summary')!);
-    expect(row).toHaveAttribute('open');
-    expect(within(row).getByText('ln(1 + it / 4)')).toBeInTheDocument();
-    expect(within(row).getByText('+0.7051')).toHaveAttribute('title', `+${strengthGain}`);
+    await inspector().findByRole('region', { name: 'Health' });
+    fireEvent.click(inspector().getByRole('button', { name: 'damage' }));
+    const damage = await screen.findByRole('region', { name: 'alice: damage, strike' });
+    await waitFor(() =>
+      expect(damage).toHaveTextContent('from attributesstrength +70.56%+1.743 hp'),
+    );
+    expect(within(damage).getByText('4.214 hp')).toBeInTheDocument();
+
+    fireEvent.click(within(damage).getByRole('button', { name: '+70.56%' }));
+    const curve = await screen.findByRole('region', { name: 'alice: diminishing returns' });
+    await waitFor(() => expect(curve).toHaveTextContent('ln(1 + strength / 4)'));
+    expect(within(curve).getByRole('img', { name: 'strength 4.1: 70.56%' })).toBeInTheDocument();
+
+    fireEvent.click(within(damage).getByRole('button', { name: 'strength' }));
+    const strength = await screen.findByRole('region', { name: 'alice: strength' });
+    await waitFor(() => expect(strength).toHaveTextContent('damage of a blow+70.56%'));
+    expect(reads()).toBe(1);
   });
 
   it('reads the sheet again when the character changes, and shows the old one meanwhile', async () => {
@@ -225,13 +257,13 @@ describe('the sheet of my character', () => {
     const { picture, reads } = await openArea([() => json(200, sheetOf(3)), () => second.promise]);
     fireEvent.click(picture);
     const health = await inspector().findByRole('region', { name: 'Health' });
-    expect(health).toHaveTextContent('Hp3');
+    expect(health).toHaveTextContent('30% (3 / 10)');
     changed(6, 2);
     await waitFor(() => expect(reads()).toBe(2));
-    expect(inspector().getByRole('region', { name: 'Health' })).toHaveTextContent('Hp3');
+    expect(inspector().getByRole('region', { name: 'Health' })).toHaveTextContent('30% (3 / 10)');
     act(() => second.resolve(json(200, sheetOf(2))));
     await waitFor(() =>
-      expect(inspector().getByRole('region', { name: 'Health' })).toHaveTextContent('Hp2'),
+      expect(inspector().getByRole('region', { name: 'Health' })).toHaveTextContent('20% (2 / 10)'),
     );
   });
 
@@ -257,10 +289,18 @@ describe('the sheet of another creature', () => {
     const against = await inspector('Selected').findByRole('region', {
       name: 'Against each other',
     });
-    await waitFor(() => expect(against).toHaveTextContent('Your strike 75% to hit'));
-    await waitFor(() => expect(against).toHaveTextContent('Its strike 25% to hit'));
+    await waitFor(() => expect(against).toHaveTextContent('your strike75% to hit'));
+    await waitFor(() => expect(against).toHaveTextContent('its strike25% to hit'));
     expect(inspector('Selected').getByRole('region', { name: 'Defence' })).toBeInTheDocument();
     expect(requests.map(({ path }) => `GET ${path}`)).toContain(MOUSE_SHEET);
+    fireEvent.click(within(against).getByRole('button', { name: 'your strike' }));
+    const draw = await screen.findByRole('region', { name: 'alice strikes mouse' });
+    await waitFor(() => expect(draw).toHaveTextContent('mean: ln(accuracy / evasion)+0.1'));
+    fireEvent.click(within(draw).getByRole('button', { name: 'evasion' }));
+    expect(await screen.findByRole('region', { name: 'mouse: evasion' })).toBeInTheDocument();
+    await waitFor(() => expect(evasion()).toHaveTextContent('1.4'));
+    frame([{ id: MOUSE, resourceKind: 'entity', deleted: true }]);
+    await waitFor(() => expect(evasion('Gone')).toHaveTextContent('It is not in sight any more.'));
   });
 
   it('shows only what is remembered of one out of sight, and asks for nothing', async () => {

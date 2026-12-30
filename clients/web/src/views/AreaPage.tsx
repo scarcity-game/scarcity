@@ -26,6 +26,7 @@ import type { Point } from '../resources/fields.ts';
 import { resourceName } from '../resources/resourceName.ts';
 import { areaListPath, gamePath } from '../resources/routeIds.ts';
 import type { ConnectionStatus } from '../ws/subscriptionsClient.ts';
+import { ShowWindow } from '../windows/ShowWindow.ts';
 import { keyOfWindow, useWindows, type Windows } from '../windows/useWindows.ts';
 import { AnimatedRoom } from './AnimatedRoom.tsx';
 import type { AreaScene } from './areaScene.ts';
@@ -389,7 +390,7 @@ export function AreaPage(props: AreaPageProps) {
   const { gameId, scene, following, animation, connection } = props;
   const page = useAreaPage(props);
   return (
-    <>
+    <ShowWindow.Provider value={page.windows.show}>
       <AreaBar {...props} />
       <AreaScreen
         left={<LeftColumn {...props} page={page} />}
@@ -401,6 +402,6 @@ export function AreaPage(props: AreaPageProps) {
         }
         right={<RightColumn {...props} page={page} />}
       />
-    </>
+    </ShowWindow.Provider>
   );
 }
