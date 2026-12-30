@@ -57,7 +57,7 @@ class ItemsEngineTest {
 
     private static AdvanceResult act(Store store, String type, String key, String id) {
         ActionSpec spec = new ActionSpec(type, Room.object("{\"" + key + "\":\"" + id + "\"}"));
-        return store.advance(Room.intent(spec), new ScriptedRandom().normal(0.0));
+        return store.advance(Room.intent(spec), new ScriptedRandom().uniform(0.9).normal(0.0));
     }
 
     private static Map.Entry<String, Item> only(Map<String, Item> items) {

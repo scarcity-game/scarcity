@@ -42,8 +42,17 @@ public record WeaponStats(
 
     /** The one number {@code attributes} drive it with: dexterity by its {@link #finesse}, strength by the rest. */
     public double power(Attributes attributes) {
-        double share = finesse == null ? 0.0 : finesse;
-        return attributes.strength() * (1 - share) + attributes.dexterity() * share;
+        return strengthOf(attributes) + dexterityOf(attributes);
+    }
+
+    /** The strength in {@link #power}. */
+    public double strengthOf(Attributes attributes) {
+        return finesse == null ? attributes.strength() : attributes.strength() * (1 - finesse);
+    }
+
+    /** The dexterity in {@link #power}. */
+    public double dexterityOf(Attributes attributes) {
+        return finesse == null ? 0.0 : attributes.dexterity() * finesse;
     }
 
     /** This weapon with its damage and accuracy times these factors (an item's {@link Quality}). */

@@ -59,7 +59,7 @@ class StrikeOddsTest {
         StrikeOdds odds = odds(striker, target);
 
         // Both draws come out at their means: a hit, not a crushing one.
-        FakeContext ctx = fight(striker, target, new ScriptedRandom().normal(0.0, 0.0));
+        FakeContext ctx = fight(striker, target, new ScriptedRandom().uniform(0.9).normal(0.0, 0.0));
         MeleeAttack attack = new MeleeAttack(Damage.INSTANCE, DiscoverSkill.INSTANCE, Noise.INSTANCE);
         attack.run(new MeleeAttack.Params(STRIKER, TARGET), ctx);
         Draw.Gaussian hit = (Draw.Gaussian) ctx.draws.get(0).draw();
@@ -74,8 +74,9 @@ class StrikeOddsTest {
         Damage.INSTANCE.run(blow, ctx);
         Damage.Result result = (Damage.Result) ctx.result;
         StrikeOdds.Wound.Drawn plain = odds.damage().plain();
-        assertThat(plain.mean()).isCloseTo(result.taken(), within(1e-9));
-        assertThat(plain.sd() / plain.mean()).isCloseTo(MeleeAttack.DAMAGE_SD, within(1e-9));
+        assertThat(plain.mode()).isCloseTo(result.taken(), within(1e-9));
+        assertThat(plain.left() / plain.mode()).isCloseTo(struck.force().left(), within(1e-9));
+        assertThat(plain.right() / plain.mode()).isCloseTo(struck.force().right(), within(1e-9));
         assertThat(odds.duration()).isEqualTo(new Strike(attack, null)
                 .duration(new Strike.Params(TARGET), new Actor(STRIKER, striker, ctx)));
     }

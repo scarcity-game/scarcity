@@ -14,10 +14,12 @@ import java.util.List;
 @JsonSubTypes({
     @JsonSubTypes.Type(value = Draw.Categorical.class, name = "categorical"),
     @JsonSubTypes.Type(value = Draw.Gaussian.class, name = "gaussian"),
+    @JsonSubTypes.Type(value = Draw.SplitGaussian.class, name = "split-gaussian"),
     @JsonSubTypes.Type(value = Draw.Bernoulli.class, name = "bernoulli"),
     @JsonSubTypes.Type(value = Draw.Uniform.class, name = "uniform")
 })
-public sealed interface Draw permits Draw.Categorical, Draw.Gaussian, Draw.Bernoulli, Draw.Uniform {
+public sealed interface Draw permits Draw.Categorical, Draw.Gaussian, Draw.SplitGaussian, Draw.Bernoulli,
+        Draw.Uniform {
 
     /** {@code value}: the index of the first weight whose cumulative share is greater than {@code u}. */
     record Categorical(
@@ -41,6 +43,34 @@ public sealed interface Draw permits Draw.Categorical, Draw.Gaussian, Draw.Berno
             Check.of("mean").finite(mean);
             Check.of("sd").nonNegative(sd);
             Check.of("value").finite(value);
+        }
+    }
+
+    /**
+     * A split (two-piece) gaussian: below its {@code mode} the half of a gaussian of sd {@code left}, above it that of
+     * one of sd {@code right}, joined at the same height, so that {@code left / (left + right)} of it is below. Without
+     * {@code truncate} its mean is {@link #mean}.
+     */
+    record SplitGaussian(
+            @JsonProperty(required = true) double mode,
+            @JsonProperty(required = true) double left,
+            @JsonProperty(required = true) double right,
+            Truncate truncate,
+            @JsonProperty(required = true) double value) implements Draw {
+
+        /** The mean distance from the mode of the half of a gaussian of sd 1. */
+        public static final double HALF_MEAN = Math.sqrt(2 / Math.PI);
+
+        public SplitGaussian {
+            Check.of("mode").finite(mode);
+            Check.of("left").positive(left);
+            Check.of("right").positive(right);
+            Check.of("value").finite(value);
+        }
+
+        /** The mean of one that isn't truncated. */
+        public static double mean(double mode, double left, double right) {
+            return mode + HALF_MEAN * (right - left);
         }
     }
 

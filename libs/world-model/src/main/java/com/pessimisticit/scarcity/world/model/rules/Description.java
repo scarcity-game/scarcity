@@ -51,8 +51,13 @@ public record Description(List<Fact> facts, List<String> needs, List<String> eff
     /**
      * The {@code damage} draw of a hit that isn't crushing, before armour: {@code dist}, truncated to [{@code min},
      * {@code max}).
+     *
+     * @param mode the likeliest damage
+     * @param left the sd below it
+     * @param right the sd above it
      */
-    public record DamageDraw(String dist, Breakdown mean, Breakdown sd, double min, double max) {
+    public record DamageDraw(String dist, double mode, double left, double right, Breakdown mean, double min,
+            double max) {
     }
 
     public Description {

@@ -98,7 +98,9 @@ A blow is struck with a **weapon**, a flat object, every number above 0:
 - A **weapon item** has a `weapon`, from its class; all but its `skill` and
   `damageTypes` are varied when it is made.
 - **`finesse`** is the design and isn't varied. It splits the attributes for a
-  blow's damage, a throw's damage and a throw's range alike.
+  blow's damage, a throw's damage and a throw's range alike, and says how much strength
+  shortens the lower tail of the damage and dexterity lengthens the upper one
+  (`action-types.md`, `melee-attack`).
 - **`throwable`** is `true` on an item made to be thrown, and absent on any
   other, which can't be: knife, dagger, hatchet, spear, javelin, and the dart, rock
   and pebble, which are no weapons in the hand. A thrown one strikes with its weapon's

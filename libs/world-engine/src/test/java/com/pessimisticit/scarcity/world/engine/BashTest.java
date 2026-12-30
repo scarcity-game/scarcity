@@ -121,7 +121,8 @@ class BashTest {
     void aBashIsABludgeoningBlowWithTheShieldItsMassAndTheShieldsSkill() {
         Item buckler = buckler();
         Creature skilled = (Creature) withBuckler().withSkills(Map.of("shields", 9.0));
-        AdvanceResult result = bash(skilled, target(0.6), List.of(buckler), new ScriptedRandom().normal(3.0, 0.0));
+        AdvanceResult result = bash(skilled, target(0.6), List.of(buckler),
+                new ScriptedRandom().uniform(0.9).normal(3.0, 0.0));
 
         EffectEntry attack = meleeAttack(result);
         assertThat(attack.loggedEffect().params().get("shield").asString()).isEqualTo(SHIELD);

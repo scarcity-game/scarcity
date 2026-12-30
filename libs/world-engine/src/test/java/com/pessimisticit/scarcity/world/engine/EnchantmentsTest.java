@@ -32,6 +32,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.SplittableRandom;
 import java.util.stream.Collectors;
+import java.util.stream.DoubleStream;
 import org.junit.jupiter.api.Test;
 
 /** Enchanted items on whoever wears them (docs/items.md, "Enchantments"), by the real rules. */
@@ -93,6 +94,7 @@ class EnchantmentsTest {
         Store store = Room.walled(time).put(HERO, hero).put(STRIKER, goblin)
                 .putItem(HERO, RING, ring(hero.enchantments().getFirst().enchantment()).withEquipped(true));
         ScriptedRandom random = new ScriptedRandom().normal(draws);
+        DoubleStream.of(draws).filter(draw -> draw == MEAN).forEach(_ -> random.uniform(0.9));
         store.advance(Intent.of(STRIKER, Strike.specFor(HERO), FOE), random);
         assertThat(random.exhausted()).as("every scripted draw is drawn").isTrue();
         return hero(store);

@@ -50,6 +50,26 @@ public final class Draws {
     }
 
     /**
+     * A {@link Draw.SplitGaussian} truncated to {@code [min, max)} by rejection, as {@link #truncatedGaussian} is. Each
+     * try draws a uniform for the side, then a gaussian for how far from the mode.
+     */
+    public Draw.SplitGaussian splitGaussian(double mode, double left, double right, Draw.Truncate truncate) {
+        Check.of("mode").finite(mode);
+        Check.of("left").positive(left);
+        Check.of("right").positive(right);
+        for (int i = 0; i < MAX_ATTEMPTS; i++) {
+            boolean below = rng.nextDouble() * (left + right) < left;
+            double away = Math.abs(rng.nextGaussian());
+            double value = below ? mode - left * away : mode + right * away;
+            if (value >= truncate.min() && value < truncate.max()) {
+                return new Draw.SplitGaussian(mode, left, right, truncate, value);
+            }
+        }
+        throw new IllegalStateException("split gaussian: no value in [" + truncate.min() + ", " + truncate.max()
+                + ") after " + MAX_ATTEMPTS + " draws");
+    }
+
+    /**
      * A positive quantity varied about {@code value}: a gaussian with mean {@code value} and sd
      * {@code fraction * value} (use {@link #VARIATION}), truncated to
      * {@code [Double.MIN_VALUE, 2 * value)}. The lower bound is the smallest positive double, so the

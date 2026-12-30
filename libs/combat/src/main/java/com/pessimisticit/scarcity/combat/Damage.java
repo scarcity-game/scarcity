@@ -24,7 +24,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * {@code damage}: lowers the target's {@code hp} by a gaussian draw
+ * {@code damage}: lowers the target's {@code hp} by a split gaussian draw ({@link Draw.SplitGaussian})
  * truncated to [{@code min}, {@code max}), mitigated by its armour, not below 0. The draw is split by
  * {@code damageTypes}, and each typed part is divided by {@code 1 + soft(armour of that type, ARMOUR_K)}, the
  * target's {@link Creature#protection} (natural armour and what it wears; none for a target that is no creature):
@@ -59,20 +59,22 @@ public final class Damage implements Effect<Damage.Params> {
     public record Params(
             @JsonProperty(required = true) String target,
             @JsonProperty(required = true) Position from,
-            @JsonProperty(required = true) double mean,
-            @JsonProperty(required = true) double sd,
+            @JsonProperty(required = true) double mode,
+            @JsonProperty(required = true) double left,
+            @JsonProperty(required = true) double right,
             @JsonProperty(required = true) double min,
             @JsonProperty(required = true) double max,
             @JsonProperty(required = true) DamageTypes damageTypes) {
         public Params {
             Check.of("target").text(target);
             Check.of("from").required(from);
-            new DamageRoll(mean, sd, min, max);
+            new DamageRoll(mode, left, right, min, max);
             Check.of("damageTypes").required(damageTypes);
         }
 
         public static Params of(String target, Position from, DamageRoll roll, DamageTypes damageTypes) {
-            return new Params(target, from, roll.mean(), roll.sd(), roll.min(), roll.max(), damageTypes);
+            return new Params(target, from, roll.mode(), roll.left(), roll.right(), roll.min(), roll.max(),
+                    damageTypes);
         }
     }
 
@@ -146,8 +148,8 @@ public final class Damage implements Effect<Damage.Params> {
             ctx.result(new Skipped("no hp"));
             return;
         }
-        Draw.Gaussian draw = ctx.draw("damage", ctx.draws().truncatedGaussian(params.mean(), params.sd(), params.min(),
-                params.max()));
+        Draw.SplitGaussian draw = ctx.draw("damage", ctx.draws().splitGaussian(params.mode(), params.left(),
+                params.right(), new Draw.Truncate(params.min(), params.max())));
         double before = target.hp();
         Protection armour = target instanceof Creature creature ? creature.protection(ctx.time()) : Protection.NONE;
         Map<String, Part> types = mitigated(draw.value(), params.damageTypes(), armour);

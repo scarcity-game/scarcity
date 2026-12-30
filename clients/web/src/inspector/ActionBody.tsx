@@ -20,8 +20,7 @@ export function BlowRows({ action, blow }: { action: string; blow: Blow }) {
   return (
     <>
       <Row label={<SheetLink part={`damage:${action}`}>damage</SheetLink>}>
-        <ShownText shown={plainNumber(damageDraw.mean.value)} /> ±{' '}
-        <ShownText shown={quantityOf(damageDraw.sd.value, 'hp')} />
+        <ShownText shown={quantityOf(damageDraw.mean.value, 'hp')} /> for a plain hit on average
       </Row>
       <Row label="of which">{sharesText(damageTypes)}</Row>
       <Row label={<SheetLink part={`accuracy:${action}`}>accuracy</SheetLink>}>

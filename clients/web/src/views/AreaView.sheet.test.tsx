@@ -103,7 +103,7 @@ function sheetOf(hp: number): CreatureSheet {
             crushing: 0.2,
             damageTypes: { slashing: 0.5, piercing: 0.5, bludgeoning: 0 },
             damageDraw: {
-              ...{ dist: 'gaussian', mean: swordDamage, sd: given(0.421345) },
+              ...{ dist: 'gaussian', mode: 4.1, left: 0.25, right: 0.55, mean: swordDamage },
               ...{ min: 0, max: Number.MAX_VALUE },
             },
           },
@@ -139,7 +139,11 @@ function oddsOf(chance: number) {
       evasion: 1.5382,
       crushing: { above: 0.6931, chance: 0.2 },
     },
-    damage: { mean: 2, plain: { mean: 1.7, sd: 0.17 }, crushing: { mean: 2.55, sd: 0.255 } },
+    damage: {
+      mean: 2,
+      plain: { mode: 1.6, left: 0.1, right: 0.2, mean: 1.68 },
+      crushing: { mode: 2.4, left: 0.15, right: 0.3, mean: 2.52 },
+    },
     duration: 1,
   };
 }
@@ -207,7 +211,7 @@ describe('the sheet of my character', () => {
     expect(health.getByText('3.22')).toHaveAttribute('title', '3.21987');
     expect(health.getByText('3:43')).toHaveAttribute('title', '222.72 s');
     const strike = within(inspector().getByRole('region', { name: 'Strike: short sword' }));
-    expect(strike.getByText('4.214')).toBeInTheDocument();
+    expect(strike.getByText('4.214 hp')).toBeInTheDocument();
     expect(strike.getByText('50% slashing, 50% piercing')).toBeInTheDocument();
     expect(inspector().getByRole('region', { name: 'Defence' })).toHaveTextContent('stops 28.8%');
     expect(inspector().getByText('heroes')).toBeInTheDocument();

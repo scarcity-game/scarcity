@@ -83,7 +83,16 @@ export interface Blow {
   /** The chance of a crushing hit against an evasion of 1. */
   crushing: number;
   /** The damage draw of a hit that isn't crushing, before armour, truncated to [min, max). */
-  damageDraw: { dist: string; mean: Breakdown; sd: Breakdown; min: number; max: number };
+  damageDraw: {
+    dist: string;
+    /** The likeliest damage, and the sd below and above it. */
+    mode: number;
+    left: number;
+    right: number;
+    mean: Breakdown;
+    min: number;
+    max: number;
+  };
 }
 
 /** What an action is and does for one creature, as the action describes itself. */

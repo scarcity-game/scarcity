@@ -97,6 +97,12 @@ controllers of different intelligence, all through the same intents API.
   counts for less than a hit's, as equals are to crush under 2% of the time and twice the
   accuracy half the time: with one fixed threshold on the hit draw, whose sd is 0.7, the
   half at twice the accuracy makes it 16% for equals.
+- **The damage draw is a split gaussian about the mode it always had.** Strength and
+  dexterity raise that mode, once; the tails are fractions of it, so what they add to the
+  average (4% to 18%, from an attribute of 4 to 25) comes on top and has its own cause.
+  Rejected: a side chosen by the sign of one gaussian, as its density jumps at the mode;
+  moving the mode to keep the average, as a short lower tail would then make a strong
+  one's usual blow weaker.
 - **Strength and dexterity are split per weapon** (`finesse`), so a deft
   character has weapons of its own.
 - **Combat rules are their own library,** wired in one explicit call

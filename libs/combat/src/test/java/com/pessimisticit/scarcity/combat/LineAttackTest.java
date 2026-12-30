@@ -103,7 +103,7 @@ class LineAttackTest {
         Damage.Params damage = params(ctx, Damage.Params.class);
         assertThat(damage.target()).isEqualTo(GOBLIN);
         assertThat(result(ctx).crushing()).as("a draw that high is").isTrue();
-        assertThat(damage.mean()).isCloseTo(MeleeAttack.CRUSHING_DAMAGE * mean, within(1e-9));
+        assertThat(damage.mode()).isCloseTo(MeleeAttack.CRUSHING_DAMAGE * mean, within(1e-9));
         assertThat(damage.damageTypes()).isEqualTo(dagger.thrown().damageTypes());
         assertThat(result(ctx).hit()).isEqualTo(GOBLIN);
         assertThat(ctx.draws).extracting(FakeContext.Drawn::forWhat).containsExactly("hit");
@@ -153,14 +153,14 @@ class LineAttackTest {
     @Test
     void aThrowerWithoutAttributesThrowsAsIfTheyAddedNothing() {
         FakeContext ctx = thrown(TestArea.hermit(), pebbles(1.0), goblin(), 9.0);
-        assertThat(result(ctx).force().mean())
+        assertThat(result(ctx).force().mode())
                 .isCloseTo(LineAttack.THROWN_DAMAGE * Math.sqrt(0.03), within(1e-12));
     }
 
     @Test
     void theOddsAreThoseOfTheDrawsTheThrowMakes() {
         FakeContext ctx = new FakeContext(TestArea.ROOM, Map.of(HERMIT, thrower(), GOBLIN, goblin()),
-                new ScriptedRandom().normal(3.0, 0.0));
+                new ScriptedRandom().uniform(0.9).normal(3.0, 0.0));
         ctx.createItem(HERMIT, pebbles(4.0));
         ThrowOdds odds = ThrowOdds.of(ctx, HERMIT, GOBLIN, CARRIED);
         assertThat(ctx.triggered).isEmpty();
@@ -170,7 +170,7 @@ class LineAttackTest {
         assertThat(odds.hit().mean()).isEqualTo(hit.mean());
         assertThat(odds.hit().sd()).isEqualTo(hit.sd());
         Damage.INSTANCE.run(params(ctx, Damage.Params.class), ctx);
-        assertThat(odds.damage().crushing().mean()).isCloseTo(((Damage.Result) ctx.result).taken(), within(1e-9));
+        assertThat(odds.damage().crushing().mode()).isCloseTo(((Damage.Result) ctx.result).taken(), within(1e-9));
         assertThat(odds.duration()).isEqualTo(Throw.THROW_TIME);
         assertThat(odds.distance()).isCloseTo(3.0 - 0.3 - goblin().radius(), within(1e-9));
         assertThat(odds.range()).isEqualTo(new Missile(thrower(), ItemPrototypes.standard().get("pebble")).range());

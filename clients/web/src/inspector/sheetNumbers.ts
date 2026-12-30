@@ -141,9 +141,13 @@ export function sourcesOfStat(stat: Stat): Source[] {
 const PART_OF_EFFECT: Record<string, string> = {
   accuracy: 'accuracy:strike',
   'blow-damage': 'damage:strike',
+  'blow-damage-below': 'damage:strike',
+  'blow-damage-above': 'damage:strike',
   'strike-time': 'fact:strike:duration',
   'throw-accuracy': 'accuracy:throw',
   'throw-damage': 'damage:throw',
+  'throw-damage-below': 'damage:throw',
+  'throw-damage-above': 'damage:throw',
   'throw-range': 'fact:throw:reach',
   'throw-time': 'fact:throw:duration',
   'bash-accuracy': 'accuracy:bash',

@@ -78,7 +78,7 @@ class EffectEngineTest {
         public List<EffectCall<?>> onStart(Target params, Actor self) {
             return List.of(
                     Damage.INSTANCE.call(Damage.Params.of(params.target(), new Position(0.0, 0.0),
-                            new DamageRoll(1.0, 0.1, 0.0, 2.0), DamageTypes.BLUDGEONING)),
+                            new DamageRoll(1.0, 0.1, 0.1, 0.0, 2.0), DamageTypes.BLUDGEONING)),
                     Destroy.INSTANCE.call(new Destroy.Params(params.target())));
         }
     }
@@ -94,7 +94,7 @@ class EffectEngineTest {
         @Override
         public List<EffectCall<?>> onStart(Target params, Actor self) {
             return List.of(Damage.INSTANCE.call(Damage.Params.of(params.target(), new Position(0.0, 0.0),
-                    new DamageRoll(1.0, 0.1, 0.0, 2.0), DamageTypes.BLUDGEONING)));
+                    new DamageRoll(1.0, 0.1, 0.1, 0.0, 2.0), DamageTypes.BLUDGEONING)));
         }
     }
 
@@ -176,7 +176,7 @@ class EffectEngineTest {
 
     /** Advances one intent, {@code action} on {@code target}, with the draws set to their mean. */
     private static AdvanceResult advance(Store store, String action, String target) {
-        return store.advance(Room.intent(at(action, target)), new ScriptedRandom().normal(0.0));
+        return store.advance(Room.intent(at(action, target)), new ScriptedRandom().uniform(0.9).normal(0.0));
     }
 
     @Test
