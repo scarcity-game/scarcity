@@ -9,7 +9,7 @@ import java.util.List;
  * go on cells of the region a disc can reach whose centroid is more than
  * {@link CaveGenerator#STAIRS_CLEAR} from every wall: the up stairs on one drawn from those, the down
  * stairs on the one farthest from it through open
- * cells. Spawns are the other open cells more than {@link CaveGenerator#SPAWN_CLEAR} from every
+ * cells. Spawns are the region's other cells more than {@link CaveGenerator#SPAWN_CLEAR} from every
  * wall and {@link CaveGenerator#SPAWN_APART} from both stairs (in a small level where none is that
  * far from the stairs, the cells near them).
  */
@@ -40,28 +40,28 @@ final class Placement {
         int up = clear.get(chance.index(clear.size()));
         int down = new OpenCells(graph, open).farthestFrom(up, clear.stream().mapToInt(Integer::intValue))
                 .orElseThrow();
-        return new Plan(open, up, down, spawns(open, up, down));
+        return between(up, down);
     }
 
-    /** The plan with its stairs on the cells {@code up} and {@code down}, and spawns only where the disc can reach. */
+    /** The plan with its stairs on the cells {@code up} and {@code down}. */
     Plan between(int up, int down) {
-        return new Plan(open, up, down, spawns(region, up, down));
+        return new Plan(open, up, down, spawns(up, down));
     }
 
-    private List<Integer> spawns(BitSet among, int up, int down) {
+    private List<Integer> spawns(int up, int down) {
         // The stairs' own cells are 0 from themselves, so not far from them.
-        List<Integer> spawns = among.stream().filter(cell -> clearance[cell] > CaveGenerator.SPAWN_CLEAR
+        List<Integer> spawns = region.stream().filter(cell -> clearance[cell] > CaveGenerator.SPAWN_CLEAR
                 && far(cell, up) && far(cell, down)).boxed().toList();
-        return spawns.isEmpty() ? nearSpawns(among, up, down) : spawns;
+        return spawns.isEmpty() ? nearSpawns(up, down) : spawns;
     }
 
     /**
      * The spawns of a small level whose every clear cell is near the stairs: the clear cells but the stairs' own,
-     * or failing those any cell of {@code among} but theirs. They draw nothing, so a level with spawns far from the
+     * or failing those any cell of the region but theirs. They draw nothing, so a level with spawns far from the
      * stairs is made as before.
      */
-    private List<Integer> nearSpawns(BitSet among, int up, int down) {
-        List<Integer> others = among.stream().filter(cell -> cell != up && cell != down).boxed().toList();
+    private List<Integer> nearSpawns(int up, int down) {
+        List<Integer> others = region.stream().filter(cell -> cell != up && cell != down).boxed().toList();
         List<Integer> clearOthers = others.stream()
                 .filter(cell -> clearance[cell] > CaveGenerator.SPAWN_CLEAR)
                 .toList();
