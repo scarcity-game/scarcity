@@ -2,7 +2,6 @@ package com.pessimisticit.scarcity.hunting;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.pessimisticit.scarcity.controller.Choice;
 import com.pessimisticit.scarcity.controller.Choice.Plan;
 import com.pessimisticit.scarcity.controller.Choice.Situation;
 import com.pessimisticit.scarcity.controller.TurnFrame;
@@ -18,10 +17,9 @@ import com.pessimisticit.scarcity.world.model.WorldJson;
 import com.pessimisticit.scarcity.world.model.rules.AreaView;
 import com.pessimisticit.scarcity.world.model.rules.PickUp;
 import com.pessimisticit.scarcity.world.model.rules.Step;
-import com.pessimisticit.scarcity.world.model.rules.Wait;
-import io.micrometer.observation.ObservationRegistry;
 import java.util.List;
 import java.util.Map;
+import java.util.SplittableRandom;
 import org.junit.jupiter.api.Test;
 
 /** What a mob at the origin does with a stash some way east of it. */
@@ -33,7 +31,13 @@ class GrabTest {
     private static final String ITEM = "item:00000000-0000-4000-8000-000000000023";
     private static final String PRIZE = "quintessence-of-scarcity";
 
-    private final Grab grab = new Grab(new Paths(ObservationRegistry.NOOP, "test"), 2.0);
+    private final Intelligence intelligence;
+
+    GrabTest() {
+        Behaviours can = new TestBehaviours("behaviours.step.max-distance=2", "behaviours.pause.duration=1",
+                "controller.principal=test", "controller.weights.step=1").drawing(new SplittableRandom(1));
+        this.intelligence = new Intelligence(can.takePrize(), can.pause());
+    }
 
     private static Creature mob() {
         return (Creature) Prototypes.standard().get("goblin").withPosition(new Position(0.0, 0.0)).withId(SELF)
@@ -49,42 +53,24 @@ class GrabTest {
 
     /** The type of what it does, with something else to do each time. */
     private String does(Situation turn) {
-        Choice otherwise = new Choice() {
-            @Override
-            public String name() {
-                return Wait.INSTANCE.name();
-            }
+        return only(turn).actionSpec().type();
+    }
 
-            @Override
-            public Plan plan(Situation situation) {
-                return Plan.of(Wait.INSTANCE.spec(new Wait.Params(1.0)));
-            }
-        };
-        Choice step = new Choice() {
-            @Override
-            public String name() {
-                return Step.INSTANCE.name();
-            }
-
-            @Override
-            public Plan plan(Situation situation) {
-                return Plan.none("nowhere to go");
-            }
-        };
-        return List.of(grab.pickUp(), grab.before(otherwise), grab.before(step)).stream()
-                .map(choice -> choice.plan(turn)).filter(Plan::feasible).map(plan -> plan.actionSpec().type())
-                .reduce((one, other) -> one + ", " + other).orElseThrow();
+    private Plan only(Situation turn) {
+        List<Plan> plans = intelligence.options(turn);
+        assertThat(plans).hasSize(1);
+        return plans.getFirst();
     }
 
     @Test
     void itGoesThereAndPicksThePrizeUpAndDoesNothingElse() {
         Situation far = turn(mob(), PRIZE, 6.0);
         assertThat(does(far)).isEqualTo("step");
-        Position to = WorldJson.MODEL.fromJson(grab.plan(far).actionSpec().params(), Step.Params.class).to();
+        Position to = WorldJson.MODEL.fromJson(only(far).actionSpec().params(), Step.Params.class).to();
         assertThat(to.x()).isPositive();
         Situation near = turn(mob(), PRIZE, 0.9);
         assertThat(does(near)).isEqualTo("pick-up");
-        assertThat(grab.plan(near).actionSpec()).isEqualTo(PickUp.spec(ITEM));
+        assertThat(only(near).actionSpec()).isEqualTo(PickUp.spec(ITEM));
     }
 
     @Test

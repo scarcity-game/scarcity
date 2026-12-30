@@ -17,6 +17,7 @@ import com.pessimisticit.scarcity.combat.Reach;
 import com.pessimisticit.scarcity.combat.Strike;
 import com.pessimisticit.scarcity.controller.Choice.Plan;
 import com.pessimisticit.scarcity.controller.Choice.Situation;
+import com.pessimisticit.scarcity.predator.Den.Hunter;
 import com.pessimisticit.scarcity.world.model.Compass;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Heard;
@@ -31,7 +32,6 @@ import com.pessimisticit.scarcity.world.model.rules.Traverse;
 import com.pessimisticit.scarcity.world.model.rules.Yell;
 import java.util.List;
 import java.util.stream.LongStream;
-import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
@@ -220,16 +220,10 @@ class HunterTest {
     }
 
     @Test
-    void exactlyOneChoiceIsFeasible() {
-        Hunter hunter = hunter(1);
+    void itYellsBeforeItGoesForANewFoe() {
         Situation turn = turn(beast("wolf", SELF, LEFT, 1.0), 1.0, ALARMED, hero(NEAR));
-        assertThat(feasible(hunter, turn)).containsExactly("step");
-        assertThat(feasible(hunter, turn(turn.entity(), 1.0, Memory.NONE, hero(NEAR)))).containsExactly("yell");
-    }
-
-    private static List<String> feasible(Hunter hunter, Situation turn) {
-        return Stream.of("sleep", "yell", "strike", "traverse", "step", "wait")
-                .filter(name -> new HuntChoice(name, hunter).plan(turn).feasible()).toList();
+        assertThat(type(hunter(1).plan(turn))).isEqualTo("step");
+        assertThat(type(hunter(1).plan(turn(turn.entity(), 1.0, Memory.NONE, hero(NEAR))))).isEqualTo("yell");
     }
 
     @Test
@@ -245,12 +239,6 @@ class HunterTest {
         assertThat(strike.actionSpec()).isEqualTo(Strike.specFor(HERO));
         assertThat(mind(strike)).extracting(Mind::alarmed, Mind::nerve).containsExactly(1.1, mind(yell).nerve());
         assertThat(type(hunter.plan(turn(lynx, 61.2, memory, beside)))).as("long after").isEqualTo("yell");
-    }
-
-    @Test
-    void withYellingOffItStrikesAtOnce() {
-        Situation turn = turn(beast("lynx", SELF, LEFT, 1.0), 1.0, Memory.NONE, hero(new Position(2.2, 1.5)));
-        assertThat(feasible(hunter(1, false), turn)).containsExactly("strike");
     }
 
     @Test

@@ -1,7 +1,9 @@
 package com.pessimisticit.scarcity.hunting;
 
+import com.pessimisticit.scarcity.controller.Choice.Plan;
 import com.pessimisticit.scarcity.controller.Choice.Situation;
 import com.pessimisticit.scarcity.world.model.Position;
+import com.pessimisticit.scarcity.world.model.rules.Step;
 import java.util.Comparator;
 import java.util.Optional;
 import java.util.stream.IntStream;
@@ -15,17 +17,18 @@ public final class Flight {
     /** How many directions are looked at for a step away, when there is nowhere to hide. */
     private static final int DIRECTIONS = 16;
 
-    private final double maxDistance;
     private final Paths paths;
 
-    /** Steps of at most {@code maxDistance} metres. */
-    public Flight(double maxDistance, Paths paths) {
-        this.maxDistance = maxDistance;
+    public Flight(Paths paths) {
         this.paths = paths;
     }
 
     /** A step of the flight, and the place it leads to hide in; null when it only leads away. */
     public record Run(Position to, Position goal) {
+
+        Plan plan() {
+            return Plan.of(Step.INSTANCE.spec(new Step.Params(to)));
+        }
     }
 
     /** Whether it is out of its foes' sight where it is, as far as it knows. */
@@ -43,29 +46,19 @@ public final class Flight {
 
     /** The same, but empty with nowhere to hide that it can reach. */
     public Optional<Run> hide(Situation turn, Position goal) {
-        double limit = limit(turn);
-        if (limit <= 0.0) {
-            return Optional.empty();
-        }
         Cover cover = new Cover(turn);
         return Stream.concat(Stream.ofNullable(goal).filter(cover::hides), cover.places().limit(PLACES))
-                .flatMap(place -> toward(turn, place, limit).stream())
+                .flatMap(place -> toward(turn, place).stream())
                 .findFirst();
     }
 
-    /** The longest step it may take; 0 when it can't. */
-    private double limit(Situation turn) {
-        return turn.entity().radius() == null ? 0.0 : Math.min(maxDistance, turn.entity().stepLimit());
-    }
-
-    private Optional<Run> toward(Situation turn, Position place, double limit) {
-        return paths.step(Paths.Purpose.FLEE, turn.areaView(), turn.entity().id(), place, limit)
-                .map(to -> new Run(to, place));
+    private Optional<Run> toward(Situation turn, Position place) {
+        return paths.step(Paths.Purpose.FLEE, turn, place).map(to -> new Run(to, place));
     }
 
     /** The clear step that ends farthest from the nearest foe, if that is farther than here. */
     private Optional<Run> away(Situation turn) {
-        double limit = limit(turn);
+        double limit = paths.limit(turn);
         if (limit <= 0.0) {
             return Optional.empty();
         }

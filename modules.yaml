@@ -204,7 +204,7 @@ modules:
       mvn -B -ntp -q -f ../../pom.xml -pl libs/service-controller verify
     deploy: false
 
-  # What the intelligence services that hunt share: whom one goes for, the way there, searching and roaming.
+  # The behaviours every intelligence service is made of: sleep, yell, flee, fight, follow, search, roam, pause.
   - name: hunting
     kind: library
     path: libs/hunting
@@ -262,7 +262,7 @@ modules:
   - name: microbe
     kind: service
     path: services/microbe
-    paths: [pom.xml, .mvn, config/lint, libs/observability, libs/service-controller, libs/world-model, libs/codex, libs/combat, libs/world-engine]
+    paths: [pom.xml, .mvn, config/lint, libs/observability, libs/service-controller, libs/world-model, libs/codex, libs/combat, libs/pathfinding, libs/hunting, libs/world-engine, libs/world-gen]
     toolchain: java
     test: |
       mvn -B -ntp -q -f ../../pom.xml -pl services/microbe -am install -Dtest=NoSuchTest -Dsurefire.failIfNoSpecifiedTests=false -Dcheckstyle.skip -Dpmd.skip
@@ -307,7 +307,7 @@ modules:
   - name: diver
     kind: service
     path: services/diver
-    paths: [pom.xml, .mvn, config/lint, libs/observability, libs/service-controller, libs/pathfinding, libs/resource-model, libs/world-model, libs/codex, libs/combat, libs/world-engine, libs/world-db, libs/world-seed, libs/world-gen, services/auth, services/world, services/subscriptions, services/microbe]
+    paths: [pom.xml, .mvn, config/lint, libs/observability, libs/service-controller, libs/pathfinding, libs/hunting, libs/resource-model, libs/world-model, libs/codex, libs/combat, libs/world-engine, libs/world-db, libs/world-seed, libs/world-gen, services/auth, services/world, services/subscriptions, services/microbe]
     toolchain: java
     test: |
       mvn -B -ntp -q -f ../../pom.xml -pl services/diver -am install -Dtest=NoSuchTest -Dsurefire.failIfNoSpecifiedTests=false -Dcheckstyle.skip -Dpmd.skip

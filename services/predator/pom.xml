@@ -23,13 +23,7 @@
       <version>${project.version}</version>
     </dependency>
 
-    <!-- strike, its reach and gap (libs/combat, #451). -->
-    <dependency>
-      <groupId>com.pessimistic-it.scarcity</groupId>
-      <artifactId>combat</artifactId>
-      <version>${project.version}</version>
-    </dependency>
-    <!-- Whom it goes for, the way there, searching and roaming. -->
+    <!-- The behaviours it is made of. -->
     <dependency>
       <groupId>com.pessimistic-it.scarcity</groupId>
       <artifactId>hunting</artifactId>
@@ -64,6 +58,14 @@
     <dependency>
       <groupId>org.springframework.boot</groupId>
       <artifactId>spring-boot-micrometer-tracing-test</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <!-- TestBehaviours: the service's own settings, without starting it. -->
+    <dependency>
+      <groupId>com.pessimistic-it.scarcity</groupId>
+      <artifactId>hunting</artifactId>
+      <version>${project.version}</version>
+      <type>test-jar</type>
       <scope>test</scope>
     </dependency>
     <!-- TestJwks: auth's keys and tokens. -->

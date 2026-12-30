@@ -3,18 +3,15 @@ package com.pessimisticit.scarcity.brawler;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.data.Offset.offset;
 
-import com.pessimisticit.scarcity.brawler.BrawlerProperties.ContemplateSettings;
 import com.pessimisticit.scarcity.combat.Reach;
 import com.pessimisticit.scarcity.combat.Strike;
-import com.pessimisticit.scarcity.combat.Throw;
 import com.pessimisticit.scarcity.controller.Choice;
-import com.pessimisticit.scarcity.controller.CommonProperties;
 import com.pessimisticit.scarcity.controller.TurnFrame;
-import com.pessimisticit.scarcity.hunting.Alarm;
+import com.pessimisticit.scarcity.hunting.Behaviours;
+import com.pessimisticit.scarcity.hunting.Intelligence;
 import com.pessimisticit.scarcity.hunting.Paths;
 import com.pessimisticit.scarcity.hunting.Quarry;
-import com.pessimisticit.scarcity.hunting.Roaming;
-import com.pessimisticit.scarcity.hunting.Trail;
+import com.pessimisticit.scarcity.hunting.TestBehaviours;
 import com.pessimisticit.scarcity.world.model.Area;
 import com.pessimisticit.scarcity.world.model.Compass;
 import com.pessimisticit.scarcity.world.model.Controller;
@@ -32,8 +29,6 @@ import com.pessimisticit.scarcity.world.model.Prototypes;
 import com.pessimisticit.scarcity.world.model.Shape;
 import com.pessimisticit.scarcity.world.model.Stairs;
 import com.pessimisticit.scarcity.world.model.rules.AreaView;
-import com.pessimisticit.scarcity.world.model.rules.DrinkAction;
-import com.pessimisticit.scarcity.world.model.rules.EquipAction;
 import com.pessimisticit.scarcity.world.model.rules.FakeContext;
 import com.pessimisticit.scarcity.world.model.rules.Noise;
 import com.pessimisticit.scarcity.world.model.rules.ScriptedRandom;
@@ -47,10 +42,11 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.random.RandomGeneratorFactory;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 
 /**
- * One that carries nothing has exactly one choice on every turn: yell at a new foe, strike the quarry in reach, step
+ * One that carries nothing has exactly one option on every turn: yell at a new foe, strike the quarry in reach, step
  * toward it out of reach, wait with nobody to fight. Whom it fights is the game's faction relations and its foes.
  */
 class ChoicesTest {
@@ -66,26 +62,19 @@ class ChoicesTest {
     static final Factions ARENA = new Factions(Map.of("goblin", new Faction(List.of("beast")),
             "beast", new Faction(List.of("goblin"))));
 
-    /** Every way to fight is switched on. */
-    static final CommonProperties ALL_ALLOWED = new CommonProperties("brawler", CommonProperties.Mode.ENDPOINT, 1L,
-            Map.of("strike", 1.0, "throw", 1.0, "equip", 1.0, "drink", 1.0, "step", 1.0), null);
+    private final Behaviours can;
+    private final Intelligence brawler;
 
-    private final Paths paths = new Paths(ObservationRegistry.NOOP, "brawler");
-    private final Quarry quarry = new Quarry(paths);
-    private final Fight fight = new Fight(quarry, 1.0, ALL_ALLOWED);
-    // Seeded so a blocked roam (all TRIES) cannot flake the tests (#600).
-    private final Roaming roaming =
-            new Roaming(1.0, 60.0, 20.0, RandomGeneratorFactory.of("L64X128MixRandom").create(600L), paths);
-    private final Trail trail = new Trail(quarry, paths, 1.0);
-    private final Alarm alarm = new Alarm(quarry, 60.0, true);
-    private final List<Choice> choices = List.of(new YellChoice(alarm),
-            new CalmChoice(new FightChoice(Strike.NAME, fight), alarm),
-            new CalmChoice(new FightChoice(Throw.NAME, fight), alarm),
-            new CalmChoice(new FightChoice(EquipAction.NAME, fight), alarm),
-            new CalmChoice(new FightChoice(DrinkAction.NAME, fight), alarm),
-            new CalmChoice(new TraverseChoice(trail), alarm),
-            new CalmChoice(new StepChoice(fight, quarry, trail, roaming), alarm),
-            new CalmChoice(new WaitChoice(fight, trail, roaming, 1.0, new ContemplateSettings(0.0, 1.5)), alarm));
+    ChoicesTest() {
+        this.can = behaviours("behaviours.contemplate.share=0");
+        this.brawler = new Brawler().intelligence(can);
+    }
+
+    /** With steps of 1 m, seeded so a blocked roam (all its tries) cannot flake the tests (#600). */
+    static Behaviours behaviours(String... overrides) {
+        return new TestBehaviours(Stream.concat(Stream.of("behaviours.step.max-distance=1"), Stream.of(overrides))
+                .toArray(String[]::new)).drawing(RandomGeneratorFactory.of("L64X128MixRandom").create(600L));
+    }
 
     /** A goblin of the prototype at {@code (x, y)}: radius 0.25, reach its radius. */
     static Entity goblin(String id, double x, double y) {
@@ -113,12 +102,8 @@ class ChoicesTest {
         return new Choice.Situation(new TurnFrame(AREA, self.id(), 1, 0.0), self, view, factions);
     }
 
-    private List<Choice.Plan> feasible(Choice.Situation situation) {
-        return choices.stream().map(choice -> choice.plan(situation)).filter(Choice.Plan::feasible).toList();
-    }
-
     private Choice.Plan only(Choice.Situation situation) {
-        List<Choice.Plan> plans = feasible(situation);
+        List<Choice.Plan> plans = brawler.options(situation);
         assertThat(plans).hasSize(1);
         return plans.getFirst();
     }
@@ -244,6 +229,7 @@ class ChoicesTest {
         entities.put(KIN, granite(KIN, -9.0, -0.4));
         entities.put(DOG, granite(DOG, 0.4, 9.0));
         Area area = new Area(AREA, 0.0);
+        Quarry quarry = new Quarry(new Paths(ObservationRegistry.NOOP, "brawler", 1.0));
         assertThat(quarry.route(new Choice.Situation(new TurnFrame(AREA, SELF, 1, 0.0), giant,
                 AreaView.of(AREA, area.withPassage(0.3), entities), Factions.standard())).orElseThrow())
                 .as("straight through").hasSize(1);
@@ -290,8 +276,8 @@ class ChoicesTest {
     void aFoeSeenTooLongAgoIsNotLookedFor() {
         // It roams as if it remembered nobody: the same seed, the same draws.
         Position old = stepTo(only(remembering(new Position(0.0, 5.0), 39.0)));
-        Roaming fresh = new Roaming(1.0, 60.0, 20.0, RandomGeneratorFactory.of("L64X128MixRandom").create(600L), paths);
-        Choice.Plan roam = fresh.plan(situation(goblin(SELF, 0.0, 0.0), ARENA));
+        Intelligence fresh = new Intelligence(behaviours().roam());
+        Choice.Plan roam = fresh.options(situation(goblin(SELF, 0.0, 0.0), ARENA)).getFirst();
         assertThat(old).isEqualTo(stepTo(roam));
     }
 
@@ -333,9 +319,9 @@ class ChoicesTest {
     void oneOutOfEarshotOfAFightRoamsOn() {
         Memory memory = afterABlowAt(new Position(12.0, 0.0));
         assertThat(memory).isEqualTo(Memory.NONE);
-        Roaming fresh = new Roaming(1.0, 60.0, 20.0, RandomGeneratorFactory.of("L64X128MixRandom").create(600L), paths);
+        Intelligence fresh = new Intelligence(behaviours().roam());
         Choice.Situation turn = turn(goblin(SELF, 0.0, 0.0), 10.0, memory);
-        assertThat(stepTo(only(turn))).isEqualTo(stepTo(fresh.plan(turn)));
+        assertThat(stepTo(only(turn))).isEqualTo(stepTo(fresh.options(turn).getFirst()));
     }
 
     static Entity voiced() {
@@ -383,17 +369,19 @@ class ChoicesTest {
 
     @Test
     void itContemplatesOnAShareOfItsTurnsInAFightAndRoaming() {
-        Choice pausing = new WaitChoice(fight, trail, roaming, 1.0, new ContemplateSettings(0.03, 1.5));
+        Intelligence pausing = new Brawler().intelligence(behaviours("behaviours.contemplate.share=0.03"));
         for (Choice.Situation turn : List.of(situation(goblin(SELF, 0.0, 0.0), ARENA, dog(DOG, 0.6, 0.0)),
                 situation(goblin(SELF, 0.0, 0.0), ARENA, dog(DOG, 4.0, 0.0)),
                 situation(goblin(SELF, 0.0, 0.0), ARENA))) {
-            Choice.Plan pause = pausing.plan(turn);
-            assertThat(pause.actionSpec()).isEqualTo(Wait.INSTANCE.spec(new Wait.Params(1.5)));
-            assertThat(pause.worth() / (pause.worth() + only(turn).worth())).isCloseTo(0.03, offset(1e-9));
+            List<Choice.Plan> plans = pausing.options(turn);
+            assertThat(plans).hasSize(2);
+            assertThat(plans.getLast().actionSpec()).isEqualTo(Wait.INSTANCE.spec(new Wait.Params(1.5)));
+            assertThat(plans.getLast().worth() / (plans.getFirst().worth() + plans.getLast().worth()))
+                    .isCloseTo(0.03, offset(1e-9));
         }
         Entity still = goblin(SELF, 0.0, 0.0).withSpeed(null);
-        assertThat(pausing.plan(situation(still, ARENA)).actionSpec()).as("with nothing to do it waits as before")
-                .isEqualTo(Wait.INSTANCE.spec(new Wait.Params(1.0)));
+        assertThat(pausing.options(situation(still, ARENA))).as("with nothing to do it waits as before")
+                .extracting(Choice.Plan::actionSpec).containsExactly(Wait.INSTANCE.spec(new Wait.Params(1.0)));
     }
 
     @Test
