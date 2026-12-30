@@ -159,24 +159,28 @@
       {"item": {"prototype": "great-club"}, "p": 0.5},
       {"item": {"prototype": "club"}, "p": 0.4},
       {"item": {"prototype": "leather-armour"}, "p": 0.3},
-      {"item": {"prototype": "leather-boots"}, "p": 0.3}
+      {"item": {"prototype": "leather-boots"}, "p": 0.3},
+      {"item": {"prototype": "rock"}, "p": 0.4, "count": 3}
     ],
     "ogre-warlord": [
       {"item": {"prototype": "maul", "quality": "fine"}, "p": 0.4},
       {"item": {"prototype": "great-club", "quality": "fine"}, "p": 0.5},
       {"item": {"prototype": "studded-armour"}, "p": 0.5},
       {"item": {"prototype": "open-helm"}, "p": 0.5},
-      {"item": {"prototype": "iron-boots"}, "p": 0.4}
+      {"item": {"prototype": "iron-boots"}, "p": 0.4},
+      {"item": {"prototype": "rock"}, "p": 0.5, "count": 3}
     ],
     "troll": [
       {"item": {"prototype": "great-club"}, "p": 0.3},
-      {"item": {"prototype": "club"}, "p": 0.3}
+      {"item": {"prototype": "club"}, "p": 0.3},
+      {"item": {"prototype": "rock"}, "p": 0.4, "count": 3}
     ],
     "hill-giant": [
       {"item": {"prototype": "maul"}, "p": 0.4},
       {"item": {"prototype": "great-club"}, "p": 0.6},
       {"item": {"prototype": "studded-armour"}, "p": 0.4},
-      {"item": {"prototype": "iron-boots"}, "p": 0.3}
+      {"item": {"prototype": "iron-boots"}, "p": 0.3},
+      {"item": {"prototype": "rock"}, "p": 0.7, "count": 4}
     ],
     "frost-giant": [
       {"item": {"prototype": "great-axe", "quality": "masterwork"}, "p": 0.5},
@@ -211,7 +215,8 @@
     ],
     "troll-king": [
       {"item": {"prototype": "great-club", "quality": "masterwork"}, "p": 0.6},
-      {"item": {"prototype": "amulet"}, "p": 0.3}
+      {"item": {"prototype": "amulet"}, "p": 0.3},
+      {"item": {"prototype": "rock"}, "p": 0.5, "count": 4}
     ],
     "fire-giant": [
       {"item": {"prototype": "great-axe", "quality": "masterwork"}, "p": 0.6},

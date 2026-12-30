@@ -213,6 +213,26 @@ class WithdrawalTest {
         });
     }
 
+    @Test
+    void withAClearLineItThrowsAllItHasBeforeItWithdraws() {
+        // The plug stands aside of the line between them, but leaves no room to pass.
+        Entity aside = PLUG.withPosition(new Position(6.0, 5.3));
+        Entity foe = FOE.withPosition(new Position(8.5, 5.7));
+        play(stand -> {
+            stand.self = stand.self.withPosition(new Position(4.3, 5.7));
+            Item rock = ItemPrototypes.standard().get("rock").withId("item:00000000-0000-4000-8000-000000000031")
+                    .withVersion(1);
+            stand.items = List.of(rock.combine(rock));
+            stand.turn(foe, aside);
+            stand.hurt();
+            stand.items = List.of(rock);
+            assertThat(stand.turn(foe, aside).type()).isEqualTo("throw");
+            stand.items = List.of();
+            assertThat(stand.turn(foe, aside).type()).isEqualTo("step");
+            assertThat(stand.mode()).isEqualTo(Mind.Mode.FLEE);
+        });
+    }
+
     private static Map<String, Cell> cells() {
         List<CellMesh.Piece> pieces = new ArrayList<>();
         for (int x = -1; x <= 10; x++) {

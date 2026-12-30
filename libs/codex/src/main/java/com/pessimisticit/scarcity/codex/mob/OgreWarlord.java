@@ -48,6 +48,7 @@ public final class OgreWarlord extends Giant implements Giantkin {
                 .skill("clubs", 6.0)
                 .skill("armour", 2.0)
                 .skill("dodging", 1.0)
+                .skill("throwing", 5.0)
                 .build();
     }
 

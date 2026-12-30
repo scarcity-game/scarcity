@@ -23,6 +23,10 @@ class CombatContentTest {
         for (var entry : Kit.standard().entrySet()) {
             Creature mob = creature(entry.getKey());
             for (Kit kit : entry.getValue()) {
+                if (!(ItemPrototypes.standard().get(kit.item().prototype()) instanceof Weapon)
+                        && ItemPrototypes.standard().get(kit.item().prototype()).throwable()) {
+                    assertThat(mob.skills()).as(entry.getKey()).containsKey("throwing");
+                }
                 if (ItemPrototypes.standard().get(kit.item().prototype()) instanceof Weapon weapon) {
                     assertThat(mob.skills()).as(entry.getKey() + " with " + kit.item().prototype())
                             .containsKey(weapon.weapon().skill());

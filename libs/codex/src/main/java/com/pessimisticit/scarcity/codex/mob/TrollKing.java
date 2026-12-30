@@ -47,6 +47,7 @@ public final class TrollKing extends Giant implements Giantkin {
                 .skill("unarmed", 14.0)
                 .skill("clubs", 14.0)
                 .skill("dodging", 4.0)
+                .skill("throwing", 8.0)
                 .build();
     }
 
