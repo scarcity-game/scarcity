@@ -14,15 +14,14 @@ record Meanwhile(Walker before, Walker after) {
         if (!after.shown().exists(after.id())) {
             return true;
         }
-        double now = after.shown().time();
-        Double unhurt = hp(before, now);
-        Double has = hp(after, now);
-        return unhurt != null && has != null && has < unhurt - ROUNDING;
+        return isHurt(before.entity(), after.entity(), after.shown().time());
     }
 
-    private static Double hp(Walker walker, double time) {
-        Entity entity = walker.entity().asOf(time);
-        return entity.hp();
+    /** Whether {@code after} has less hp at {@code time} than if nothing had happened since {@code before}. */
+    static boolean isHurt(Entity before, Entity after, double time) {
+        Double unhurt = before.asOf(time).hp();
+        Double has = after.asOf(time).hp();
+        return unhurt != null && has != null && has < unhurt - ROUNDING;
     }
 
     /** The mobs in sight that weren't before, nearest first. */

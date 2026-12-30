@@ -1,5 +1,6 @@
 package com.pessimisticit.scarcity.world.play;
 
+import com.pessimisticit.scarcity.world.engine.Decider;
 import com.pessimisticit.scarcity.world.engine.IntentRejected;
 import com.pessimisticit.scarcity.world.model.ActionSpec;
 import com.pessimisticit.scarcity.world.model.Controller;
@@ -11,9 +12,9 @@ import java.util.Optional;
 import org.springframework.stereotype.Component;
 
 /**
- * Walking somewhere, a step a request (docs/actions.md, "Going somewhere"): the way is planned over the player's view,
- * its first step is an ordinary intent, and what the player sees after it says whether to go on. Nothing is kept from
- * one request to the next.
+ * Walking somewhere, a stretch a request (docs/actions.md, "Going somewhere"): the way is planned over the player's
+ * view, its first step is an ordinary intent, those after it are taken in the same advance ({@link March}), and what
+ * the player sees at the end says whether to go on. Nothing is kept from one request to the next.
  */
 @Component
 class Walks {
@@ -43,15 +44,18 @@ class Walks {
             return Stage.over(countedIntents.standing(caller, id, request.ifVersion()),
                     course.end() == null ? WalkEnd.BLOCKED : course.end());
         }
-        Intents.Advanced advanced = post(caller, request, walker, Step.INSTANCE.spec(step.get()));
-        return after(new Stride(walker, new Walker(areaReader.shown(advanced.area()), id), step.get()),
+        March march = new March(caller, walker, course, step.get(), request.loot());
+        Intents.Advanced advanced = post(caller, request, walker, Step.INSTANCE.spec(step.get()), march);
+        return after(new Stride(walker, new Walker(areaReader.shown(advanced.area()), id), march.last()),
                 request, advanced);
     }
 
-    private Intents.Advanced post(Controller caller, GoRequest request, Walker walker, ActionSpec actionSpec) {
+    private Intents.Advanced post(Controller caller, GoRequest request, Walker walker, ActionSpec actionSpec,
+            Decider then) {
         // The version it was planned on, if the caller names none: what was planned before a change isn't done.
         long version = request.ifVersion() == null ? walker.entity().version() : request.ifVersion();
-        return countedIntents.post(caller, new IntentRequest(walker.id(), actionSpec, version, null));
+        return countedIntents.post(caller, new IntentRequest(walker.id(), actionSpec, version, null),
+                new Extras(null, then));
     }
 
     /** What it picks up before it goes on: never with a mob in sight. */
@@ -61,7 +65,7 @@ class Walks {
 
     /** An ordinary {@code pick-up} instead of a step; the walk goes on after it. */
     private Stage<WalkEnd> pickUp(Controller caller, GoRequest request, Walker walker, Item item) {
-        Intents.Advanced advanced = post(caller, request, walker, PickUp.spec(item.id()));
+        Intents.Advanced advanced = post(caller, request, walker, PickUp.spec(item.id()), Decider.NONE);
         Meanwhile meanwhile = new Meanwhile(walker, new Walker(areaReader.shown(advanced.area()), walker.id()));
         if (meanwhile.isHurt()) {
             return Stage.over(advanced, WalkEnd.HURT);

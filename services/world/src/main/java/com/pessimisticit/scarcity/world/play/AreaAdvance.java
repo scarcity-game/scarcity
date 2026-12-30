@@ -10,7 +10,6 @@ import com.pessimisticit.scarcity.world.engine.LogEntry;
 import com.pessimisticit.scarcity.world.engine.Write;
 import com.pessimisticit.scarcity.world.model.Controller;
 import com.pessimisticit.scarcity.world.model.Entity;
-import com.pessimisticit.scarcity.world.model.Mind;
 import io.micrometer.core.instrument.DistributionSummary;
 import io.micrometer.core.instrument.MeterRegistry;
 import java.util.Optional;
@@ -57,17 +56,16 @@ public class AreaAdvance {
     }
 
     /**
-     * @param mind what an intelligence service answered to keep in mind, with the intent; null for none
      * @throws IntentRejected if the intent can't start; the caller rolls back
      */
-    Run run(Controller caller, IntentRequest request, Mind mind) {
+    Run run(Controller caller, IntentRequest request, Extras extras) {
         Held held = hold(caller, request.entity());
         AreaHead head = held.head();
         AreaSnapshot snapshot = held.snapshot();
         Entity entity = held.entity();
         String areaId = head.areaId();
         AreaMemories areaMemories = areaStorage.memories(areaId);
-        AdvanceResult result = engines.advance(snapshot, request.by(caller), head.nextSeq(), mind, areaMemories);
+        AdvanceResult result = engines.advance(snapshot, request.by(caller), head.nextSeq(), extras, areaMemories);
         areaStorage.commit(head, snapshot, result, areaMemories, true);
         gamePlay.acted(areaId, caller, head.now());
         events.record(result.log().stream().filter(AreaAdvance::isEvent).count());

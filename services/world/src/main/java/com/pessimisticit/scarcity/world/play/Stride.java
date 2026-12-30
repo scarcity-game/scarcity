@@ -3,7 +3,7 @@ package com.pessimisticit.scarcity.world.play;
 import com.pessimisticit.scarcity.world.model.rules.Step;
 import java.util.Optional;
 
-/** One step of a walk, as the player sees it: the walker {@code before} it and {@code after} it. */
+/** One request's stretch of a walk, as the player sees it: the walker before and after, and its last {@code step}. */
 record Stride(Walker before, Walker after, Step.Params step) {
 
     private Meanwhile meanwhile() {

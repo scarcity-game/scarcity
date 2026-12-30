@@ -4,10 +4,10 @@ import com.pessimisticit.scarcity.observability.Spans;
 import com.pessimisticit.scarcity.world.db.AreaMemories;
 import com.pessimisticit.scarcity.world.engine.AdvanceResult;
 import com.pessimisticit.scarcity.world.engine.AreaSnapshot;
+import com.pessimisticit.scarcity.world.engine.Decider;
 import com.pessimisticit.scarcity.world.engine.Engine;
 import com.pessimisticit.scarcity.world.engine.Intent;
 import com.pessimisticit.scarcity.world.intelligence.IntelligenceDecider;
-import com.pessimisticit.scarcity.world.model.Mind;
 import com.pessimisticit.scarcity.world.model.rules.Catalogue;
 import java.util.Optional;
 import java.util.random.RandomGenerator;
@@ -34,13 +34,14 @@ class Engines {
 
     /**
      * {@link Engine#advance}, through every intelligence service's turn to the next player's or npc's; what their mobs
-     * remember is read from {@code areaMemories} and changed there. {@code mind} is what an intelligence service
-     * answered with the intent; null for none. A {@code world.engine} span (#592).
+     * remember is read from {@code areaMemories} and changed there. A {@code world.engine} span (#592).
      */
-    AdvanceResult advance(AreaSnapshot snapshot, Intent intent, long nextSeq, Mind mind, AreaMemories areaMemories) {
+    AdvanceResult advance(AreaSnapshot snapshot, Intent intent, long nextSeq, Extras extras,
+            AreaMemories areaMemories) {
         return spans.in("world.engine", () -> {
-            intelligenceDecider.observe(snapshot, intent, mind, areaMemories);
-            AdvanceResult result = engine(areaMemories).advance(snapshot, intent, rng, nextSeq);
+            intelligenceDecider.observe(snapshot, intent, extras.mind(), areaMemories);
+            Decider decider = new OwnFirst(extras.own(), intelligenceDecider.forAdvance(areaMemories));
+            AdvanceResult result = new Engine(catalogue, decider).advance(snapshot, intent, rng, nextSeq);
             result.blocked().keySet().forEach(areaMemories::takeBack);
             return result;
         });
@@ -49,7 +50,8 @@ class Engines {
     /** {@link Engine#warmUp}, its mobs' turns decided inside it, in a {@code world.engine.warm-up} span. */
     Optional<AdvanceResult> warmUp(AreaSnapshot snapshot, double until, long nextSeq, AreaMemories areaMemories) {
         return spans.in("world.engine.warm-up", () -> {
-            Optional<AdvanceResult> result = engine(areaMemories).warmUp(snapshot, until, rng, nextSeq);
+            Optional<AdvanceResult> result = new Engine(catalogue, intelligenceDecider.forAdvance(areaMemories))
+                    .warmUp(snapshot, until, rng, nextSeq);
             result.ifPresent(warmed -> warmed.blocked().keySet().forEach(areaMemories::takeBack));
             return result;
         });
@@ -63,10 +65,5 @@ class Engines {
     /** {@link Engine#refresh}. */
     Optional<AdvanceResult> refresh(AreaSnapshot snapshot, long nextSeq) {
         return new Engine(catalogue).refresh(snapshot, nextSeq);
-    }
-
-    /** The engine of one advance, which may go on deciding turns from now. */
-    private Engine engine(AreaMemories areaMemories) {
-        return new Engine(catalogue, intelligenceDecider.forAdvance(areaMemories));
     }
 }

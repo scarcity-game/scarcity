@@ -1,6 +1,7 @@
 package com.pessimisticit.scarcity.world.play;
 
 import com.pessimisticit.scarcity.observability.Spans;
+import com.pessimisticit.scarcity.world.engine.Decider;
 import com.pessimisticit.scarcity.world.engine.IntentRejected;
 import com.pessimisticit.scarcity.world.model.Controller;
 import com.pessimisticit.scarcity.world.model.Mind;
@@ -45,7 +46,7 @@ public class Intents {
      * @throws IntentRejected if the intent can't start; nothing was written
      */
     public Advanced post(Controller caller, IntentRequest request) {
-        return decided(caller, request, null);
+        return post(caller, request, Extras.NONE);
     }
 
     /**
@@ -53,9 +54,16 @@ public class Intents {
      * the mob, saved with it; null leaves that as it was. Not on the intents API: only a turn's answer carries one.
      */
     public Advanced decided(Controller caller, IntentRequest request, Mind mind) {
+        return post(caller, request, new Extras(mind, Decider.NONE));
+    }
+
+    /**
+     * {@link #post} and, in the same advance, the turns after it that {@code extras} has decided on.
+     */
+    Advanced post(Controller caller, IntentRequest request, Extras extras) {
         return spans.in("world.advance", Map.of("scarcity.entity", request.entity()), () -> tx.execute(_ -> {
             spanCommit();
-            AreaAdvance.Run run = areaAdvance.run(caller, request, mind);
+            AreaAdvance.Run run = areaAdvance.run(caller, request, extras);
             spans.in("world.crossing", () -> crossing.carry(run.areaId(), run.result()));
             gameEnd.after(run.areaId(), run.result());
             return run.advanced();
