@@ -49,6 +49,8 @@ describe('the game page shows the game status', () => {
     const panel = await statusPanel();
     expect(panel).toHaveTextContent('Status: Open · Made by bob');
     expect(within(panel).queryByRole('button', { name: 'Abandon game' })).toBeNull();
+    const path = `${GAME_PATH}/areas/${uuid(32)}`;
+    expect(within(panel).getByRole('link', { name: 'Enter' })).toHaveAttribute('href', path);
   });
 
   it('says why a closed game was closed', async () => {
@@ -57,6 +59,7 @@ describe('the game page shows the game status', () => {
     const panel = await statusPanel();
     expect(panel).toHaveTextContent('Status: Closed: nobody played it for 30 days');
     expect(within(panel).queryByRole('button', { name: 'Abandon game' })).toBeNull();
+    expect(within(panel).queryByRole('link', { name: 'Enter' })).toBeNull();
   });
 });
 

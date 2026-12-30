@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, Navigate, useParams } from 'react-router';
+import { Link, useParams } from 'react-router';
 import { errorMessage, isAbortError } from '../api/client.ts';
 import { useAuth } from '../auth/AuthProvider.tsx';
 import { StuckTurnNotice } from '../game/StuckTurnNotice.tsx';
@@ -27,7 +27,8 @@ interface GameAreas {
   game: Resource | null;
   setGame: (game: Resource) => void;
   error: string | null;
-  followed: ListedResource | null;
+  /** Where the one who plays it is: null while they are between areas, and once the game is over. */
+  active: string | null;
 }
 
 type SetError = (message: string) => void;
@@ -51,7 +52,7 @@ function useLoadedGame(gameId: string, setError: SetError) {
   return [game, setGame] as const;
 }
 
-// With several areas, go where the game's player (or npc) is. It may be between areas
+// With several areas, the one where the game's player (or npc) is. It may be between areas
 // (arriving by stairs), so look again until it is found.
 type Followed = ListedResource | null;
 function useFollowedArea(gameId: string, areaCount: number | null, setError: SetError): Followed {
@@ -89,7 +90,8 @@ function useGameAreas(gameId: string): GameAreas {
   const [game, setGame] = useLoadedGame(gameId, setError);
   const playable = game !== null && isPlayable(game);
   const followed = useFollowedArea(gameId, playable ? game.children.length : null, setError);
-  return { game, setGame, error, followed };
+  const only = playable && game.children.length === 1 ? game.children[0] : undefined;
+  return { game, setGame, error, active: only ?? followed?.id ?? null };
 }
 
 /** The player's character may be on its way to an area where a turn is stuck, and arrives in none until it is taken. */
@@ -103,22 +105,15 @@ function Looking({ game }: { game: Resource }) {
   );
 }
 
-// With several areas the list shows while the followed one is looked for (nobody is, in a game that is over); with one there is
-// nothing to look for, and going straight to it would make "Back to game" bounce back.
-function AreaList({ game }: { game: Resource }) {
-  const looking = looksForPlayer(game);
+function AreaList({ game, active }: { game: Resource; active: string | null }) {
+  const several = isPlayable(game) && game.children.length > 1;
   return (
     <>
-      {looking && <Looking game={game} />}
+      {several && active === null && <Looking game={game} />}
       {!isPlayable(game) && <p>Open an area to look around it and read its log.</p>}
-      <AreaListPanel gameId={game.id} defaultFilter={looking ? 'active' : 'all'} />
+      <AreaListPanel gameId={game.id} defaultFilter={several ? 'active' : 'all'} />
     </>
   );
-}
-
-/** Whether the page is about to go to the player's area: there are several, and someone still plays. */
-function looksForPlayer(game: Resource): boolean {
-  return isPlayable(game) && game.children.length > 1;
 }
 
 function NoAreas({ game }: { game: Resource }) {
@@ -127,22 +122,21 @@ function NoAreas({ game }: { game: Resource }) {
 }
 
 // The game's own `children` are its areas (a GET by id lists them).
-function AreaStatus({ game, error }: { game: Resource | null; error: string | null }) {
+function AreaStatus({ game, error, active }: Omit<GameAreas, 'setGame'>) {
   return (
     <>
       {error && <p className="form-error">{error}</p>}
       {!error && game === null && <p>Loading areas…</p>}
       {game?.children.length === 0 && <NoAreas game={game} />}
-      {game && game.children.length > 0 && <AreaList game={game} />}
+      {game && game.children.length > 0 && <AreaList game={game} active={active} />}
     </>
   );
 }
 
 function GameLoaded({ gameId }: { gameId: string }) {
-  const { game, setGame, error, followed } = useGameAreas(gameId);
+  const { game, setGame, error, active } = useGameAreas(gameId);
 
   const result = game && gameResult(game);
-  if (followed) return <Navigate to={areaPath(gameId, followed.id)} replace />;
 
   return (
     <>
@@ -150,10 +144,16 @@ function GameLoaded({ gameId }: { gameId: string }) {
       <p>
         <Link to="/games">All games</Link>
       </p>
-      {game && <GameStatusPanel game={game} onAbandoned={setGame} />}
+      {game && (
+        <GameStatusPanel
+          game={game}
+          enter={active && areaPath(gameId, active)}
+          onAbandoned={setGame}
+        />
+      )}
       {result && <GameResultPanel result={result} at={endedAt(game)} />}
       {game && <GameRecordPanel gameId={game.id} version={game.version} />}
-      <AreaStatus game={game} error={error} />
+      <AreaStatus {...{ game, error, active }} />
     </>
   );
 }
