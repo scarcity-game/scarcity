@@ -302,6 +302,21 @@ modules:
     context: .
     image: ghcr.io/scarcity-game/scarcity-predator
 
+  # Plays the creatures that wander until confronted (#1512): an intelligence service, world POSTs it each turn of an
+  # entity whose controller is grazer; then they fight back or flee, by species, until they have calmed down.
+  - name: grazer
+    kind: service
+    path: services/grazer
+    paths: [pom.xml, .mvn, config/lint, libs/observability, libs/service-controller, libs/world-model, libs/codex, libs/combat, libs/pathfinding, libs/hunting, libs/world-engine, libs/world-gen]
+    toolchain: java
+    test: |
+      mvn -B -ntp -q -f ../../pom.xml -pl services/grazer -am install -Dtest=NoSuchTest -Dsurefire.failIfNoSpecifiedTests=false -Dcheckstyle.skip -Dpmd.skip
+      mvn -B -ntp -q -f ../../pom.xml -pl services/grazer verify
+    deploy: true
+    dockerfile: services/grazer/Dockerfile
+    context: .
+    image: ghcr.io/scarcity-game/scarcity-grazer
+
   # Plays the diver, the npc that always goes down (#171), told its turns by subscriptions' turn
   # feed. Its integration test runs world's, subscriptions' and microbe's jars on the dive game.
   - name: diver

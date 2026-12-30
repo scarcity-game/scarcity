@@ -54,6 +54,11 @@ public final class BrownBear extends Bear implements Beast {
     }
 
     @Override
+    public double confrontedWithin() {
+        return 4.0;
+    }
+
+    @Override
     protected Map<String, String> colours() {
         return COLOURS;
     }

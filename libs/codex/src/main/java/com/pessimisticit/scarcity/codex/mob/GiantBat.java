@@ -52,6 +52,11 @@ public final class GiantBat extends Bat implements Winged {
     }
 
     @Override
+    public double confrontedWithin() {
+        return 3.0;
+    }
+
+    @Override
     protected Map<String, String> colours() {
         return COLOURS;
     }

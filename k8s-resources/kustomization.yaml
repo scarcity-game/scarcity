@@ -20,6 +20,7 @@ resources:
   - microbe
   - brawler
   - predator
+  - grazer
   - diver
   - tasks
 images:
@@ -43,6 +44,9 @@ images:
     newTag: latest
   - name: predator-image
     newName: ghcr.io/scarcity-game/scarcity-predator
+    newTag: latest
+  - name: grazer-image
+    newName: ghcr.io/scarcity-game/scarcity-grazer
     newTag: latest
   - name: diver-image
     newName: ghcr.io/scarcity-game/scarcity-diver

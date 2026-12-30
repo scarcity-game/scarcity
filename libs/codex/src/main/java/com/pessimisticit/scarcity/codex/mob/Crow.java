@@ -53,6 +53,16 @@ public final class Crow extends Bird implements Winged {
     }
 
     @Override
+    public double confrontedWithin() {
+        return 4.0;
+    }
+
+    @Override
+    public boolean timid() {
+        return true;
+    }
+
+    @Override
     protected Map<String, String> colours() {
         return COLOURS;
     }

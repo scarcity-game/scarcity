@@ -38,7 +38,7 @@ public abstract class Species extends Mob implements FactionMember {
     /** Hunts, and flees at low health: the predator service. */
     protected static final String PREDATOR = "predator";
 
-    /** Wanders until confronted: the grazer service (#1512; world routes it to brawler until then). */
+    /** Wanders until confronted: the grazer service (#1512; k8s routes it to brawler until that is seen to run). */
     protected static final String GRAZER = "grazer";
 
     /** Unthinking: the microbe service. */
@@ -112,6 +112,19 @@ public abstract class Species extends Mob implements FactionMember {
      */
     public double fleesBelow() {
         return 0.3;
+    }
+
+    /**
+     * How near, in metres between their centres, something it is hostile to may come, played by the grazer service,
+     * before that counts as confronting it. A blow always does.
+     */
+    public double confrontedWithin() {
+        return 2.0;
+    }
+
+    /** Whether, played by the grazer service, it flees when it is confronted; false: it fights back. */
+    public boolean timid() {
+        return false;
     }
 
     /** The lowest level a {@link Variant} of this species has. */

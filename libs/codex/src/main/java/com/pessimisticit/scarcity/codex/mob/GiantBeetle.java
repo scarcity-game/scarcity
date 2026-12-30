@@ -54,6 +54,11 @@ public final class GiantBeetle extends Beetle implements Swarm {
     }
 
     @Override
+    public double confrontedWithin() {
+        return 1.5;
+    }
+
+    @Override
     protected Map<String, String> colours() {
         return COLOURS;
     }

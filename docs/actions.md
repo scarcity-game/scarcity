@@ -257,7 +257,7 @@ the context it needs, and the response carries the chosen action.
   is which it has, in what order, and how it draws among them.
 - **The registry** (`world.intelligence.services`) maps each principal to
   `{base-url, range, overlapping}`. A service principal that isn't in it is an
-  npc service and gets `turn` frames instead. Until `grazer` exists (#1512), k8s
+  npc service and gets `turn` frames instead. Until `grazer` is seen to run (#1512), k8s
   registers it with brawler's base URL.
 - **The turn request.** `POST <base-url>/turn` with `world`'s service token
   (`sub=world`, `kind=service`) as `Authorization: Bearer`. The service rejects
@@ -274,7 +274,7 @@ the context it needs, and the response carries the chosen action.
     "factions": { "goblin": {"hostileTo": ["player"]}, "…": "…" },
     "memory": { "lastSeen": [ {"entity": "entity:…", "position": {"x": 3.5, "y": 5.5}, "time": 11.0} ],
                 "heard": [ {"kind": "fight", "loudness": 2.4, "direction": "north-east", "time": 11.5} ],
-                "mind": {"mode": "flee", "since": 9.0, "nerve": 0.31, "goal": {"x": 5.5, "y": 2.5}, "alarmed": 11.0, "awake": 0.0, "stuck": 8.0} },
+                "mind": {"mode": "flee", "since": 9.0, "nerve": 0.31, "goal": {"x": 5.5, "y": 2.5}, "alarmed": 11.0, "awake": 0.0, "stuck": 8.0, "provoked": 11.0} },
     "passage": 0.32
   }
   ```

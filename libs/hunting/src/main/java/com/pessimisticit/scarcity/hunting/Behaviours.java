@@ -1,6 +1,7 @@
 package com.pessimisticit.scarcity.hunting;
 
 import com.pessimisticit.scarcity.controller.CommonProperties;
+import com.pessimisticit.scarcity.world.model.mob.Species;
 import com.pessimisticit.scarcity.world.model.rules.Sleep;
 import com.pessimisticit.scarcity.world.model.rules.Yell;
 import io.micrometer.observation.ObservationRegistry;
@@ -42,7 +43,18 @@ public final class Behaviours {
 
     /** The first of {@code behaviours} that takes the turn, but now and then a pause instead. */
     public Behaviour contemplate(Behaviour... behaviours) {
-        return new Contemplation(first(behaviours), set("contemplate", settings.contemplateSettings()));
+        BehaviourSettings.ContemplateSettings pause = set("contemplate", settings.contemplateSettings());
+        return new Contemplation(first(behaviours), pause.share(), pause.duration());
+    }
+
+    /** The first of {@code behaviours} that takes the turn, but only while somebody provokes it ({@link #confront}). */
+    public Behaviour whenConfronted(Behaviour... behaviours) {
+        return new Only(turn -> turn.mind().provoked() != null, first(behaviours));
+    }
+
+    /** The first of {@code behaviours} that takes the turn, for a species that is timid. */
+    public Behaviour ifTimid(Behaviour... behaviours) {
+        return new Only(turn -> turn.entity() instanceof Species species && species.timid(), first(behaviours));
     }
 
     /** Goes for a prize in sight and picks it up. */
@@ -68,6 +80,11 @@ public final class Behaviours {
     /** Once it has lost its nerve, gets out of its foes' sight and rests; cornered, it strikes. */
     public Behaviour flee() {
         return new Flee(new Flight(paths), new Blow(quarry), pausing());
+    }
+
+    /** Never takes a turn: it decides whether somebody provokes the mob. Put it before what goes by that. */
+    public Behaviour confront() {
+        return new Confrontation(quarry, set("confront", settings.confrontSettings()).patience());
     }
 
     /** Hurt by a foe it can't get at, waits out of its sight, and comes back to look. */
@@ -124,6 +141,12 @@ public final class Behaviours {
     /** Takes a clear step anywhere, whoever is near. */
     public Behaviour wander() {
         return new Wander(paths, rng);
+    }
+
+    /** Takes a short step anywhere but toward a foe, or more often stands a while. */
+    public Behaviour graze() {
+        BehaviourSettings.GrazeSettings graze = set("graze", settings.grazeSettings());
+        return new Contemplation(new Graze(paths, graze.distance(), rng), graze.share(), graze.duration());
     }
 
     /** Waits a moment, always: last, it is what a mob does with nothing to do. */
