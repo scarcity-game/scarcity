@@ -30,9 +30,9 @@ spec:
           port: 8080
 ---
 # Every socket of an area goes to one subscriptions pod: Maglev consistent
-# hashing on the connect URL's `area` (sent unencoded). A turn-feed socket has
-# no `area`, so it gets no hash and goes to a random pod. Adding or removing
-# a pod moves about 1/N of the areas; open sockets stay until they reconnect.
+# hashing on the connect URL's `area` (sent unencoded). Adding or
+# removing a pod moves about 1/N of the areas; open sockets stay until they
+# reconnect.
 apiVersion: gateway.envoyproxy.io/v1alpha1
 kind: BackendTrafficPolicy
 metadata:

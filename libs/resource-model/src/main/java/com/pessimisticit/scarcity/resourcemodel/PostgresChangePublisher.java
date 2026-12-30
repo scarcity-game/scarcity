@@ -8,9 +8,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.jdbc.core.JdbcTemplate;
 import tools.jackson.core.JacksonException;
 /**
- * {@code pg_notify(<the area's channel>, json)} through the caller's transaction ({@link Channel#ofArea}), and,
- * when the batch changes who is up, a {@link TurnNotice} on {@link Channel#TURNS}. Postgres limits
- * a payload to 8000 bytes, so a batch over {@value #MAX_PAYLOAD_BYTES} UTF-8 bytes is split into
+ * {@code pg_notify(<the area's channel>, json)} through the caller's transaction ({@link Channel#ofArea}).
+ * Postgres limits a payload to 8000 bytes, so a batch over {@value #MAX_PAYLOAD_BYTES} UTF-8 bytes is split into
  * several notifications, numbered {@code part}/{@code parts}, each with the batch's area, logSeqs
  * and traceparent and its changes in order; an update that still does not fit alone is sent as a
  * stub, so a consumer {@code GET}s it. A reload is one notification.
@@ -46,7 +45,6 @@ public class PostgresChangePublisher implements ChangePublisher {
             return;
         }
         sendBatch(stamped);
-        stamped.turnNotice().ifPresent(notice -> send(Channel.TURNS, json(notice)));
     }
 
     private void sendBatch(ChangeBatch batch) {

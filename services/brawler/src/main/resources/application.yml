@@ -29,7 +29,6 @@ scarcity:
 # libs/service-controller: who brawler is, how it draws. An intelligence service: it holds no socket and
 # calls nobody; world POSTs it each turn (docs/actions.md, "Intelligence services").
 controller:
-  mode: endpoint
   # The controller of the fighters: {"kind":"service","principal":"brawler"}; also its metrics' prefix.
   principal: brawler
   # auth's keys, to verify world's token (kind=service, sub=world). k8s: http://auth:8080/api/auth/.well-known/jwks.json

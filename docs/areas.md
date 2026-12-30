@@ -65,7 +65,6 @@ in the main dungeon.
   floors (`DungeonBranch.ways`, `walls`, `floors`).
 - At its bottom lies a **hoard**: four different finds in one stash, none of the
   wing's common ones, and all gear fine or masterwork.
-- The dive's diver never enters a wing: it would be stuck at the bottom.
 
 ## Crafted floors
 A **crafted floor** is one small area beside the main dungeon, made for a certain
@@ -85,7 +84,7 @@ as a wing's do.
 
 ## Too big for an area
 A generated area's ways are made for the biggest creature it is made with, and
-at least for the diver. That radius, in metres, is the area's **`passage`**. A
+at least for a person. That radius, in metres, is the area's **`passage`**. A
 creature with a larger `radius` goes past walls and other `fixed` entities as
 if its radius were `passage` (`Contacts.wallRadius`), so it can go wherever the
 area's own creatures can.

@@ -3,14 +3,13 @@ package com.pessimisticit.scarcity.world;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.pessimisticit.scarcity.resourcemodel.VersionChecksum;
-import com.pessimisticit.scarcity.world.seed.WorldIds;
 import java.net.http.HttpResponse;
 import java.util.HashMap;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.JsonNode;
 
-/** The resource API over the seeded test area, JWT enforcement, and actuator. */
+/** The resource API over the test room, JWT enforcement, and actuator. */
 class ResourceApiTest extends WorldTest {
 
     @Test
@@ -31,15 +30,11 @@ class ResourceApiTest extends WorldTest {
     }
 
     @Test
-    void theSeededTestAreaIsServedWithETags() throws Exception {
+    void theTestRoomIsServedWithETags() throws Exception {
         String tok = TestSupport.validToken();
         JsonNode games = json(get(port, "/api/world/resources?type=game", tok));
-        assertThat(games.path("items")).hasSize(2);
+        assertThat(games.path("items")).hasSize(1);
         assertThat(idAt(games, 0)).isEqualTo(TestRoom.GAME);
-        assertThat(idAt(games, 1)).isEqualTo(WorldIds.DIVE_GAME);
-        assertThat(games.path("items").get(1).path("seed").path("build").asText())
-                .as("the dive game's seed names this build (world.build.sha)").isEqualTo("abc1234");
-        assertThat(games.path("items").get(1).path("materialPatterns").path("granite").isTextual()).isTrue();
         assertThat(games.path("items").get(0).has("seed")).as("the test game is hand-built").isFalse();
 
         JsonNode areas = json(get(port, "/api/world/resources/" + TestRoom.GAME + "/children?type=area", tok));

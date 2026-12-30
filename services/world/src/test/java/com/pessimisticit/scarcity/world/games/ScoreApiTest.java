@@ -35,7 +35,6 @@ class ScoreApiTest extends WorldTest {
     @Test
     void anyUserReadsHowEveryDescentWentToTheLastDigit() throws Exception {
         String descent = died(DESCENT, 3);
-        died("{\"profile\":\"dive\",\"options\":{}}", 9);
         HttpResponse<String> response = scores("", TestSupport.userToken(OTHER_USER));
         assertThat(response.statusCode()).as(response.body()).isEqualTo(200);
         assertThat(json(response)).isEqualTo(JSON.readTree("""

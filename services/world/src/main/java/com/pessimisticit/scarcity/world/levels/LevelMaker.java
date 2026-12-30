@@ -3,6 +3,7 @@ package com.pessimisticit.scarcity.world.levels;
 import com.pessimisticit.scarcity.world.model.GameSeed;
 import com.pessimisticit.scarcity.world.model.rules.Dungeon;
 import com.pessimisticit.scarcity.world.model.rules.SpawnTable;
+import com.pessimisticit.scarcity.world.seed.LevelShape;
 import com.pessimisticit.scarcity.world.seed.Levels;
 import java.util.List;
 import java.util.random.RandomGenerator;
@@ -10,21 +11,18 @@ import java.util.stream.Stream;
 import org.springframework.stereotype.Component;
 
 /**
- * Makes the levels below the first (#395) from the service's random source, their size from {@code world.levels} and
- * their mobs and finds from the spawn table, and begins their logs.
+ * Makes the levels (#395) from the service's random source, their
+ * mobs and finds from the spawn table, and begins their logs.
  */
 @Component
 public class LevelMaker {
 
     private final RandomGenerator rng;
-    private final LevelProperties levelProperties;
     private final Dungeon dungeon;
     private final LevelLog levelLog;
 
-    LevelMaker(RandomGenerator rng, LevelProperties levelProperties, LevelLog levelLog,
-            Dungeon dungeon) {
+    LevelMaker(RandomGenerator rng, LevelLog levelLog, Dungeon dungeon) {
         this.rng = rng;
-        this.levelProperties = levelProperties;
         this.dungeon = dungeon;
         this.levelLog = levelLog;
     }
@@ -47,7 +45,7 @@ public class LevelMaker {
     public Levels.Level make(Place place, int ups, GameSeed seed) {
         SpawnTable table = dungeon.branch(place.branch());
         boolean main = table.equals(dungeon.main());
-        return new Levels(levelProperties.ranges(), table).make(place.depth(), ups,
+        return new Levels(LevelShape.Ranges.FULL, table).make(place.depth(), ups,
                 main ? Stream.concat(dungeon.wingsFrom(place.depth(), seed).stream(),
                         dungeon.craftedFrom(place.depth(), seed).stream()).toList() : List.of(),
                 main ? dungeon.promises(place.depth(), seed) : List.of(), rng);

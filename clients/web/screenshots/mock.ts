@@ -43,9 +43,9 @@ import {
   vaultYoursEntities,
   vaultYoursItems,
   vaultOtherItems,
-  DIVE,
-  dive,
-  diveCells,
+  DUNGEON,
+  dungeon,
+  dungeonCells,
   FOG,
   QUIET,
   QUIET_WAY,
@@ -56,7 +56,7 @@ import {
   fogCells,
   fogEntities,
   fogItems,
-  diveEntities,
+  dungeonEntities,
   entities,
   bestiary,
   bestiaryCells,
@@ -80,10 +80,7 @@ const character = {
   maxNameLength: 32,
 };
 const profiles = {
-  profiles: [
-    { name: 'descent', options: { character } },
-    { name: 'dive', options: {} },
-  ],
+  profiles: [{ name: 'descent', options: { character } }],
 };
 
 interface Reply {
@@ -115,9 +112,9 @@ function logReply(params: URLSearchParams): Reply {
   return ok({ entries: pool.slice(0, limit), first: log[0]!.seq, last: log[log.length - 1]!.seq });
 }
 
-const diver = {
+const hermit = {
   entity: 'entity:00000000-0000-4000-8000-000000000015',
-  controller: { kind: 'service', principal: 'diver' },
+  controller: { kind: 'service', principal: 'hermit' },
   since: 40,
 };
 const moreAreas = [2, 3, 4, 5].map((depth) => ({
@@ -127,7 +124,7 @@ const moreAreas = [2, 3, 4, 5].map((depth) => ({
   depth,
   time: 40 * depth,
   children: area.children.slice(0, depth),
-  ...(depth === 3 ? { activeEntity: diver } : {}),
+  ...(depth === 3 ? { activeEntity: hermit } : {}),
 }));
 
 type Held = { children: string[] };
@@ -159,13 +156,13 @@ function areaList(params: URLSearchParams): Reply {
   const child = params.get('child');
   if (child !== null)
     return listedPage(
-      [area, ...moreAreas, dive, vaultYours, vaultOther, graveyard, battlefield, bestiary]
+      [area, ...moreAreas, dungeon, vaultYours, vaultOther, graveyard, battlefield, bestiary]
         .filter((candidate) => candidate.children.includes(child))
         .slice(0, 1),
     );
   if (params.get('game') === SOLO_GAME) return listedPage([area]);
   if (params.get('game') === DEAD_GAME) return listedPage([descent]);
-  const all = [{ ...area, activeEntity: { ...diver, entity: area.children[0] } }, ...moreAreas];
+  const all = [{ ...area, activeEntity: { ...hermit, entity: area.children[0] } }, ...moreAreas];
   return listedPage(
     params.getAll('has').includes('activeEntity')
       ? all.filter((candidate) => 'activeEntity' in candidate)
@@ -182,12 +179,12 @@ function soloReply(id: string): Reply | null {
   return id === `${SOLO_GAME}/children` ? listedPage([area]) : null;
 }
 
-/** The dive level and its entities. */
-function diveReply(id: string): Reply | null {
+/** The dungeon level and its entities. */
+function dungeonReply(id: string): Reply | null {
   if (id === area.id) return ok(area);
   if (id === `${area.id}/children`) return page([...entities, ...roomCells]);
-  if (id === dive.id) return ok(dive);
-  return id === `${DIVE}/children` ? page([...diveEntities, ...diveCells]) : null;
+  if (id === dungeon.id) return ok(dungeon);
+  return id === `${DUNGEON}/children` ? page([...dungeonEntities, ...dungeonCells]) : null;
 }
 
 const HELD = [
@@ -247,9 +244,9 @@ function resourceReply(path: string, params: URLSearchParams): Reply | null {
   if (path === '/api/world/resources' && params.get('type') === 'area') return areaList(params);
   if (path === '/api/world/resources') return listedPage([game, soloGame, bobsGame]);
   const id = decodeURIComponent(path.slice('/api/world/resources/'.length));
-  const solo = soloReply(id) ?? diveReply(id) ?? vaultReply(id);
+  const solo = soloReply(id) ?? dungeonReply(id) ?? vaultReply(id);
   if (solo) return solo;
-  if (id === `${game.id}/children`) return listedPage([area, ...moreAreas, dive]);
+  if (id === `${game.id}/children`) return listedPage([area, ...moreAreas, dungeon]);
   return null;
 }
 

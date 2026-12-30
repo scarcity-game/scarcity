@@ -39,11 +39,9 @@ import org.springframework.test.context.DynamicPropertySource;
 import tools.jackson.databind.JsonNode;
 
 /**
- * An intelligence service as a whole ({@code controller.mode: endpoint}) with one choice, wait:
- * a turn gives an intent, and only world's token gets one. Nothing of socket mode is there.
+ * An intelligence service as a whole with one choice, wait: a turn gives an intent, and only world's token gets one.
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = {
-        "controller.mode=endpoint",
         "controller.principal=tester",
         "controller.seed=1",
         "controller.weights.wait=1",
@@ -173,15 +171,6 @@ class TurnEndpointTest {
                 turn(mute).build()));
 
         assertThat(response.statusCode()).isEqualTo(422);
-    }
-
-    @Test
-    void thereIsNoSocketNoWorldClientAndNoServiceToken() {
-        assertThat(context.getBeanNamesForType(ServiceToken.class)).isEmpty();
-        assertThat(context.getBeanNamesForType(World.class)).isEmpty();
-        assertThat(context.getBeanNamesForType(TurnSocket.class)).isEmpty();
-        assertThat(context.getBeanNamesForType(Turns.class)).isEmpty();
-        assertThat(context.getBeanNamesForType(ControllerProperties.class)).isEmpty();
     }
 
     private HttpResponse<String> post(String token, String body) throws Exception {

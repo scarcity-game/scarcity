@@ -21,10 +21,10 @@ function resource(state: Record<string, unknown>): Resource {
   };
 }
 
-const diver = resource({
+const hermit = resource({
   entityKind: 'npc',
-  prototype: 'diver',
-  name: 'diver',
+  prototype: 'hermit',
+  name: 'hermit',
   mass: 70000.0,
   radius: 0.3,
   overlap: false,
@@ -32,7 +32,7 @@ const diver = resource({
   hp: 10.0,
   speed: 0.5,
   position: { x: 3.25, y: 6.999999999999999 },
-  controller: { kind: 'service', principal: 'diver' },
+  controller: { kind: 'service', principal: 'hermit' },
   actionInProgress: {
     type: 'step',
     params: { to: { x: 7.6, y: 5.5 } },
@@ -54,7 +54,7 @@ function valuesOf(entity: Resource): Record<string, string> {
 describe('entityFacts', () => {
   it('puts hp, level, speed and the action first, and folds the rest away', () => {
     const goblin = resource({
-      ...{ ...diver, hp: 8.25, maxHp: 10.5, level: 2.4, faction: 'goblins', strength: 3 },
+      ...{ ...hermit, hp: 8.25, maxHp: 10.5, level: 2.4, faction: 'goblins', strength: 3 },
     });
     const { main, more } = entityFacts(goblin, { now: 1042 });
     expect(main.map((fact) => [fact.label, fact.value])).toEqual([
@@ -75,12 +75,12 @@ describe('entityFacts', () => {
   });
 
   it('keeps the exact values in each tooltip', () => {
-    const titles = Object.fromEntries(rowsOf(diver).map((fact) => [fact.label, fact.title]));
+    const titles = Object.fromEntries(rowsOf(hermit).map((fact) => [fact.label, fact.title]));
     expect(titles.mass).toBe('70000 g');
     expect(titles.diameter).toBe('0.6 m');
     expect(titles.speed).toBe('0.5 m/s');
     expect(titles.position).toBe('(3.25, 6.999999999999999) m');
-    expect(titles.action).toBe(JSON.stringify(diver.actionInProgress));
+    expect(titles.action).toBe(JSON.stringify(hermit.actionInProgress));
     expect(titles.kind).toBeUndefined();
   });
 
@@ -127,7 +127,7 @@ describe('entityFacts', () => {
   });
 
   it('shows neither attributes nor faction when the entity has none', () => {
-    const labels = rowsOf(diver).map((fact) => fact.label);
+    const labels = rowsOf(hermit).map((fact) => fact.label);
     for (const key of ['level', 'strength', 'dexterity', 'intelligence', 'faction'])
       expect(labels).not.toContain(key);
   });
@@ -139,7 +139,7 @@ describe('entityFacts', () => {
 
   it('never shows the prototype, the version or the controller', () => {
     for (const label of ['prototype', 'version', 'controller'])
-      expect(valuesOf(diver)).not.toHaveProperty(label);
+      expect(valuesOf(hermit)).not.toHaveProperty(label);
   });
 
   it('gives a wall or a corpse no action', () => {
@@ -220,7 +220,7 @@ describe('plainNumber and resourceName', () => {
   });
 
   it('shows the direction of stairs, and nothing for other entities', () => {
-    expect(stairsFacts(diver)).toEqual([]);
+    expect(stairsFacts(hermit)).toEqual([]);
     const down = resource({ prototype: 'stairs-down', to: null });
     expect(stairsFacts(down)).toEqual([{ label: 'leads', value: 'down (to another level)' }]);
   });

@@ -20,6 +20,7 @@ import org.junit.jupiter.api.Test;
 /** A clear step is one world lets run to its end; up to ten headings are tried. */
 class ClearStepTest {
 
+    private static final String AREA = "area:00000000-0000-4000-8000-0000000000a1";
     private static final String MOUSE = "entity:00000000-0000-4000-8000-0000000000e1";
 
     /** A granite wall, the rectangle from (x0, y0) to (x1, y1). */
@@ -44,8 +45,8 @@ class ClearStepTest {
     private static Choice.Situation situation(Entity mouse, Map<String, Entity> others) {
         Map<String, Entity> all = new HashMap<>(others);
         all.put(MOUSE, mouse);
-        AreaView view = AreaView.of(StubWorld.AREA, new Area("room", 0.0), all);
-        return new Choice.Situation(new TurnFrame(StubWorld.AREA, MOUSE, 1, 0.0), mouse, view);
+        AreaView view = AreaView.of(AREA, new Area("room", 0.0), all);
+        return new Choice.Situation(new TurnFrame(AREA, MOUSE, 1, 0.0), mouse, view);
     }
 
     @Test

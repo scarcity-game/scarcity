@@ -5,7 +5,6 @@ import static com.pessimisticit.scarcity.resourcemodel.Changes.change;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import com.pessimisticit.scarcity.world.model.ResourceKind;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
@@ -14,18 +13,15 @@ import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import tools.jackson.databind.node.ObjectNode;
 
-/** One channel per area, LISTENed only while wanted, and the turn notices every subscriber gets (#378). */
+/** One channel per area, LISTENed only while wanted (#378). */
 class AreaChannelsTest extends AbstractDbTest {
 
     private final BlockingQueue<ChangeBatch> received = new LinkedBlockingQueue<>();
-    private final BlockingQueue<TurnNotice> notices = new LinkedBlockingQueue<>();
 
     @BeforeEach
     void listen() throws Exception {
         subscriber.addListener(received::add);
-        subscriber.addTurnListener(notices::add);
         assertThat(subscriber.awaitListening(Duration.ofSeconds(15))).isTrue();
     }
 
@@ -73,43 +69,6 @@ class AreaChannelsTest extends AbstractDbTest {
         assertThat(areasUntil(marker)).doesNotContain(area);
     }
 
-    @Test
-    void aBatchThatSetsWhoIsUpSendsATurnNoticeToEverySubscriber() throws Exception {
-        String area = "area:" + unique();
-        ObjectNode up = Json.MAPPER.createObjectNode();
-        up.putObject("activeEntity").put("entity", "entity:1").putObject("controller")
-                .put("kind", "service").put("principal", "hermit");
-        tx.executeWithoutResult(_ -> publisher.publish(batch(area, List.of(
-                change("entity:1", 2, null), change(area, ResourceKind.AREA, 5, up, null)), 9L, null)));
-        TurnNotice notice = noticeFor(area);
-        assertThat(notice.mustRead()).isFalse();
-        assertThat(notice.controller().path("principal").asText()).isEqualTo("hermit");
-    }
-
-    @Test
-    void aReloadSendsANoticeToReadTheArea() throws Exception {
-        String area = "area:" + unique();
-        tx.executeWithoutResult(_ -> publisher.publish(ChangeBatch.reload(area, 3L, null)));
-        assertThat(noticeFor(area).mustRead()).isTrue();
-    }
-
-    @Test
-    void aBatchThatLeavesWhoIsUpAloneSendsNoNotice() throws Exception {
-        String area = "area:" + unique();
-        String marker = "area:" + unique();
-        tx.executeWithoutResult(_ -> publisher.publish(batch(area, List.of(change("entity:1", 2, null)), null)));
-        tx.executeWithoutResult(_ -> publisher.publish(ChangeBatch.reload(marker, 1L, null)));
-        long deadline = System.currentTimeMillis() + 10_000;
-        while (System.currentTimeMillis() < deadline) {
-            TurnNotice notice = notices.poll(200, TimeUnit.MILLISECONDS);
-            assertThat(notice == null || !area.equals(notice.area())).isTrue();
-            if (notice != null && marker.equals(notice.area())) {
-                return;
-            }
-        }
-        throw new AssertionError("no notice for " + marker);
-    }
-
     private PostgresChangeSubscriber postgres() throws Exception {
         var field = subscriber.getClass().getDeclaredField("postgresChangeSubscriber");
         field.setAccessible(true);
@@ -129,16 +88,5 @@ class AreaChannelsTest extends AbstractDbTest {
             }
         }
         throw new AssertionError("no batch for " + area);
-    }
-
-    private TurnNotice noticeFor(String area) throws InterruptedException {
-        long deadline = System.currentTimeMillis() + 10_000;
-        while (System.currentTimeMillis() < deadline) {
-            TurnNotice notice = notices.poll(200, TimeUnit.MILLISECONDS);
-            if (notice != null && area.equals(notice.area())) {
-                return notice;
-            }
-        }
-        throw new AssertionError("no notice for " + area);
     }
 }

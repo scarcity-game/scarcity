@@ -289,7 +289,7 @@ no colours of their own.
 |---|---|
 | `category` | a sprite category of `content/sprites`; for a creature, its body category |
 | `colours` | one `#rrggbb` per paint slot of the category |
-| `overlays` | what the prototype always wears (the diver's lantern) |
+| `overlays` | what the prototype always wears (the stairs' chevrons) |
 | `equipment` | what it wears that is drawn, in slot order, each an overlay in the item's own colours, with the wearer's `outline`. `quality` is absent for the common quality; the client draws a mark for any other |
 
 - **Colours never vary:** every goblin looks the same until it wears something.

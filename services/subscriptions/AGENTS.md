@@ -24,17 +24,8 @@ Protocol: [`docs/websocket.md`](../../docs/websocket.md); versions and batches:
   section; a batch is merged and its recipients picked in one critical section. So
   a socket sees every batch after its checksum and none from before it.
 - Never call world while holding an area's monitor.
-- The LISTEN thread fans out and does the rare re-read above, nothing slower. The
-  turn feed's joins and reads run on their own thread, never on the LISTEN thread.
+- The LISTEN thread fans out and does the rare re-read above, nothing slower.
 - Sends go through a bounded buffer per socket; a client too slow for it is closed.
-
-## The turn feed
-On subscribe it lists, with the socket's JWT, the areas where someone is up in the
-open and idle games, and joins those whose `activeEntity` the socket controls.
-After that it follows the turn notices of every area, which every pod receives. A
-notice to read the area (a reload or a stub) makes it read the area first. A
-failed list or join is an `error` frame; a failed read of one area is only logged.
-Either way the area's next notice tries again.
 
 ## Drain
 On `SIGTERM`, before the web server stops, `Drain`:
@@ -53,7 +44,7 @@ exceed the delay plus the window plus Spring's own shutdown.
   Envoy's request timeout and its stream idle timeout, which would cut WebSockets.
 - The route's `BackendTrafficPolicy` hashes on the connect URL's `area`, as sent, so
   an area's sockets share a pod. The hash is applied to the HTTP upgrade: a frame
-  can't route. A turn-feed socket has no `area` and lands on any pod.
+  can't route.
 - The hash only saves work. After a scale-up old sockets stay where they are, so two
   pods may serve one area; each keeps its own correct map. Any number of replicas is
   correct.

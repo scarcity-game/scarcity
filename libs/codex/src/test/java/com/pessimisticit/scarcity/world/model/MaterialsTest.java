@@ -105,7 +105,7 @@ class MaterialsTest {
         Map<String, String> patterns = new LinkedHashMap<>();
         patterns.put("oak", "timber");
         patterns.put("granite", "setts");
-        Game game = new Game("Dive game", new MaterialPatterns(patterns));
+        Game game = new Game("Descent", new MaterialPatterns(patterns));
 
         String json = WorldJson.MODEL.toJson(game);
 
@@ -128,8 +128,8 @@ class MaterialsTest {
     @Test
     void aSeededGamesMapIsDrawnFromItsSeedAlone() {
         GameSeed seed = new GameSeed(42L, "abc123");
-        Game gameA = new Game("Dive game", seed);
-        Game gameB = new Game("Dive game", new GameSeed(42L, "def456"));
+        Game gameA = new Game("Descent", seed);
+        Game gameB = new Game("Descent", new GameSeed(42L, "def456"));
 
         assertThat(gameA.materialPatterns()).isEqualTo(gameB.materialPatterns())
                 .isEqualTo(MaterialPatterns.drawn(42L).patterns());
@@ -169,7 +169,7 @@ class MaterialsTest {
 
     @Test
     void aStoredMapThatNoLongerFitsTheCatalogueIsMadeAgainFromTheSeed() {
-        String stored = "{\"resourceKind\":\"game\",\"name\":\"Dive game\",\"seed\":{\"value\":7,\"build\":\"old\"},"
+        String stored = "{\"resourceKind\":\"game\",\"name\":\"Descent\",\"seed\":{\"value\":7,\"build\":\"old\"},"
                 + "\"materialPatterns\":{\"adamant\":\"ashlar\",\"oak\":\"timber\"}}";
 
         Game game = WorldJson.MODEL.fromJson(stored, Game.class);
@@ -194,14 +194,11 @@ class MaterialsTest {
     }
 
     @Test
-    void aSeedKnowsWhetherAnotherBuildMadeIt() {
+    void aSeedHasAValueInRangeAndABuildId() {
         GameSeed seed = GameSeed.draw(new SplittableRandom(1), "abc123");
 
         assertThat(seed.value()).isBetween(0L, GameSeed.LIMIT - 1);
-        assertThat(seed.sameBuild("abc123")).isTrue();
-        assertThat(seed.sameBuild("def456")).isFalse();
-        assertThat(new GameSeed(1L, GameSeed.UNKNOWN_BUILD).sameBuild(GameSeed.UNKNOWN_BUILD))
-                .as("a local build can't tell").isFalse();
+        assertThat(seed.build()).isEqualTo("abc123");
         assertThatThrownBy(() -> new GameSeed(-1L, "abc")).hasMessageStartingWith("value:");
         assertThatThrownBy(() -> new GameSeed(1L, "a b")).hasMessageStartingWith("build:");
     }

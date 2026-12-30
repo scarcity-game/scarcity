@@ -7,7 +7,7 @@ import java.util.random.RandomGenerator;
  * What a game was made from (docs/games.md, "Games"): the {@code value} its own draws are made
  * from, and the {@code build} (the git sha of the server) that made it. The same value and build
  * make the same game; a seed from another build may make a different one (the catalogue or the
- * draws may have changed), which {@link #sameBuild} tells. {@code value} is below 2^53, so a
+ * draws may have changed). {@code value} is below 2^53, so a
  * JavaScript client reads it exactly.
  */
 public record GameSeed(
@@ -32,10 +32,5 @@ public record GameSeed(
     /** A new seed from {@code rng}, made by {@code build}. */
     public static GameSeed draw(RandomGenerator rng, String build) {
         return new GameSeed(rng.nextLong(LIMIT), build);
-    }
-
-    /** Whether {@code build} made this seed, so remaking the game from it gives the same game. */
-    public boolean sameBuild(String otherBuild) {
-        return !UNKNOWN_BUILD.equals(build) && build.equals(otherBuild);
     }
 }

@@ -10,7 +10,7 @@ function uuid(suffix: number) {
 const GAME = `game:${uuid(11)}`;
 const AREA_A = `area:${uuid(12)}`;
 const AREA_B = `area:${uuid(13)}`;
-const DIVER = `entity:${uuid(15)}`;
+const HERMIT = `entity:${uuid(15)}`;
 const MOUSE = `entity:${uuid(16)}`;
 const enc = encodeURIComponent;
 const GAME_PATH = `/games/${uuid(11)}`;
@@ -104,7 +104,7 @@ function mockWorld(inA: Placed[], inB: Placed[], laterA = inA) {
         resourceKind: 'game',
         version: 1,
         children: [AREA_A, AREA_B],
-        name: 'Dive',
+        name: 'Descent',
       }),
   };
   Object.assign(
@@ -140,7 +140,7 @@ afterEach(() => vi.unstubAllGlobals());
 
 describe('Enter goes to the player or npc', () => {
   it('goes to the area holding the npc', async () => {
-    mockWorld([entity(MOUSE, 'mob')], [entity(DIVER, 'npc')]);
+    mockWorld([entity(MOUSE, 'mob')], [entity(HERMIT, 'npc')]);
     renderAt(GAME_PATH);
     const enter = await screen.findByRole('link', { name: 'Enter' });
     expect(currentLocation()).toBe(GAME_PATH);
@@ -151,7 +151,7 @@ describe('Enter goes to the player or npc', () => {
   });
 
   it('prefers a player to an npc', async () => {
-    mockWorld([entity(DIVER, 'npc')], [entity(MOUSE, 'player')]);
+    mockWorld([entity(HERMIT, 'npc')], [entity(MOUSE, 'player')]);
     renderAt(GAME_PATH);
     const enter = await screen.findByRole('link', { name: 'Enter' });
     expect(enter).toHaveAttribute('href', pathOf(uuid(13)));

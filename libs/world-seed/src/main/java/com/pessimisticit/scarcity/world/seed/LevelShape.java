@@ -4,7 +4,7 @@ import com.pessimisticit.scarcity.world.gen.Chance;
 import com.pessimisticit.scarcity.world.gen.WorldGen;
 
 /**
- * How big a dive level is, drawn per level (#395): the box's width and height and the cell side, each a
+ * How big a level is, drawn per level (#395): the box's width and height and the cell side, each a
  * truncated gaussian centred on a level that played well (area a1d23b9b: 52.3 x 44.4 m, 1.0 m cells, fill
  * 0.53, Voronoi caves), spread over the range from very small to quite large. The
  * distributions are the named constants here; the openness ones sit with their strategy in
@@ -42,7 +42,7 @@ public record LevelShape(double width, double height, double cellSide) {
     /** Its sd, in the same unit: moderate, so most levels stay under 1.5 and some reach 2. */
     public static final double SIDE_SD = 0.3;
 
-    /** The floor, in the same unit: the diver must fit a one-cell passage, so never below {@code cellSize(passer)}. */
+    /** The floor, in the same unit: a person must fit a one-cell passage, so never below {@code cellSize(passer)}. */
     public static final double SIDE_MIN = 1.0;
 
     /** The ceiling (exclusive), in the same unit: three times today's side, 1.4 m cells. */
@@ -92,7 +92,7 @@ public record LevelShape(double width, double height, double cellSide) {
 
     /**
      * The ranges the size and cell side are drawn from: {@link #FULL} in production, a narrow one where a test
-     * wants small quick levels (services/world's {@code world.levels}). The widths and heights are the
+     * wants small quick levels. The widths and heights are the
      * gaussians of {@link #WIDTH_MEAN} and {@link #HEIGHT_MEAN}, each mean held inside the range, truncated
      * to [min, max); the side is the gaussian of {@link #SIDE_MEAN} and {@link #SIDE_SD} truncated to
      * [{@code sideMin}, {@code sideMax}) times the least side.
@@ -132,8 +132,8 @@ public record LevelShape(double width, double height, double cellSide) {
     record Box(double width, double height) {
 
         /**
-         * The box with its cell side, drawn for a passer of {@code passerRadius}: for one bigger than the diver, never
-         * so wide that the box is fewer than {@link Population#CELLS_ACROSS} cells across, unless the diver's could be.
+         * The box with its cell side, drawn for a passer of {@code passerRadius}: for one bigger than a person, never
+         * so wide that the box is fewer than {@link Population#CELLS_ACROSS} cells across, unless a person's could be.
          */
         LevelShape shape(Chance chance, double passerRadius, Ranges ranges) {
             double least = WorldGen.cellSize(passerRadius);

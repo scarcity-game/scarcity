@@ -17,7 +17,7 @@ import java.util.random.RandomGenerator;
 import org.junit.jupiter.api.Test;
 
 /**
- * The size, openness and cell side of each dive level (#395): drawn in order, over their ranges, and every corner makes
+ * The size, openness and cell side of each level (#395): drawn in order, over their ranges, and every corner makes
  * a level.
  */
 class LevelShapeTest {

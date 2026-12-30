@@ -31,23 +31,22 @@ import java.util.random.RandomGenerator;
 import java.util.stream.Stream;
 
 /**
- * Makes a dive level (#172, #311, #312) with {@code libs/world-gen}, sized for
- * the diver and the biggest of its mobs: squares with rooms and corridors, or a Voronoi tessellation or an
+ * Makes a level (#172, #311, #312) with {@code libs/world-gen}, sized for
+ * a person and the biggest of its mobs: squares with rooms and corridors, or a Voronoi tessellation or an
  * aperiodic Penrose rhomb tiling, hexagons or the rhombille tiling with caves, or squares or the rhombille
  * tiling with a maze (#422), or a Voronoi tessellation with a drunkard's walk (#423), drawn per level
  * (a categorical over {@link #STRATEGIES} by {@link #STRATEGY_WEIGHTS}, Voronoi caves twice as likely as
  * each of the others, so each is possible at every depth; choosing by depth is #418's; a Voronoi level
  * draws its relaxation rounds, #424). The stairs back up are at the layout's up point (where a
  * traveller arrives), the stairs down at its down point and its mobs ({@link Population}, #1507) at drawn
- * spawn points. Every level, the dive game's depth 0 included, is made this
+ * spawn points. Every level, depth 0 included, is made this
  * way; a level is a function of its depth and the draws from the random source
  * it is given.
  */
 public final class Levels {
 
     /**
-     * The least radius that must pass every corridor: the diver's ({@code seed/diver.json}). A level with bigger mobs
-     * is made for them.
+     * The least radius that must pass every corridor: about a person's. A level with bigger mobs is made for them.
      */
     public static final double PASSER_RADIUS = 0.3;
 

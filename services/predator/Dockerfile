@@ -28,7 +28,6 @@ COPY services/microbe/pom.xml services/microbe/
 COPY services/brawler/pom.xml services/brawler/
 COPY services/predator/pom.xml services/predator/
 COPY services/grazer/pom.xml services/grazer/
-COPY services/diver/pom.xml services/diver/
 COPY services/tasks/pom.xml services/tasks/
 # The real lifecycle up to package, over the poms alone, resolves exactly what the image builds
 # need (dependency:go-offline misses some, e.g. test-scope ones). There is no code yet, so the

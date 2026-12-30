@@ -56,10 +56,10 @@ describe('EntitySprite', () => {
 
   it('adds the appearance overlays as further uses', () => {
     const { container } = inSvg(
-      <EntitySprite entity={entity({ ...drawnAs('diver') })} x={0} y={0} />,
+      <EntitySprite entity={entity({ ...drawnAs('stairs-up') })} x={0} y={0} />,
     );
     const hrefs = [...container.querySelectorAll('use')].map((use) => use.getAttribute('href'));
-    expect(hrefs).toEqual(['#humanoid.idle.0', '#overlay.lantern']);
+    expect(hrefs).toEqual(['#stairs.static.0', '#overlay.chevron-up']);
   });
 
   it('draws what it wears at its anchors, each in the item colours, and no worn item at an anchor its frame lacks', () => {

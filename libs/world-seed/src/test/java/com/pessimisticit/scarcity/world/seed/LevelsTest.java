@@ -10,16 +10,15 @@ import com.pessimisticit.scarcity.world.model.Cell;
 import com.pessimisticit.scarcity.world.model.Draws;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Floor;
-import com.pessimisticit.scarcity.world.model.GameSeed;
 import com.pessimisticit.scarcity.world.model.Item;
 import com.pessimisticit.scarcity.world.model.Material;
-import com.pessimisticit.scarcity.world.model.MaterialPatterns;
 import com.pessimisticit.scarcity.world.model.Materials;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Prototypes;
 import com.pessimisticit.scarcity.world.model.Scenery;
 import com.pessimisticit.scarcity.world.model.Stairs;
 import com.pessimisticit.scarcity.world.model.Stash;
+import com.pessimisticit.scarcity.world.model.character.Characters;
 import com.pessimisticit.scarcity.world.model.item.Armour;
 import com.pessimisticit.scarcity.world.model.item.Equippable;
 import com.pessimisticit.scarcity.world.model.item.Shield;
@@ -44,10 +43,9 @@ import java.util.stream.Stream;
 import org.assertj.core.api.InstanceOfAssertFactories;
 import org.junit.jupiter.api.Test;
 
-/** Generated dive levels (#311): what world-gen lays out, with the stairs, the mobs and the diver placed in it. */
+/** Generated levels (#311): what world-gen lays out, with the stairs, the mobs and the finds placed in it. */
 class LevelsTest {
 
-    private static final double DIVER = DiveGame.diver().radius();
     /**
      * Levels about a fifth of the full ranges' mean area, for tests of placement, the log or the
      * draws rather than of size (#441, #442): a level's cost grows faster than its area, and the
@@ -56,20 +54,18 @@ class LevelsTest {
     private static final LevelShape.Ranges SMALL = new LevelShape.Ranges(20.0, 30.0, 15.0, 22.0, 1.0, 1.3);
 
     @Test
-    void theDiverIsNoWiderThanTheCorridorsAreMadeFor() {
-        assertThat(DIVER).isLessThanOrEqualTo(Levels.PASSER_RADIUS);
-    }
-
-    @Test
     void nothingStartsInsideOrTouchingAWall() {
         // Small levels (#442): placing the stairs and the mobs doesn't depend on a level's size,
         // and full-size levels made this the slowest test in the module.
+        Characters characters = Characters.standard();
         for (int seed = 0; seed < 200; seed++) {
             Levels.Level level = new Levels(SMALL, SpawnTable.of(SpawnTable.DUNGEON))
                     .make(seed % 16, new SplittableRandom(seed));
-            assertClear(level, level.up(), DIVER, "the diver on the stairs up, seed " + seed);
+            assertClear(level, level.up(), Levels.PASSER_RADIUS, "who arrives on the stairs up, seed " + seed);
             assertClear(level, level.stairsDown().getFirst().position(), 0.0, "the stairs down, seed " + seed);
-            List<Entity> bodies = new ArrayList<>(List.of(DiveGame.diver(level)));
+            List<Entity> bodies = new ArrayList<>(List.of(characters
+                    .make(characters.defaultChoice(), "alice", new SplittableRandom(seed)).player()
+                    .withPosition(level.up())));
             for (Inhabitant mob : level.mobs()) {
                 Entity body = mob.creature();
                 assertClear(level, body.position(), body.radius(), "the " + body.name() + ", seed " + seed);
@@ -483,17 +479,17 @@ class LevelsTest {
     }
 
     @Test
-    void theDiveGamesPatternsComeFromItsSeedAndNotFromItsFirstLevel() {
-        GameSeed seed = new GameSeed(5L, "abc123");
-        Map<String, String> patterns = new DiveGame("abc123").game(seed).materialPatterns().byMaterial();
-        Levels.Level level = Levels.mainDungeon().make(0, new SplittableRandom(5));
-
-        assertThat(patterns).containsOnlyKeys(Materials.standard().all().stream().filter(Material::drawable)
-                .map(Material::name).toList())
-                .isEqualTo(MaterialPatterns.drawn(5L).patterns().byMaterial());
-        assertThat(new DiveGame("abc123").game(seed).seed()).isEqualTo(seed);
-        assertThat(level.material()).as("the level's first draws are its own")
-                .isEqualTo(Levels.mainDungeon().make(0, new SplittableRandom(5)).material());
+    void everyLevelHasStairsUpStairsDownAndMobs() {
+        for (int depth : List.of(1, 2, 7)) {
+            Levels.Level level = Levels.mainDungeon().make(depth, new SplittableRandom(depth));
+            assertThat(level.area().depth()).isEqualTo(depth);
+            Stairs down = (Stairs) level.stairsDown().getFirst();
+            assertThat(down.to()).isNull();
+            assertThat(down.leadsDown()).isTrue();
+            assertThat(((Stairs) level.stairsUp().getFirst()).leadsDown()).isFalse();
+            assertThat(down.position()).isNotEqualTo(level.stairsUp().getFirst().position());
+            assertThat(level.mobs()).isNotEmpty();
+        }
     }
 
     private static void assertClear(Levels.Level level, Position position, double radius, String what) {

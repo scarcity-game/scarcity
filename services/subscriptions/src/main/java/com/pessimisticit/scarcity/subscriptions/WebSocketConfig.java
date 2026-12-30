@@ -42,20 +42,17 @@ public class WebSocketConfig implements WebSocketConfigurer {
     }
 
     /**
-     * Wires the LISTEN source (area batches, turn notices) to the registry and the turn feed, and runs the periodic
-     * checksum and ping.
+     * Wires the LISTEN source (area batches) to the registry, and runs the periodic checksum and ping.
      */
     @Component
     static class Wiring {
         private final AreaRegistry areaRegistry;
         private final SubscriptionsHandler subscriptionsHandler;
         private final ChangeSubscriber changeSubscriber;
-        private final TurnFeed turnFeed;
 
-        Wiring(AreaRegistry areaRegistry, SubscriptionsHandler subscriptionsHandler, ChangeSubscriber changeSubscriber,
-                TurnFeed turnFeed) {
+        Wiring(AreaRegistry areaRegistry, SubscriptionsHandler subscriptionsHandler,
+                ChangeSubscriber changeSubscriber) {
             this.areaRegistry = areaRegistry;
-            this.turnFeed = turnFeed;
             this.subscriptionsHandler = subscriptionsHandler;
             this.changeSubscriber = changeSubscriber;
         }
@@ -63,7 +60,6 @@ public class WebSocketConfig implements WebSocketConfigurer {
         @PostConstruct
         void register() {
             changeSubscriber.addListener(areaRegistry::onBatch);
-            changeSubscriber.addTurnListener(turnFeed::onNotice);
         }
 
         @Scheduled(initialDelayString = "${scarcity.subscriptions.checksum-interval}",

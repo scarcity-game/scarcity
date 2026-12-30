@@ -1,9 +1,9 @@
 package com.pessimisticit.scarcity.pathfinding;
 
-import static com.pessimisticit.scarcity.pathfinding.PathfinderTest.DIVER;
+import static com.pessimisticit.scarcity.pathfinding.PathfinderTest.MOVER;
 import static com.pessimisticit.scarcity.pathfinding.PathfinderTest.assertEveryLegIsClear;
 import static com.pessimisticit.scarcity.pathfinding.PathfinderTest.bare;
-import static com.pessimisticit.scarcity.pathfinding.PathfinderTest.diverAt;
+import static com.pessimisticit.scarcity.pathfinding.PathfinderTest.moverAt;
 import static com.pessimisticit.scarcity.pathfinding.PathfinderTest.room;
 import static com.pessimisticit.scarcity.pathfinding.PathfinderTest.wall;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -17,7 +17,7 @@ import java.util.SplittableRandom;
 import org.assertj.core.data.Offset;
 import org.junit.jupiter.api.Test;
 
-/** Where the diver, radius 0.3, stands for a point picked in the 10 x 8 room. */
+/** Where the mover, radius 0.3, stands for a point picked in the 10 x 8 room. */
 class FootingTest {
 
     private static final Offset<Double> ROUNDING = Offset.offset(1e-6);
@@ -25,12 +25,12 @@ class FootingTest {
     @Test
     void aPointWithRoomRoundItIsTakenAsItIs() {
         Position picked = new Position(8.0, 0.3);
-        assertThat(new Footing(room(diverAt(2.0, 2.0)), DIVER).at(picked)).contains(picked);
+        assertThat(new Footing(room(moverAt(2.0, 2.0)), MOVER).at(picked)).contains(picked);
     }
 
     @Test
     void aPointTooNearAWallOrACornerIsMovedOffIt() {
-        Footing footing = new Footing(room(diverAt(2.0, 2.0)), DIVER);
+        Footing footing = new Footing(room(moverAt(2.0, 2.0)), MOVER);
 
         Position offWall = footing.at(new Position(8.0, 0.01)).orElseThrow();
         assertThat(offWall.x()).isCloseTo(8.0, ROUNDING);
@@ -43,11 +43,11 @@ class FootingTest {
 
     @Test
     void aPointInRockOrOutsideHasNone() {
-        for (AreaView view : List.of(room(diverAt(2.0, 2.0), wall(4.0, 4.0, 6.0, 6.0)),
-                bare(diverAt(2.0, 2.0), wall(4.0, 4.0, 6.0, 6.0)))) {
-            assertThat(new Footing(view, DIVER).at(new Position(5.0, 5.0))).isEmpty();
+        for (AreaView view : List.of(room(moverAt(2.0, 2.0), wall(4.0, 4.0, 6.0, 6.0)),
+                bare(moverAt(2.0, 2.0), wall(4.0, 4.0, 6.0, 6.0)))) {
+            assertThat(new Footing(view, MOVER).at(new Position(5.0, 5.0))).isEmpty();
         }
-        Footing footing = new Footing(room(diverAt(2.0, 2.0)), DIVER);
+        Footing footing = new Footing(room(moverAt(2.0, 2.0)), MOVER);
         assertThat(footing.at(new Position(500.0, 5.0))).isEmpty();
         assertThat(footing.at(new Position(1e300, -1e300))).isEmpty();
     }
@@ -62,8 +62,8 @@ class FootingTest {
             Cell cell = floor.get(random.nextInt(floor.size()));
             Position corner = cell.polygon().get(random.nextInt(cell.polygon().size()));
             Position picked = corner.toward(cell.position(), 0.02);
-            Position stand = new Footing(view, DIVER).at(picked).orElseThrow();
-            assertEveryLegIsClear(view, new Pathfinder(view, DIVER).path(stand).orElseThrow());
+            Position stand = new Footing(view, MOVER).at(picked).orElseThrow();
+            assertEveryLegIsClear(view, new Pathfinder(view, MOVER).path(stand).orElseThrow());
         }
     }
 }

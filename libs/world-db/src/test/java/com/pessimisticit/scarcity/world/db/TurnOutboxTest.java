@@ -29,7 +29,7 @@ class TurnOutboxTest extends DbTest {
         assertThat(rows(area)).isEqualTo(1);
         assertThat(woken).hasValue(1);
 
-        tx.executeWithoutResult(_ -> outbox.offer(area, up(new Controller.Service("diver"), 4.0)));
+        tx.executeWithoutResult(_ -> outbox.offer(area, up(new Controller.Service("hermit"), 4.0)));
         assertThat(rows(area)).isZero();
         tx.executeWithoutResult(_ -> outbox.offer(area, up(MICROBE, 5.0)));
         tx.executeWithoutResult(_ -> outbox.offer(area, new Area(area, 6.0)));

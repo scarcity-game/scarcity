@@ -21,7 +21,7 @@
           "large": true
         },
         "secondary": {
-          "paints": "the belt, and the trim of worn gear (a hood, a lantern)"
+          "paints": "the belt, and the trim of worn gear (a hood)"
         },
         "limbs": {
           "paints": "the sleeves and legs",
@@ -6580,7 +6580,7 @@
           "large": true
         },
         "secondary": {
-          "paints": "the belt, and the trim of worn gear (a hood, a lantern)"
+          "paints": "the belt, and the trim of worn gear (a hood)"
         },
         "limbs": {
           "paints": "the sleeves and legs",
@@ -7135,7 +7135,7 @@
           "large": true
         },
         "secondary": {
-          "paints": "the belt, and the trim of worn gear (a hood, a lantern)"
+          "paints": "the belt, and the trim of worn gear (a hood)"
         },
         "limbs": {
           "paints": "the sleeves and legs",
@@ -8513,14 +8513,6 @@
     }
   },
   "overlays": {
-    "lantern": {
-      "symbol": "overlay.lantern",
-      "anchor": "hip.main",
-      "at": [
-        10,
-        3
-      ]
-    },
     "chevron-down": "overlay.chevron-down",
     "chevron-up": "overlay.chevron-up",
     "dagger": {

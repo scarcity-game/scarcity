@@ -9,10 +9,8 @@ const character = {
   defaultChoice: { race: 'human', characterClass: 'fighter', background: 'adventurer' },
   maxNameLength: 32,
 };
-const DIVE = { name: 'dive', options: {} };
 const PROFILES = {
   profiles: [
-    DIVE,
     { name: 'labyrinth', options: { size: 3 } },
     { name: 'descent', options: { character } },
   ],
@@ -75,47 +73,26 @@ describe('the new game form errors', () => {
     renderAt('/games/new');
     expect(await screen.findByText(/HTTP 500/)).toBeInTheDocument();
   });
-});
 
-describe('a new dive', () => {
-  it('is offered after the descent, and no profile this page does not know', async () => {
-    mockApi(base);
-    await open();
-    const kinds = screen.getAllByRole('radio').map((radio) => (radio as HTMLInputElement).value);
-    expect(kinds).toEqual(['descent', 'dive']);
-  });
-
-  it('is posted with no options and opened', async () => {
-    const api = mockApi({ ...base, 'POST /api/world/games': () => json(201, MADE) });
-    await open();
-    fireEvent.click(screen.getByRole('radio', { name: 'Dive' }));
-    expect(screen.queryByLabelText('Race')).toBeNull();
-    expect(screen.getByText(/takes the stairs down level after level/)).toBeInTheDocument();
-    submit();
-    await waitFor(() => expect(currentLocation()).toBe(`/games/${GAME_UUID}`));
-    expect(posted(api)?.body).toEqual({ profile: 'dive', options: {} });
-  });
-
-  it('shows no choice when the server has only one known profile', async () => {
+  it('says so when the server lists no profile this page knows', async () => {
     mockApi({
-      'GET /api/auth/me': () => json(200, ALICE),
-      'GET /api/world/games/profiles': () => json(200, { profiles: [DIVE] }),
+      ...base,
+      'GET /api/world/games/profiles': () =>
+        json(200, { profiles: [{ name: 'labyrinth', options: { size: 3 } }] }),
     });
     renderAt('/games/new');
-    await screen.findByText(/takes the stairs down/);
-    expect(screen.queryByRole('radio')).toBeNull();
+    expect(await screen.findByText(/cannot make any game this page knows/)).toBeInTheDocument();
   });
 });
 
 describe('a new descent', () => {
-  it('is the default, and posts the character chosen', async () => {
+  it('posts the character chosen', async () => {
     const api = mockApi({
       ...base,
       'POST /api/world/games': () => json(201, MADE),
     });
     renderAt('/games/new');
-    expect(await screen.findByRole('radio', { name: 'Descent' })).toBeChecked();
-    expect(screen.getByLabelText('Race')).toHaveValue('human');
+    expect(await screen.findByLabelText('Race')).toHaveValue('human');
     fireEvent.change(screen.getByLabelText('Race'), { target: { value: 'dwarf' } });
     submit();
     await waitFor(() => expect(currentLocation()).toBe(`/games/${GAME_UUID}`));

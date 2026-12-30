@@ -21,7 +21,7 @@ function entity(id: string, prototype: string, entityKind: string, x: number): R
 
 const entities = [
   entity('entity:mouse', 'mouse', 'mob', 1),
-  entity('entity:diver', 'humanoid', 'mob', 2),
+  entity('entity:hermit', 'humanoid', 'mob', 2),
   entity('entity:stairs', 'stairs', 'fixed', 3),
   entity('entity:pillar', 'pillar', 'fixed', 4),
   entity('entity:plain', 'unknown-thing', 'fixed', 5),

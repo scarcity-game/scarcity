@@ -21,13 +21,13 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.ObjectNode;
 
 /**
- * A live area a diver got stuck in, as a test resource: its cells and walls (rows of
- * {@code world.resources}, {@code {id, type, version, state}}), the diver and the stairs down it
+ * A live area a mover got stuck in, as a test resource: its cells and walls (rows of
+ * {@code world.resources}, {@code {id, type, version, state}}), the mover and the stairs down it
  * was heading for.
  */
 final class AreaFixture {
 
-    static final String DIVER = "entity:00000000-0000-4000-8000-000000000015";
+    static final String MOVER = "entity:00000000-0000-4000-8000-000000000015";
 
     private final String areaId;
     private final Position stairs;
@@ -64,14 +64,14 @@ final class AreaFixture {
         return cells;
     }
 
-    AreaView viewWithDiverAt(Position at) {
+    AreaView viewWithMoverAt(Position at) {
         Map<String, Entity> moved = new HashMap<>(entities);
-        moved.put(DIVER, entities.get(DIVER).withPosition(at));
+        moved.put(MOVER, entities.get(MOVER).withPosition(at));
         return AreaView.of(areaId, new Area("fixture", 0.0), moved, cells);
     }
 
     Optional<List<Position>> path(Position from) {
-        return new Pathfinder(viewWithDiverAt(from), DIVER).path(stairs);
+        return new Pathfinder(viewWithMoverAt(from), MOVER).path(stairs);
     }
 
     /** The open cells' centres more than half a metre from the stairs and within {@code reach} of {@code near}. */
@@ -80,7 +80,7 @@ final class AreaFixture {
                 .filter(position -> position.distanceTo(stairs) > 0.5 && position.distanceTo(near) <= reach).toList();
     }
 
-    /** Plans afresh at every point, as the diver does each turn, and goes to the first waypoint. */
+    /** Plans afresh at every point, as the mover does each turn, and goes to the first waypoint. */
     void assertWalkReachesStairs(Position start) {
         List<Position> visited = new ArrayList<>(List.of(start));
         Position at = start;

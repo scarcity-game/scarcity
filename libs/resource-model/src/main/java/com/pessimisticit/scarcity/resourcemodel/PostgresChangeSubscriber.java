@@ -10,7 +10,6 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -20,9 +19,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * LISTENs over its own connection, polled on a daemon thread: always on {@link Channel#TURNS}, and on each
- * area's channel ({@link Channel#ofArea}) while that area is {@link #listen}ed to. The wanted channels are
- * counted under one lock; the poll thread brings the connection's LISTENs in line with them every
+ * LISTENs over its own connection, polled on a daemon thread, on each area's channel ({@link Channel#ofArea})
+ * while that area is {@link #listen}ed to. The wanted channels are counted under one lock;
+ * the poll thread brings the connection's LISTENs in line with them every
  * {@value #POLL_MS} ms, and on a reconnect issues them all again. A dropped connection is reopened with
  * exponential backoff (250 ms to 10 s). Notifications sent while disconnected are lost (NOTIFY is not
  * durable); consumers recover through the version checks.
@@ -37,7 +36,6 @@ public class PostgresChangeSubscriber implements ChangeSubscriber {
 
     private final ListenConnectionFactory listenConnectionFactory;
     private final List<ChangeListener> listeners;
-    private final List<TurnListener> turnListeners;
     /** Guards {@link #wanted}, {@link #active} and {@link #waiting}. */
     private final Object lock;
     /** Area channel to how many {@link #listen}s want it. */
@@ -53,7 +51,6 @@ public class PostgresChangeSubscriber implements ChangeSubscriber {
 
     public PostgresChangeSubscriber(ListenConnectionFactory listenConnectionFactory) {
         this.listeners = new CopyOnWriteArrayList<>();
-        this.turnListeners = new CopyOnWriteArrayList<>();
         this.lock = new Object();
         this.wanted = new HashMap<>();
         this.active = new HashSet<>();
@@ -64,11 +61,6 @@ public class PostgresChangeSubscriber implements ChangeSubscriber {
     @Override
     public void addListener(ChangeListener listener) {
         listeners.add(listener);
-    }
-
-    @Override
-    public void addTurnListener(TurnListener listener) {
-        turnListeners.add(listener);
     }
 
     @Override
@@ -181,10 +173,9 @@ public class PostgresChangeSubscriber implements ChangeSubscriber {
         } catch (SQLClientInfoException e) {
             LOG.debug("could not set application_name", e);
         }
-        execute(conn, "LISTEN", Channel.TURNS);
         reconcile(conn);
         listening = true;
-        LOG.info("listening on {}", Channel.TURNS.name());
+        LOG.info("listening");
     }
 
     private void poll(Connection conn) throws SQLException {
@@ -195,7 +186,7 @@ public class PostgresChangeSubscriber implements ChangeSubscriber {
             PGNotification[] ns = pg.getNotifications(POLL_MS);
             if (ns != null) {
                 for (PGNotification n : ns) {
-                    dispatch(n.getName(), n.getParameter());
+                    dispatch(n.getParameter());
                 }
             }
             if (System.nanoTime() - lastCheck > KEEPALIVE_NANOS) {
@@ -259,23 +250,15 @@ public class PostgresChangeSubscriber implements ChangeSubscriber {
         }
     }
 
-    private void dispatch(String channel, String payload) {
-        if (Channel.TURNS.name().equals(channel)) {
-            decode(payload, TurnNotice.class).ifPresent(
-                    notice -> turnListeners.forEach(listener -> guarded(() -> listener.onNotice(notice))));
-        } else {
-            decode(payload, ChangeBatch.class).ifPresent(
-                    batch -> listeners.forEach(listener -> guarded(() -> listener.onBatch(batch))));
-        }
-    }
-
-    private static <T> Optional<T> decode(String payload, Class<T> type) {
+    private void dispatch(String payload) {
+        ChangeBatch batch;
         try {
-            return Optional.of(Json.MAPPER.readValue(payload, type));
+            batch = Json.MAPPER.readValue(payload, ChangeBatch.class);
         } catch (Exception e) {
-            LOG.warn("undecodable {} payload ignored: {}", type.getSimpleName(), e.toString());
-            return Optional.empty();
+            LOG.warn("undecodable batch ignored: {}", e.toString());
+            return;
         }
+        listeners.forEach(listener -> guarded(() -> listener.onBatch(batch)));
     }
 
     /** One listener's failure stops neither the others nor the poll thread. */

@@ -5,14 +5,11 @@ import java.util.concurrent.CompletableFuture;
 
 /**
  * Receives committed batches published by any service on the same database: the batches of the areas it
- * {@link #listen}s to, and every area's {@link TurnNotice}s (docs/resources.md, "Change notifications").
+ * {@link #listen}s to (docs/resources.md, "Change notifications").
  */
 public interface ChangeSubscriber {
     /** {@code listener} gets every batch of the areas listened to. */
     void addListener(ChangeListener listener);
-
-    /** {@code listener} gets every area's turn notices, whatever is listened to. */
-    void addTurnListener(TurnListener listener);
 
     /**
      * Starts receiving {@code areaId}'s batches; counted, so each call needs its {@link #unlisten}. The future

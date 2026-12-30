@@ -170,8 +170,7 @@ many it has of each `resourceKind`, a kind with none left out, e.g.
 - NOTIFY isn't durable, and that's accepted: the logSeq chain and the checksum
   catch a lost one.
 - **Channels.** An area's batches go on `area_<32 hex>`, the hex digits of its
-  UUID (for any other id, the first 32 of its SHA-256). Turn notices go on
-  `resource_turns`.
+  UUID (for any other id, the first 32 of its SHA-256).
 - **One batch per area per advance:**
   `{"area","changes":[<change>…],"fromLogSeq","logSeq","traceparent"}`.
   `logSeq` is the highest `seq` of the area's log after the advance, always
@@ -208,20 +207,7 @@ many it has of each `resourceKind`, a kind with none left out, e.g.
 the area afresh (`GET` it, then page through its children and their items) and
 take `logSeq` as the new head of the chain. It is sent for an area someone
 arrives in by stairs, whose resources are new or were written outside an
-advance, and for the first area of a new descent or dive. A
-publisher may send it in place of any batch too big to be worth splitting.
-
-### Turn notices
-With a batch that changes who is up, the publisher also sends a notice on
-`resource_turns`, so a subscriber learns whose turn it is in an area it
-doesn't listen to:
-
-- `{"area","controller":{…},"traceparent"}` when the batch sets an
-  `activeEntity`;
-- `{"area","read":true,"traceparent"}` when the batch can't tell (a reload, or
-  a stub of the area): read the area.
-
-A batch that leaves `activeEntity` alone, or unsets it, sends none.
+advance. A publisher may send it in place of any batch too big to be worth splitting.
 
 ## Advances and ownership
 - An area changes only by **advances** (`actions.md`, "Game time"): one runs

@@ -32,8 +32,6 @@ class WorldClientMetricsTest {
             String body;
             if (path.endsWith("/versions")) {
                 body = "{\"versions\":{},\"logSeq\":1}";
-            } else if (path.equals("/api/world/resources")) {
-                body = "{\"items\":[{\"id\":\"game:g\"}],\"size\":200,\"total\":1}";
             } else {
                 body = "{\"version\":1}";
             }
@@ -62,15 +60,12 @@ class WorldClientMetricsTest {
     void uriTagIsTheTemplateForEveryArea() {
         worldClient.fetch("area:one", "t");
         worldClient.fetch("area:two", "t");
-        worldClient.playableAreas("t");
 
         Set<String> uris = meterRegistry.find("http.client.requests").timers().stream()
                 .map(timer -> timer.getId().getTag("uri"))
                 .collect(Collectors.toSet());
         assertThat(uris).containsExactlyInAnyOrder(
                 "/api/world/resources/{id}/versions",
-                "/api/world/resources/{id}",
-                "/api/world/resources?type=game&status={status}&size={size}&page={page}",
-                "/api/world/resources?type=area&game={game}&has=activeEntity&size={size}&page={page}");
+                "/api/world/resources/{id}");
     }
 }

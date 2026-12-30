@@ -123,14 +123,6 @@ public class AreaAdvance {
         return result.isPresent();
     }
 
-    /**
-     * Tells subscribers to load {@code areaId} afresh (docs/resources.md, "Reload"), as a crossing does for a level it
-     * made: a game made in this transaction, so the turn feed joins a controller to its first turn (#504).
-     */
-    public void announce(String areaId) {
-        areaStorage.publishReload(areaId);
-    }
-
     private static IntentRejected unknown(String entity) {
         return new IntentRejected(IntentRejected.Reason.UNKNOWN_ENTITY, "unknown entity " + entity);
     }

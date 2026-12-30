@@ -13,7 +13,7 @@
 
   <artifactId>service-controller</artifactId>
   <name>service-controller</name>
-  <description>A service that plays entities: its service token, world's API, the subscriptions socket, its turns and the weighted draw of its choices (Spring auto-configuration).</description>
+  <description>A service that plays entities: the endpoint world asks for each turn and the weighted draw of its choices (Spring auto-configuration).</description>
 
   <dependencies>
     <dependency>
@@ -27,32 +27,25 @@
       <artifactId>codex</artifactId>
       <version>${project.version}</version>
     </dependency>
-    <!-- RestClient, and the 8080 every HTTP service listens on. -->
+    <!-- /turn, on the 8080 every HTTP service listens on. -->
     <dependency>
       <groupId>org.springframework.boot</groupId>
       <artifactId>spring-boot-starter-webmvc</artifactId>
-    </dependency>
-    <!-- RestClient.Builder (Boot 4 keeps it in its own module) -->
-    <dependency>
-      <groupId>org.springframework.boot</groupId>
-      <artifactId>spring-boot-starter-restclient</artifactId>
     </dependency>
     <dependency>
       <groupId>org.springframework.boot</groupId>
       <artifactId>spring-boot-starter-validation</artifactId>
     </dependency>
-    <!-- Health indicator, metrics, observations. -->
+    <!-- Metrics, observations. -->
     <dependency>
       <groupId>org.springframework.boot</groupId>
       <artifactId>spring-boot-starter-actuator</artifactId>
     </dependency>
-    <!-- controller.mode: endpoint verifies world's JWT against auth's JWKS (NimbusJwtDecoder). Optional:
-         the npc services (socket mode) don't get it, an intelligence service adds it itself. It is only
-         the decoder, not Spring Security's filter chain: nothing is auto-configured by it. -->
+    <!-- Verifies world's JWT against auth's JWKS (NimbusJwtDecoder). It is only the decoder, not Spring
+         Security's filter chain: nothing is auto-configured by it. -->
     <dependency>
       <groupId>org.springframework.security</groupId>
       <artifactId>spring-security-oauth2-jose</artifactId>
-      <optional>true</optional>
     </dependency>
 
     <dependency>
@@ -60,17 +53,11 @@
       <artifactId>spring-boot-starter-test</artifactId>
       <scope>test</scope>
     </dependency>
-    <!-- StubSubscriptions: a JSR-356 endpoint on its own embedded Tomcat. -->
-    <dependency>
-      <groupId>org.apache.tomcat.embed</groupId>
-      <artifactId>tomcat-embed-websocket</artifactId>
-      <scope>test</scope>
-    </dependency>
   </dependencies>
 
   <build>
     <plugins>
-      <!-- The stubs (auth, world, subscriptions) and test helpers, for the services' tests. -->
+      <!-- The test helpers, for the services' tests. -->
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-jar-plugin</artifactId>

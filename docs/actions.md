@@ -19,8 +19,8 @@ Reasons are in [`decisions.md`](decisions.md).
 - **Mobs' turns are decided inside the advance.** When the active entity is
   played by an intelligence service, `world` asks the service there and then,
   starts its answer like an intent, and goes on. So an advance runs to the next
-  turn of a player or an npc service, and the player's view updates once, at
-  their turn. It stops at a mob's turn when the service can't answer now, when
+  turn of a player, and the player's view updates once, at their turn. It stops
+  at a mob's turn when the service can't answer now, when
   the answer breaks the start rules, or when the advance has run for
   `world.intelligence.advance-budget` of wall time. That turn is dispatched
   from the outbox ("Intelligence services").
@@ -55,9 +55,8 @@ Stairs lead to another area. An entity takes them by the `traverse` action.
   the stairs if there is none.
 - **Leaving.** When the last player or npc leaves, the area stops at the
   departure, unless a mob goes after it.
-- A warm-up stops at the turn of an npc service, or of a mob whose service is
-  down, and the arrival waits for it. So only an npc that simulates a player
-  may be slow to decide.
+- A warm-up stops at the turn of a mob whose service is down, and the arrival
+  waits for it.
 - The player sees the old area until the new one has caught up, and the new
   one only from arrival. There is no wait screen.
 - **One player per game, for now.** Two players in areas on different clocks
@@ -83,7 +82,7 @@ Stairs lead to another area. An entity takes them by the `traverse` action.
   area's `activeEntity`, the rest are its `pending`:
 
   ```json
-  "activeEntity": {"entity": "entity:…0004", "controller": {"kind": "service", "principal": "diver"}, "since": 12.0},
+  "activeEntity": {"entity": "entity:…0004", "controller": {"kind": "service", "principal": "brawler"}, "since": 12.0},
   "pending": [{"entity": "entity:…000a", "controller": {"kind": "user", "sub": "<uuid>"}, "since": 12.0}]
   ```
 
@@ -93,8 +92,8 @@ Stairs lead to another area. An entity takes them by the `traverse` action.
   pending. So two resources never decide at the same moment.
 - **An area that doesn't run has no active entity**, and an intent for anyone
   in it is a 409.
-- A player or an npc service learns of its turn by the `turn` frame
-  (`websocket.md`). An intelligence service is POSTed it.
+- A player learns of its turn by the `turn` frame (`websocket.md`).
+  An intelligence service is POSTed it.
 - **Adding a controlled entity outside an advance** needs a queue refresh in
   the same transaction (`AreaAdvance.refreshQueue`). It writes the queue if the
   stored one isn't what the entities give (a `queue` log entry) and offers the
@@ -229,7 +228,7 @@ controlled resource is idle from that time, and queues with that `since`.
 A **controller** says who decides what a resource does next:
 
 ```json
-"controller": {"kind": "service", "principal": "diver"}   // a service plays it
+"controller": {"kind": "service", "principal": "brawler"} // a service plays it
 "controller": {"kind": "user", "sub": "<user uuid>"}        // a player plays it
 ```
 
@@ -242,9 +241,7 @@ A **controller** says who decides what a resource does next:
 - A `service` controller is a JWT with `kind=service` whose `sub` is the
   principal (root `AGENTS.md`, "Auth"). A `user` controller is a user JWT whose
   `sub` matches.
-- **Npc services** (`diver`) simulate players: they hear their turns
-  from the turn feed (`websocket.md`) and post intents. Mobs are played by the
-  **intelligence service** their species names.
+- Mobs are played by the **intelligence service** their species names.
 - A service puts the `choices` it drew from, and why others were infeasible
   (`considered`), in the intent's `reported`. It reports no draws.
 
@@ -256,8 +253,8 @@ the context it needs, and the response carries the chosen action.
   pause, …; [`libs/hunting`](../libs/hunting/AGENTS.md)). What tells one from another
   is which it has, in what order, and how it draws among them.
 - **The registry** (`world.intelligence.services`) maps each principal to
-  `{base-url, range, overlapping}`. A service principal that isn't in it is an
-  npc service and gets `turn` frames instead.
+  `{base-url, range, overlapping}`. `world` asks a service that isn't in it
+  nothing: its turn waits for an intent, as a player's does.
 - **The turn request.** `POST <base-url>/turn` with `world`'s service token
   (`sub=world`, `kind=service`) as `Authorization: Bearer`. The service rejects
   any other caller with `403`. The body:

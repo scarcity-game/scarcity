@@ -32,12 +32,10 @@ final class Client {
     static final int CLOSE_RESTART = 1012;
 
     private final WebSocketSession out;
-    /** The socket's area, from the connect URL's {@code area} (the hash key); null for a turn-feed socket. */
+    /** The socket's area, from the connect URL's {@code area} (the hash key), or null. */
     private final String area;
     /** Areas this socket is subscribed to. */
     private final Set<String> areas;
-    /** The areas of {@link #areas} the turn feed subscribed it to. */
-    private final Set<String> fedAreas;
     private volatile boolean closed;
     /** Who the socket authenticated as; null until it has. */
     private volatile Login login;
@@ -47,14 +45,8 @@ final class Client {
     Client(WebSocketSession session, String area, SubscriptionsProperties subscriptionsProperties) {
         this.area = area;
         this.areas = ConcurrentHashMap.newKeySet();
-        this.fedAreas = ConcurrentHashMap.newKeySet();
         this.out = new ConcurrentWebSocketSessionDecorator(session,
                 (int) subscriptionsProperties.sendTimeLimit().toMillis(), subscriptionsProperties.sendBufferBytes());
-    }
-
-    /** Whether the connect URL named an area, so this is no turn-feed socket. */
-    boolean isAreaSocket() {
-        return area != null;
     }
 
     /** An area socket subscribes to its own area only; a socket with no area to any. */
@@ -78,19 +70,6 @@ final class Client {
     /** A copy of the areas the socket is subscribed to. */
     List<String> areas() {
         return List.copyOf(areas);
-    }
-
-    void fed(String areaId) {
-        fedAreas.add(areaId);
-    }
-
-    void unfed(String areaId) {
-        fedAreas.remove(areaId);
-    }
-
-    /** A copy of the areas the turn feed subscribed the socket to. */
-    List<String> fedAreas() {
-        return List.copyOf(fedAreas);
     }
 
     /** The timer that closes the socket if it doesn't authenticate. */

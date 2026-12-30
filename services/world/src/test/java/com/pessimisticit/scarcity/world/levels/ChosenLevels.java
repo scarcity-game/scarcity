@@ -24,8 +24,8 @@ public class ChosenLevels extends LevelMaker {
     private final SpawnTable spawnTable;
     private final AtomicReference<Levels.Level> next;
 
-    ChosenLevels(RandomGenerator rng, LevelProperties levelProperties, LevelLog levelLog, Dungeon dungeon) {
-        super(rng, levelProperties, levelLog, dungeon);
+    ChosenLevels(RandomGenerator rng, LevelLog levelLog, Dungeon dungeon) {
+        super(rng, levelLog, dungeon);
         this.spawnTable = dungeon.main();
         this.next = new AtomicReference<>();
     }

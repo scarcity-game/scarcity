@@ -5,7 +5,7 @@ import java.util.SplittableRandom;
 /**
  * Maze levels on one tiling (#422), held to what every cave level is (a disc can go between the
  * stairs, the walls leave no gap, the stairs are clear of them): the tessellation is the
- * subclass's, {@link SquaresMazeTest} and {@link RhombilleMazeTest} the two the dive game plays.
+ * subclass's, {@link SquaresMazeTest} and {@link RhombilleMazeTest} the two that levels use.
  */
 abstract class MazeLevelContract extends CaveLevelContract {
 
@@ -17,7 +17,7 @@ abstract class MazeLevelContract extends CaveLevelContract {
 
     @Override
     CellGraph graph(Chance chance) {
-        return tessellation.make(W, H, WorldGen.cellSize(DIVER), chance);
+        return tessellation.make(W, H, WorldGen.cellSize(MOVER), chance);
     }
 
     @Override
@@ -27,7 +27,7 @@ abstract class MazeLevelContract extends CaveLevelContract {
 
     @Override
     Layout layout(long seed) {
-        return new WorldGen(tessellation, generator()).make(Frames.box(W, H, DIVER), DIVER, new SplittableRandom(seed));
+        return new WorldGen(tessellation, generator()).make(Frames.box(W, H, MOVER), MOVER, new SplittableRandom(seed));
     }
 
     /**

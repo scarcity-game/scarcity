@@ -60,9 +60,8 @@ Contracts: [`docs/resources.md`](../../docs/resources.md) (resource API),
   Its reason and params stay in the log and traces: never in an answer to a client.
 
 ## Two replicas
-Safe because an area's advances run under its log head's row lock, outbox rows are
-claimed with `SKIP LOCKED` and a lease, and a concurrent seed loses on the primary
-key and is ignored. Keep it so: a pod may hold only state that is safe to
+Safe because an area's advances run under its log head's row lock, and outbox rows are
+claimed with `SKIP LOCKED` and a lease. Keep it so: a pod may hold only state that is safe to
 lose, such as the decider's note of which service just failed.
 
 ## Database
@@ -73,10 +72,6 @@ lose, such as the decider's note of which service just failed.
   change to that table needs a new migration in `libs/world-db` too.
 - The library's table name is unqualified, so Hikari sets `schema: world`; without
   it the store can't find its table.
-
-## Seeding
-With `world.seed.enabled` a dive game is made at startup when missing. It is off
-in k8s, where users make every game.
 
 Build and test, from this directory (needs Docker):
 `mvn -B -f ../../pom.xml -pl services/world -am verify`. The suite covers HTTP and

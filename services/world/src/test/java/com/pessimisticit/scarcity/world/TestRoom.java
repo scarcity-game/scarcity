@@ -12,7 +12,6 @@ import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Prototypes;
 import com.pessimisticit.scarcity.world.model.Turn;
 import com.pessimisticit.scarcity.world.model.WorldJson;
-import com.pessimisticit.scarcity.world.seed.IdBlock;
 import java.util.List;
 
 /**
@@ -27,7 +26,7 @@ public final class TestRoom {
     public static final String HERMIT = "entity:00000000-0000-4000-8000-000000000004";
 
     private static final String PEBBLES = "item:00000000-0000-4000-8000-000000000008";
-    private static final IdBlock WALLS = new IdBlock(0x21);
+    private static final String WALL = "entity:00000000-0000-4000-8000-00000000002";
 
     private static final double WIDTH = 10.0;
     private static final double HEIGHT = 8.0;
@@ -57,7 +56,7 @@ public final class TestRoom {
                 wall(-THICKNESS, -THICKNESS, 0.0, HEIGHT + THICKNESS),
                 wall(WIDTH, -THICKNESS, WIDTH + THICKNESS, HEIGHT + THICKNESS));
         for (int i = 0; i < walls.size(); i++) {
-            store.create(walls.get(i).withId(WALLS.id(i)), AREA);
+            store.create(walls.get(i).withId(WALL + (i + 1)), AREA);
         }
     }
 

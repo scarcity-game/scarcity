@@ -10,10 +10,9 @@ import java.util.random.RandomGenerator;
 import java.util.stream.Stream;
 
 /**
- * How a game that goes down generated levels starts: its {@code game}, and depth 0 made from {@code level} with the
+ * How a descent ({@link DescentGame}) starts: its {@code game}, and depth 0 made from {@code level} with the
  * {@code traveller} up on its stairs up and the mobs pending, each with its id, and the {@code finds}
- * on its floor and its {@code scenery}. The dive ({@link DiveGame}) and the descent ({@link DescentGame}) both start
- * with one.
+ * on its floor and its {@code scenery}.
  */
 public record DungeonStart(Game game, Area area, List<Stairs> stairs, Inhabitant traveller,
         List<Inhabitant> mobs, List<Entity> walls, Levels.Level level, List<FilledStash> finds,

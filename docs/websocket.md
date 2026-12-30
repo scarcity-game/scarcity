@@ -16,20 +16,12 @@ first frame. Any `Origin` is accepted, as no cookies are involved.
   Viewing several areas is one socket each.
 - **Send the id unencoded** (`?area=area:7f3c…`). The router hashes the value as
   sent, so two clients that encode it differently land on different pods.
-- A socket with no `area` is a **turn-feed socket**: the feed spans areas, so any
-  pod serves it. Subscribing such a socket to an area works but isn't routed. No
-  client should rely on it.
+- Subscribing a socket with no `area` works but isn't routed. No client should
+  rely on it.
 
 ## Client to server
 - `{"type":"auth","token":"<jwt>"}`: the first frame, within 5 s.
 - `{"type":"subscribe","area":"area:…"}` and `{"type":"unsubscribe","area":"…"}`.
-- `{"type":"subscribe","turns":true}` and `{"type":"unsubscribe","turns":true}`:
-  the **turn feed**. The server subscribes the socket to every area whose
-  `activeEntity` it controls, now and whenever that comes to be, areas made later
-  included. Each such area then behaves as if the socket had subscribed to it.
-  Unsubscribing the feed leaves the areas it joined. This is how an npc service
-  hears its turns. An intelligence service holds no socket: `world` POSTs it its
-  turns (`actions.md`, "Intelligence services").
 - `{"type":"ping"}`: about every 25 s, to keep NAT entries on the way alive.
 
 ## Server to client
@@ -41,8 +33,6 @@ state. A client loads the area and what is in it by `GET`
   service token, `user` is the principal and `username` is `null`.
 - `{"type":"subscribed","area":"…"}`, immediately followed by a `checksum`. The
   client then loads the area if it doesn't hold it.
-  `{"type":"subscribed","turns":true}` answers the turn feed, and the areas it
-  joins follow, each with its own `subscribed`.
 - `{"type":"checksum","area":"…","checksum":"<8 hex>","logSeq":<seq>}`: the
   checksum of the server's versions of everything in the area (`resources.md`,
   "Versions"), on subscribe and about every 30 s. The client computes the same
@@ -64,7 +54,7 @@ state. A client loads the area and what is in it by `GET`
   its `checksum`, after each `changes` or `reload` frame, and after each periodic
   `checksum`, which repairs a lost notification. **Duplicates are expected:** act
   on a turn once. A second intent on the same version gets a 409.
-- `{"type":"unsubscribed","area":"…"}` (or `"turns":true`), `{"type":"pong"}`.
+- `{"type":"unsubscribed","area":"…"}`, `{"type":"pong"}`.
 - `{"type":"error","message":"…"}`: something failed. The socket stays open.
 
 `chat` and `system` are reserved for player chat and server messages (#261). A
@@ -81,8 +71,7 @@ client ignores them until their contract is written.
 - `unsubscribe` always answers `unsubscribed`. Subscribing twice sends
   `subscribed` and `checksum` again.
 - These get an `error` and nothing is subscribed: another area than the
-  socket's, the turn feed on a socket with an `area`, an invalid or unknown area
-  id, and an area `world` can't give now.
+  socket's, an invalid or unknown area id, and an area `world` can't give now.
 - After `auth`, a frame that isn't JSON, has no known `type`, or is a second
   `auth` gets an `error`. To use a new token, open a new socket.
 

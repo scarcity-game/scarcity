@@ -12,7 +12,7 @@ import {
   DESCENT_GIANT,
   DESCENT_GOBLIN,
   DESCENT_PLAYER,
-  DIVE_STAIRS,
+  DUNGEON_STAIRS,
   FLOOR_CELL,
   FOG,
   FOG_JACKAL,
@@ -38,7 +38,7 @@ export interface Scene {
 }
 
 export const AREA_PATH = `/games/00000000-0000-4000-8000-000000000001/areas/${AREA.slice('area:'.length)}`;
-const DIVE_PATH =
+const DUNGEON_PATH =
   '/games/00000000-0000-4000-8000-000000000001/areas/00000000-0000-4000-8000-000000000300';
 const QUIET_PATH =
   '/games/00000000-0000-4000-8000-000000000001/areas/00000000-0000-4000-8000-000000000910';
@@ -1087,16 +1087,6 @@ export const scenes: Scene[] = [
   { name: 'scores', path: '/scores', title: 'High scores', bare: true, show: scoresShown },
   { name: 'scores-end', path: '/scores?page=2', title: 'High scores', bare: true, show: scoresEnd },
   { name: 'new-game-error', path: '/games/new', title: 'New game', bare: true, show: nameRefused },
-  {
-    name: 'new-game-dive',
-    path: '/games/new',
-    title: 'New game',
-    bare: true,
-    show: async (page) => {
-      await page.getByRole('radio', { name: 'Dive' }).click();
-      await page.getByText(/takes the stairs down/).waitFor();
-    },
-  },
   { name: 'area', show: async () => {} },
   { name: 'area-list', show: areaList },
   { name: 'game-areas', show: gamePage },
@@ -1124,9 +1114,9 @@ export const scenes: Scene[] = [
   { name: 'stairs-selected', show: (page) => stairsSelected(page, STAIRS, 'link') },
   {
     name: 'stairs-no-level',
-    path: DIVE_PATH,
-    title: 'Dive level 2',
-    show: (page) => stairsSelected(page, DIVE_STAIRS, 'none'),
+    path: DUNGEON_PATH,
+    title: 'Dungeon 3',
+    show: (page) => stairsSelected(page, DUNGEON_STAIRS, 'none'),
   },
   { name: 'wall-selected', show: (page) => mark(page, WALL).click() },
   { name: 'bedrock-wall-selected', show: (page) => mark(page, BEDROCK_WALL).click() },
@@ -1316,7 +1306,7 @@ export const scenes: Scene[] = [
     title: 'Vault',
     show: (page) => zoomVault(page, true),
   },
-  { name: 'dive', path: DIVE_PATH, title: 'Dive level 2', show: async () => {} },
+  { name: 'dungeon', path: DUNGEON_PATH, title: 'Dungeon 3', show: async () => {} },
   { name: 'following', show: follow },
   { name: 'zoomed', show: zoomMap },
   { name: 'struck', show: struck },

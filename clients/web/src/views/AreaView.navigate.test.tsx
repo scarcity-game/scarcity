@@ -265,13 +265,13 @@ describe('the way under the pointer', () => {
   });
 
   it('says when there is no way, and when a creature is within reach', async () => {
-    const npc = mobAt(20.8, 20, { entityKind: 'npc', name: 'diver' });
+    const npc = mobAt(20.8, 20, { entityKind: 'npc', name: 'hermit' });
     const world = walkWorld({ others: [npc], way: (to) => (to.x === 20.8 ? [] : null) });
     const { svg } = await openMap();
     fireEvent.pointerMove(svg, { pointerId: 1, ...pixel(5, 0) });
     expect(await screen.findByText('No known way there')).toBeInTheDocument();
     fireEvent.pointerMove(svg, { pointerId: 1, ...pixel(0.8, 0) });
-    expect(await screen.findByText('diver is near enough')).toBeInTheDocument();
+    expect(await screen.findByText('hermit is near enough')).toBeInTheDocument();
     expect(world.asked().at(-1)).toEqual({ to: npc.id, distance: 'strike' });
   });
 

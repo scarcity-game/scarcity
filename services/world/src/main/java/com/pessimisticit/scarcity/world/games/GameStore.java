@@ -30,7 +30,7 @@ class GameStore {
         this.tx = tx;
     }
 
-    /** Stores a dive or a descent, and publishes a reload so the turn feed hands out its first turn. */
+    /** Stores a descent. */
     void dungeon(DungeonStart dungeonStart) {
         String gameId = dungeonStart.game().id();
         String areaId = dungeonStart.area().id();
@@ -51,7 +51,6 @@ class GameStore {
             dungeonStart.finds().forEach(find -> find.storeItems(resourceStore));
             levelLog.start(areaId, dungeonStart.level());
             areaAdvance.refreshQueue(areaId);
-            areaAdvance.announce(areaId);
         });
     }
 }

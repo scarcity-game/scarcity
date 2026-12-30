@@ -181,11 +181,11 @@ modules:
       mvn -B -ntp -q -f ../../pom.xml -pl libs/world-db verify
     deploy: false
 
-  # Makes new games from a profile (descent, dive) and seeds a dive game.
+  # Makes new games and their levels.
   - name: world-seed
     kind: library
     path: libs/world-seed
-    paths: [pom.xml, .mvn, config/lint, libs/resource-model, libs/world-model, libs/codex, libs/world-gen, libs/world-db/src/main/resources/db/world]
+    paths: [pom.xml, .mvn, config/lint, libs/resource-model, libs/world-model, libs/codex, libs/world-gen]
     toolchain: java
     test: |
       mvn -B -ntp -q -f ../../pom.xml -pl libs/world-seed -am install -Dtest=NoSuchTest -Dsurefire.failIfNoSpecifiedTests=false -Dcheckstyle.skip -Dpmd.skip
@@ -303,21 +303,6 @@ modules:
     context: .
     image: ghcr.io/scarcity-game/scarcity-grazer
 
-  # Plays the diver, the npc that always goes down (#171), told its turns by subscriptions' turn
-  # feed. Its integration test runs world's, subscriptions' and microbe's jars on the dive game.
-  - name: diver
-    kind: service
-    path: services/diver
-    paths: [pom.xml, .mvn, config/lint, libs/observability, libs/service-controller, libs/pathfinding, libs/hunting, libs/resource-model, libs/world-model, libs/codex, libs/combat, libs/world-engine, libs/world-db, libs/world-seed, libs/world-gen, services/auth, services/world, services/subscriptions, services/microbe]
-    toolchain: java
-    test: |
-      mvn -B -ntp -q -f ../../pom.xml -pl services/diver -am install -Dtest=NoSuchTest -Dsurefire.failIfNoSpecifiedTests=false -Dcheckstyle.skip -Dpmd.skip
-      mvn -B -ntp -q -f ../../pom.xml -pl services/diver verify
-    deploy: true
-    dockerfile: services/diver/Dockerfile
-    context: .
-    image: ghcr.io/scarcity-game/scarcity-diver
-
   # Scheduled jobs over the world schema (#578): a k8s CronJob starts it, it runs each task once
   # (the game sweep; the archiver, #505) and exits. Its tests make the schema from world-db's migrations.
   - name: tasks
@@ -335,12 +320,12 @@ modules:
     image: ghcr.io/scarcity-game/scarcity-tasks
 
   # SVG sprites by category and variant (#207). Its test also fails when a prototype in the
-  # model or the seed has no variant, so a new prototype needs a sprite before it merges, and when
+  # model has no variant, so a new prototype needs a sprite before it merges, and when
   # a material in the materials catalogue names a pattern it lacks.
   - name: sprites
     kind: content
     path: content/sprites
-    paths: [libs/world-model/src/main/resources/prototypes, libs/world-model/src/main/java/com/pessimisticit/scarcity/world/model/Floor.java, libs/world-model/src/main/resources/materials.json, libs/world-model/src/main/resources/categories.json, libs/codex/src/main/resources/appearances.json, libs/codex/src/test/resources/golden/mobs.jsonl, libs/world-seed/src/main/resources/seed]
+    paths: [libs/world-model/src/main/resources/prototypes, libs/world-model/src/main/java/com/pessimisticit/scarcity/world/model/Floor.java, libs/world-model/src/main/resources/materials.json, libs/world-model/src/main/resources/categories.json, libs/codex/src/main/resources/appearances.json, libs/codex/src/test/resources/golden/mobs.jsonl]
     toolchain: node
     test: npm ci && npm test
     deploy: false
