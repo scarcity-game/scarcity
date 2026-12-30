@@ -1921,10 +1921,10 @@
       "appearance": {
         "category": "gargoyle",
         "colours": {
-          "body": "#8c8880",
-          "accent": "#b8b4aa",
-          "detail": "#65615a",
-          "outline": "#1f1b17"
+          "body": "#0d0a08",
+          "accent": "#f4eee2",
+          "detail": "#0d0a08",
+          "outline": "#0d0a08"
         },
         "overlays": [],
         "equipment": []
@@ -2122,10 +2122,10 @@
       "appearance": {
         "category": "wall-altar",
         "colours": {
-          "body": "#8a8276",
-          "accent": "#ffc860",
-          "detail": "#c8b894",
-          "outline": "#1f1914"
+          "body": "#0d0a08",
+          "accent": "#f4eee2",
+          "detail": "#0d0a08",
+          "outline": "#0d0a08"
         },
         "overlays": [],
         "equipment": []
@@ -2346,10 +2346,10 @@
       "appearance": {
         "category": "gargoyle",
         "colours": {
-          "body": "#8c8880",
-          "accent": "#b8b4aa",
-          "detail": "#65615a",
-          "outline": "#1f1b17"
+          "body": "#0d0a08",
+          "accent": "#f4eee2",
+          "detail": "#0d0a08",
+          "outline": "#0d0a08"
         },
         "overlays": [],
         "equipment": []
@@ -2947,10 +2947,10 @@
       "appearance": {
         "category": "gargoyle",
         "colours": {
-          "body": "#8c8880",
-          "accent": "#b8b4aa",
-          "detail": "#65615a",
-          "outline": "#1f1b17"
+          "body": "#0d0a08",
+          "accent": "#f4eee2",
+          "detail": "#0d0a08",
+          "outline": "#0d0a08"
         },
         "overlays": [],
         "equipment": []
