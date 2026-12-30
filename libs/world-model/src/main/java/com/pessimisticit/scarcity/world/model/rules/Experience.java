@@ -7,7 +7,6 @@ import com.pessimisticit.scarcity.world.model.Creature;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Factions;
 import com.pessimisticit.scarcity.world.model.Progression;
-import com.pessimisticit.scarcity.world.model.mob.Species;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -35,8 +34,7 @@ public final class Experience implements Effect<Experience.Params> {
 
     /**
      * {@code side} is the dead one's {@link Entity#side}, null for none; {@code level} its exact level, > 0;
-     * {@code challenge} its {@link Species#challenge}, {@link Progression#EQUAL} for one of no species, as a character
-     * is; {@code speed} its own, in m/s, 0 when it has none.
+     * {@code challenge} its {@link Creature#hardness}; {@code speed} its own, in m/s, 0 when it has none.
      */
     public record Params(@JsonProperty(required = true) String dead, String side,
             @JsonProperty(required = true) double level, @JsonProperty(required = true) double challenge,
@@ -49,8 +47,7 @@ public final class Experience implements Effect<Experience.Params> {
         }
 
         static Params of(String dead, Creature creature) {
-            double challenge = creature instanceof Species species ? species.challenge() : Progression.EQUAL;
-            return new Params(dead, creature.side(), creature.attributes().level(), challenge * creature.worth(),
+            return new Params(dead, creature.side(), creature.attributes().level(), creature.hardness(),
                     creature.speed() == null ? 0.0 : creature.speed());
         }
     }

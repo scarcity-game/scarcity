@@ -84,6 +84,9 @@ controllers of different intelligence, all through the same intents API.
 - **A kill's experience is measured, not chosen.** The simulator says how hard a
   species is, so a change to its hp or bite changes its worth. The score is the hp it
   costs, not a win rate: most equal fights are nearly always won or always lost.
+- **A creature's threat goes by levels, not by how a fight stands** (the human's
+  choice). A grade that moved with every wound, potion and change of weapon was
+  confusing: a mob should be as dangerous as it looks until one gains a level.
 - **A throw has a target and a hit roll, like a strike** (the human's choice).
   Rejected: a scatter in radians that followed the line to whatever it met. Its
   odds depended on every body near the line, and naming those would tell a

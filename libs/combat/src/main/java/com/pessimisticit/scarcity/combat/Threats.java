@@ -1,40 +1,50 @@
 package com.pessimisticit.scarcity.combat;
 
-import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.pessimisticit.scarcity.world.model.Attributes;
+import com.pessimisticit.scarcity.world.model.Creature;
+import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.InvalidAction;
 import com.pessimisticit.scarcity.world.model.rules.Actor;
 import java.util.List;
 
 /**
- * How a fight with each creature {@code self} sees would go, blow for blow, as both are now (docs/actions.md, "Odds").
- * Nothing is drawn and nothing changes.
+ * How dangerous each creature {@code self} sees is to a character of its level (docs/actions.md, "Odds"): by the two
+ * character levels and what the creature was made as, never by how either is now.
  */
 public record Threats(Actor self) {
 
     /**
-     * How dangerous a creature is, by how many times longer one lasts against it than it does. The bounds are what that
-     * comes to in simulated fights to the death ({@code libs/combat-sim}, its character at levels 1 to 20).
+     * How a creature's {@link Creature#hardness} changes with the levels: times ((its level + {@code HEAD_START}) /
+     * (one's own + {@code HEAD_START})) to the {@code POWER}. Both are fitted to who wins the simulated fights of
+     * {@code libs/combat-sim} ({@link Grade}).
+     */
+    private static final double HEAD_START = 5.0;
+    private static final double POWER = 4.0;
+
+    /**
+     * How dangerous a creature is, by its hardness for a character of one's level. The bounds are fitted to how many
+     * of 100 simulated fights to the death a character with its level's usual gear wins.
      */
     public enum Grade {
-        /** From 3 times as long: it wins 98 of 100 fights or more, and each costs it a third of its hp or less. */
-        @JsonProperty("easy") EASY(3.0),
-        /** From half as long again: it wins 8 of 10 or more, for up to half of its hp. */
-        @JsonProperty("fair") FAIR(1.5),
-        /** From as long: it wins little more than half of them. */
+        /** It wins 98 or more. */
+        @JsonProperty("easy") EASY(1.0 / 3.0),
+        /** It wins 80 or more. */
+        @JsonProperty("fair") FAIR(2.0 / 3.0),
+        /** It wins about half or more. */
         @JsonProperty("hard") HARD(1.0),
-        /** Less: it is likelier to die than the creature. */
-        @JsonProperty("deadly") DEADLY(0.0);
+        /** It wins fewer. */
+        @JsonProperty("deadly") DEADLY(Double.POSITIVE_INFINITY);
 
-        private final double least;
+        private final double most;
 
-        Grade(double least) {
-            this.least = least;
+        Grade(double most) {
+            this.most = most;
         }
 
-        static Grade of(double ratio) {
+        private static Grade of(double hardness) {
             for (Grade grade : values()) {
-                if (ratio >= grade.least) {
+                if (hardness <= grade.most) {
                     return grade;
                 }
             }
@@ -42,31 +52,30 @@ public record Threats(Actor self) {
         }
     }
 
-    /**
-     * What one creature is to {@code self}.
-     *
-     * @param lasts the seconds {@code self} lasts on average while it strikes; null for one that can't hurt it
-     * @param foeLasts the seconds it lasts on average while {@code self} strikes
-     */
-    @JsonInclude(JsonInclude.Include.NON_NULL)
-    public record Threat(String entity, Grade threat, Double lasts, double foeLasts) {
+    /** What one creature is to {@code self}. */
+    public record Threat(String entity, Grade threat) {
     }
 
     /**
      * Of each creature in sight that can be hurt, by id.
      *
-     * @throws InvalidAction if {@code self} has no attributes to strike with, or no hp
+     * @throws InvalidAction if {@code self} has no attributes, and so no level
      */
     public List<Threat> all() {
-        if (self.entity().attributes() == null || !self.entity().damageable()) {
-            throw new InvalidAction("entity: " + self.id() + " has no attributes to strike with, or no hp");
+        Attributes own = self.entity().attributes();
+        if (own == null) {
+            throw new InvalidAction("entity: " + self.id() + " has no attributes");
         }
-        return new Targets(self).ids().stream().map(this::of).toList();
+        return new Targets(self).ids().stream()
+                .map(id -> new Threat(id, grade(self.areaView().peek(id), own.characterLevel()))).toList();
     }
 
-    private Threat of(String foe) {
-        double lasts = new Bout(self.areaView(), self.id(), foe, 0.0).secondsToLive();
-        double foeLasts = new Bout(self.areaView(), foe, self.id(), 0.0).secondsToLive();
-        return new Threat(foe, Grade.of(lasts / foeLasts), Double.isInfinite(lasts) ? null : lasts, foeLasts);
+    /** One without attributes can't strike. */
+    private static Grade grade(Entity foe, int level) {
+        if (foe.attributes() == null || !(foe instanceof Creature creature)) {
+            return Grade.EASY;
+        }
+        double levels = (foe.attributes().characterLevel() + HEAD_START) / (level + HEAD_START);
+        return Grade.of(creature.hardness() * Math.pow(levels, POWER));
     }
 }

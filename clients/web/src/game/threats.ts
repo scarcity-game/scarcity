@@ -1,6 +1,7 @@
 import { createContext, useContext, useMemo } from 'react';
 import { threatsPath, type Threat, type ThreatsAnswer } from '../api/threats.ts';
 import type { Resource } from '../resources/cache.ts';
+import { levelText } from '../resources/creatureLevel.ts';
 import { targetsOf } from './control/target.ts';
 import { useOdds } from './control/useOdds.ts';
 
@@ -21,12 +22,16 @@ export function useThreats(
   own: Resource | undefined,
   view: ReadonlyMap<string, Resource>,
 ): Threats {
-  const versions = useMemo(
-    () => (own ? [own, ...targetsOf(own, view)].map(({ id, version }) => `${id} ${version}`) : []),
+  // All the threats depend on: who is in sight, and the whole level of each.
+  const levels = useMemo(
+    () =>
+      own
+        ? [own, ...targetsOf(own, view)].map((each) => `${each.id} ${levelText(each)}`).sort()
+        : [],
     [own, view],
   );
-  const path = own && versions.length > 1 ? threatsPath(own.id) : null;
-  const answer = useOdds<ThreatsAnswer>(path, versions.join());
+  const path = own && levels.length > 1 ? threatsPath(own.id) : null;
+  const answer = useOdds<ThreatsAnswer>(path, levels.join());
   return useMemo(
     () => (answer ? new Map(answer.threats.map((each) => [each.entity, each])) : NONE),
     [answer],
