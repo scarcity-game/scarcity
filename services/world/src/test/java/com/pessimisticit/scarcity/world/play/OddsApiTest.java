@@ -1,6 +1,7 @@
 package com.pessimisticit.scarcity.world.play;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.data.Offset.offset;
 
 import com.pessimisticit.scarcity.world.TestSupport;
 import com.pessimisticit.scarcity.world.WorldTest;
@@ -66,6 +67,30 @@ class OddsApiTest extends WorldTest {
         assertThat(odds(between(GOBLIN, nobody), token).statusCode()).isEqualTo(422);
         assertThat(odds(between(GOBLIN, WorldIds.PILLAR), token).statusCode()).isEqualTo(422); // no hp
         assertThat(odds(between(WorldIds.PILLAR, GOBLIN), token).statusCode()).isEqualTo(422);
+    }
+
+    @Test
+    void theThreatOfEachCreatureInSightAgreesWithTheOddsOfAStrike() throws Exception {
+        insertGoblin(GOBLIN);
+        insertGoblin(OTHER);
+        String token = TestSupport.validToken();
+        HttpResponse<String> response = get(port, "/api/world/odds/threats?entity=" + GOBLIN, token);
+        assertThat(response.statusCode()).as(response.body()).isEqualTo(200);
+        assertThat(json(response).path("threats")).as("the pillar has no hp").hasSize(1);
+        JsonNode threat = json(response).path("threats").get(0);
+        assertThat(threat.path("entity").asString()).isEqualTo(OTHER);
+        assertThat(threat.path("threat").asString()).as("one like itself").isEqualTo("hard");
+        JsonNode blow = json(odds(between(GOBLIN, OTHER), token));
+        assertThat(threat.path("foeLasts").asDouble()).isCloseTo(entity(OTHER).hp()
+                * blow.path("duration").asDouble() / blow.path("hit").path("chance").asDouble()
+                / blow.path("damage").path("mean").asDouble(), offset(1e-9));
+        assertThat(resource(OTHER).version()).isEqualTo(1);
+
+        assertThat(get(port, "/api/world/odds/threats?entity=" + GOBLIN, null).statusCode()).isEqualTo(401);
+        assertThat(get(port, "/api/world/odds/threats", token).statusCode()).isEqualTo(400);
+        assertThat(get(port, "/api/world/odds/threats?entity=entity:00000000-0000-4000-8000-0000000000ff", token)
+                .statusCode()).isEqualTo(404);
+        assertThat(get(port, "/api/world/odds/threats?entity=" + WorldIds.PILLAR, token).statusCode()).isEqualTo(422);
     }
 
     @Test
