@@ -29,8 +29,8 @@ own controls. Light and dark swap the first two.
 |mark|`#985000`|`#ffcf5c`|what needs the user or what they chose|
 |glow|`#f5b93a`|`#ffcf5c`|the light of the logo, and nothing else|
 
-Apart from these are the art of the map, the health bars, and the log's rows, which the
-user can change.
+Apart from these are the art of the map, the health bars, and the log's rows, which have
+a pair of colours for each mode that the user can change (`src/prefs/messages.ts`).
 
 ## The logo
 A candle burnt down to a nub, on a holder that runs into its finger loop. Its light is a

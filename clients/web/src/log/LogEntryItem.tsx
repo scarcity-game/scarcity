@@ -9,7 +9,7 @@ import {
   entityOf,
   formatLogTime,
 } from './format.ts';
-import { messageColours, type MessageCategory } from '../prefs/messages.ts';
+import { messageStyle, type MessageCategory } from '../prefs/messages.ts';
 import { DEFAULT_TYPE, categoryOf, levelOf } from './logIndex.ts';
 import type { LogEntry } from './types.ts';
 import { identityKey } from './identityKey.ts';
@@ -195,11 +195,7 @@ function LogActedUpon({ entry, view }: { entry: LogEntry; view: EntryView }) {
 
 /** The row's colours: its type's, from the preferences (the level is also written out, never colour alone). */
 export function rowStyle(entry: LogEntry): CSSProperties {
-  const { fg, bg } = messageColours(
-    categoryOf(entry) as MessageCategory,
-    entry.type ?? DEFAULT_TYPE,
-  );
-  return { color: fg, backgroundColor: bg };
+  return messageStyle(categoryOf(entry) as MessageCategory, entry.type ?? DEFAULT_TYPE);
 }
 
 export function LogEntryItem({ entry, view }: { entry: LogEntry; view: EntryView }) {

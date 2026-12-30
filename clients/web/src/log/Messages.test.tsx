@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { messageColours, minLevelPreference } from '../prefs/messages.ts';
+import { minLevelPreference } from '../prefs/messages.ts';
 import { readPreference } from '../prefs/store.ts';
 import { renderGameLog } from '../test/gameTab.ts';
 import { LogPanel } from './LogPanel.tsx';
@@ -120,8 +120,7 @@ describe('rows', () => {
   it('are coloured by their type and say their level in text', () => {
     show(LEVELS);
     const death = document.querySelector('[data-seq="5"]') as HTMLElement;
-    const { fg, bg } = messageColours('game', 'death');
-    expect(death).toHaveStyle({ color: fg, backgroundColor: bg });
+    expect(death.style.backgroundColor).toBe('light-dark(rgb(153, 27, 27), rgb(153, 27, 27))');
     expect(within(death).getByText('L9')).toBeInTheDocument();
   });
 
@@ -129,21 +128,19 @@ describe('rows', () => {
     show(LEVELS);
     fireEvent.change(minLevel('Game'), { target: { value: '0' } });
     const plain = document.querySelector('[data-seq="2"]') as HTMLElement;
-    const { fg, bg } = messageColours('game', 'event');
-    expect(plain).toHaveStyle({ color: fg, backgroundColor: bg });
+    expect(plain.style.color).toBe('light-dark(rgb(55, 65, 81), rgb(209, 213, 219))');
     expect(within(plain).getByText('L2')).toBeInTheDocument();
   });
 
-  it('use the colours the player chose', () => {
+  it('use the colours the player chose, in the mode they chose them for', () => {
     window.localStorage.setItem(
-      'scarcity.messageColours.game.death.v1',
+      'scarcity.messageColours.dark.game.death.v2',
       JSON.stringify({ fg: '#000000', bg: '#ffff00' }),
     );
     show(LEVELS);
-    expect(document.querySelector('[data-seq="5"]')).toHaveStyle({
-      color: '#000000',
-      backgroundColor: '#ffff00',
-    });
+    const { style } = document.querySelector('[data-seq="5"]') as HTMLElement;
+    expect(style.color).toBe('light-dark(rgb(255, 255, 255), rgb(0, 0, 0))');
+    expect(style.backgroundColor).toBe('light-dark(rgb(153, 27, 27), rgb(255, 255, 0))');
   });
 });
 

@@ -1,6 +1,5 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { messageColours } from '../prefs/messages.ts';
 import { reportClientMessage } from './clientMessages.ts';
 import { LogPanel } from './LogPanel.tsx';
 import type { LogEntry } from './types.ts';
@@ -41,8 +40,8 @@ describe('the Client tab', () => {
     act(() => reportClientMessage('ws-error', 9, 'The subscriptions socket closed'));
     act(() => reportClientMessage('connection', 5, 'live again'));
     expect(rows().map((row) => row.getAttribute('data-type'))).toEqual(['ws-error', 'connection']);
-    const { fg, bg } = messageColours('client', 'ws-error');
-    expect(rows()[0]).toHaveStyle({ color: fg, backgroundColor: bg });
+    const { style } = rows()[0] as HTMLElement;
+    expect(style.backgroundColor).toBe('light-dark(rgb(127, 29, 29), rgb(127, 29, 29))');
     expect(rows()[0]).not.toHaveAttribute('tabindex');
     expect(rows()[0]).toHaveTextContent('L9');
     expect(rows()[0]).toHaveTextContent('The subscriptions socket closed');
