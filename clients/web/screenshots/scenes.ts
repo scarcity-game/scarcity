@@ -588,6 +588,12 @@ async function windowExpanded(page: Page): Promise<void> {
   await page.getByRole('button', { name: 'Put Equipment back' }).hover();
 }
 
+async function loginPage(page: Page): Promise<void> {
+  await page.getByRole('button', { name: 'Log out' }).click();
+  await page.getByRole('link', { name: 'Log in' }).first().click();
+  await page.getByRole('heading', { name: 'Log in' }).waitFor();
+}
+
 // The character's sheet, from its picture in the unit frame.
 async function characterSheet(page: Page): Promise<void> {
   await page.getByRole('button', { name: 'Character sheet of alice' }).click();
@@ -756,6 +762,8 @@ export const scenes: Scene[] = [
     bare: true,
     show: async () => {},
   },
+  { name: 'home', path: '/', title: 'Scarcity', bare: true, show: async () => {} },
+  { name: 'login', path: '/', title: 'Scarcity', bare: true, show: loginPage },
   { name: 'games', path: '/games', title: 'Games', bare: true, show: async () => {} },
   {
     name: 'new-game',

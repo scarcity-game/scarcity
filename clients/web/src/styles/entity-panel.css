@@ -150,7 +150,7 @@ span.inspector-go[aria-disabled='true'] {
   padding: 0;
   border: none;
   background: none;
-  color: LinkText;
+  color: inherit;
   font: inherit;
   text-align: inherit;
   text-decoration: underline dotted;
@@ -163,7 +163,7 @@ span.inspector-go[aria-disabled='true'] {
 }
 
 .sheet-link:focus-visible {
-  outline: 2px solid Highlight;
+  outline: 2px solid var(--mark);
 }
 
 .sheet-actions {
@@ -317,7 +317,7 @@ summary.sheet-line {
 }
 
 .chart-line {
-  stroke: LinkText;
+  stroke: var(--ink);
 }
 
 .chart-straight {
@@ -327,19 +327,20 @@ summary.sheet-line {
 }
 
 .chart-mark {
-  stroke: currentColor;
+  stroke: var(--mark);
   stroke-width: 1.5;
   stroke-dasharray: 4 3;
 }
 
 .chart-point {
-  fill: currentColor;
+  fill: var(--mark);
 }
 
-.chart-mark-text {
+.chart .chart-mark-text {
+  fill: var(--mark);
   font-weight: 600;
 }
 
 .chart-above {
-  fill: color-mix(in srgb, LinkText 30%, transparent);
+  fill: color-mix(in srgb, currentColor 25%, transparent);
 }

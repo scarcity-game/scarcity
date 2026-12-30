@@ -4,8 +4,8 @@
   box-sizing: border-box;
   border: 1px solid color-mix(in srgb, currentColor 40%, transparent);
   border-radius: 6px;
-  background: Canvas;
-  color: CanvasText;
+  background: var(--paper);
+  color: var(--ink);
 }
 
 .window.floating {
@@ -138,7 +138,7 @@
 }
 
 .nearby li[data-selected] {
-  background: color-mix(in srgb, Highlight 25%, transparent);
+  background: color-mix(in srgb, var(--mark) 25%, transparent);
 }
 
 .nearby li button {

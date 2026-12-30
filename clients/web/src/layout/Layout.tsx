@@ -2,6 +2,7 @@ import { startTransition, useState } from 'react';
 import { Link, Outlet, useNavigate } from 'react-router';
 import { useAuth } from '../auth/AuthProvider.tsx';
 import { NewBuildNotice, RunningVersion } from '../build/NewBuildNotice.tsx';
+import { Logo } from '../brand/Logo.tsx';
 import { PreferencesLink } from '../prefs/PreferencesPage.tsx';
 import { PageBarContext } from './PageBar.tsx';
 
@@ -15,6 +16,7 @@ export function Layout() {
       <header className="app-header">
         <div className="header-controls">
           <Link to="/" className="brand">
+            <Logo size={24} />
             Scarcity
           </Link>
           <RunningVersion />

@@ -3,6 +3,7 @@ import { Link, Navigate, useSearchParams } from 'react-router';
 import { errorMessage } from '../api/client.ts';
 import { useAuth, type AuthContextValue } from '../auth/AuthProvider.tsx';
 import { safeReturnTo, withNext } from '../auth/returnTo.ts';
+import { Masthead } from '../brand/Logo.tsx';
 import { SessionCheck } from '../auth/SessionCheck.tsx';
 import { Field, FormError } from '../forms/Field.tsx';
 
@@ -112,6 +113,11 @@ function LoginFieldInputs({ fields }: { fields: LoginFields }) {
   );
 }
 
+function SessionEnded({ endReason }: Pick<AuthContextValue, 'endReason'>) {
+  if (endReason !== 'expired' && endReason !== 'unauthorized') return null;
+  return <p role="status">Your session has ended. Please log in again.</p>;
+}
+
 export function LoginView() {
   const { status, endReason, login } = useAuth();
   const [params] = useSearchParams();
@@ -123,15 +129,14 @@ export function LoginView() {
   if (status === 'authenticated') return <Navigate to={next} replace />;
 
   return (
-    <>
+    <div className="front">
+      <Masthead />
       <h1>Log in</h1>
       {status === 'checking' ? (
         <SessionCheck />
       ) : (
         <form className="auth-form" onSubmit={onSubmit} noValidate>
-          {(endReason === 'expired' || endReason === 'unauthorized') && (
-            <p role="status">Your session has ended. Please log in again.</p>
-          )}
+          <SessionEnded endReason={endReason} />
           <FormError message={formError} />
           <LoginFieldInputs fields={fields} />
           <button type="submit" disabled={pending}>
@@ -142,6 +147,6 @@ export function LoginView() {
           </p>
         </form>
       )}
-    </>
+    </div>
   );
 }

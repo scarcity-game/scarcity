@@ -4,6 +4,7 @@ import { errorMessage, isApiError } from '../api/client.ts';
 import type { Credentials } from '../api/auth.ts';
 import { useAuth, type AuthContextValue } from '../auth/AuthProvider.tsx';
 import { safeReturnTo, withNext } from '../auth/returnTo.ts';
+import { Masthead } from '../brand/Logo.tsx';
 import { SessionCheck } from '../auth/SessionCheck.tsx';
 import {
   PASSWORD_MAX_BYTES,
@@ -219,7 +220,8 @@ export function RegisterView() {
   if (status === 'authenticated') return <Navigate to={next} replace />;
 
   return (
-    <>
+    <div className="front">
+      <Masthead />
       <h1>Register</h1>
       {status === 'checking' ? (
         <SessionCheck />
@@ -237,7 +239,7 @@ export function RegisterView() {
           </p>
         </form>
       )}
-    </>
+    </div>
   );
 }
 

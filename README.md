@@ -1,3 +1,8 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/brand/banner-dark.svg">
+  <img alt="Scarcity" src="docs/brand/banner-light.svg">
+</picture>
+
 # Scarcity
 
 An online, turn-based, permadeath roguelike in the tradition of

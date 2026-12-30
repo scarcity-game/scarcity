@@ -1,0 +1,96 @@
+/*
+ * The colours of the client (docs/setting.md, "The client's palette"), light and dark. Everything is drawn in the ink on
+ * the paper, or in a mix of the two; a colour means something. The map's sprites and the log's rows have their own.
+ */
+:root {
+  color-scheme: light dark;
+  --paper: light-dark(#ece8e1, #16171a);
+  --ink: light-dark(#16171a, #ece8e1);
+  /* Danger, what went wrong, and the logo's flame. */
+  --flame: light-dark(#96100f, #e8453f);
+  /* What needs the user, or what they chose: their turn, the target, what is pressed, the focus. */
+  --mark: light-dark(#985000, #ffcf5c);
+  /* The logo's light. */
+  --glow: light-dark(#f5b93a, #ffcf5c);
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
+
+:focus-visible {
+  outline-color: var(--mark);
+}
+
+/* The one look of what can be pressed or filled in; `:where` lets every other rule have the last word. */
+:where(button, select, textarea, input:not([type='checkbox'], [type='radio'], [type='color'])) {
+  padding: 0.15rem 0.5rem;
+  border: 1px solid color-mix(in srgb, currentColor 45%, transparent);
+  border-radius: 6px;
+  background: color-mix(in srgb, currentColor 8%, var(--paper));
+  color: inherit;
+  font: inherit;
+}
+
+:where(button:hover:enabled) {
+  background: color-mix(in srgb, currentColor 16%, var(--paper));
+}
+
+:where(button, input, select, textarea):disabled {
+  opacity: 0.55;
+}
+
+:root {
+  accent-color: var(--mark);
+}
+
+.logo {
+  flex: none;
+}
+
+.logo-light {
+  fill: var(--glow);
+}
+
+.logo-glow-stop {
+  stop-color: var(--glow);
+}
+
+.logo-flame {
+  fill: var(--flame);
+}
+
+.logo-nub,
+.logo-word {
+  fill: var(--ink);
+}
+
+.logo-holder {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.masthead {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+/* A page outside of the game: the logo, and what there is to do under it. */
+.front {
+  width: fit-content;
+  margin: 8vh auto 0;
+}
+
+.front h1 {
+  margin: 1.5rem 0 1rem;
+}
