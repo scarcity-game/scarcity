@@ -20,12 +20,12 @@ class FreshSeedTest extends DbTest {
     void seedingAgainWritesNothing() {
         seeder().seed();
         long area = version(WorldIds.DIVE_AREA);
-        long diver = version(WorldIds.DIVER);
+        long hermit = version(WorldIds.HERMIT);
 
         assertThat(seeder().seed()).isFalse();
 
         assertThat(version(WorldIds.DIVE_AREA)).isEqualTo(area);
-        assertThat(version(WorldIds.DIVER)).isEqualTo(diver);
+        assertThat(version(WorldIds.HERMIT)).isEqualTo(hermit);
         assertThat(JDBC.queryForObject("SELECT count(*) FROM area_log", Long.class)).isZero();
     }
 
@@ -48,7 +48,7 @@ class FreshSeedTest extends DbTest {
                 Long.class)).isEqualTo(1);
         assertThat(JDBC.queryForObject("SELECT count(*) FROM resources WHERE type = 'area'",
                 Long.class)).isEqualTo(1);
-        assertThat(JDBC.queryForObject("SELECT count(*) FROM resources WHERE state->>'prototype' = 'diver'",
+        assertThat(JDBC.queryForObject("SELECT count(*) FROM resources WHERE state->>'prototype' = 'hermit'",
                 Long.class)).isEqualTo(1);
     }
 

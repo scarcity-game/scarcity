@@ -3,7 +3,7 @@
 // snapshot that holds the whole room, so the live view and the replay agree.
 import {
   AREA,
-  DIVER,
+  HERMIT,
   PILLAR,
   RUBBLE,
   throwEntries,
@@ -16,7 +16,7 @@ import { dressedAs, gameAppearances, lookOfItem } from '../src/sprites/appearanc
 
 export { AREA, PILLAR, RUBBLE };
 export const GAME = 'game:00000000-0000-4000-8000-000000000001';
-export const HUMANOID = DIVER;
+export const HUMANOID = HERMIT;
 export const MOUSE = 'entity:00000000-0000-4000-8000-000000000007';
 export const STAIRS = 'entity:00000000-0000-4000-8000-000000000008';
 
@@ -42,8 +42,8 @@ function entity(id: string, fields: Record<string, unknown>) {
 const body = { overlap: false, damageable: true };
 const humanoidState = {
   entityKind: 'mob',
-  prototype: 'diver',
-  name: 'diver',
+  prototype: 'human',
+  name: 'hermit',
   position: { x: 2, y: 2 },
   mass: 70,
   radius: 0.25,
@@ -260,7 +260,7 @@ const snapshot: LogEntry = {
   ],
 };
 
-// After the throw the diver walks: the replay stands on the start of a `step`, so its sprite is moving.
+// After the throw the hermit walks: the replay stands on the start of a `step`, so its sprite is moving.
 const walk: LogEntry = {
   ...{
     seq: 26,
@@ -310,7 +310,7 @@ const walkOn: LogEntry = {
   ].map((change) => ({ ...change, op: 'changed' as const, version: 6 })),
 };
 
-// Half a second on, something acts upon the diver: the mouse's recovery is logged, the step is interrupted where it got to.
+// Half a second on, something acts upon the hermit: the mouse's recovery is logged, the step is interrupted where it got to.
 const bite: LogEntry = {
   ...{
     seq: 28,

@@ -28,7 +28,7 @@ class IntentApiTest extends WorldTest {
         assertThat(response.statusCode()).as(response.body()).isEqualTo(200);
         JsonNode body = json(response);
         assertThat(body.path("area").asText()).isEqualTo(TestRoom.AREA);
-        // The diver is controlled, idle and pending: it is up at once.
+        // The hermit is controlled, idle and pending: it is up at once.
         assertThat(body.path("time").asDouble()).isEqualTo(0.0);
         assertThat(body.path("version").asLong()).isEqualTo(2).isEqualTo(resource(HERO).version());
         assertThat(entity(HERO).actionInProgress().type()).isEqualTo("wait");
@@ -74,7 +74,7 @@ class IntentApiTest extends WorldTest {
         assertStatus(postIntent("not json", tok), 400);
         assertStatus(postIntent("{\"actionSpec\":{\"type\":\"wait\",\"params\":{\"duration\":1.0}}}", tok), 400);
         assertStatus(postIntent("{\"entity\":\"" + HERO + "\"}", tok), 400);
-        assertStatus(postIntent(waitIntent(TestRoom.DIVER, 1.0), tok), 403);
+        assertStatus(postIntent(waitIntent(TestRoom.HERMIT, 1.0), tok), 403);
         assertStatus(postIntent(waitIntent("entity:00000000-0000-4000-8000-0000000000ff", 1.0), tok), 404);
         assertStatus(postIntent(waitIntent(TestRoom.GAME, 1.0), tok), 404);
         assertStatus(postIntent(waitIntent(TestRoom.AREA, 1.0), tok), 404);
@@ -88,14 +88,14 @@ class IntentApiTest extends WorldTest {
         assertThat(jdbc.queryForObject("SELECT count(*) FROM area_log WHERE area_id = ?", Long.class, TestRoom.AREA))
                 .isZero();
 
-        // The diver is pending while the hero is up (docs/actions.md, "Turns").
-        HttpResponse<String> pending = postIntent(waitIntent(TestRoom.DIVER, 1.0), SERVICE);
+        // The hermit is pending while the hero is up (docs/actions.md, "Turns").
+        HttpResponse<String> pending = postIntent(waitIntent(TestRoom.HERMIT, 1.0), SERVICE);
         assertStatus(pending, 409);
         assertThat(json(pending).path("error").asText()).contains("is pending");
 
         assertStatus(postIntent(waitIntent(HERO, 1.0), tok), 200);
-        // The hero is busy; the diver is up now.
-        assertThat(area().activeEntity().entity()).isEqualTo(TestRoom.DIVER);
+        // The hero is busy; the hermit is up now.
+        assertThat(area().activeEntity().entity()).isEqualTo(TestRoom.HERMIT);
         assertThat(area().pending()).isEmpty();
         HttpResponse<String> busy = postIntent(waitIntent(HERO, 1.0), tok);
         assertStatus(busy, 409);
@@ -126,21 +126,21 @@ class IntentApiTest extends WorldTest {
 
     @Test
     void aServicePrincipalMayPostOnlyForTheEntitiesItControls() throws Exception {
-        assertStatus(postIntent(waitIntent(TestRoom.DIVER, 1.0), STRANGER), 403);
-        HttpResponse<String> diver = postIntent(waitIntent(TestRoom.DIVER, 1.0), SERVICE);
-        assertStatus(diver, 200);
+        assertStatus(postIntent(waitIntent(TestRoom.HERMIT, 1.0), STRANGER), 403);
+        HttpResponse<String> hermit = postIntent(waitIntent(TestRoom.HERMIT, 1.0), SERVICE);
+        assertStatus(hermit, 200);
         // The only controlled entity is idle again when its wait ends.
-        assertThat(json(diver).path("time").asDouble()).isEqualTo(1.0);
+        assertThat(json(hermit).path("time").asDouble()).isEqualTo(1.0);
         assertThat(area().time()).isEqualTo(1.0);
     }
 
     @Test
     void nothingAdvancesWithoutIntents() throws Exception {
         long area = resource(TestRoom.AREA).version();
-        long diver = resource(TestRoom.DIVER).version();
+        long hermit = resource(TestRoom.HERMIT).version();
         Thread.sleep(2_000);
         assertThat(resource(TestRoom.AREA).version()).isEqualTo(area);
-        assertThat(resource(TestRoom.DIVER).version()).isEqualTo(diver);
+        assertThat(resource(TestRoom.HERMIT).version()).isEqualTo(hermit);
         assertThat(BATCHES).isEmpty();
     }
 

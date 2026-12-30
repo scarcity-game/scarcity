@@ -10,7 +10,7 @@ import { showEveryMessage } from '../test/showEveryMessage.ts';
 beforeEach(showEveryMessage);
 
 const GAME = 'game:00000000-0000-4000-8000-000000000001';
-const DIVER = 'entity:00000000-0000-4000-8000-000000000004';
+const HERMIT = 'entity:00000000-0000-4000-8000-000000000004';
 const enc = encodeURIComponent;
 const AREA_PATH =
   '/games/00000000-0000-4000-8000-000000000001/areas/00000000-0000-4000-8000-000000000002';
@@ -19,7 +19,7 @@ const areaRes = {
   id: AREA,
   resourceKind: 'area',
   version: 3,
-  children: [PILLAR, DIVER],
+  children: [PILLAR, HERMIT],
   name: 'Test room',
   time: 1042.0,
 };
@@ -30,12 +30,12 @@ const pillar = {
   children: [],
   ...{ entityKind: 'fixed', name: 'pillar', position: { x: 5, y: 4 }, damageable: true, hp: 100 },
 };
-const diver = {
-  id: DIVER,
+const hermit = {
+  id: HERMIT,
   resourceKind: 'entity',
   version: 1,
   children: [],
-  ...{ entityKind: 'mob', name: 'diver', position: { x: 8, y: 4 } },
+  ...{ entityKind: 'mob', name: 'hermit', position: { x: 8, y: 4 } },
 };
 function page(items: unknown[]) {
   return json(200, { items, page: 0, size: 200, total: items.length });
@@ -70,7 +70,7 @@ function mockWorld(snapshots: unknown[] = [throwSnapshot]) {
       }),
     [`GET /api/world/resources/${enc(GAME)}/children?type=area`]: () => page([areaRes]),
     [`GET /api/world/resources/${enc(AREA)}`]: () => json(200, areaRes),
-    [`GET /api/world/resources/${enc(AREA)}/children?size=200&page=0`]: () => page([pillar, diver]),
+    [`GET /api/world/resources/${enc(AREA)}/children?size=200&page=0`]: () => page([pillar, hermit]),
     // The live log store: an empty log.
     [`${LOG}&after=0&limit=1`]: () => logPage([], null, null),
     // The replay loader: the latest snapshot, then everything after it.
@@ -92,7 +92,7 @@ async function openArea() {
   const view = renderAt(AREA_PATH);
   await screen.findByRole('heading', { level: 1, name: 'Test room' }, { timeout: 4000 });
   await waitFor(() =>
-    expect(view.container.querySelector(`[data-entity-id="${DIVER}"]`)).not.toBeNull(),
+    expect(view.container.querySelector(`[data-entity-id="${HERMIT}"]`)).not.toBeNull(),
   );
   openGameTab();
   return view;
@@ -127,13 +127,13 @@ async function enterReplay() {
 function expectReplayAtSnapshot(container: HTMLElement, controls: HTMLElement) {
   expect(within(controls).getByRole('status')).toHaveTextContent('REPLAY');
   expect(container.querySelector('.area-room')).toHaveAttribute('data-replay', 'true');
-  // At the snapshot: the replayed room has the diver at (2, 2), not the live (8, 4); no pebble.
+  // At the snapshot: the replayed room has the hermit at (2, 2), not the live (8, 4); no pebble.
   expect(room(container, PEBBLE)).toBeNull();
-  expect(room(container, DIVER)?.querySelector('rect, circle')).toHaveAttribute('cx', '2');
+  expect(room(container, HERMIT)?.querySelector('rect, circle')).toHaveAttribute('cx', '2');
 }
 
 function stepToDamage(container: HTMLElement, controls: HTMLElement) {
-  // Next action: the diver's throw intent (seq 13); then five entries on: throw start (14), create pebble (15), fly start, fly end, damage (18).
+  // Next action: the hermit's throw intent (seq 13); then five entries on: throw start (14), create pebble (15), fly start, fly end, damage (18).
   fireEvent.click(screen.getByRole('button', { name: 'Next action' }));
   expect(controls).toHaveTextContent('entry 13');
   for (let i = 0; i < 5; i += 1)
@@ -170,7 +170,7 @@ function expectBackToLive(container: HTMLElement) {
   expect(screen.queryByRole('region', { name: 'Replay controls' })).toBeNull();
   expect(container.querySelector('.area-room')).not.toHaveAttribute('data-replay');
   expect(room(container, PEBBLE)).toBeNull();
-  expect(room(container, DIVER)?.querySelector('rect, circle')).toHaveAttribute('cx', '8');
+  expect(room(container, HERMIT)?.querySelector('rect, circle')).toHaveAttribute('cx', '8');
   expect(screen.getByRole('timer', { name: 'Game time' })).toBeInTheDocument();
 }
 

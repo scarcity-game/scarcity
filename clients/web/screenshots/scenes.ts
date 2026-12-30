@@ -173,7 +173,7 @@ async function enterReplay(page: Page): Promise<void> {
   for (let i = 0; i < 4; i += 1) await page.getByRole('button', { name: 'Next entry' }).click();
 }
 
-// The replay on the diver's intent that starts the throw (Messages at every level, the line in view).
+// The replay on the hermit's intent that starts the throw (Messages at every level, the line in view).
 async function replayIntent(page: Page): Promise<void> {
   await openGameTab(page);
   await page.getByRole('button', { name: 'Replay', exact: true }).click();
@@ -184,7 +184,7 @@ async function replayIntent(page: Page): Promise<void> {
   await page.mouse.move(4, 700); // off the marks
 }
 
-// The replay on the last entry, where the diver has started to walk (its sprite shows moving).
+// The replay on the last entry, where the hermit has started to walk (its sprite shows moving).
 async function walking(page: Page): Promise<void> {
   await page.getByRole('button', { name: 'Replay', exact: true }).click();
   await page.getByRole('region', { name: 'Replay controls' }).waitFor();
@@ -237,7 +237,7 @@ async function zoomAt(page: Page, id: string): Promise<void> {
   await page.mouse.move(4, 700);
 }
 
-// Selects the diver and follows it: the map centres on it.
+// Selects the hermit and follows it: the map centres on it.
 async function follow(page: Page): Promise<void> {
   await mark(page, HUMANOID).click();
   await page.getByRole('button', { name: 'Follow', exact: true }).click();
@@ -349,7 +349,7 @@ async function hoverLog(page: Page): Promise<void> {
   await page.locator('.log-entry .log-name').first().hover();
 }
 
-// The replay on the entry where the walking diver was stopped: its sprite stands where it was stopped, the log gives the cause.
+// The replay on the entry where the walking hermit was stopped: its sprite stands where it was stopped, the log gives the cause.
 async function interrupted(page: Page): Promise<void> {
   await openGameTab(page);
   await walkingOn(page);

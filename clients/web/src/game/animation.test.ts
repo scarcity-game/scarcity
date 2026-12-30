@@ -12,7 +12,7 @@ import {
 } from './animation.ts';
 import {
   AREA,
-  DIVER,
+  HERMIT,
   PEBBLE,
   RAT,
   at,
@@ -86,7 +86,7 @@ describe('advances', () => {
     const lead = logEntry('action-end', 9, { resource: RAT });
     const snap = logEntry('snapshot', 9);
     const i1 = intent(10);
-    const s1 = logEntry('action-start', 10, { resource: DIVER });
+    const s1 = logEntry('action-start', 10, { resource: HERMIT });
     const i2 = intent(12);
     const advances = splitAdvances([lead, snap, i1, s1, i2]);
     expect(advances.map((advance) => advance.entries)).toEqual([[lead], [i1, s1], [i2]]);
@@ -100,7 +100,7 @@ describe('advances', () => {
       return { ...entry, advance };
     }
     const playerIntent = tag(intent(10), 20);
-    const playerStep = tag(logEntry('action-start', 10, { resource: DIVER }), 20);
+    const playerStep = tag(logEntry('action-start', 10, { resource: HERMIT }), 20);
     const ratIntent = tag(intent(10.5, RAT), 20);
     const ratStep = tag(logEntry('action-start', 10.5, { resource: RAT }), 20);
     const goblinIntent = tag(intent(11, GOBLIN), 20);
@@ -121,35 +121,35 @@ describe('advances', () => {
 });
 
 describe('motions overlap on the timeline (#539)', () => {
-  // A 5 s advance: the diver starts a step at 0 s, the goblin at 2 s, both arrive at 5 s.
-  const before = world(entity(DIVER, 0, 0), entity(GOBLIN, 10, 0));
+  // A 5 s advance: the hermit starts a step at 0 s, the goblin at 2 s, both arrive at 5 s.
+  const before = world(entity(HERMIT, 0, 0), entity(GOBLIN, 10, 0));
   const plan = planOf(
     before,
     intent(0),
-    started(0, DIVER),
+    started(0, HERMIT),
     started(2, GOBLIN),
-    stepEnd(5, DIVER, at(5, 0), { reached: true }),
+    stepEnd(5, HERMIT, at(5, 0), { reached: true }),
     stepEnd(5, GOBLIN, at(10, 6), { reached: true }),
   );
 
   it("starts each mover at its action's start and ends both together", () => {
     expect(plan.motions.map((motion) => [motion.id, motion.start, motion.end])).toEqual([
-      [DIVER, 0, 1],
+      [HERMIT, 0, 1],
       [GOBLIN, 0.4, 1], // 2 s of 5 s: 200 ms of 500
     ]);
   });
 
-  it('draws the diver moving from the start and the goblin only from 200 ms of 500', () => {
+  it('draws the hermit moving from the start and the goblin only from 200 ms of 500', () => {
     function frameAt(ms: number) {
       return resourcesAt(plan, ms / 500);
     }
-    expect(positionIn(frameAt(0), DIVER)).toEqual(at(0, 0));
-    expect(positionIn(frameAt(100), DIVER)).toEqual(at(1, 0));
+    expect(positionIn(frameAt(0), HERMIT)).toEqual(at(0, 0));
+    expect(positionIn(frameAt(100), HERMIT)).toEqual(at(1, 0));
     expect(positionIn(frameAt(100), GOBLIN)).toEqual(at(10, 0));
     expect(positionIn(frameAt(200), GOBLIN)).toEqual(at(10, 0));
-    expect(positionIn(frameAt(350), DIVER)).toEqual(at(3.5, 0));
+    expect(positionIn(frameAt(350), HERMIT)).toEqual(at(3.5, 0));
     expect(positionIn(frameAt(350), GOBLIN)?.y).toBeCloseTo(3);
-    expect(positionIn(frameAt(500), DIVER)).toEqual(at(5, 0));
+    expect(positionIn(frameAt(500), HERMIT)).toEqual(at(5, 0));
     expect(positionIn(frameAt(500), GOBLIN)).toEqual(at(10, 6));
   });
 
@@ -157,7 +157,7 @@ describe('motions overlap on the timeline (#539)', () => {
     expect(resourcesAt(plan, 1)).toEqual(plan.after);
     const [advance] = splitAdvances([
       intent(0),
-      stepEnd(5, DIVER, at(5, 0), { reached: true }),
+      stepEnd(5, HERMIT, at(5, 0), { reached: true }),
       stepEnd(5, GOBLIN, at(10, 6), { reached: true }),
     ]);
     expect(planAdvance(before, advance!).after).toEqual(applyAdvance(before, advance!));
@@ -168,41 +168,41 @@ describe('motions overlap on the timeline (#539)', () => {
     const late = planOf(
       before,
       intent(10),
-      stepEnd(15, DIVER, at(5, 0), { reached: true }),
+      stepEnd(15, HERMIT, at(5, 0), { reached: true }),
       waitEnd(20, GOBLIN, 10, 0),
     );
     expect(late.motions.map((motion) => [motion.id, motion.start, motion.end])).toEqual([
-      [DIVER, 0, 0.5],
+      [HERMIT, 0, 0.5],
     ]);
-    expect(positionIn(resourcesAt(late, 0.25), DIVER)).toEqual(at(2.5, 0));
-    expect(positionIn(resourcesAt(late, 0.5), DIVER)).toEqual(at(5, 0));
+    expect(positionIn(resourcesAt(late, 0.25), HERMIT)).toEqual(at(2.5, 0));
+    expect(positionIn(resourcesAt(late, 0.5), HERMIT)).toEqual(at(5, 0));
   });
 
   it('with no game time passing, plays every motion together over the whole advance', () => {
     const together = planOf(
       before,
       intent(7),
-      stepEnd(7, DIVER, at(4, 0), { reached: true }),
+      stepEnd(7, HERMIT, at(4, 0), { reached: true }),
       stepEnd(7, GOBLIN, at(10, 8), { reached: true }),
     );
     const half = resourcesAt(together, 0.5);
-    expect(positionIn(half, DIVER)).toEqual(at(2, 0));
+    expect(positionIn(half, HERMIT)).toEqual(at(2, 0));
     expect(positionIn(half, GOBLIN)).toEqual(at(10, 4));
     expect(resourcesAt(together, 1)).toEqual(together.after);
   });
 
   it('moves part of the way at an action-progress, then the rest at its end', () => {
-    const state = world(entity(DIVER, 2, 2));
+    const state = world(entity(HERMIT, 2, 2));
     const progress = logEntry('action-progress', 12, {
-      resource: DIVER,
-      changes: [changed(DIVER, 4, 2)],
+      resource: HERMIT,
+      changes: [changed(HERMIT, 4, 2)],
     });
     const channel = planOf(
       state,
       intent(10),
-      started(10, DIVER),
+      started(10, HERMIT),
       progress,
-      stepEnd(14, DIVER, at(6, 2), { reached: true }),
+      stepEnd(14, HERMIT, at(6, 2), { reached: true }),
     );
     expect(
       channel.motions.map((motion) => [motion.from, motion.to, motion.start, motion.end]),
@@ -210,71 +210,71 @@ describe('motions overlap on the timeline (#539)', () => {
       [at(2, 2), at(4, 2), 0, 0.5],
       [at(4, 2), at(6, 2), 0.5, 1],
     ]);
-    expect(positionIn(resourcesAt(channel, 0.25), DIVER)).toEqual(at(3, 2));
-    expect(positionIn(resourcesAt(channel, 0.75), DIVER)).toEqual(at(5, 2));
+    expect(positionIn(resourcesAt(channel, 0.25), HERMIT)).toEqual(at(3, 2));
+    expect(positionIn(resourcesAt(channel, 0.75), HERMIT)).toEqual(at(5, 2));
   });
 });
 
 describe('a step along its segment', () => {
-  const before = world(entity(DIVER, 2, 2));
+  const before = world(entity(HERMIT, 2, 2));
   function run(...entries: ReturnType<typeof logEntry>[]) {
-    return planOf(before, intent(10), started(10, DIVER), ...entries);
+    return planOf(before, intent(10), started(10, HERMIT), ...entries);
   }
 
   it('goes to stoppedAt, not to params.to, when it was blocked', () => {
     const plan = run(
       stepEndWith({
         time: 11,
-        id: DIVER,
+        id: HERMIT,
         to: at(9, 2),
         result: { reached: false, to: at(9, 2), stoppedAt: at(4, 2) },
         state: at(4, 2),
       }),
     );
     expect(plan.motions[0]).toMatchObject({ from: at(2, 2), to: at(4, 2) });
-    expect(positionIn(resourcesAt(plan, 0.5), DIVER)).toEqual(at(3, 2));
-    expect(positionIn(resourcesAt(plan, 1), DIVER)).toEqual(at(4, 2));
+    expect(positionIn(resourcesAt(plan, 0.5), HERMIT)).toEqual(at(3, 2));
+    expect(positionIn(resourcesAt(plan, 1), HERMIT)).toEqual(at(4, 2));
   });
 
   it("stops an interrupted step at the entry's position, never at params.to", () => {
     const plan = run(
       logEntry('action-interrupted', 11, {
-        resource: DIVER,
+        resource: HERMIT,
         actionInProgress: { type: 'step', params: { to: at(9, 2) }, start: 10, end: 11 },
         result: { reached: false, to: at(9, 2), stoppedAt: at(3.5, 2) },
-        changes: [changed(DIVER, 3.5, 2)],
+        changes: [changed(HERMIT, 3.5, 2)],
       }),
     );
     expect(plan.motions[0]).toMatchObject({ from: at(2, 2), to: at(3.5, 2) });
-    expect(positionIn(resourcesAt(plan, 1), DIVER)).toEqual(at(3.5, 2));
+    expect(positionIn(resourcesAt(plan, 1), HERMIT)).toEqual(at(3.5, 2));
   });
 
   it('takes stoppedAt for an interrupted step whose change has no position, and ignores contacts', () => {
     const interrupted = logEntry('action-interrupted', 11, {
-      resource: DIVER,
+      resource: HERMIT,
       actionInProgress: { type: 'step' },
       result: { stoppedAt: at(3, 2) },
-      changes: [{ id: DIVER, type: 'entity', op: 'changed' }],
+      changes: [{ id: HERMIT, type: 'entity', op: 'changed' }],
     });
     expect(motionTarget(interrupted, interrupted.changes[0]!)).toEqual(at(3, 2));
     const contact = logEntry('contact', 11, {
-      resource: DIVER,
-      result: { resources: [DIVER, RAT] },
+      resource: HERMIT,
+      result: { resources: [HERMIT, RAT] },
     });
     expect(splitAdvances([contact])[0]!.playable).toBe(false);
   });
 
   it('motionTarget: stoppedAt when blocked, params.to when reached, else the resulting state', () => {
-    const change = changed(DIVER, 4, 2);
-    const blocked = stepEnd(11, DIVER, at(9, 2), { reached: false, stoppedAt: at(4, 2) });
-    const reached = stepEnd(11, DIVER, at(9, 2), { reached: true, stoppedAt: at(9, 2) });
+    const change = changed(HERMIT, 4, 2);
+    const blocked = stepEnd(11, HERMIT, at(9, 2), { reached: false, stoppedAt: at(4, 2) });
+    const reached = stepEnd(11, HERMIT, at(9, 2), { reached: true, stoppedAt: at(9, 2) });
     expect(motionTarget(blocked, change)).toEqual(at(4, 2));
     expect(motionTarget(reached, change)).toEqual(at(9, 2));
     // a malformed stoppedAt falls back to params.to, a missing one to the state
-    const odd = stepEnd(11, DIVER, at(9, 2), { reached: false, stoppedAt: 'x' });
+    const odd = stepEnd(11, HERMIT, at(9, 2), { reached: false, stoppedAt: 'x' });
     expect(motionTarget(odd, change)).toEqual(at(9, 2));
     const bare = logEntry('action-end', 11, {
-      resource: DIVER,
+      resource: HERMIT,
       actionInProgress: { type: 'step' },
       changes: [change],
     });
@@ -282,11 +282,11 @@ describe('a step along its segment', () => {
     // an entry that is not the end of the action moves the entity where its state says
     const effect = logEntry('effect', 11, { loggedEffect: { type: 'damage' } });
     expect(motionTarget(effect, change)).toEqual(at(4, 2));
-    expect(motionTarget(effect, { id: DIVER, type: 'entity', op: 'changed' })).toBeNull();
+    expect(motionTarget(effect, { id: HERMIT, type: 'entity', op: 'changed' })).toBeNull();
   });
 
   it('a step that goes nowhere makes no motion, and neither does a wait', () => {
-    expect(run(stepEnd(11, DIVER, at(2, 2), { reached: true })).motions).toEqual([]);
+    expect(run(stepEnd(11, HERMIT, at(2, 2), { reached: true })).motions).toEqual([]);
     const waiting = planOf(world(entity(RAT, 3, 3)), intent(10), waitEnd(11, RAT, 3, 3));
     expect(waiting.motions).toEqual([]);
     expect(positionIn(resourcesAt(waiting, 0.5), RAT)).toEqual(at(3, 3));
@@ -339,13 +339,13 @@ describe('instants show at their moment', () => {
     const interrupted = logEntry('effect', 4, {
       loggedEffect: { type: 'damage' },
       actedUpon: [
-        { resource: DIVER, interrupted: true },
+        { resource: HERMIT, interrupted: true },
         { resource: RAT, interrupted: false },
       ],
     });
     const plan = planOf(state, intent(0), interrupted, waitEnd(10, PEBBLE, 2, 2));
     expect(actedUponAt(plan, 0.3).size).toBe(0);
-    expect([...actedUponAt(plan, 0.4).keys()].sort()).toEqual([DIVER, RAT].sort());
+    expect([...actedUponAt(plan, 0.4).keys()].sort()).toEqual([HERMIT, RAT].sort());
     expect(actedUponAt(plan, 0.9).get(RAT)).toBe('damage');
     // an effect at the very end is marked over the last quarter
     const last = planOf(
@@ -367,15 +367,15 @@ describe('instants show at their moment', () => {
 
 describe('applyAdvance (the snap)', () => {
   it('applies every entry of an advance at once', () => {
-    const state = world(entity(DIVER, 0, 0), entity(RAT, 10, 10));
+    const state = world(entity(HERMIT, 0, 0), entity(RAT, 10, 10));
     const [advance] = splitAdvances([
       intent(10),
-      stepEnd(11, DIVER, at(4, 0), { reached: true }),
-      stepEnd(12, DIVER, at(4, 3), { reached: true }),
+      stepEnd(11, HERMIT, at(4, 0), { reached: true }),
+      stepEnd(12, HERMIT, at(4, 3), { reached: true }),
     ]);
     const end = applyAdvance(state, advance!);
-    expect(positionIn(end, DIVER)).toEqual(at(4, 3));
+    expect(positionIn(end, HERMIT)).toEqual(at(4, 3));
     expect(positionIn(end, RAT)).toEqual(at(10, 10));
-    expect(positionIn(state, DIVER)).toEqual(at(0, 0)); // the state it started from is untouched
+    expect(positionIn(state, HERMIT)).toEqual(at(0, 0)); // the state it started from is untouched
   });
 });

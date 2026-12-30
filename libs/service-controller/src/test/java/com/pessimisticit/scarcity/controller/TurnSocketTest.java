@@ -21,7 +21,7 @@ class TurnSocketTest {
 
         RecordingTurns() {
             super(new Player(null, null, Fixtures.props("http://unused", "ws://unused", "k"),
-                    new OutcomeCounters("diver", new SimpleMeterRegistry(), Clock.systemUTC())),
+                    new OutcomeCounters("hermit", new SimpleMeterRegistry(), Clock.systemUTC())),
                     ObservationRegistry.NOOP, Fixtures.props("http://unused", "ws://unused", "k"));
             this.offered = new CopyOnWriteArrayList<>();
         }
@@ -88,23 +88,23 @@ class TurnSocketTest {
                 "{\"type\":\"auth\",\"token\":\"token-1\"}",
                 "{\"type\":\"subscribe\",\"turns\":true}");
         assertThat(stubSubscriptions.sessions.getFirst().getQueryString()).isNull();
-        stubSubscriptions.send("{\"type\":\"turn\",\"area\":\"area:made-later\",\"entity\":\"" + StubWorld.DIVER
+        stubSubscriptions.send("{\"type\":\"turn\",\"area\":\"area:made-later\",\"entity\":\"" + StubWorld.HERMIT
                 + "\",\"version\":3,\"since\":1.0}");
         eventually(() -> !recordingTurns.offered.isEmpty());
-        assertThat(recordingTurns.offered).containsExactly(new TurnFrame("area:made-later", StubWorld.DIVER, 3, 1.0));
+        assertThat(recordingTurns.offered).containsExactly(new TurnFrame("area:made-later", StubWorld.HERMIT, 3, 1.0));
     }
 
     @Test
     void turnFramesForTheAreaGoToTurns() {
         start();
         eventually(() -> turnSocket.subscribedSince() != null);
-        stubSubscriptions.send("{\"type\":\"turn\",\"area\":\"area:other\",\"entity\":\"" + StubWorld.DIVER
+        stubSubscriptions.send("{\"type\":\"turn\",\"area\":\"area:other\",\"entity\":\"" + StubWorld.HERMIT
                 + "\",\"version\":3,\"since\":1.0}");
         stubSubscriptions.send("{\"type\":\"changes\",\"area\":\"" + StubWorld.AREA + "\",\"changes\":[]}");
         stubSubscriptions.send("not json");
-        stubSubscriptions.sendTurn(StubWorld.DIVER, 3);
+        stubSubscriptions.sendTurn(StubWorld.HERMIT, 3);
         eventually(() -> !recordingTurns.offered.isEmpty());
-        assertThat(recordingTurns.offered).containsExactly(new TurnFrame(StubWorld.AREA, StubWorld.DIVER, 3, 0.0));
+        assertThat(recordingTurns.offered).containsExactly(new TurnFrame(StubWorld.AREA, StubWorld.HERMIT, 3, 0.0));
     }
 
     @Test
@@ -113,7 +113,7 @@ class TurnSocketTest {
         eventually(() -> turnSocket.subscribedSince() != null);
         stubSubscriptions.closeAll(1001);
         eventually(() -> stubSubscriptions.connections() == 2 && turnSocket.subscribedSince() != null);
-        stubSubscriptions.sendTurn(StubWorld.DIVER, 4);
+        stubSubscriptions.sendTurn(StubWorld.HERMIT, 4);
         eventually(() -> !recordingTurns.offered.isEmpty());
         assertThat(stubWorld.tokensIssued()).isEqualTo(1);
     }
@@ -181,7 +181,7 @@ class TurnSocketTest {
         assertThat(stubSubscriptions.connections()).isEqualTo(1);
         // two errors at once schedule one retry
         assertThat(stubSubscriptions.subscribeTimes).hasSize(2);
-        stubSubscriptions.send("{\"type\":\"turn\",\"area\":\"area:later\",\"entity\":\"" + StubWorld.DIVER
+        stubSubscriptions.send("{\"type\":\"turn\",\"area\":\"area:later\",\"entity\":\"" + StubWorld.HERMIT
                 + "\",\"version\":3,\"since\":1.0}");
         eventually(() -> !recordingTurns.offered.isEmpty());
     }

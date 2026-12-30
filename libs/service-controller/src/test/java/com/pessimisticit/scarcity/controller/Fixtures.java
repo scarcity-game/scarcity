@@ -38,7 +38,7 @@ final class Fixtures {
                 think, Duration.ofMillis(50), Duration.ofMillis(400), silence, 1L, WEIGHTS, null);
     }
 
-    /** Three choices named as diver's; each plans a wait. */
+    /** Three choices named as hermit's; each plans a wait. */
     static List<Choice> choices() {
         return List.of(named("step"), named("wait"), named("throw"));
     }

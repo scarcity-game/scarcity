@@ -32,11 +32,11 @@ class LogApiTest extends WorldTest {
         return out;
     }
 
-    /** {@code count} diver waits: a snapshot, then intent, action-start, action-end each. */
+    /** {@code count} hermit waits: a snapshot, then intent, action-start, action-end each. */
     private void waits(int count) {
         for (int i = 0; i < count; i++) {
-            intents.post(new Controller.Service("diver"),
-                    new IntentRequest(TestRoom.DIVER, new ActionSpec("wait",
+            intents.post(new Controller.Service("hermit"),
+                    new IntentRequest(TestRoom.HERMIT, new ActionSpec("wait",
                             JSON.createObjectNode().put("duration", 1.0)), null, null));
         }
     }

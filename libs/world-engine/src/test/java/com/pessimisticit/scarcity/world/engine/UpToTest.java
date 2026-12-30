@@ -1,6 +1,6 @@
 package com.pessimisticit.scarcity.world.engine;
 
-import static com.pessimisticit.scarcity.world.engine.Room.DIVER;
+import static com.pessimisticit.scarcity.world.engine.Room.HERMIT;
 import static com.pessimisticit.scarcity.world.engine.Room.PILLAR;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -27,7 +27,7 @@ class UpToTest {
 
     /** The walker at (x, y), 1 m/s, radius 0.3. */
     private static Entity walker(double x, double y) {
-        return Room.diver().withPosition(new Position(x, y)).withSpeed(1.0).withRadius(0.3);
+        return Room.hermit().withPosition(new Position(x, y)).withSpeed(1.0).withRadius(0.3);
     }
 
     /** A rat of radius 0.2 at (x, y) that goes to {@code places}, one at most, {@code speed} metres a second. */
@@ -40,7 +40,7 @@ class UpToTest {
     }
 
     private static Store room(Entity walker, Entity rat) {
-        return Room.walled(10.0).put(DIVER, walker).put(RAT, rat);
+        return Room.walled(10.0).put(HERMIT, walker).put(RAT, rat);
     }
 
     private static ActionSpec step(double x, double y, String entity, double gap) {
@@ -52,18 +52,18 @@ class UpToTest {
     }
 
     private static double gap(Store store) {
-        return store.state(DIVER).position().distanceTo(store.state(RAT).position()) - 0.5;
+        return store.state(HERMIT).position().distanceTo(store.state(RAT).position()) - 0.5;
     }
 
     private static List<ActionInterruptedEntry> interrupted(AdvanceResult result) {
-        return Entries.of(result.log(), ActionInterruptedEntry.class, DIVER);
+        return Entries.of(result.log(), ActionInterruptedEntry.class, HERMIT);
     }
 
     private static void assertStoppedAt(double gap, Store store, AdvanceResult result) {
         assertThat(gap(store)).isCloseTo(gap, within(EXACT));
-        assertThat(store.state(DIVER).idle()).isTrue();
+        assertThat(store.state(HERMIT).idle()).isTrue();
         assertThat(Entries.of(result.log(), ContactEntry.class)).isEmpty();
-        ActionStartEntry start = Entries.of(result.log(), ActionStartEntry.class, DIVER).getFirst();
+        ActionStartEntry start = Entries.of(result.log(), ActionStartEntry.class, HERMIT).getFirst();
         assertThat(interrupted(result)).singleElement().satisfies(entry -> {
             assertThat(entry.result().path("near").asString()).isEqualTo(RAT);
             assertThat(entry.result().path("reached").asBoolean()).isFalse();
@@ -91,7 +91,7 @@ class UpToTest {
         Store store = room(walker(1.0, 2.0), rat(3.0, 2.0, 1.5, new Position(9.0, 2.0)));
         AdvanceResult result = walk(store, step(4.0, 2.0, RAT, 0.5));
         assertThat(interrupted(result)).isEmpty();
-        assertThat(store.state(DIVER).position()).isEqualTo(new Position(4.0, 2.0));
+        assertThat(store.state(HERMIT).position()).isEqualTo(new Position(4.0, 2.0));
     }
 
     @Test
@@ -133,7 +133,7 @@ class UpToTest {
                     .put(CLOCK, Room.rat(Room.repeatWait(random.nextDouble(0.05, 0.5)))
                             .withPosition(new Position(0.1, 0.1)));
             double gap = random.nextDouble(0.1, 2.0);
-            Position to = store.state(DIVER).position()
+            Position to = store.state(HERMIT).position()
                     .toward(new Position(random.nextDouble(4.0, 9.0), random.nextDouble(1.0, 7.0)), 3.0);
             if (gap(store) > gap && !interrupted(walk(store, step(to.x(), to.y(), RAT, gap))).isEmpty()
                     && Entries.of(store.log(), ContactEntry.class).isEmpty()) {
@@ -149,7 +149,7 @@ class UpToTest {
         Store store = room(walker(1.0, 2.0), rat(4.0, 4.0, 1.0)).put(WALL, Room.wall(1.5, 2.8, 4.5, 3.0));
         AdvanceResult result = walk(store, step(5.0, 2.0, RAT, 2.0));
         assertThat(interrupted(result)).isEmpty();
-        assertThat(store.state(DIVER).position()).isEqualTo(new Position(5.0, 2.0));
+        assertThat(store.state(HERMIT).position()).isEqualTo(new Position(5.0, 2.0));
     }
 
     @Test
@@ -181,24 +181,24 @@ class UpToTest {
         Store dies = room(walker(1.0, 2.0), dying());
         assertThat(interrupted(walk(dies, step(5.0, 2.0, RAT, 1.0)))).isEmpty();
         assertThat(dies.has(RAT)).isFalse();
-        assertThat(dies.state(DIVER).position()).isEqualTo(new Position(5.0, 2.0));
+        assertThat(dies.state(HERMIT).position()).isEqualTo(new Position(5.0, 2.0));
 
-        Store gone = Room.walled(10.0).put(DIVER, walker(1.0, 2.0));
+        Store gone = Room.walled(10.0).put(HERMIT, walker(1.0, 2.0));
         assertThat(interrupted(walk(gone, step(5.0, 2.0, RAT, 1.0)))).isEmpty();
-        assertThat(gone.state(DIVER).position()).isEqualTo(new Position(5.0, 2.0));
+        assertThat(gone.state(HERMIT).position()).isEqualTo(new Position(5.0, 2.0));
     }
 
     @Test
     void aStepUpToSomethingFixedStopsThereToo() {
-        Store store = Room.walled(10.0).put(DIVER, walker(1.0, 4.0)).put(PILLAR, Room.pillar());
+        Store store = Room.walled(10.0).put(HERMIT, walker(1.0, 4.0)).put(PILLAR, Room.pillar());
         walk(store, step(5.0, 4.0, PILLAR, 0.4));
-        assertThat(store.state(DIVER).position().x()).isCloseTo(5.0 - 0.5 - 0.3 - 0.4, within(EXACT));
+        assertThat(store.state(HERMIT).position().x()).isCloseTo(5.0 - 0.5 - 0.3 - 0.4, within(EXACT));
     }
 
     @Test
     void nobodyStepsUpToItself() {
-        Store store = Room.walled(10.0).put(DIVER, walker(1.0, 4.0));
-        assertThatThrownBy(() -> walk(store, step(5.0, 4.0, DIVER, 0.4))).isInstanceOf(IntentRejected.class)
+        Store store = Room.walled(10.0).put(HERMIT, walker(1.0, 4.0));
+        assertThatThrownBy(() -> walk(store, step(5.0, 4.0, HERMIT, 0.4))).isInstanceOf(IntentRejected.class)
                 .hasMessageContaining("upTo");
     }
 

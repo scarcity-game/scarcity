@@ -42,7 +42,7 @@ describe('health bars on the map', () => {
     const things = [
       entity('pillar', { entityKind: 'fixed' }),
       entity('ghost', { maxHp: undefined }),
-      entity('diver', { damageable: false }),
+      entity('hermit', { damageable: false }),
     ];
     expect(bars(things)).toEqual([]);
   });

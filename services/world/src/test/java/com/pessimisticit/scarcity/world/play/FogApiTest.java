@@ -123,7 +123,7 @@ class FogApiTest extends WorldTest {
         Map<String, JsonNode> held = load(TestRoom.AREA);
         long logSeq = read("resources/" + TestRoom.AREA + "/versions").path("logSeq").asLong();
         BATCHES.clear();
-        act(TestRoom.DIVER, "step", "{\"to\":{\"x\":8.0,\"y\":5.0}}", SERVICE);
+        act(TestRoom.HERMIT, "step", "{\"to\":{\"x\":8.0,\"y\":5.0}}", SERVICE);
         long deadline = System.currentTimeMillis() + 10_000;
         while (BATCHES.isEmpty() && System.currentTimeMillis() < deadline) {
             Thread.sleep(20);

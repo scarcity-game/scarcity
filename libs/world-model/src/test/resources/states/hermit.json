@@ -1,9 +1,8 @@
 {
   "resourceKind": "entity",
   "entityKind": "npc",
-  "prototype": "diver",
-  "appearance": {"category": "humanoid", "colours": {"skin": "#e0b894", "hair": "#3b2a1c", "eyes": "#2a1a0c", "primary": "#b8742a", "secondary": "#f2b84a", "limbs": "#935d22", "outline": "#2a1a0c"}, "overlays": ["lantern"], "equipment": []},
-  "name": "diver",
+  "prototype": "hermit",
+  "name": "hermit",
   "position": {
     "x": 8.0,
     "y": 4.0

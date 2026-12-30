@@ -26,7 +26,7 @@ class ResourceApiTest extends WorldTest {
                 TestSupport.token(TestSupport.KEY, "someone-else", 60_000)).statusCode()).isEqualTo(401);
         assertThat(get(port, "/api/world/resources?type=game",
                 TestSupport.token(TestSupport.KEY, "scarcity-auth", -120_000)).statusCode()).isEqualTo(401);
-        assertThat(get(port, "/api/world/resources/" + TestRoom.DIVER, null).statusCode()).isEqualTo(401);
+        assertThat(get(port, "/api/world/resources/" + TestRoom.HERMIT, null).statusCode()).isEqualTo(401);
         assertThat(get(port, "/api/world/anything/else", null).statusCode()).isEqualTo(401);
     }
 
@@ -49,15 +49,15 @@ class ResourceApiTest extends WorldTest {
         JsonNode ents = json(get(port, "/api/world/resources/" + TestRoom.AREA + "/children", tok));
         assertThat(ents.path("items")).hasSize(6);
         assertThat(idAt(ents, 0)).isEqualTo(TestRoom.STATUE);
-        assertThat(idAt(ents, 1)).isEqualTo(TestRoom.DIVER);
+        assertThat(idAt(ents, 1)).isEqualTo(TestRoom.HERMIT);
         assertThat(ents.path("items").get(2).path("prototype").asText()).isEqualTo("wall");
         assertThat(ents.path("items").get(2).path("polygon")).hasSize(4);
 
-        HttpResponse<String> one = get(port, "/api/world/resources/" + TestRoom.DIVER, tok);
+        HttpResponse<String> one = get(port, "/api/world/resources/" + TestRoom.HERMIT, tok);
         assertThat(one.statusCode()).isEqualTo(200);
         String etag = one.headers().firstValue("ETag").orElseThrow();
         assertThat(etag).isEqualTo("\"" + json(one).path("version").asLong() + "\"");
-        assertThat(get(port, "/api/world/resources/" + TestRoom.DIVER, tok, "If-None-Match", etag).statusCode())
+        assertThat(get(port, "/api/world/resources/" + TestRoom.HERMIT, tok, "If-None-Match", etag).statusCode())
                 .isEqualTo(304);
         assertThat(get(port, "/api/world/resources/entity:00000000-0000-4000-8000-0000000000ff", tok)
                 .statusCode()).isEqualTo(404);
@@ -86,7 +86,7 @@ class ResourceApiTest extends WorldTest {
 
         assertThat(versionsNode.path("id").asText()).isEqualTo(TestRoom.AREA);
         assertThat(versionsNode.path("versions").has(TestRoom.AREA)).isTrue();
-        assertThat(versionsNode.path("versions").has(TestRoom.DIVER)).isTrue();
+        assertThat(versionsNode.path("versions").has(TestRoom.HERMIT)).isTrue();
         assertThat(versionsNode.path("versions").has(TestRoom.STATUE)).isTrue();
         Map<String, Long> versions = new HashMap<>();
         versionsNode.path("versions").properties()

@@ -1,6 +1,6 @@
 package com.pessimisticit.scarcity.world.engine;
 
-import static com.pessimisticit.scarcity.world.engine.Room.DIVER;
+import static com.pessimisticit.scarcity.world.engine.Room.HERMIT;
 import static com.pessimisticit.scarcity.world.engine.Room.PILLAR;
 import static com.pessimisticit.scarcity.world.engine.Room.RAT;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -22,7 +22,7 @@ import org.junit.jupiter.api.Test;
 class RejectionTest {
 
     private static AreaSnapshot snapshot() {
-        return new Store(Room.area(10.0)).put(PILLAR, Room.pillar()).put(DIVER, Room.diver())
+        return new Store(Room.area(10.0)).put(PILLAR, Room.pillar()).put(HERMIT, Room.hermit())
                 .put(RAT, Room.rat(Room.repeatWait(1.0))).snapshot();
     }
 
@@ -52,33 +52,33 @@ class RejectionTest {
 
     @Test
     void aStaleVersion() {
-        rejected(snapshot(), new Intent(DIVER, Room.waitFor(1.0), Room.SERVICE, 7L, null), Reason.STALE,
-                "ifVersion: " + DIVER + " is at version 1, not 7");
+        rejected(snapshot(), new Intent(HERMIT, Room.waitFor(1.0), Room.SERVICE, 7L, null), Reason.STALE,
+                "ifVersion: " + HERMIT + " is at version 1, not 7");
     }
 
     @Test
     void aBusyEntity() {
-        AreaSnapshot busy = new Store(Room.area(10.0)).put(DIVER, Room.diver().withAction(new ActionInProgress(
+        AreaSnapshot busy = new Store(Room.area(10.0)).put(HERMIT, Room.hermit().withAction(new ActionInProgress(
                 "wait", Room.object("{\"duration\":2.0}"), 9.0, 11.0, Timing.NONE, 3L))).snapshot();
         rejected(busy, Room.intent(Room.waitFor(1.0)), Reason.BUSY,
-                "entity: " + DIVER + " already has an action (wait until 11.0)");
+                "entity: " + HERMIT + " already has an action (wait until 11.0)");
     }
 
     @Test
     void aPendingEntity() {
-        // p2 has been idle since 4.0, the diver only since 10.0: p2 is up, the diver pending.
+        // p2 has been idle since 4.0, the hermit only since 10.0: p2 is up, the hermit pending.
         String p2 = "entity:00000000-0000-4000-8000-00000000000a";
         Controller player = new Controller.User("00000000-0000-4000-8000-0000000000aa");
         Area area = new Area("Test room", 10.0, 0,
-                new Turn(p2, player, 4.0), List.of(new Turn(DIVER, Room.SERVICE, 10.0)));
-        AreaSnapshot twoUp = new Store(area.withId(Room.AREA).withVersion(5)).put(DIVER, Room.diver())
+                new Turn(p2, player, 4.0), List.of(new Turn(HERMIT, Room.SERVICE, 10.0)));
+        AreaSnapshot twoUp = new Store(area.withId(Room.AREA).withVersion(5)).put(HERMIT, Room.hermit())
                 .put(p2, Room.state("""
                         {"resourceKind":"entity","entityKind":"player","prototype":"p2","name":"p2",
                          "position":{"x":1.0,"y":1.0},"actions":["wait"],
                          "controller":{"kind":"user","sub":"00000000-0000-4000-8000-0000000000aa"}}"""))
                 .snapshot();
         rejected(twoUp, Room.intent(Room.waitFor(1.0)), Reason.NOT_ACTIVE,
-                "entity: " + DIVER + " is pending; " + p2 + " is the active entity");
+                "entity: " + HERMIT + " is pending; " + p2 + " is the active entity");
     }
 
     @Test

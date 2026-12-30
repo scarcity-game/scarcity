@@ -42,8 +42,8 @@ class GoApiTest extends WorldTest {
 
     @BeforeEach
     void alone() {
-        jdbc.update("DELETE FROM resources WHERE parent_id = ?", TestRoom.DIVER);
-        jdbc.update("DELETE FROM resources WHERE id IN (?, ?)", TestRoom.DIVER, TestRoom.STATUE);
+        jdbc.update("DELETE FROM resources WHERE parent_id = ?", TestRoom.HERMIT);
+        jdbc.update("DELETE FROM resources WHERE id IN (?, ?)", TestRoom.HERMIT, TestRoom.STATUE);
     }
 
     private void put(String id, String json) {

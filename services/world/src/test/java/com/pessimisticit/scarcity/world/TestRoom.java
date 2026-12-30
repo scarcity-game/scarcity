@@ -12,12 +12,11 @@ import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Prototypes;
 import com.pessimisticit.scarcity.world.model.Turn;
 import com.pessimisticit.scarcity.world.model.WorldJson;
-import com.pessimisticit.scarcity.world.seed.DiveGame;
 import com.pessimisticit.scarcity.world.seed.IdBlock;
 import java.util.List;
 
 /**
- * The hand-built room most tests play in: 10 m x 8 m inside four granite walls, with a statue in the middle and a diver
+ * The hand-built room most tests play in: 10 m x 8 m inside four granite walls, with a statue in the middle and a hermit
  * who carries pebbles and is up from time 0. It has no cells and draws nothing, so it is always the same.
  */
 public final class TestRoom {
@@ -25,7 +24,7 @@ public final class TestRoom {
     public static final String GAME = "game:00000000-0000-4000-8000-000000000001";
     public static final String AREA = "area:00000000-0000-4000-8000-000000000002";
     public static final String STATUE = "entity:00000000-0000-4000-8000-000000000003";
-    public static final String DIVER = "entity:00000000-0000-4000-8000-000000000004";
+    public static final String HERMIT = "entity:00000000-0000-4000-8000-000000000004";
 
     private static final String PEBBLES = "item:00000000-0000-4000-8000-000000000008";
     private static final IdBlock WALLS = new IdBlock(0x21);
@@ -39,16 +38,19 @@ public final class TestRoom {
 
     /** Creates it in {@code store}. */
     static void create(ResourceStore store) {
-        Entity diver = DiveGame.diver().withPosition(new Position(8.0, 4.0)).withDamageable(false)
-                .withActions(List.of("step", "wait", "throw")).withId(DIVER);
+        Entity hermit = WorldJson.MODEL.fromJson("""
+                {"resourceKind":"entity","entityKind":"npc","prototype":"hermit","name":"hermit",\
+                "category":"humanoid","position":{"x":8.0,"y":4.0},"mass":70000.0,"speed":1.0,"vision":10.0,\
+                "radius":0.3,"overlap":false,"damageable":false,"actions":["step","wait","throw"],\
+                "controller":{"kind":"service","principal":"hermit"}}""", Entity.class).withId(HERMIT);
         store.create(new Game("Test area", MaterialPatterns.fallback()).withId(GAME), null);
-        store.create(new Area("Test room", 0.0, 0, new Turn(DIVER, diver.controller(), 0.0), List.of()).withId(AREA),
+        store.create(new Area("Test room", 0.0, 0, new Turn(HERMIT, hermit.controller(), 0.0), List.of()).withId(AREA),
                 GAME);
         store.create(Prototypes.standard().get("statue").withPosition(new Position(5.0, 4.0)).withId(STATUE), AREA);
-        store.create(diver, AREA);
+        store.create(hermit, AREA);
         store.create(WorldJson.MODEL.fromJson("""
                 {"resourceKind":"item","prototype":"pebble","name":"pebble","measure":"count","count":500.0,\
-                "mass":15000.0}""", Item.class).withId(PEBBLES), DIVER);
+                "mass":15000.0}""", Item.class).withId(PEBBLES), HERMIT);
         List<Entity> walls = List.of(
                 wall(-THICKNESS, -THICKNESS, WIDTH + THICKNESS, 0.0),
                 wall(-THICKNESS, HEIGHT, WIDTH + THICKNESS, HEIGHT + THICKNESS),

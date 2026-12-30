@@ -61,7 +61,7 @@ class SheetApiTest extends WorldTest {
         assertThat(sheet(HERO, null).statusCode()).isEqualTo(401);
         assertThat(get(port, "/api/world/sheet", token).statusCode()).isEqualTo(400);
         assertThat(sheet(HERO, STRANGER).statusCode()).isEqualTo(200);
-        assertThat(sheet(TestRoom.DIVER, token).statusCode()).isEqualTo(200);
+        assertThat(sheet(TestRoom.HERMIT, token).statusCode()).isEqualTo(200);
         assertThat(sheet("entity:00000000-0000-4000-8000-0000000000ff", token).statusCode()).isEqualTo(404);
         assertThat(sheet(TestRoom.AREA, token).statusCode()).isEqualTo(404);
     }
@@ -104,7 +104,7 @@ class SheetApiTest extends WorldTest {
 
         // The hero is somewhere else now, beside the other goblin; the first is remembered where it was.
         tx.executeWithoutResult(_ -> store.update(entity(HERO).withPosition(new Position(501.0, 500.0))));
-        acts(TestRoom.DIVER, SERVICE);
+        acts(TestRoom.HERMIT, SERVICE);
         assertThat(json(get(port, "/api/world/resources/" + GOBLIN, token)).path("remembered").asBoolean()).isTrue();
         assertHidden(GOBLIN);
         assertThat(sheet(NEAR, token).statusCode()).isEqualTo(200);

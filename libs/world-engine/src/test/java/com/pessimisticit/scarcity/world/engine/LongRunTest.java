@@ -15,7 +15,7 @@ import org.junit.jupiter.api.Test;
 
 /**
  * 2,000 time units of the test room: a test player posts random intents
- * for the diver (step, wait, throw), a rat wanders at random. Every
+ * for the hermit (step, wait, throw), a rat wanders at random. Every
  * advance keeps the {@link Invariants}; the whole run replays the same.
  */
 class LongRunTest {

@@ -2,7 +2,7 @@ import type { LogEntry, LogChange } from '../log/types.ts';
 
 export const AREA = 'area:00000000-0000-4000-8000-000000000002';
 export const PILLAR = 'entity:00000000-0000-4000-8000-000000000003';
-export const DIVER = 'entity:00000000-0000-4000-8000-000000000004';
+export const HERMIT = 'entity:00000000-0000-4000-8000-000000000004';
 export const PEBBLE = 'entity:00000000-0000-4000-8000-000000000005';
 export const RUBBLE = 'entity:00000000-0000-4000-8000-000000000006';
 
@@ -36,14 +36,14 @@ export const throwSnapshot: LogEntry = entry(10, 1040, 'snapshot', {
       },
     },
     {
-      id: DIVER,
+      id: HERMIT,
       type: 'entity',
       op: 'snapshot',
       version: 1,
       state: {
         entityKind: 'mob',
-        prototype: 'diver',
-        name: 'diver',
+        prototype: 'hermit',
+        name: 'hermit',
         position: { x: 2, y: 2 },
         radius: 0.25,
       },
@@ -63,8 +63,8 @@ function destroyed(id: string): LogChange {
 function orb(extra: Record<string, unknown> = {}): Record<string, unknown> {
   return {
     entityKind: 'mob',
-    prototype: 'diver',
-    name: 'diver',
+    prototype: 'hermit',
+    name: 'hermit',
     position: { x: 2, y: 2 },
     radius: 0.25,
     ...extra,
@@ -95,31 +95,31 @@ export const throwEntries: LogEntry[] = [
   entry(11, 1040.5, 'action-start', {
     cause: null,
     root: 11,
-    resource: DIVER,
+    resource: HERMIT,
     actionInProgress: { type: 'wait', seq: 11 },
-    changes: [ch(DIVER, 2, orb({ actionInProgress: { type: 'wait', seq: 11 } }))],
+    changes: [ch(HERMIT, 2, orb({ actionInProgress: { type: 'wait', seq: 11 } }))],
   }),
   entry(12, 1041, 'action-end', {
     cause: 11,
     root: 11,
-    resource: DIVER,
+    resource: HERMIT,
     actionInProgress: { type: 'wait', seq: 11 },
-    changes: [ch(DIVER, 3, orb())],
+    changes: [ch(HERMIT, 3, orb())],
   }),
   entry(13, 1041, 'intent', {
     cause: null,
     root: 13,
-    resource: DIVER,
-    controller: { kind: 'service', principal: 'diver' },
+    resource: HERMIT,
+    controller: { kind: 'service', principal: 'hermit' },
     actionSpec: { type: 'throw', params: { at: { x: 5, y: 4 } } },
     reported: { choices: ['step', 'wait', 'throw'] },
   }),
   entry(14, 1041, 'action-start', {
     cause: 13,
     root: 13,
-    resource: DIVER,
+    resource: HERMIT,
     actionInProgress: { type: 'throw', seq: 14 },
-    changes: [ch(DIVER, 4, orb({ actionInProgress: { type: 'throw', seq: 14 } }))],
+    changes: [ch(HERMIT, 4, orb({ actionInProgress: { type: 'throw', seq: 14 } }))],
   }),
   entry(15, 1041, 'effect', {
     cause: 14,
@@ -194,8 +194,8 @@ export const throwEntries: LogEntry[] = [
   entry(25, 1063, 'action-start', {
     cause: null,
     root: 25,
-    resource: DIVER,
+    resource: HERMIT,
     actionInProgress: { type: 'wait', seq: 25 },
-    changes: [ch(DIVER, 5, orb({ actionInProgress: { type: 'wait', seq: 25 } }))],
+    changes: [ch(HERMIT, 5, orb({ actionInProgress: { type: 'wait', seq: 25 } }))],
   }),
 ];

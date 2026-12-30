@@ -89,9 +89,9 @@ class StrikeOddsTest {
 
     @Test
     void thereAreNoneWithoutAttributesOrHp() {
-        assertThatThrownBy(() -> odds(TestArea.diver(), goblin(1.0))).isInstanceOf(InvalidAction.class)
+        assertThatThrownBy(() -> odds(TestArea.hermit(), goblin(1.0))).isInstanceOf(InvalidAction.class)
                 .hasMessageContaining("no attributes");
-        assertThatThrownBy(() -> odds(goblin(1.0), TestArea.diver())).isInstanceOf(InvalidAction.class)
+        assertThatThrownBy(() -> odds(goblin(1.0), TestArea.hermit())).isInstanceOf(InvalidAction.class)
                 .hasMessageContaining("no hp");
     }
 }

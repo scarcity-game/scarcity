@@ -1,6 +1,6 @@
 package com.pessimisticit.scarcity.combat;
 
-import static com.pessimisticit.scarcity.world.model.rules.TestArea.DIVER;
+import static com.pessimisticit.scarcity.world.model.rules.TestArea.HERMIT;
 import static com.pessimisticit.scarcity.world.model.rules.TestArea.PILLAR;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
@@ -140,7 +140,7 @@ class DamageTest {
     @Test
     void damageSkipsATargetWithoutHpOrAGoneOneWithoutADraw() {
         FakeContext ctx = ctx(TestArea.seed(), new ScriptedRandom());
-        Damage.INSTANCE.run(new Damage.Params(DIVER, FROM, 2.0, 0.5, 0.5, 4.0, DamageTypes.BLUDGEONING), ctx);
+        Damage.INSTANCE.run(new Damage.Params(HERMIT, FROM, 2.0, 0.5, 0.5, 4.0, DamageTypes.BLUDGEONING), ctx);
         assertThat(ctx.result).isEqualTo(new Damage.Skipped("no hp"));
         Damage.INSTANCE.run(new Damage.Params("entity:gone", FROM, 2.0, 0.5, 0.5, 4.0, DamageTypes.BLUDGEONING), ctx);
         assertThat(ctx.result).isEqualTo(new Damage.Skipped("no hp"));
@@ -180,11 +180,11 @@ class DamageTest {
     @Test
     void damageIsLevel5BetweenMobsAnd7WhenAUsersEntityIsHitOrHits() {
         Damage.Params hitPillar = new Damage.Params(PILLAR, FROM, 2.0, 0.5, 0.5, 4.0, DamageTypes.BLUDGEONING);
-        assertThat(Damage.INSTANCE.logTag(hitPillar, controlled(DIVER, new Controller.Service("diver")), DIVER))
+        assertThat(Damage.INSTANCE.logTag(hitPillar, controlled(HERMIT, new Controller.Service("hermit")), HERMIT))
                 .isEqualTo(new LogTag(MessageType.DAMAGE, 5));
-        assertThat(Damage.INSTANCE.logTag(hitPillar, controlled(PILLAR, new Controller.User("user-1")), DIVER))
+        assertThat(Damage.INSTANCE.logTag(hitPillar, controlled(PILLAR, new Controller.User("user-1")), HERMIT))
                 .isEqualTo(new LogTag(MessageType.DAMAGE, 7));
-        assertThat(Damage.INSTANCE.logTag(hitPillar, controlled(DIVER, new Controller.User("user-1")), DIVER))
+        assertThat(Damage.INSTANCE.logTag(hitPillar, controlled(HERMIT, new Controller.User("user-1")), HERMIT))
                 .isEqualTo(new LogTag(MessageType.DAMAGE, 7));
     }
 }

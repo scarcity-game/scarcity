@@ -153,7 +153,7 @@ describe('ReplayPlayer', () => {
     it('jumpRoot goes to the next and previous root action that has effects', () => {
       player = make();
 
-      // Jump to next root (seq 13, the diver's throw intent)
+      // Jump to next root (seq 13, the hermit's throw intent)
       player.jumpRoot('next');
       const state1 = player.getSnapshot();
       expect(state1.seq).toBe(13);

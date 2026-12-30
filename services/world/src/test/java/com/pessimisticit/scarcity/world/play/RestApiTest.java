@@ -32,8 +32,8 @@ class RestApiTest extends WorldTest {
 
     @BeforeEach
     void alone() {
-        jdbc.update("DELETE FROM resources WHERE parent_id = ?", TestRoom.DIVER);
-        jdbc.update("DELETE FROM resources WHERE id IN (?, ?)", TestRoom.DIVER, TestRoom.STATUE);
+        jdbc.update("DELETE FROM resources WHERE parent_id = ?", TestRoom.HERMIT);
+        jdbc.update("DELETE FROM resources WHERE id IN (?, ?)", TestRoom.HERMIT, TestRoom.STATUE);
     }
 
     /** At (2, 2), with {@code hp} of its 10; it sees 4 m. */

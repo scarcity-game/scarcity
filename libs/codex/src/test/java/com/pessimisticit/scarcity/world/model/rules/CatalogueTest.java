@@ -1,6 +1,6 @@
 package com.pessimisticit.scarcity.world.model.rules;
 
-import static com.pessimisticit.scarcity.world.model.rules.TestArea.DIVER;
+import static com.pessimisticit.scarcity.world.model.rules.TestArea.HERMIT;
 import static com.pessimisticit.scarcity.world.model.rules.TestArea.PILLAR;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -45,8 +45,8 @@ class CatalogueTest {
         return names;
     }
 
-    private static Actor diver() {
-        return TestArea.actor(DIVER, TestArea.diver(), Map.of(PILLAR, TestArea.pillar()));
+    private static Actor hermit() {
+        return TestArea.actor(HERMIT, TestArea.hermit(), Map.of(PILLAR, TestArea.pillar()));
     }
 
     private static ActionSpec spec(String type, String params) {
@@ -107,41 +107,41 @@ class CatalogueTest {
 
     @Test
     void anUnknownTypeIsInvalid() {
-        assertThatThrownBy(() -> CATALOGUE.start(spec("circle-step", "{}"), diver()))
+        assertThatThrownBy(() -> CATALOGUE.start(spec("circle-step", "{}"), hermit()))
                 .isInstanceOf(InvalidAction.class)
                 .hasMessage("type: unknown action 'circle-step'");
     }
 
     @Test
     void aTypeNotInTheEntitysActionsIsInvalid() {
-        assertThatThrownBy(() -> CATALOGUE.start(spec("decay", "{\"duration\":1.0}"), diver()))
+        assertThatThrownBy(() -> CATALOGUE.start(spec("decay", "{\"duration\":1.0}"), hermit()))
                 .isInstanceOf(InvalidAction.class)
                 .hasMessage("decay: not in the entity's actions [step, wait, throw]");
-        assertThatThrownBy(() -> CATALOGUE.listed(spec("decay", "{}"), diver()))
+        assertThatThrownBy(() -> CATALOGUE.listed(spec("decay", "{}"), hermit()))
                 .isInstanceOf(InvalidAction.class)
                 .hasMessage("decay: not in the entity's actions [step, wait, throw]");
     }
 
     @Test
     void listedChecksOnlyTheTypeNotTheParams() {
-        assertThat(CATALOGUE.listed(spec("wait", "{}"), diver())).isSameAs(Wait.INSTANCE);
-        assertThatThrownBy(() -> CATALOGUE.listed(spec("circle-step", "{}"), diver()))
+        assertThat(CATALOGUE.listed(spec("wait", "{}"), hermit())).isSameAs(Wait.INSTANCE);
+        assertThatThrownBy(() -> CATALOGUE.listed(spec("circle-step", "{}"), hermit()))
                 .isInstanceOf(InvalidAction.class)
                 .hasMessage("type: unknown action 'circle-step'");
     }
 
     @Test
     void paramsThatDoNotDecodeNameTheField() {
-        assertThatThrownBy(() -> CATALOGUE.start(spec("step", "{}"), diver()))
+        assertThatThrownBy(() -> CATALOGUE.start(spec("step", "{}"), hermit()))
                 .isInstanceOf(InvalidAction.class)
                 .hasMessage("step params at 'to': to: required");
-        assertThatThrownBy(() -> CATALOGUE.start(spec("step", "{\"to\":{\"x\":1.0}}"), diver()))
+        assertThatThrownBy(() -> CATALOGUE.start(spec("step", "{\"to\":{\"x\":1.0}}"), hermit()))
                 .isInstanceOf(InvalidAction.class)
                 .hasMessage("step params at 'to.y': y: required");
-        assertThatThrownBy(() -> CATALOGUE.start(spec("wait", "{\"duration\":0.0}"), diver()))
+        assertThatThrownBy(() -> CATALOGUE.start(spec("wait", "{\"duration\":0.0}"), hermit()))
                 .isInstanceOf(InvalidAction.class)
                 .hasMessage("wait params: duration: must be > 0, got 0.0");
-        assertThatThrownBy(() -> CATALOGUE.start(spec("wait", "{\"duration\":\"1.0\"}"), diver()))
+        assertThatThrownBy(() -> CATALOGUE.start(spec("wait", "{\"duration\":\"1.0\"}"), hermit()))
                 .isInstanceOf(InvalidAction.class)
                 .hasMessageStartingWith("wait params at 'duration': ");
     }
@@ -149,8 +149,8 @@ class CatalogueTest {
     @Test
     void aDurationThatIsNotPositiveAndFiniteIsInvalid() {
         Catalogue cat = Catalogue.of(List.of(new Instant()), List.of());
-        Entity self = TestArea.diver();
-        Actor actor = TestArea.actor(DIVER, self.withActions(List.of("instant")), Map.of());
+        Entity self = TestArea.hermit();
+        Actor actor = TestArea.actor(HERMIT, self.withActions(List.of("instant")), Map.of());
         assertThatThrownBy(() -> cat.start(spec("instant", "{}"), actor))
                 .isInstanceOf(InvalidAction.class)
                 .hasMessage("instant: duration: must be positive and finite, got 0.0");
@@ -162,7 +162,7 @@ class CatalogueTest {
                 10.0, 30.0, Timing.END, null);
         BoundAction<?> bound = CATALOGUE.resume(decaying);
         assertThat(bound.params()).isEqualTo(new Decay.Params(20.0));
-        assertThat(bound.onEnd(diver())).containsExactly(Destroy.INSTANCE.call(new Destroy.Params(DIVER)));
+        assertThat(bound.onEnd(hermit())).containsExactly(Destroy.INSTANCE.call(new Destroy.Params(HERMIT)));
         ActionInProgress broken = new ActionInProgress("decay", TestArea.object("{}"), 10.0, 30.0, Timing.END, null);
         assertThatThrownBy(() -> CATALOGUE.resume(broken)).isInstanceOf(InvalidAction.class)
                 .hasMessage("decay params at 'duration': duration: required");

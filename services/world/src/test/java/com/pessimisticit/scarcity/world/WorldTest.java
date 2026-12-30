@@ -59,11 +59,11 @@ public abstract class WorldTest {
     protected static final ObjectMapper JSON = new ObjectMapper();
     /** The sub of TestSupport's tokens. */
     protected static final String SUB = "00000000-0000-4000-8000-0000000000aa";
-    /** A user-controlled entity some tests insert; the test area has none yet. Before the diver by id. */
+    /** A user-controlled entity some tests insert; the test area has none yet. Before the hermit by id. */
     protected static final String HERO = "entity:00000000-0000-4000-8000-000000000000";
 
-    /** The service token of {@code diver}, which the test room's diver names as its controller. */
-    protected static final String SERVICE = TestSupport.serviceToken("diver");
+    /** The service token of {@code hermit}, which the test room's hermit names as its controller. */
+    protected static final String SERVICE = TestSupport.serviceToken("hermit");
     /** The service token of a principal that controls nothing. */
     protected static final String STRANGER = TestSupport.serviceToken("stranger");
 
@@ -149,7 +149,7 @@ public abstract class WorldTest {
 
     /**
      * Adds {@link #HERO}: idle, can step and wait, controlled by {@link #SUB}. Its id is below the
-     * diver's, so with both idle from 0 the hero is up and the diver pending
+     * hermit's, so with both idle from 0 the hero is up and the hermit pending
      * (docs/actions.md, "Turns").
      */
     protected void insertHero() throws Exception {

@@ -20,7 +20,7 @@ describe('RoomSvg', () => {
         entities={[
           entity('entity:m', {
             entityKind: 'mob',
-            name: 'diver',
+            name: 'hermit',
             position: { x: 5, y: 7 },
           }),
           entity('entity:f', {

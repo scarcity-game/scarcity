@@ -38,7 +38,7 @@ import tools.jackson.databind.JsonNode;
 
 /**
  * world dispatching turns to an intelligence service (docs/actions.md, "Intelligence services";
- * #373). The diver's controller, {@code diver}, is registered here as an intelligence service
+ * #373). The hermit's controller, {@code hermit}, is registered here as an intelligence service
  * whose {@code /turn} is a stub, as is auth's token exchange. The outbox's own rules (claiming,
  * two dispatchers, leases) are libs/world-db's TurnOutboxTest.
  */
@@ -83,8 +83,8 @@ class TurnDispatchTest extends WorldTest {
     @DynamicPropertySource
     static void intelligence(DynamicPropertyRegistry registry) {
         String base = "http://127.0.0.1:" + STUB.getAddress().getPort();
-        registry.add("world.intelligence.services.diver.base-url", () -> base);
-        registry.add("world.intelligence.services.diver.range", () -> "8.0");
+        registry.add("world.intelligence.services.hermit.base-url", () -> base);
+        registry.add("world.intelligence.services.hermit.range", () -> "8.0");
         registry.add("world.intelligence.auth-url", () -> base);
         registry.add("world.intelligence.api-key", () -> "test-key");
         registry.add("world.intelligence.backoff", () -> "10ms");
@@ -109,25 +109,25 @@ class TurnDispatchTest extends WorldTest {
     }
 
     @Test
-    void theDiversTurnIsAskedOfItsServiceAndTheAnswerApplied() throws Exception {
+    void theHermitsTurnIsAskedOfItsServiceAndTheAnswerApplied() throws Exception {
         answers(List.of(new Answer(200, WAIT)));
-        offerTheDiversTurn();
+        offerTheHermitsTurn();
 
         await(() -> intents() == 1);
         assertThat(area().time()).isEqualTo(1.0);
         JsonNode asked = ASKED.peek();
-        assertThat(asked.path("entity").asText()).isEqualTo(TestRoom.DIVER);
-        assertThat(asked.path("self").path("id").asText()).isEqualTo(TestRoom.DIVER);
+        assertThat(asked.path("entity").asText()).isEqualTo(TestRoom.HERMIT);
+        assertThat(asked.path("self").path("id").asText()).isEqualTo(TestRoom.HERMIT);
         assertThat(asked.path("area").asText()).isEqualTo(TestRoom.AREA);
         assertThat(asked.path("range").asDouble()).isEqualTo(8.0);
         assertThat(asked.path("version").asLong()).isPositive();
         assertThat(asked.path("cells").isArray()).isTrue();
         // world's own service token, a JWT from the exchange.
         assertThat(AUTHORIZATIONS.peek()).startsWith("Bearer ey");
-        // Logged as the diver's intent, with what it reported.
+        // Logged as the hermit's intent, with what it reported.
         JsonNode entry = JSON.readTree(jdbc.queryForObject(
                 "SELECT body::text FROM area_log WHERE area_id = ? AND kind = 'intent'", String.class, TestRoom.AREA));
-        assertThat(entry.path("controller").path("principal").asText()).isEqualTo("diver");
+        assertThat(entry.path("controller").path("principal").asText()).isEqualTo("hermit");
         assertThat(entry.path("reported").path("choices").path(0).asText()).isEqualTo("wait");
         // An intelligence service plays creatures, not characters: nobody acted in the game (#503).
         assertThat(jdbc.queryForList("SELECT last_intent_at FROM area_log_head WHERE area_id = ?", Object.class,
@@ -136,20 +136,20 @@ class TurnDispatchTest extends WorldTest {
 
     @Test
     void whatTheMobRemembersIsSentAndSavedWithTheAdvance() throws Exception {
-        // One foe last seen where the diver is, so it sees that place is empty; another far out of sight.
-        Position here = ((Entity) resource(TestRoom.DIVER)).position();
+        // One foe last seen where the hermit is, so it sees that place is empty; another far out of sight.
+        Position here = ((Entity) resource(TestRoom.HERMIT)).position();
         LastSeen gone = new LastSeen("entity:00000000-0000-4000-8000-0000000000f1", here, 0.0);
         LastSeen far = new LastSeen("entity:00000000-0000-4000-8000-0000000000f2", new Position(500.0, 500.0), 0.0);
-        jdbc.update("INSERT INTO mob_memory (entity, memory) VALUES (?, ?::jsonb)", TestRoom.DIVER,
+        jdbc.update("INSERT INTO mob_memory (entity, memory) VALUES (?, ?::jsonb)", TestRoom.HERMIT,
                 WorldJson.MODEL.toJson(new Memory(List.of(gone, far), null)));
         answers(List.of(new Answer(200, WAIT)));
-        offerTheDiversTurn();
+        offerTheHermitsTurn();
 
         await(() -> intents() == 1);
         Memory sent = WorldJson.MODEL.fromJson(ASKED.peek().path("memory").toString(), Memory.class);
         assertThat(sent.lastSeen()).containsExactly(far);
         String saved = jdbc.queryForObject("SELECT memory::text FROM mob_memory WHERE entity = ?", String.class,
-                TestRoom.DIVER);
+                TestRoom.HERMIT);
         assertThat(WorldJson.MODEL.fromJson(saved, Memory.class).lastSeen()).containsExactly(far);
     }
 
@@ -159,11 +159,11 @@ class TurnDispatchTest extends WorldTest {
         String west = goblin("entity:00000000-0000-4000-8000-0000000000e2", new Position(6.0, 4.0));
         // The test before may have left the service failing; no advance asks it again until the timeout is over.
         Thread.sleep(TIMEOUT.toMillis());
-        // The dispatched turn is the diver's, an npc's: it steps away, heard by both. The advance asks for one, not
+        // The dispatched turn is the hermit's, an npc's: it steps away, heard by both. The advance asks for one, not
         // the other.
         String step = "{\"actionSpec\":{\"type\":\"step\",\"params\":{\"to\":{\"x\":8.0,\"y\":6.0}}}}";
         answers(List.of(new Answer(200, step), new Answer(200, WAIT)));
-        offerTheDiversTurn();
+        offerTheHermitsTurn();
 
         await(() -> intents() == 2);
         Heard toTheNorth = new Heard(Noise.Kind.STEP, 2.5, Compass.NORTH, 0.0);
@@ -186,11 +186,11 @@ class TurnDispatchTest extends WorldTest {
         Thread.sleep(TIMEOUT.toMillis());
         String sleep = "{\"actionSpec\":{\"type\":\"sleep\",\"params\":{}}}";
         String step = "{\"actionSpec\":{\"type\":\"step\",\"params\":{\"to\":{\"x\":8.0,\"y\":6.0}}}}";
-        // The diver waits, the goblin sleeps, the diver waits twice more, then steps away; the goblin is asked
+        // The hermit waits, the goblin sleeps, the hermit waits twice more, then steps away; the goblin is asked
         // again.
         answers(List.of(new Answer(200, WAIT), new Answer(200, sleep), new Answer(200, WAIT), new Answer(200, WAIT),
                 new Answer(200, step), new Answer(200, WAIT)));
-        offerTheDiversTurn();
+        offerTheHermitsTurn();
 
         await(() -> intents() == 6);
         List<JsonNode> asked = ASKED.stream().filter(request -> request.path("entity").asText().equals(mob)).toList();
@@ -199,10 +199,10 @@ class TurnDispatchTest extends WorldTest {
                 .containsExactly(new Heard(Noise.Kind.STEP, 2.5, Compass.NORTH, 3.0));
     }
 
-    /** Adds a goblin that {@code diver} plays, idle; returns its id. */
+    /** Adds a goblin that {@code hermit} plays, idle; returns its id. */
     private String goblin(String id, Position at) {
         Entity goblin = Prototypes.standard().get("goblin").withPosition(at)
-                .withController(entity(TestRoom.DIVER).controller())
+                .withController(entity(TestRoom.HERMIT).controller())
                 .withId(id);
         tx.executeWithoutResult(_ -> store.create(goblin, TestRoom.AREA));
         return id;
@@ -220,31 +220,31 @@ class TurnDispatchTest extends WorldTest {
         // The first is the dispatched turn's; the advance asks the second and the third itself.
         answers(List.of(
                 new Answer(200, thinking), new Answer(200, WAIT), new Answer(200, thinking.replace("hunt", "flee"))));
-        offerTheDiversTurn();
+        offerTheHermitsTurn();
 
         await(() -> intents() == 3);
         assertThat(ASKED).extracting(request -> request.path("memory").path("mind").path("mode").asText(""))
                 .startsWith("", "hunt", "hunt", "flee");
         assertThat(jdbc.queryForObject("SELECT memory->'mind'->>'mode' FROM mob_memory WHERE entity = ?", String.class,
-                TestRoom.DIVER)).isEqualTo("flee");
-        assertThat(WorldJson.MODEL.toJson(resource(TestRoom.DIVER))).as("a client can't read it")
+                TestRoom.HERMIT)).isEqualTo("flee");
+        assertThat(WorldJson.MODEL.toJson(resource(TestRoom.HERMIT))).as("a client can't read it")
                 .doesNotContain("mind");
     }
 
     @Test
     void theAdvanceGoesOnThroughEveryTurnTheServiceDecides() throws Exception {
-        // The first answer is the dispatched turn's; the advance it starts asks for the diver's next
+        // The first answer is the dispatched turn's; the advance it starts asks for the hermit's next
         // turns itself, in memory, until the service fails (503): one advance, so one area version.
         // The test before may have left the service failing; no advance asks it again until the timeout is over.
         Thread.sleep(TIMEOUT.toMillis());
         long version = area().version();
         answers(List.of(new Answer(200, WAIT), new Answer(200, WAIT), new Answer(200, WAIT)));
-        offerTheDiversTurn();
+        offerTheHermitsTurn();
 
         await(() -> intents() == 3);
         assertThat(area().time()).isEqualTo(3.0);
         assertThat(area().version()).isEqualTo(version + 1);
-        // The in-advance turns saw the diver as the advance had it: idle, at its own version.
+        // The in-advance turns saw the hermit as the advance had it: idle, at its own version.
         assertThat(ASKED).extracting(request -> request.path("since").asDouble()).startsWith(0.0, 1.0, 2.0);
     }
 
@@ -253,7 +253,7 @@ class TurnDispatchTest extends WorldTest {
         double failed = dispatched("failed");
         answers(List.of(new Answer(503, "down"), new Answer(500, "boom"), new Answer(200, "not json"),
                 new Answer(200, WAIT)));
-        offerTheDiversTurn();
+        offerTheHermitsTurn();
 
         await(() -> intents() == 1);
         assertThat(ASKED).hasSizeGreaterThanOrEqualTo(4);
@@ -264,13 +264,13 @@ class TurnDispatchTest extends WorldTest {
     @Test
     void anAnswerToATurnThatIsNoLongerUpIsDropped() throws Exception {
         double stale = dispatched("stale");
-        // While the service thinks, the diver's turn is taken by an intent posted directly.
+        // While the service thinks, the hermit's turn is taken by an intent posted directly.
         TURNS.set(asked -> {
             TURNS.set(TurnDispatchTest::unavailable);
-            assertThat(postIntent(waitIntent(TestRoom.DIVER, 2.0), SERVICE).statusCode()).isEqualTo(200);
+            assertThat(postIntent(waitIntent(TestRoom.HERMIT, 2.0), SERVICE).statusCode()).isEqualTo(200);
             return new Answer(200, WAIT);
         });
-        offerTheDiversTurn();
+        offerTheHermitsTurn();
 
         await(() -> dispatched("stale") > stale);
         assertThat(intents()).isEqualTo(1);
@@ -280,9 +280,9 @@ class TurnDispatchTest extends WorldTest {
     @Test
     void aTurnClaimedByADispatcherThatDiedIsDispatchedOnceItsLeaseEnds() throws Exception {
         answers(List.of(new Answer(200, WAIT)));
-        // Another pod claimed the diver's turn and died: its lease runs for an hour.
+        // Another pod claimed the hermit's turn and died: its lease runs for an hour.
         jdbc.update("INSERT INTO turn_outbox (area_id, entity, since, principal, attempts, next_at) "
-                + "VALUES (?, ?, 0.0, 'diver', 1, now() + interval '1 hour')", TestRoom.AREA, TestRoom.DIVER);
+                + "VALUES (?, ?, 0.0, 'hermit', 1, now() + interval '1 hour')", TestRoom.AREA, TestRoom.HERMIT);
         Thread.sleep(200);
         assertThat(ASKED).isEmpty();
 
@@ -293,10 +293,10 @@ class TurnDispatchTest extends WorldTest {
 
     @Test
     void anAreaWhoseTurnIsNotAnIntelligencesHasNoRow() throws Exception {
-        offerTheDiversTurn();
+        offerTheHermitsTurn();
         insertHero();
-        // Refreshing the queue writes it: the hero is up (its id is below the diver's), a user's
-        // turn, so the commit clears the diver's row.
+        // Refreshing the queue writes it: the hero is up (its id is below the hermit's), a user's
+        // turn, so the commit clears the hermit's row.
         tx.executeWithoutResult(status -> areaAdvance.refreshQueue(TestRoom.AREA));
         assertThat(jdbc.queryForObject("SELECT count(*) FROM turn_outbox", Integer.class)).isZero();
     }
@@ -313,10 +313,10 @@ class TurnDispatchTest extends WorldTest {
 
         assertThat(area().version()).as("the seeded queue is right, so nothing is written").isEqualTo(version);
         assertThat(jdbc.queryForObject("SELECT count(*) FROM turn_outbox WHERE entity = ?", Integer.class,
-                TestRoom.DIVER)).isEqualTo(1);
+                TestRoom.HERMIT)).isEqualTo(1);
     }
 
-    private void offerTheDiversTurn() {
+    private void offerTheHermitsTurn() {
         tx.executeWithoutResult(status -> areaRepository.offerTurn(TestRoom.AREA, area()));
     }
 
@@ -327,7 +327,7 @@ class TurnDispatchTest extends WorldTest {
     }
 
     private double dispatched(String outcome) {
-        var counter = meters.find("world.turns.dispatched").tag("principal", "diver").tag("outcome", outcome)
+        var counter = meters.find("world.turns.dispatched").tag("principal", "hermit").tag("outcome", outcome)
                 .counter();
         return counter == null ? 0 : counter.count();
     }

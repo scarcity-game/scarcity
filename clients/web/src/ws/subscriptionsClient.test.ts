@@ -37,8 +37,8 @@ function startLive(handlers: SubscriptionsHandlers = {}) {
   return { client, ws };
 }
 
-/** The diver as the server first has it. */
-const DIVER_V1: Resource = {
+/** The hermit as the server first has it. */
+const HERMIT_V1: Resource = {
   id: 'entity:o',
   resourceKind: 'entity',
   version: 1,
@@ -172,7 +172,7 @@ describe('SubscriptionsClient', () => {
       if (id === AREA) {
         return area;
       } else if (id === 'entity:o') {
-        return DIVER_V1;
+        return HERMIT_V1;
       } else {
         return undefined;
       }
@@ -180,7 +180,7 @@ describe('SubscriptionsClient', () => {
     const sync = new AreaSync(AREA, store, {
       get,
       byId: async () => [],
-      children: async () => [DIVER_V1],
+      children: async () => [HERMIT_V1],
       versions: async () => ({ id: AREA, versions: {}, checksum: '00000000' }),
     });
     const client = make({

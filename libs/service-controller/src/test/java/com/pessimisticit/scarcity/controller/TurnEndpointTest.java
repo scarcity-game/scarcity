@@ -141,7 +141,7 @@ class TurnEndpointTest {
 
     @Test
     void aTokenOfAnotherPrincipalOrAUserIsForbidden() throws Exception {
-        String other = JWKS.token("diver", "service", Instant.now().plusSeconds(900));
+        String other = JWKS.token("hermit", "service", Instant.now().plusSeconds(900));
         String user = JWKS.token("world", null, Instant.now().plusSeconds(900));
         String userNamedLikeIt = JWKS.token("00000000-0000-4000-8000-000000000001", null,
                 Instant.now().plusSeconds(900));

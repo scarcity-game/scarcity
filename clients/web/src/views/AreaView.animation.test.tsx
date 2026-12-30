@@ -15,7 +15,7 @@ beforeEach(() => writePreference(PREFS.animationDuration, 1000));
 const GAME = 'game:00000000-0000-4000-8000-000000000001';
 const AREA = 'area:00000000-0000-4000-8000-000000000002';
 const PILLAR = 'entity:00000000-0000-4000-8000-000000000003';
-const DIVER = 'entity:00000000-0000-4000-8000-000000000004';
+const HERMIT = 'entity:00000000-0000-4000-8000-000000000004';
 const enc = encodeURIComponent;
 const GAME_PATH = '/games/00000000-0000-4000-8000-000000000001';
 const AREA_PATH = `${GAME_PATH}/areas/00000000-0000-4000-8000-000000000002`;
@@ -24,7 +24,7 @@ const areaRes = {
   id: AREA,
   resourceKind: 'area',
   version: 3,
-  children: [PILLAR, DIVER],
+  children: [PILLAR, HERMIT],
   name: 'Test room',
   time: 1042.0,
 };
@@ -35,13 +35,13 @@ const pillar = {
   children: [],
   ...{ entityKind: 'fixed', name: 'pillar', position: { x: 5, y: 4 } },
 };
-function diver(version: number, x: number, y: number) {
+function hermit(version: number, x: number, y: number) {
   return {
-    id: DIVER,
+    id: HERMIT,
     resourceKind: 'entity',
     version,
     children: [],
-    ...{ entityKind: 'mob', name: 'diver', position: { x, y } },
+    ...{ entityKind: 'mob', name: 'hermit', position: { x, y } },
   };
 }
 function page(items: unknown[]) {
@@ -63,7 +63,7 @@ function logEntry(seq: number, extra: Record<string, unknown> = {}) {
     kind: 'action-start',
     cause: null,
     root: seq,
-    resource: DIVER,
+    resource: HERMIT,
     actionInProgress: { type: 'throw', seq },
     draws: [],
     changes: [],
@@ -105,7 +105,7 @@ function mockWorld(extra: Record<string, (() => Response) | Array<() => Response
     [`GET /api/world/resources/${enc(GAME)}/children?type=area`]: () => page([areaRes]),
     [`GET /api/world/resources/${enc(AREA)}`]: () => json(200, areaRes),
     [`GET /api/world/resources/${enc(AREA)}/children?size=200&page=0`]: () =>
-      page([pillar, diver(1, 8, 4)]),
+      page([pillar, hermit(1, 8, 4)]),
     ...extra,
     // The log store's first request is a one-entry probe for first and last.
     [`GET /api/world/log?area=${enc(AREA)}&after=0&limit=1`]:
@@ -118,7 +118,7 @@ const newEntries = [
   logEntry(2, {
     kind: 'intent',
     time: 1042,
-    controller: { kind: 'service', principal: 'diver' },
+    controller: { kind: 'service', principal: 'hermit' },
     actionSpec: { type: 'step', params: { to: { x: 4, y: 4 } } },
   }),
   logEntry(3, {
@@ -135,11 +135,11 @@ const newEntries = [
     root: 2,
     actionInProgress: { type: 'step', params: { to: { x: 4, y: 4 } }, seq: 3 },
     result: { to: { x: 4, y: 4 }, reached: true, stoppedAt: { x: 4, y: 4 } },
-    changes: [{ id: DIVER, type: 'entity', op: 'changed', version: 2, state: diver(2, 4, 4) }],
+    changes: [{ id: HERMIT, type: 'entity', op: 'changed', version: 2, state: hermit(2, 4, 4) }],
   }),
 ];
 
-/** Opens the view on the history, with the socket live; the diver is at x = 8. */
+/** Opens the view on the history, with the socket live; the hermit is at x = 8. */
 async function openLiveView() {
   mockWorld({
     [LOG_PATH(0)]: () => logPage([history]),
@@ -147,7 +147,7 @@ async function openLiveView() {
   });
   const { container } = renderAt(AREA_PATH);
   function mark(container: HTMLElement) {
-    return container.querySelector(`[data-entity-id="${DIVER}"] circle`);
+    return container.querySelector(`[data-entity-id="${HERMIT}"] circle`);
   }
   await waitFor(() => expect(mark(container)).toHaveAttribute('cx', '8'));
   openGameTab();
@@ -158,8 +158,8 @@ async function openLiveView() {
   return { container, ws, mark };
 }
 
-/** Every x the room draws for the diver, from now until `stop()`. */
-function recordDiverX(container: HTMLElement, mark: (container: HTMLElement) => Element | null) {
+/** Every x the room draws for the hermit, from now until `stop()`. */
+function recordHermitX(container: HTMLElement, mark: (container: HTMLElement) => Element | null) {
   const seen: number[] = [];
   const observer = new MutationObserver(() => {
     const cx = mark(container)?.getAttribute('cx');
@@ -178,10 +178,10 @@ function receiveAdvance(ws: StubWebSocket) {
       changes: [
         { id: AREA, resourceKind: 'area', version: 4, set: { time: 1043.0 } },
         {
-          id: DIVER,
+          id: HERMIT,
           resourceKind: 'entity',
           version: 2,
-          set: { position: diver(2, 4, 4).position },
+          set: { position: hermit(2, 4, 4).position },
         },
       ],
     }),
@@ -189,15 +189,15 @@ function receiveAdvance(ws: StubWebSocket) {
 }
 
 describe('area view animates an advance', () => {
-  it('shows the new game time at once, and walks the diver to its end state over the advance', async () => {
+  it('shows the new game time at once, and walks the hermit to its end state over the advance', async () => {
     const { container, ws, mark } = await openLiveView();
-    const recording = recordDiverX(container, mark);
+    const recording = recordHermitX(container, mark);
 
     receiveAdvance(ws);
     // The readout jumps with the update; it does not step through the entries' times.
     expect(screen.getByRole('timer')).toHaveTextContent('game time 17:23');
 
-    // The diver ends at its end state ...
+    // The hermit ends at its end state ...
     await waitFor(() => expect(mark(container)).toHaveAttribute('cx', '4'), { timeout: 2000 });
     await new Promise((resolve) => setTimeout(resolve, 100));
     recording.stop();
@@ -210,7 +210,7 @@ describe('area view animates an advance', () => {
     expect(screen.getByRole('timer')).toHaveTextContent('game time 17:23');
     // The log panel shows the intent line.
     expect(container.querySelector('[data-seq="2"] .log-what')).toHaveTextContent(
-      'diver chose step',
+      'hermit chose step',
     );
   });
 
@@ -221,7 +221,7 @@ describe('area view animates an advance', () => {
     });
     const { container } = renderAt(AREA_PATH);
     function mark(container: HTMLElement) {
-      return container.querySelector(`[data-entity-id="${DIVER}"] circle`);
+      return container.querySelector(`[data-entity-id="${HERMIT}"] circle`);
     }
     await screen.findByRole('region', { name: 'Log' });
     openGameTab();
@@ -237,7 +237,7 @@ describe('area view animates an advance', () => {
     });
     const { container } = renderAt(AREA_PATH);
     function mark(container: HTMLElement) {
-      return container.querySelector(`[data-entity-id="${DIVER}"] circle`);
+      return container.querySelector(`[data-entity-id="${HERMIT}"] circle`);
     }
     await waitFor(() => expect(mark(container)).toHaveAttribute('cx', '8'));
     const ws = StubWebSocket.last;

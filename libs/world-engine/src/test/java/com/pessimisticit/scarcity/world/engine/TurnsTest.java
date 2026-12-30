@@ -1,6 +1,6 @@
 package com.pessimisticit.scarcity.world.engine;
 
-import static com.pessimisticit.scarcity.world.engine.Room.DIVER;
+import static com.pessimisticit.scarcity.world.engine.Room.HERMIT;
 import static com.pessimisticit.scarcity.world.engine.Room.PILLAR;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -30,7 +30,7 @@ class TurnsTest {
 
     private static Store room(Turn activeEntity, List<Turn> pending) {
         Area area = new Area("Test room", 10.0, 0, activeEntity, pending);
-        return new Store(area.withId(Room.AREA).withVersion(5)).put(PILLAR, Room.pillar()).put(DIVER, Room.diver());
+        return new Store(area.withId(Room.AREA).withVersion(5)).put(PILLAR, Room.pillar()).put(HERMIT, Room.hermit());
     }
 
     private static Intent p2(double duration) {
@@ -39,29 +39,29 @@ class TurnsTest {
 
     @Test
     void oneControllerIsUpWhenItsActionEnds() {
-        Store store = room(new Turn(DIVER, Room.SERVICE, 10.0), List.of());
+        Store store = room(new Turn(HERMIT, Room.SERVICE, 10.0), List.of());
         AdvanceResult result = store.advance(Room.intent(Room.waitFor(2.0)), new ScriptedRandom());
 
-        assertThat(result.area().activeEntity()).isEqualTo(new Turn(DIVER, Room.SERVICE, 12.0));
+        assertThat(result.area().activeEntity()).isEqualTo(new Turn(HERMIT, Room.SERVICE, 12.0));
         assertThat(result.area().pending()).isEmpty();
         assertThat(store.area()).isEqualTo(result.area());
     }
 
     @Test
     void twoControllersIdleAtOnceTakeTurnsByIdAndThePendingOneCannotAct() {
-        Store store = room(new Turn(DIVER, Room.SERVICE, 10.0), List.of()).put(P2, player(null));
+        Store store = room(new Turn(HERMIT, Room.SERVICE, 10.0), List.of()).put(P2, player(null));
 
-        // p2 is idle too, but the diver (…04) is before p2 (…0a) at 10.0. The advance stops at
+        // p2 is idle too, but the hermit (…04) is before p2 (…0a) at 10.0. The advance stops at
         // once: p2 is still idle, and up now.
         AdvanceResult first = store.advance(Room.intent(Room.waitFor(2.0)), new ScriptedRandom());
         assertThat(first.area().time()).isEqualTo(10.0);
         assertThat(first.area().activeEntity()).isEqualTo(new Turn(P2, PLAYER, 10.0));
         assertThat(first.area().pending()).isEmpty();
 
-        // Both waits end at 12: the diver is up, p2 pending.
+        // Both waits end at 12: the hermit is up, p2 pending.
         AdvanceResult second = store.advance(p2(2.0), new ScriptedRandom());
         assertThat(second.area().time()).isEqualTo(12.0);
-        assertThat(second.area().activeEntity()).isEqualTo(new Turn(DIVER, Room.SERVICE, 12.0));
+        assertThat(second.area().activeEntity()).isEqualTo(new Turn(HERMIT, Room.SERVICE, 12.0));
         assertThat(second.area().pending()).containsExactly(new Turn(P2, PLAYER, 12.0));
 
         // p2 may not act while pending; nothing changes.
@@ -70,7 +70,7 @@ class TurnsTest {
                         intentRejected -> assertThat(intentRejected.reason()).isEqualTo(Reason.NOT_ACTIVE));
         assertThat(store.area()).isEqualTo(second.area());
 
-        // The diver acts; p2 is up from 12.
+        // The hermit acts; p2 is up from 12.
         AdvanceResult third = store.advance(Room.intent(Room.waitFor(1.0)), new ScriptedRandom());
         assertThat(third.area().time()).isEqualTo(12.0);
         assertThat(third.area().activeEntity()).isEqualTo(new Turn(P2, PLAYER, 12.0));
@@ -79,26 +79,26 @@ class TurnsTest {
 
     @Test
     void anEarlierSinceIsUpBeforeALowerIdAndKeepsItsSince() {
-        // p2 has waited since 4.0, the diver since 10.0: p2 goes first although its id is higher.
-        Store store = room(new Turn(P2, PLAYER, 4.0), List.of(new Turn(DIVER, Room.SERVICE, 10.0)))
+        // p2 has waited since 4.0, the hermit since 10.0: p2 goes first although its id is higher.
+        Store store = room(new Turn(P2, PLAYER, 4.0), List.of(new Turn(HERMIT, Room.SERVICE, 10.0)))
                 .put(P2, player(null));
         AdvanceResult result = store.advance(p2(1.0), new ScriptedRandom());
 
         assertThat(result.area().time()).isEqualTo(10.0);
-        assertThat(result.area().activeEntity()).isEqualTo(new Turn(DIVER, Room.SERVICE, 10.0));
+        assertThat(result.area().activeEntity()).isEqualTo(new Turn(HERMIT, Room.SERVICE, 10.0));
         assertThat(result.area().pending()).isEmpty();
     }
 
     @Test
     void aControllerDestroyedInTheAdvanceDropsOut() {
-        // p2's decay ends at 11 and destroys it; the diver's wait runs on to 15.
-        Store store = room(new Turn(DIVER, Room.SERVICE, 10.0), List.of()).put(P2, player("""
+        // p2's decay ends at 11 and destroys it; the hermit's wait runs on to 15.
+        Store store = room(new Turn(HERMIT, Room.SERVICE, 10.0), List.of()).put(P2, player("""
                 {"type":"decay","params":{"duration":3.0},"start":8.0,"end":11.0,"timing":"end"}"""));
         AdvanceResult result = store.advance(Room.intent(Room.waitFor(5.0)), new ScriptedRandom());
 
         assertThat(result.destroyed()).containsExactly(P2);
         assertThat(result.area().time()).isEqualTo(15.0);
-        assertThat(result.area().activeEntity()).isEqualTo(new Turn(DIVER, Room.SERVICE, 15.0));
+        assertThat(result.area().activeEntity()).isEqualTo(new Turn(HERMIT, Room.SERVICE, 15.0));
         assertThat(result.area().pending()).isEmpty();
     }
 
@@ -117,7 +117,7 @@ class TurnsTest {
         AdvanceResult result = store.refresh(7).orElseThrow();
 
         assertThat(result.area().time()).isEqualTo(10.0);
-        assertThat(result.area().activeEntity()).isEqualTo(new Turn(DIVER, Room.SERVICE, 10.0));
+        assertThat(result.area().activeEntity()).isEqualTo(new Turn(HERMIT, Room.SERVICE, 10.0));
         assertThat(result.area().pending()).containsExactly(new Turn(P2, PLAYER, 10.0));
         assertThat(result.areaVersion()).isEqualTo(6);
         assertThat(result.writes()).isEmpty();
@@ -130,18 +130,18 @@ class TurnsTest {
 
     @Test
     void aRightQueueIsLeftAlone() {
-        Store store = room(new Turn(DIVER, Room.SERVICE, 4.0), List.of());
+        Store store = room(new Turn(HERMIT, Room.SERVICE, 4.0), List.of());
 
         assertThat(store.refresh(7)).isEmpty();
     }
 
     @Test
     void aMissingEntryIsQueuedFromNowAndTheKnownOneKeepsItsSince() {
-        Store store = room(new Turn(DIVER, Room.SERVICE, 4.0), List.of()).put(P2, player(null));
+        Store store = room(new Turn(HERMIT, Room.SERVICE, 4.0), List.of()).put(P2, player(null));
 
         AdvanceResult result = store.refresh(7).orElseThrow();
 
-        assertThat(result.area().activeEntity()).isEqualTo(new Turn(DIVER, Room.SERVICE, 4.0));
+        assertThat(result.area().activeEntity()).isEqualTo(new Turn(HERMIT, Room.SERVICE, 4.0));
         assertThat(result.area().pending()).containsExactly(new Turn(P2, PLAYER, 10.0));
     }
 }

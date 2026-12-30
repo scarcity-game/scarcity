@@ -46,14 +46,14 @@ class HttpGoldenTest extends WorldTest {
         get("/api/world/resources/" + TestRoom.GAME + "/children?type=area");
         get("/api/world/resources/" + TestRoom.AREA + "/children");
         get("/api/world/resources/" + WorldIds.DIVE_AREA + "/children?size=2&page=1");
-        get("/api/world/resources/" + TestRoom.DIVER);
+        get("/api/world/resources/" + TestRoom.HERMIT);
         get("/api/world/resources/entity:00000000-0000-4000-8000-0000000000ff");
         get("/api/world/resources?type=nope");
 
-        post(waitIntent(TestRoom.DIVER, 1.5), SERVICE);
+        post(waitIntent(TestRoom.HERMIT, 1.5), SERVICE);
         post(waitIntent("entity:00000000-0000-4000-8000-0000000000ff", 1.0), SERVICE);
-        post(waitIntent(TestRoom.DIVER, 1.0), STRANGER);
-        post("{\"entity\":\"" + TestRoom.DIVER + "\",\"actionSpec\":{\"type\":\"wait\",\"params\":{}},"
+        post(waitIntent(TestRoom.HERMIT, 1.0), STRANGER);
+        post("{\"entity\":\"" + TestRoom.HERMIT + "\",\"actionSpec\":{\"type\":\"wait\",\"params\":{}},"
                 + "\"ifVersion\":1.0}", SERVICE);
         post("{\"entity\":", SERVICE);
 
@@ -63,7 +63,7 @@ class HttpGoldenTest extends WorldTest {
 
         insertGoblins();
         get("/api/world/odds/threats?entity=" + GOBLIN);
-        get("/api/world/odds/threats?entity=" + TestRoom.DIVER);
+        get("/api/world/odds/threats?entity=" + TestRoom.HERMIT);
 
         Golden.assertLines("http.txt", lines);
         assertThat(lines).hasSize(17);

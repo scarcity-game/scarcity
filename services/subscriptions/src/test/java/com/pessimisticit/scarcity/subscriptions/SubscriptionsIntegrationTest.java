@@ -173,10 +173,10 @@ class SubscriptionsIntegrationTest {
     @Test
     void aServiceTokenGetsReadyAsItsPrincipal() throws Exception {
         WsClient client = WsClient.connect(port);
-        client.auth(TestSupport.serviceToken("diver"));
+        client.auth(TestSupport.serviceToken("hermit"));
         JsonNode ready = client.next();
         assertThat(ready.path("type").asText()).isEqualTo("ready");
-        assertThat(ready.path("user").asText()).isEqualTo("diver");
+        assertThat(ready.path("user").asText()).isEqualTo("hermit");
         assertThat(ready.path("username").isNull()).isTrue();
         Thread.sleep(800);
         assertThat(client.closed.isDone()).isFalse();
@@ -666,11 +666,11 @@ class SubscriptionsIntegrationTest {
     @Test
     void onSubscribeOnlyTheControllerOfTheEntityThatIsUpGetsATurn() throws Exception {
         String area = areaId(300);
-        String diver = entityId(301);
+        String hermit = entityId(301);
         String hero = entityId(302);
-        WORLD.area(area, 4, Map.of(diver, 7L, hero, 2L),
-                queue(diver, service("diver"), 12.0, hero, user(USER_SUB), 12.5));
-        WsClient service = authedWith(TestSupport.serviceToken("diver"));
+        WORLD.area(area, 4, Map.of(hermit, 7L, hero, 2L),
+                queue(hermit, service("hermit"), 12.0, hero, user(USER_SUB), 12.5));
+        WsClient service = authedWith(TestSupport.serviceToken("hermit"));
         WsClient player = authed();
         WsClient stranger = authedWith(TestSupport.serviceToken("stranger"));
         for (WsClient socket : List.of(service, player, stranger)) {
@@ -680,11 +680,11 @@ class SubscriptionsIntegrationTest {
 
         JsonNode turn = service.awaitType("turn");
         assertThat(turn.path("area").asText()).isEqualTo(area);
-        assertThat(turn.path("entity").asText()).isEqualTo(diver);
+        assertThat(turn.path("entity").asText()).isEqualTo(hermit);
         assertThat(turn.path("version").asLong()).isEqualTo(7);
         assertThat(turn.path("since").asDouble()).isEqualTo(12.0);
         Thread.sleep(300);
-        assertThat(turnFrames(service)).allMatch(frame -> frame.path("entity").asText().equals(diver));
+        assertThat(turnFrames(service)).allMatch(frame -> frame.path("entity").asText().equals(hermit));
         // The hero is pending: its player hears nothing until it is up.
         assertThat(turnFrames(player)).isEmpty();
         assertThat(turnFrames(stranger)).isEmpty();
@@ -693,9 +693,9 @@ class SubscriptionsIntegrationTest {
     @Test
     void aUserWhoseSubIsAPrincipalNameIsNotThatService() throws Exception {
         String area = areaId(310);
-        String diver = entityId(311);
-        WORLD.area(area, 1, Map.of(diver, 1L), queue(diver, user("diver"), 0.0));
-        WsClient service = authedWith(TestSupport.serviceToken("diver"));
+        String hermit = entityId(311);
+        WORLD.area(area, 1, Map.of(hermit, 1L), queue(hermit, user("hermit"), 0.0));
+        WsClient service = authedWith(TestSupport.serviceToken("hermit"));
         service.send("{\"type\":\"subscribe\",\"area\":\"" + area + "\"}");
         service.awaitType("checksum");
         Thread.sleep(300);
@@ -705,9 +705,9 @@ class SubscriptionsIntegrationTest {
     @Test
     void aBatchThatCarriesTheAreaSendsTheNewTurnAfterTheChanges() throws Exception {
         String area = areaId(320);
-        String diver = entityId(321);
-        WORLD.area(area, 1, Map.of(diver, 1L), queue());
-        WsClient service = authedWith(TestSupport.serviceToken("diver"));
+        String hermit = entityId(321);
+        WORLD.area(area, 1, Map.of(hermit, 1L), queue());
+        WsClient service = authedWith(TestSupport.serviceToken("hermit"));
         WsClient player = authed();
         for (WsClient socket : List.of(service, player)) {
             socket.send("{\"type\":\"subscribe\",\"area\":\"" + area + "\"}");
@@ -716,13 +716,13 @@ class SubscriptionsIntegrationTest {
         Thread.sleep(200);
         assertThat(turnFrames(service)).isEmpty();
 
-        // An advance: the diver changed (v2) and is up again at 14.
+        // An advance: the hermit changed (v2) and is up again at 14.
         publishChanges(area,
-                change(area, ResourceKind.AREA, 2, queue(diver, service("diver"), 14.0)),
-                change(diver, ResourceKind.ENTITY, 2, JSON.createObjectNode().put("x", 1.0)));
+                change(area, ResourceKind.AREA, 2, queue(hermit, service("hermit"), 14.0)),
+                change(hermit, ResourceKind.ENTITY, 2, JSON.createObjectNode().put("x", 1.0)));
         service.awaitType("changes");
         JsonNode turn = service.awaitType("turn");
-        assertThat(turn.path("entity").asText()).isEqualTo(diver);
+        assertThat(turn.path("entity").asText()).isEqualTo(hermit);
         assertThat(turn.path("version").asLong()).isEqualTo(2);
         assertThat(turn.path("since").asDouble()).isEqualTo(14.0);
         List<String> order = service.seen.stream().map(frame -> frame.path("type").asText())
@@ -736,7 +736,7 @@ class SubscriptionsIntegrationTest {
         assertThat(service.awaitType("turn").path("since").asDouble()).isEqualTo(14.0);
         assertThat(turnFrames(player)).isEmpty();
 
-        // The diver acted, and the player's hero is up now: its turn goes to the player.
+        // The hermit acted, and the player's hero is up now: its turn goes to the player.
         String hero = entityId(322);
         publishChanges(area,
                 change(area, ResourceKind.AREA, 3, queue(hero, user(USER_SUB), 15.0)),
@@ -750,15 +750,15 @@ class SubscriptionsIntegrationTest {
     @Test
     void theTurnIsRepeatedWithEveryPeriodicChecksum() throws Exception {
         String area = areaId(330);
-        String diver = entityId(331);
-        WORLD.area(area, 1, Map.of(diver, 5L), queue(diver, service("diver"), 3.0));
-        WsClient service = authedWith(TestSupport.serviceToken("diver"));
+        String hermit = entityId(331);
+        WORLD.area(area, 1, Map.of(hermit, 5L), queue(hermit, service("hermit"), 3.0));
+        WsClient service = authedWith(TestSupport.serviceToken("hermit"));
         service.send("{\"type\":\"subscribe\",\"area\":\"" + area + "\"}");
         service.awaitType("turn");
         // checksum-interval is 2s: the next checksum is followed by the same turn.
         service.await(frame -> "checksum".equals(frame.path("type").asText()), 8000);
         JsonNode again = service.awaitType("turn");
-        assertThat(again.path("entity").asText()).isEqualTo(diver);
+        assertThat(again.path("entity").asText()).isEqualTo(hermit);
         assertThat(again.path("version").asLong()).isEqualTo(5);
     }
 
@@ -775,9 +775,9 @@ class SubscriptionsIntegrationTest {
         String mine = areaId(400);
         String theirs = areaId(401);
         String mouse = entityId(402);
-        String diver = entityId(403);
+        String hermit = entityId(403);
         WORLD.area(mine, 3, Map.of(mouse, 6L), queue(mouse, service("microbe-a"), 2.0));
-        WORLD.area(theirs, 1, Map.of(diver, 1L), queue(diver, service("diver"), 0.0));
+        WORLD.area(theirs, 1, Map.of(hermit, 1L), queue(hermit, service("hermit"), 0.0));
         WsClient microbe = authedWith(TestSupport.serviceToken("microbe-a"));
         microbe.send("{\"type\":\"subscribe\",\"turns\":true}");
 
@@ -841,12 +841,12 @@ class SubscriptionsIntegrationTest {
     @Test
     void everyFrameTypeIsSentAsItsGolden() throws Exception {
         String area = areaId(500);
-        String diver = entityId(501);
-        WORLD.area(area, 3, Map.of(diver, 7L), queue(diver, service("diver"), 12.5));
+        String hermit = entityId(501);
+        WORLD.area(area, 3, Map.of(hermit, 7L), queue(hermit, service("hermit"), 12.5));
         WsClient player = WsClient.connect(port);
         player.auth(TestSupport.validToken());
-        WsClient service = authedWith(TestSupport.serviceToken("diver"));
-        WsClient feed = authedWith(TestSupport.serviceToken("diver"));
+        WsClient service = authedWith(TestSupport.serviceToken("hermit"));
+        WsClient feed = authedWith(TestSupport.serviceToken("hermit"));
         List<String> lines = new ArrayList<>();
         lines.add(first(player, "ready"));
         lines.add(first(service, "ready"));
@@ -860,9 +860,9 @@ class SubscriptionsIntegrationTest {
 
         tx.executeWithoutResult(status -> publisher.publish(ChangeBatch.of(area, List.of(
                 ChangeBatch.Change.update(new ResourceVersion(ResourceKind.AREA, area, 4),
-                        new Delta(queue(diver, service("diver"), 14.0), null, List.of(entityId(503)),
+                        new Delta(queue(hermit, service("hermit"), 14.0), null, List.of(entityId(503)),
                                 List.of(entityId(502)))),
-                change(diver, ResourceKind.ENTITY, 8, JSON.createObjectNode().put("x", 1.25).put("hp", 1.0E-7)),
+                change(hermit, ResourceKind.ENTITY, 8, JSON.createObjectNode().put("x", 1.25).put("hp", 1.0E-7)),
                 ChangeBatch.Change.created(entityId(503), ResourceKind.ENTITY, 1),
                 ChangeBatch.Change.deleted(entityId(502), ResourceKind.ENTITY)),
                 8810L, 8813L, "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01")));
@@ -903,9 +903,9 @@ class SubscriptionsIntegrationTest {
 
         // Someone else's turn in another area joins nothing.
         String other = areaId(412);
-        String diver = entityId(413);
-        WORLD.area(other, 1, Map.of(diver, 1L), queue(diver, service("diver"), 0.0));
-        publishChanges(other, change(other, ResourceKind.AREA, 1, queue(diver, service("diver"), 0.0)));
+        String hermit = entityId(413);
+        WORLD.area(other, 1, Map.of(hermit, 1L), queue(hermit, service("hermit"), 0.0));
+        publishChanges(other, change(other, ResourceKind.AREA, 1, queue(hermit, service("hermit"), 0.0)));
         Thread.sleep(300);
         assertThat(subscribedAreas(microbe)).containsExactly(area);
     }
@@ -932,9 +932,9 @@ class SubscriptionsIntegrationTest {
     @Test
     void aReloadReadsTheAreaAgainAndSendsTheReloadThenTheTurn() throws Exception {
         String area = areaId(430);
-        String diver = entityId(431);
-        WORLD.area(area, 1, Map.of(diver, 1L), queue());
-        String token = TestSupport.serviceToken("diver");
+        String hermit = entityId(431);
+        WORLD.area(area, 1, Map.of(hermit, 1L), queue());
+        String token = TestSupport.serviceToken("hermit");
         WsClient service = authedWith(token);
         service.send("{\"type\":\"subscribe\",\"area\":\"" + area + "\"}");
         service.awaitType("checksum");
@@ -944,7 +944,7 @@ class SubscriptionsIntegrationTest {
 
         // A crossing: world now has a new entity up in the area, and publishes a reload.
         String hero = entityId(432);
-        WORLD.area(area, 3, Map.of(diver, 1L, hero, 5L), queue(hero, service("diver"), 4.0));
+        WORLD.area(area, 3, Map.of(hermit, 1L, hero, 5L), queue(hero, service("hermit"), 4.0));
         tx.executeWithoutResult(status -> publisher.publish(ChangeBatch.reload(area, 21L, null)));
 
         JsonNode reload = service.awaitType("reload");
@@ -954,7 +954,7 @@ class SubscriptionsIntegrationTest {
         assertThat(turn.path("entity").asText()).isEqualTo(hero);
         assertThat(turn.path("version").asLong()).isEqualTo(5);
         assertThat(WORLD.callsFor(area, token)).as("the versions and the area, read again").isEqualTo(calls + 2);
-        assertThat(checksumOf(service, Map.of(area, 3L, diver, 1L, hero, 5L)).path("logSeq").asLong())
+        assertThat(checksumOf(service, Map.of(area, 3L, hermit, 1L, hero, 5L)).path("logSeq").asLong())
                 .isEqualTo(21);
     }
 

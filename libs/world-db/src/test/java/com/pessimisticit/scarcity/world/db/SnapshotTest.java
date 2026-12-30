@@ -87,8 +87,8 @@ class SnapshotTest extends DbTest {
         AreaSnapshot loaded = tx.execute(_ -> areaRepository.load(room.area));
         assertThat(loaded.roots()).containsEntry(ratSeq, ratSeq).hasSize(1);
         assertThat(loaded.entities()).hasSize(4);
-        assertThat(loaded.items()).containsOnlyKeys(room.diver, stash);
-        assertThat(loaded.items().get(room.diver)).singleElement()
+        assertThat(loaded.items()).containsOnlyKeys(room.hermit, stash);
+        assertThat(loaded.items().get(room.hermit)).singleElement()
                 .satisfies(pebbles -> assertThat(pebbles.count()).isEqualTo(499.0));
         assertThat(loaded.items().get(stash)).singleElement().satisfies(item -> {
             assertThat(item.prototype()).isEqualTo("rubble");

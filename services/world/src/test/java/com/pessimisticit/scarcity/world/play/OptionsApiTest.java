@@ -115,7 +115,7 @@ class OptionsApiTest extends WorldTest {
 
     @Test
     void whatIsOfferedStarts() throws Exception {
-        waits(TestRoom.DIVER, SERVICE);
+        waits(TestRoom.HERMIT, SERVICE);
         JsonNode offered = only("equip", "item", CAP);
         String spec = "{\"type\":\"equip\",\"params\":" + offered.path("params") + "}";
         HttpResponse<String> done = postIntent("{\"entity\":\"" + MINE + "\",\"actionSpec\":" + spec + "}",
@@ -133,7 +133,7 @@ class OptionsApiTest extends WorldTest {
         assertThat(optionsOf(HERO, "strike")).as("both goblins in the open").hasSizeGreaterThan(1);
 
         tx.executeWithoutResult(_ -> store.update(entity(HERO).withPosition(new Position(500.0, 500.0))));
-        waits(TestRoom.DIVER, SERVICE);
+        waits(TestRoom.HERMIT, SERVICE);
         assertThat(optionsOf(HERO, "strike")).as("they are only remembered").isEmpty();
         assertThat(options(NEAR, TestSupport.validToken()).statusCode()).isEqualTo(404);
     }

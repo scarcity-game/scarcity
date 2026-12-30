@@ -1,6 +1,6 @@
 package com.pessimisticit.scarcity.world.engine;
 
-import static com.pessimisticit.scarcity.world.engine.Room.DIVER;
+import static com.pessimisticit.scarcity.world.engine.Room.HERMIT;
 import static com.pessimisticit.scarcity.world.engine.Room.PILLAR;
 import static com.pessimisticit.scarcity.world.engine.Room.RAT;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -17,7 +17,7 @@ import org.junit.jupiter.api.Test;
 class AdvanceTest {
 
     private static Store room(Entity rat) {
-        Store store = new Store(Room.area(10.0)).put(PILLAR, Room.pillar()).put(DIVER, Room.diver());
+        Store store = new Store(Room.area(10.0)).put(PILLAR, Room.pillar()).put(HERMIT, Room.hermit());
         return rat == null ? store : store.put(RAT, rat);
     }
 
@@ -49,9 +49,9 @@ class AdvanceTest {
         assertThat(end.cause()).isEqualTo(start.seq());
         assertThat(end.root()).isEqualTo(intent.seq());
         assertThat(result.writes()).containsExactly(
-                new Write(DIVER, Write.Op.CHANGED, 2L, Room.diver().withId(DIVER).withVersion(2)));
+                new Write(HERMIT, Write.Op.CHANGED, 2L, Room.hermit().withId(HERMIT).withVersion(2)));
         assertThat(result.areaVersion()).isEqualTo(6);
-        assertThat(store.state(DIVER).idle()).isTrue();
+        assertThat(store.state(HERMIT).idle()).isTrue();
     }
 
     @Test
@@ -60,7 +60,7 @@ class AdvanceTest {
         AdvanceResult result = store.advance(Room.intent(Room.stepTo(9.0, 4.0)), new ScriptedRandom());
 
         assertThat(result.area().time()).isEqualTo(12.0);
-        assertThat(store.state(DIVER).position().x()).isEqualTo(9.0);
+        assertThat(store.state(HERMIT).position().x()).isEqualTo(9.0);
         assertThat(Entries.as(result.log().getLast(), ActionEndEntry.class).result()).isEqualTo(Room.object("""
                 {"to":{"x":9.0,"y":4.0},"reached":true,"stoppedAt":{"x":9.0,"y":4.0}}"""));
     }
@@ -132,21 +132,21 @@ class AdvanceTest {
         AdvanceResult result = store.advance(Room.intent(Room.waitFor(2.0)), new ScriptedRandom());
 
         assertThat(entriesAt(result, 12.0)).containsExactly(
-                "action-end " + DIVER, "action-end " + RAT, "action-start " + RAT);
+                "action-end " + HERMIT, "action-end " + RAT, "action-start " + RAT);
         assertThat(store.state(RAT).actionInProgress().end()).isEqualTo(13.0);
         assertThat(result.area().time()).isEqualTo(12.0);
     }
 
     @Test
     void eventsAtTheSameTimeResolveInOrderOfId() {
-        // A rat whose id (…01) is below the diver's (…04): at 12 its end goes first, and its
-        // next start follows at once, before the diver's end (docs/actions.md, "Events").
+        // A rat whose id (…01) is below the hermit's (…04): at 12 its end goes first, and its
+        // next start follows at once, before the hermit's end (docs/actions.md, "Events").
         String low = "entity:00000000-0000-4000-8000-000000000001";
         Store store = room(null).put(low, Room.rat(Room.repeatWait(1.0)));
         AdvanceResult result = store.advance(Room.intent(Room.waitFor(2.0)), new ScriptedRandom());
 
         assertThat(entriesAt(result, 12.0)).containsExactly(
-                "action-end " + low, "action-start " + low, "action-end " + DIVER);
+                "action-end " + low, "action-start " + low, "action-end " + HERMIT);
     }
 
     @Test
@@ -205,6 +205,6 @@ class AdvanceTest {
 
         assertThat(result.area().time()).isEqualTo(10.0);
         assertThat(kinds(result)).containsExactly(Kind.INTENT, Kind.ACTION_START, Kind.ACTION_START);
-        assertThat(store.state(DIVER).actionInProgress().end()).isEqualTo(12.0);
+        assertThat(store.state(HERMIT).actionInProgress().end()).isEqualTo(12.0);
     }
 }
