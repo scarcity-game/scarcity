@@ -1,4 +1,4 @@
-import type { NavigationOverlay } from '../game/control/useNavigation.ts';
+import type { ShownWay } from '../game/control/useNavigation.ts';
 import type { Resource } from '../resources/cache.ts';
 import { drawnRadius } from '../sprites/choice.ts';
 import { entityPoint, toSvg } from './shapes.ts';
@@ -12,12 +12,9 @@ function AimRing({ aim }: { aim: Resource }) {
   return <circle className="way-aim" cx={x} cy={y} r={radius} vectorEffect="non-scaling-stroke" />;
 }
 
-/**
- * Navigate on the map: the way as a line round the corners to a ghost of the entity where it ends. It takes no pointer
- * events; the map's own handlers report the pointer.
- */
-export function WayOverlay({ overlay }: { overlay: NavigationOverlay }) {
-  const { from, legs, radius, aim } = overlay;
+/** The way as a line round the corners to a ghost of the entity where it ends. */
+export function WayOverlay({ shown }: { shown: ShownWay }) {
+  const { from, legs, radius, aim } = shown;
   const points = [from, ...legs].map((point) => toSvg(point));
   const end = legs.length > 0 ? points[points.length - 1] : undefined;
   return (

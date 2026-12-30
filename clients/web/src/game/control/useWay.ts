@@ -14,37 +14,29 @@ interface Known extends WayAnswer {
   key: string;
 }
 
-/** Asks after `delay` ms, and tells `answer` unless it was cancelled first; returns how to cancel. */
-function askLater(
+/** Asks, and tells `answer` unless it was cancelled first; returns how to cancel. */
+function asking(
   ask: (signal: AbortSignal) => Promise<Way | null>,
-  delay: number,
   answer: (found: WayAnswer) => void,
 ): () => void {
   const reading = new AbortController();
   function tell(found: WayAnswer) {
     if (!reading.signal.aborted) answer(found);
   }
-  const timer = setTimeout(() => {
-    ask(reading.signal).then(
-      (way) => tell({ way, error: null }),
-      (err: unknown) => tell({ way: null, error: worldErrorMessage(err) }),
-    );
-  }, delay);
-  return () => {
-    clearTimeout(timer);
-    reading.abort();
-  };
+  ask(reading.signal).then(
+    (way) => tell({ way, error: null }),
+    (err: unknown) => tell({ way: null, error: worldErrorMessage(err) }),
+  );
+  return () => reading.abort();
 }
 
 /**
  * The server's way for `entity`, as the view holds it, to `destination` (null: none is asked for); undefined until it
- * answers. An answer for another destination or an older version is dropped. `delay`: how long (ms) it has to stay put
- * first.
+ * answers. An answer for another destination or an older version is dropped.
  */
 export function useWay(
   entity: Resource | undefined,
   destination: Destination | null,
-  delay: number,
 ): WayAnswer | undefined {
   const { authRequest } = useAuth();
   const [known, setKnown] = useState<Known | null>(null);
@@ -55,11 +47,10 @@ export function useWay(
   const isKnown = known?.key === key;
   useEffect(() => {
     if (isKnown || id === undefined || wanted === null) return;
-    return askLater(
+    return asking(
       (signal) => getWay(authRequest, id, JSON.parse(wanted) as Destination, signal),
-      delay,
       (found) => setKnown({ key, ...found }),
     );
-  }, [authRequest, id, wanted, key, isKnown, delay]);
+  }, [authRequest, id, wanted, key, isKnown]);
   return isKnown ? known : undefined;
 }

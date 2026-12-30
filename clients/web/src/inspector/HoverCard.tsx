@@ -53,16 +53,20 @@ export function HoverCard({
   anchor,
   resources,
   now,
+  order,
 }: {
   entity: Resource;
   anchor: Anchor;
   resources?: CellLookup;
   /** The area's game time. */
   now?: number;
+  /** What a right click on it would do. */
+  order?: string;
 }) {
   return (
     <div className="hover-card" role="tooltip" style={cardStyle(anchor)}>
       <EntityPanel resource={entity} resources={resources} now={now} brief />
+      {order && <p className="hover-order">Right click: {order}</p>}
     </div>
   );
 }

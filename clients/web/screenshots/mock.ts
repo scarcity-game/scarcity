@@ -331,9 +331,10 @@ function legsTo(to: Point): Point[] {
   return wayControl.oneStep ? [onTheWay(legs[0]!, 1 / distanceTo(legs[0]!))] : legs;
 }
 
-/** The way on the fog level: round the corners into the west, else straight. */
+/** The way on the fog level: round the corners into the west, else straight. None on the others. */
 function wayReply(params: URLSearchParams): Reply {
   const creature = params.get('to');
+  if (params.get('entity') !== FOG_PLAYER) return ok({ way: null });
   const legs = creature
     ? wayUpTo(creature, Number(params.get('distance')) || 0.3)
     : legsTo({ x: Number(params.get('x')), y: Number(params.get('y')) });

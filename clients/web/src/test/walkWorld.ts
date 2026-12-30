@@ -109,11 +109,13 @@ function restAnswer(version: number, outcome: RestOutcome): Response {
   return json(200, { area: AREA, time: 70, logSeq: 0, version, more, ...outcome });
 }
 
-/** The options there are: a throw of each thing carried at each creature. */
+/** The options there are: a throw of each thing carried at each creature, all of them too far. */
 function throwsOf(carried: readonly string[], others: State[]) {
   const targets = others.filter(({ damageable }) => damageable === true);
   const options = carried.flatMap((item) =>
-    targets.map((target) => ({ type: 'throw', params: { item, target: target.id } })),
+    targets.map((target) => ({
+      ...{ type: 'throw', params: { item, target: target.id }, refusal: 'too-far' },
+    })),
   );
   return json(200, { time: 10, options });
 }
@@ -266,12 +268,7 @@ export function pixel(east: number, north: number) {
   return { clientX: 100 + east * 10, clientY: 100 - north * 10 };
 }
 
-export function navigateButton() {
-  return screen.getByRole('button', { name: 'Go to' });
-}
-
-/** Turns Navigate on and clicks the map that far from the character. */
+/** Right-clicks the map that far from the character. */
 export function goTo(svg: Element, east: number, north: number) {
-  fireEvent.click(navigateButton());
-  fireEvent.click(svg, pixel(east, north));
+  fireEvent.contextMenu(svg, pixel(east, north));
 }

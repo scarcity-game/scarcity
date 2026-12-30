@@ -107,6 +107,11 @@
     );
 }
 
+.hover-order {
+  margin: 0.25rem 0 0;
+  font-weight: 600;
+}
+
 .room-svg {
   display: block;
   width: 100%;
@@ -129,17 +134,7 @@
   opacity: 0.55;
 }
 
-/* With Navigate on the marks and floor cells are see-through: the pointer and the click go to the map. */
-.room-svg.navigating .entity-mark,
-.room-svg.navigating .floor-cell {
-  pointer-events: none;
-}
-
-/* Navigate (the action bar): the way under the pointer, or what is left of the one being walked. */
-.room-svg.navigating {
-  cursor: crosshair;
-}
-
+/* The way under the pointer, or what is left of the one being walked. */
 .way polyline,
 .way circle {
   fill: none;
