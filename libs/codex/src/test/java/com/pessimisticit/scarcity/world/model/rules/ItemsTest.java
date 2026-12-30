@@ -22,6 +22,7 @@ import com.pessimisticit.scarcity.world.model.mob.Species;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.SplittableRandom;
 import org.junit.jupiter.api.Test;
 
 /** Carrying and wearing items: {@code pick-up}, {@code drop}, {@code equip}, {@code unequip}, and a death's drop. */
@@ -208,6 +209,18 @@ class ItemsTest {
                 new Create.Params(FakeContext.AREA, goblin.withPosition(new Position(3.0, 3.0)), null, gear), ctx);
         assertThat(ctx.itemsIn(ctx.created.getFirst())).extracting(id -> ctx.peekItem(id).prototype())
                 .containsExactly("dagger", "leather-armour");
+    }
+
+    @Test
+    void aPieceOfSeveralIsOneStackAndAFloorsQualitiesKeepItSo() {
+        Creature giant = (Creature) Prototypes.standard().get("hill-giant");
+        Kit rocks = new Kit(new ItemTemplate("rock"), 1.0, 3);
+        Item stack = Kit.draw(new SplittableRandom(1), giant, List.of(rocks)).getFirst();
+        assertThat(stack.count()).isEqualTo(3.0);
+        assertThat(stack.throwable()).isTrue();
+        assertThat(SpawnTable.of(SpawnTable.DUNGEON).kit(new SplittableRandom(1), "hill-giant", 12))
+                .extracting(Kit::count).isEqualTo(Kit.of("hill-giant").stream().map(Kit::count).toList());
+        assertThatThrownBy(() -> new Kit(new ItemTemplate("rock"), 1.0, 0)).hasMessageContaining("count");
     }
 
     @Test

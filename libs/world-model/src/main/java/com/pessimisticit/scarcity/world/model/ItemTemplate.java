@@ -38,6 +38,15 @@ public record ItemTemplate(@JsonProperty(required = true) String prototype, Qual
         return prototypeItem.of(new Draws(rng).vary(prototypeItem.mass(), Draws.VARIATION).value()).varied(rng);
     }
 
+    /** {@code count} of it, each made by itself; more than 1 only of a {@code count} item. */
+    public Item make(RandomGenerator rng, int count) {
+        Item item = make(rng);
+        for (int each = 1; each < count; each++) {
+            item = item.combine(make(rng));
+        }
+        return item;
+    }
+
     /** {@code prototype}'s prototype, made with {@code quality} when there is one. */
     private static Item prototypeItem(String prototype, Quality quality) {
         Item plain = ItemPrototypes.standard().get(prototype);

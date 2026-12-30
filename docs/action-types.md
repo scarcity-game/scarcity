@@ -124,11 +124,12 @@ after the next wait.
 
 ### Kits
 A mob is made with gear from its prototype's kit: `kits.json` in `libs/codex`.
-Each piece comes with its chance `p`. A piece the mob gets is equipped when the
-mob has all its slots and no earlier piece took one, else only carried, so the
-order in the file matters. Every piece must fit its creature's category, and a
-species must have the skill of every weapon its kit can give it. A tougher tier
-of a family gets better gear (`quality`), not only more.
+Each piece comes with its chance `p`, and is `count` of the item (1 when
+absent). A piece the mob gets is equipped when the mob has all its slots and no
+earlier piece took one, else only carried, so the order in the file matters.
+Every piece must fit its creature's category, and a species must have the skill
+of every weapon its kit can give it. A tougher tier of a family gets better gear
+(`quality`), not only more.
 
 ### Ageing
 Corpses and stains change as game time passes. Each stage is a prototype.

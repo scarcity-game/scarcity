@@ -49,6 +49,7 @@ public final class Troll extends Giant implements Giantkin {
                 .skill("unarmed", 8.0)
                 .skill("clubs", 4.0)
                 .skill("dodging", 2.0)
+                .skill("throwing", 4.0)
                 .build();
     }
 

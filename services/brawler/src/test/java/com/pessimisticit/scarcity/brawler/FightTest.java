@@ -24,6 +24,7 @@ import com.pessimisticit.scarcity.world.model.Factions;
 import com.pessimisticit.scarcity.world.model.Item;
 import com.pessimisticit.scarcity.world.model.ItemPrototypes;
 import com.pessimisticit.scarcity.world.model.Position;
+import com.pessimisticit.scarcity.world.model.Prototypes;
 import com.pessimisticit.scarcity.world.model.item.Potion;
 import com.pessimisticit.scarcity.world.model.rules.AreaView;
 import com.pessimisticit.scarcity.world.model.rules.Draught;
@@ -140,6 +141,23 @@ class FightTest {
             held = new ArrayList<>(held.getFirst().withoutSingle().stream().toList());
         }
         assertThat(plans(held, hero(7.0))).containsOnlyKeys("step");
+    }
+
+    /** A hill giant at the origin with these {@code items}, and what it weighs. */
+    private Map<String, Plan> giantsPlans(List<Item> items, Entity... others) {
+        Creature giant = (Creature) Prototypes.standard().get("hill-giant").withPosition(new Position(0.0, 0.0))
+                .withId(SELF).withVersion(1);
+        return fight.plans(turn(giant, items, others));
+    }
+
+    @Test
+    void aGiantThrowsItsRocksAtOneFarOffAndStrikesOneBesideIt() {
+        List<Item> rocks = List.of(item("rock", FIRST));
+        assertThat(giantsPlans(rocks, hero(7.5))).as("there is a way").containsOnlyKeys(Throw.NAME);
+        assertThat(giantsPlans(rocks, hero(1.5))).containsOnlyKeys(Strike.NAME);
+        assertThat(giantsPlans(rocks, hero(7.5), ChoicesTest.goblin(KIN, 4.0, 0.0).withFaction("giant")))
+                .as("over a friend").containsOnlyKeys("step");
+        assertThat(giantsPlans(List.of(), hero(7.5))).as("with none left").containsOnlyKeys("step");
     }
 
     @Test

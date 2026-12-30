@@ -51,6 +51,7 @@ public final class HillGiant extends Titan implements Giantkin {
                 .skill("hammers", 5.0)
                 .skill("armour", 3.0)
                 .skill("dodging", 1.0)
+                .skill("throwing", 8.0)
                 .build();
     }
 

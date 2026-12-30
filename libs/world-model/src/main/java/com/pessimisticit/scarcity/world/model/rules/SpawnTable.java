@@ -179,16 +179,7 @@ public record SpawnTable(DungeonBranch dungeonBranch) {
         Find find = pick(rng, findWeights(depth, EVERY));
         ItemTemplate template = withQuality(rng, new ItemTemplate(find.prototype()), qualityWeights(depth));
         int count = find.most() == 1 ? 1 : (int) new Draws(rng).uniform(1.0, find.most() + 1.0).value();
-        return enchanting(depth).perhaps(rng, several(rng, template, count), dungeonBranch.enchantedShare(depth));
-    }
-
-    /** {@code count} of {@code template}, each made by itself. */
-    private static Item several(RandomGenerator rng, ItemTemplate template, int count) {
-        Item item = template.make(rng);
-        for (int each = 1; each < count; each++) {
-            item = item.combine(template.make(rng));
-        }
-        return item;
+        return enchanting(depth).perhaps(rng, template.make(rng, count), dungeonBranch.enchantedShare(depth));
     }
 
     /**
@@ -200,7 +191,7 @@ public record SpawnTable(DungeonBranch dungeonBranch) {
         weights.keySet().removeIf(find -> !promise.oneOf().contains(find.prototype()));
         Find find = pick(rng, weights);
         ItemTemplate template = withQuality(rng, new ItemTemplate(find.prototype()), qualityWeights(depth));
-        Item item = several(rng, template, find.most());
+        Item item = template.make(rng, find.most());
         return promise.enchanted() ? enchanting(depth).perhaps(rng, item, 1.0) : item;
     }
 
@@ -262,7 +253,7 @@ public record SpawnTable(DungeonBranch dungeonBranch) {
      */
     public List<Kit> kit(RandomGenerator rng, String species, int depth) {
         List<Double> weights = qualityWeights(depth);
-        return Kit.of(species).stream().map(kit -> new Kit(withQuality(rng, kit.item(), weights), kit.p())).toList();
+        return Kit.of(species).stream().map(kit -> kit.of(withQuality(rng, kit.item(), weights))).toList();
     }
 
     /**

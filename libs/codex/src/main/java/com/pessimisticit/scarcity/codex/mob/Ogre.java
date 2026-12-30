@@ -46,6 +46,7 @@ public final class Ogre extends Giant implements Giantkin {
                 .skill("unarmed", 5.0)
                 .skill("clubs", 5.0)
                 .skill("dodging", 1.0)
+                .skill("throwing", 3.0)
                 .build();
     }
 
