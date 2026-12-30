@@ -177,9 +177,8 @@ public interface DungeonBranch {
         return Map.of(
                 Rarity.COMMON, List.of(Scenery.FLOOR_STAIN, Scenery.SCUFFS, Scenery.FLOOR_CRACK, Scenery.PEBBLES,
                         Scenery.WALL_CRACK),
-                Rarity.UNCOMMON, List.of(Scenery.MOULD, Scenery.SCORCH, Scenery.PUDDLE, Scenery.WEEDS, Scenery.DAMP,
-                        Scenery.GARGOYLE, Scenery.WALL_ALTAR),
-                Rarity.RARE, List.of(Scenery.FERN, Scenery.IVY));
+                Rarity.UNCOMMON, List.of(Scenery.MOULD, Scenery.SCORCH, Scenery.PUDDLE, Scenery.WEEDS, Scenery.DAMP),
+                Rarity.RARE, List.of(Scenery.FERN, Scenery.IVY, Scenery.GARGOYLE, Scenery.WALL_ALTAR));
     }
 
     /** How rarely an item strays above its home floor: the curve's sd there, in the logarithm of floor over home. */
