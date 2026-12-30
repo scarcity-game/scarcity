@@ -1,8 +1,5 @@
-package com.pessimisticit.scarcity.brawler;
+package com.pessimisticit.scarcity.combat;
 
-import com.pessimisticit.scarcity.combat.Reach;
-import com.pessimisticit.scarcity.combat.StrikeOdds;
-import com.pessimisticit.scarcity.combat.ThrowOdds;
 import com.pessimisticit.scarcity.world.model.ActionInProgress;
 import com.pessimisticit.scarcity.world.model.Capacity;
 import com.pessimisticit.scarcity.world.model.Entity;

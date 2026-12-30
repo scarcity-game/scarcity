@@ -12,6 +12,7 @@ import com.pessimisticit.scarcity.world.model.mob.Mobs;
 import com.pessimisticit.scarcity.world.model.mob.Species;
 import com.pessimisticit.scarcity.world.model.mob.Variant;
 import com.pessimisticit.scarcity.world.model.rules.Kit;
+import com.pessimisticit.scarcity.world.model.rules.Step;
 import java.util.List;
 import java.util.random.RandomGenerator;
 
@@ -53,7 +54,8 @@ record Foe(Variant variant) implements Combatant {
      * natural armour and skills (each above 0) drawn around the variant's ({@link Draws#vary}, unlogged), its hp times
      * its toughness factor ({@link Growth#toughenedAtMaking}); then its kit
      * ({@link Kit#draw}), equipped where it fits. It has no blood (a bleed would only add stains) and only
-     * {@code strike} to do. Its speed and hp per level are not drawn: they play no part in a fight.
+     * {@code strike} and {@code step} to do, beside what its items let it do. Its speed and hp per level are not drawn:
+     * the one only takes it to its foe, the other plays no part in a fight.
      */
     @Override
     public Made make(String id, int firstItem, Controller controller, RandomGenerator rng) {
@@ -63,7 +65,7 @@ record Foe(Variant variant) implements Combatant {
         Creature drawn = ((Creature) entity).withNaturalWeaponVaried(rng).withNaturalProtectionVaried(rng)
                 .withBloodColor(null);
         entity = new Growth(drawn.withSkills(new Skills(drawn.skills()).varied(rng))).toughenedAtMaking()
-                .withActions(List.of(Strike.NAME))
+                .withActions(List.of(Strike.NAME, Step.INSTANCE.name()))
                 .withBehaviour(null).withController(controller).<Entity>withId(id).withVersion(1);
         Creature creature = (Creature) entity;
         Gear gear = Gear.of(Kit.draw(rng, creature), firstItem);

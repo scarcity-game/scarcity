@@ -1,4 +1,4 @@
-package com.pessimisticit.scarcity.brawler;
+package com.pessimisticit.scarcity.combat;
 
 import com.pessimisticit.scarcity.world.model.ActionSpec;
 import com.pessimisticit.scarcity.world.model.Amount;
