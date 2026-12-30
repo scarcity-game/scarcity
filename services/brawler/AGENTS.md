@@ -27,6 +27,9 @@ for, the way there, following, searching and roaming are
   then nothing is weighed against it.
 - **It throws only with a foe first on the line**, though a throw passes by whoever is in the way.
 - Every way of stepping is one `StepChoice`, because weights are by action name.
+- **Now and then it contemplates** (`WaitChoice`, `contemplate`): a wait among the choices of a fight or of roaming,
+  so mobs aren't all business. It is worth a share of what the others are worth, so it needs no draw of its own.
+  That is the only exception to one feasible choice outside a fight.
 - It waits when there is no way to the quarry and nothing else to do about it: something may be in the way, and
   waiting gives it its turn to move.
 

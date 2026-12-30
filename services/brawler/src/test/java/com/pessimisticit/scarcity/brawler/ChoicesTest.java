@@ -3,6 +3,7 @@ package com.pessimisticit.scarcity.brawler;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.data.Offset.offset;
 
+import com.pessimisticit.scarcity.brawler.BrawlerProperties.ContemplateSettings;
 import com.pessimisticit.scarcity.combat.Reach;
 import com.pessimisticit.scarcity.combat.Strike;
 import com.pessimisticit.scarcity.combat.Throw;
@@ -39,6 +40,7 @@ import com.pessimisticit.scarcity.world.model.rules.ScriptedRandom;
 import com.pessimisticit.scarcity.world.model.rules.Sight;
 import com.pessimisticit.scarcity.world.model.rules.Step;
 import com.pessimisticit.scarcity.world.model.rules.Traverse;
+import com.pessimisticit.scarcity.world.model.rules.Wait;
 import com.pessimisticit.scarcity.world.model.rules.Yell;
 import io.micrometer.observation.ObservationRegistry;
 import java.util.LinkedHashMap;
@@ -83,7 +85,7 @@ class ChoicesTest {
             new CalmChoice(new FightChoice(DrinkAction.NAME, fight), alarm),
             new CalmChoice(new TraverseChoice(trail), alarm),
             new CalmChoice(new StepChoice(fight, quarry, trail, roaming), alarm),
-            new CalmChoice(new WaitChoice(fight, trail, roaming, 1.0), alarm));
+            new CalmChoice(new WaitChoice(fight, trail, roaming, 1.0, new ContemplateSettings(0.0, 1.5)), alarm));
 
     /** A goblin of the prototype at {@code (x, y)}: radius 0.25, reach its radius. */
     static Entity goblin(String id, double x, double y) {
@@ -377,6 +379,21 @@ class ChoicesTest {
     void withNobodyInRangeAndNoSpeedItWaits() {
         Entity still = goblin(SELF, 0.0, 0.0).withSpeed(null);
         assertThat(only(situation(still, ARENA)).actionSpec().type()).isEqualTo("wait");
+    }
+
+    @Test
+    void itContemplatesOnAShareOfItsTurnsInAFightAndRoaming() {
+        Choice pausing = new WaitChoice(fight, trail, roaming, 1.0, new ContemplateSettings(0.03, 1.5));
+        for (Choice.Situation turn : List.of(situation(goblin(SELF, 0.0, 0.0), ARENA, dog(DOG, 0.6, 0.0)),
+                situation(goblin(SELF, 0.0, 0.0), ARENA, dog(DOG, 4.0, 0.0)),
+                situation(goblin(SELF, 0.0, 0.0), ARENA))) {
+            Choice.Plan pause = pausing.plan(turn);
+            assertThat(pause.actionSpec()).isEqualTo(Wait.INSTANCE.spec(new Wait.Params(1.5)));
+            assertThat(pause.worth() / (pause.worth() + only(turn).worth())).isCloseTo(0.03, offset(1e-9));
+        }
+        Entity still = goblin(SELF, 0.0, 0.0).withSpeed(null);
+        assertThat(pausing.plan(situation(still, ARENA)).actionSpec()).as("with nothing to do it waits as before")
+                .isEqualTo(Wait.INSTANCE.spec(new Wait.Params(1.0)));
     }
 
     @Test

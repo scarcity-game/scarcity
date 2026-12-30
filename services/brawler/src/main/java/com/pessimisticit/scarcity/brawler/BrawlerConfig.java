@@ -117,7 +117,8 @@ class BrawlerConfig {
 
     @Bean
     Choice waitChoice(Fight fight, Trail trail, Roaming roaming, Rest rest, BrawlerProperties brawlerProperties) {
-        return rest.unless(new WaitChoice(fight, trail, roaming, brawlerProperties.waitSettings().duration()));
+        return rest.unless(new WaitChoice(fight, trail, roaming, brawlerProperties.waitSettings().duration(),
+                brawlerProperties.contemplateSettings()));
     }
 
     /** What comes before every other choice: a prize in sight, then falling asleep, then yelling. */
