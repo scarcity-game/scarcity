@@ -19,7 +19,8 @@ for, the way there, following, searching and roaming are
   draw between them means nothing. The numbers come from the odds of `libs/combat`
   (`Bout`), and what is possible from `Catalogue.options`: never copy a formula or a start
   rule here. Making ready counts only when it makes the fight better, the time it takes
-  included: that keeps it from swapping two weapons for ever.
+  included: that keeps it from swapping two weapons for ever. It changes gear only when the foe leaves it
+  the time: a blow, a miss too, interrupts `equip`, and it would try again for ever.
 - **Outside a fight exactly one choice is feasible.** In order: sleep; yell at a new foe; withdraw;
   the fight; with none in sight, follow one that left by stairs; go to where it last
   saw a foe; go toward a noise; roam; else wait. A new choice must keep to that, so it goes

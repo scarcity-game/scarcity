@@ -121,13 +121,14 @@ final class Fight {
         return plans;
     }
 
-    /** How many times better each way of making ready makes the fight, of those that do. */
-    private static Map<ActionSpec, Double> gains(Pack pack, Bout now, Actor actor) {
+    /** How many times better each way of making ready makes the fight, of those that do and that the foe lets end. */
+    private Map<ActionSpec, Double> gains(Pack pack, Bout now, Actor actor) {
         Map<ActionSpec, Double> gains = new HashMap<>();
         pack.readyings().forEach(readying -> {
-            double gain = new Bout(readying.after(), now.self(), now.foe(), now.metres())
-                    .gain(now, readying.seconds() / actor.quickness());
-            if (gain > 1.0) {
+            double seconds = readying.seconds() / actor.quickness();
+            double gain = new Bout(readying.after(), now.self(), now.foe(), now.metres()).gain(now, seconds);
+            boolean interruptible = catalogue.action(readying.actionSpec().type()).orElseThrow().interruptible();
+            if (gain > 1.0 && (!interruptible || now.leaves(seconds))) {
                 gains.put(readying.actionSpec(), gain);
             }
         });

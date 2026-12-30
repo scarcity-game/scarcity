@@ -15,6 +15,8 @@ import com.pessimisticit.scarcity.controller.CommonProperties;
 import com.pessimisticit.scarcity.controller.TurnFrame;
 import com.pessimisticit.scarcity.hunting.Paths;
 import com.pessimisticit.scarcity.hunting.Quarry;
+import com.pessimisticit.scarcity.world.model.ActionInProgress;
+import com.pessimisticit.scarcity.world.model.ActionSpec;
 import com.pessimisticit.scarcity.world.model.Area;
 import com.pessimisticit.scarcity.world.model.Attributes;
 import com.pessimisticit.scarcity.world.model.Creature;
@@ -25,6 +27,7 @@ import com.pessimisticit.scarcity.world.model.Item;
 import com.pessimisticit.scarcity.world.model.ItemPrototypes;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Prototypes;
+import com.pessimisticit.scarcity.world.model.Timing;
 import com.pessimisticit.scarcity.world.model.item.Potion;
 import com.pessimisticit.scarcity.world.model.rules.AreaView;
 import com.pessimisticit.scarcity.world.model.rules.Draught;
@@ -106,6 +109,18 @@ class FightTest {
         assertThat(plans.get(EquipAction.NAME).actionSpec()).isEqualTo(EquipAction.specFor(SECOND));
         assertThat(plans(List.of(knife.withEquipped(false), dagger.withEquipped(true)), tough))
                 .doesNotContainKey(EquipAction.NAME);
+    }
+
+    @Test
+    void underBlowsItChangesItsWeaponOnlyWhenItHasTheTime() {
+        List<Item> items = List.of(item("knife", FIRST).withEquipped(true), item("dagger", SECOND));
+        Entity tough = hero(0.6).withHp(60.0).withMaxHp(60.0);
+        assertThat(plans(items, tough)).as("the next blow would interrupt it").doesNotContainKey(EquipAction.NAME);
+        ActionSpec strike = Strike.specFor(SELF);
+        assertThat(plans(items, tough.withAction(new ActionInProgress(strike.type(), strike.params(), 0.0, 1.5,
+                Timing.START, null)))).as("it is busy for longer").containsKey(EquipAction.NAME);
+        assertThat(plans(items, tough.withAction(new ActionInProgress(strike.type(), strike.params(), 0.0, 0.9,
+                Timing.START, null)))).doesNotContainKey(EquipAction.NAME);
     }
 
     @Test

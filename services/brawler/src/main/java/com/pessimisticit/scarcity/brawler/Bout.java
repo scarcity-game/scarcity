@@ -1,7 +1,9 @@
 package com.pessimisticit.scarcity.brawler;
 
+import com.pessimisticit.scarcity.combat.Reach;
 import com.pessimisticit.scarcity.combat.StrikeOdds;
 import com.pessimisticit.scarcity.combat.ThrowOdds;
+import com.pessimisticit.scarcity.world.model.ActionInProgress;
 import com.pessimisticit.scarcity.world.model.Capacity;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Uses;
@@ -39,6 +41,17 @@ record Bout(AreaView areaView, String self, String foe, double metres) {
         double sooner = now.secondsToKill() / (seconds + secondsToKill());
         double lasting = now.secondsToLive();
         return Double.isInfinite(lasting) ? sooner : sooner * secondsToLive() / lasting;
+    }
+
+    /**
+     * Whether the foe leaves {@code self} the next {@code seconds}: it can't strike from where it stands, or is busy
+     * for longer. A blow interrupts whatever works only at its end, a hit or a miss.
+     */
+    boolean leaves(double seconds) {
+        Entity other = areaView.peek(foe);
+        ActionInProgress busy = other.actionInProgress();
+        return !new Reach(other, areaView.peek(self)).inReach(areaView)
+                || busy != null && busy.end() > areaView.time() + seconds;
     }
 
     private double secondsToKill() {
