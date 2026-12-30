@@ -1,4 +1,4 @@
-package com.pessimisticit.scarcity.predator;
+package com.pessimisticit.scarcity.hunting;
 
 import com.pessimisticit.scarcity.controller.Choice.Situation;
 import com.pessimisticit.scarcity.world.model.Area;
@@ -14,7 +14,7 @@ import java.util.Objects;
 import java.util.stream.Stream;
 
 /**
- * Where a beast can hide from its {@code threats}, the places where it sees its foes or last saw them, behind the
+ * Where a hunter can hide from its {@code threats}, the places where it sees its foes or last saw them, behind the
  * {@code walls} it knows, on the {@code floor} it fits.
  */
 record Cover(Entity self, List<Position> threats, List<Cell> floor, List<Shape.Polygon> walls) {

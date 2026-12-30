@@ -11,16 +11,17 @@ for, the way there, following, searching and roaming are
 - Each species says who plays it (`Species.intelligence()`, `libs/codex`). Until
   grazer has its own service (#1512), world sends its species' turns here too.
 - It calls nobody and keeps nothing between turns but the mind it answers with
-  (`docs/actions.md`, "Memory"), so any replica answers any turn. The mind has only
-  when it last saw a foe (`alarmed`) and since when it is awake (`awake`); its `mode` is always `hunt`.
+  (`docs/actions.md`, "Memory"), so any replica answers any turn. The mind has
+  when it last saw a foe (`alarmed`), since when it is awake (`awake`), how much hp it had when it
+  lost the way to its foe (`stuck`), and its `mode`: `flee` while it withdraws, else `hunt`.
 - **In a fight it weighs what it can do** (`Fight`): strike, throw, step toward the quarry,
   equip, drink. All are worth the same thing, the share of the foe's hp taken per second, or the
   draw between them means nothing. The numbers come from the odds of `libs/combat`
   (`Bout`), and what is possible from `Catalogue.options`: never copy a formula or a start
   rule here. Making ready counts only when it makes the fight better, the time it takes
   included: that keeps it from swapping two weapons for ever.
-- **Outside a fight exactly one choice is feasible.** In order: sleep; yell at a new foe; the
-  fight; with none in sight, follow one that left by stairs; go to where it last
+- **Outside a fight exactly one choice is feasible.** In order: sleep; yell at a new foe; withdraw;
+  the fight; with none in sight, follow one that left by stairs; go to where it last
   saw a foe; go toward a noise; roam; else wait. A new choice must keep to that, so it goes
   through `BrawlerConfig.Rest`, which also answers with the mind.
 - A weight in `controller.weights` multiplies what a choice is worth; 0 switches it off, and
@@ -32,6 +33,9 @@ for, the way there, following, searching and roaming are
   That is the only exception to one feasible choice outside a fight.
 - It waits when there is no way to the quarry and nothing else to do about it: something may be in the way, and
   waiting gives it its turn to move.
+- **Hurt while it waits so, it withdraws** (`Withdrawal`) out of its foes' sight, and looks again after
+  `withdraw.patience`. From there it can't know whether the way is clear, so only looking tells. `stuck`
+  outlasts the look: if the way is still blocked it leaves again without another blow.
 
 Build and test, from this directory (no Docker):
 `mvn -B -f ../../pom.xml -pl services/brawler -am verify`.

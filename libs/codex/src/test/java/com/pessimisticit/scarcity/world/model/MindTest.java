@@ -41,6 +41,14 @@ class MindTest {
     }
 
     @Test
+    void whatItHadWhenItLostItsWayStaysWithItInEveryModeUntilItIsDropped() {
+        Mind stuck = FLEEING.stuckAt(6.5);
+        assertThat(stuck.in(Mode.HUNT, 9.0).leaving(new Position(1.0, 1.0)).alarmedAt(9.0).stuck()).isEqualTo(6.5);
+        assertThat(WorldJson.MODEL.fromJson(WorldJson.MODEL.toJson(stuck), Mind.class)).isEqualTo(stuck);
+        assertThat(stuck.stuckAt(null)).isEqualTo(FLEEING);
+    }
+
+    @Test
     void anUnknownModeIsRefusedAndAnUnknownFieldIgnored() {
         assertThatThrownBy(() -> WorldJson.MODEL.fromJson("{\"mode\":\"sulk\",\"since\":1.0}", Mind.class))
                 .hasMessageContaining("mode");

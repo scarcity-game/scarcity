@@ -6,6 +6,7 @@ import com.pessimisticit.scarcity.controller.Choice.Plan;
 import com.pessimisticit.scarcity.controller.Choice.Situation;
 import com.pessimisticit.scarcity.controller.Slumber;
 import com.pessimisticit.scarcity.hunting.Alarm;
+import com.pessimisticit.scarcity.hunting.Flight;
 import com.pessimisticit.scarcity.hunting.Paths;
 import com.pessimisticit.scarcity.hunting.Quarry;
 import com.pessimisticit.scarcity.hunting.Roaming;

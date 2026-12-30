@@ -15,6 +15,7 @@ instance between a service's choices, or they draw and search again.
 | `Roaming` | with nobody in sight: a step toward where it last saw a foe, if that was recent enough, else toward the loudest noise it heard of late, else toward a drawn point, else not feasible |
 | `Alarm` | `yells(turn)`: whether it notices a foe after none for a while, and has a voice; that comes before every other choice. `after(turn, mind)`: the mind to answer with |
 | `Trail` | with nobody to fight in sight: `traverse` the stairs one it is hostile to left by, or a step toward them (`docs/actions.md`, "Pursuit"), else not feasible |
+| `Flight` | out of its foes' sight: `hidden(turn)`, whether it is; `hide(turn, goal)`, a step toward the nearest place that is (`Cover`) and that it reaches before them; `run`, the same, or else straight away from them. No draws |
 | `Leg` | the point at most so far along a straight way |
 | `Paths` | `Pathfinder.path` in a `<principal>.path` observation tagged with its `purpose`. Search through it, so a trace shows what pathfinding costs a turn. Step through `step`, or `Quarry.step`: never plan a step that `world` refuses, or it comes out the same at every retry and the area waits for ever |
 

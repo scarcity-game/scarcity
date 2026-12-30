@@ -20,6 +20,7 @@ public record BrawlerProperties(
         @NotNull @Valid @Name("search") SearchSettings searchSettings,
         @NotNull @Valid @Name("alarm") AlarmSettings alarmSettings,
         @NotNull @Valid @Name("sleep") SleepSettings sleepSettings,
+        @NotNull @Valid @Name("withdraw") WithdrawSettings withdrawSettings,
         @NotNull @Valid @Name("contemplate") ContemplateSettings contemplateSettings,
         @NotNull @Valid @Name("wait") WaitSettings waitSettings) {
 
@@ -40,6 +41,10 @@ public record BrawlerProperties(
 
     /** It falls asleep after {@code quiet} game seconds in which nothing stirred it. */
     public record SleepSettings(@PositiveOrZero double quiet) {
+    }
+
+    /** Out of sight of a foe it can't get at, it goes to look again after {@code patience} game seconds. */
+    public record WithdrawSettings(@PositiveOrZero double patience) {
     }
 
     /** It pauses for {@code duration} game seconds on {@code share} of its turns in a fight or roaming; 0: never. */
