@@ -13,7 +13,6 @@ import java.util.SplittableRandom;
 import java.util.function.LongFunction;
 import java.util.stream.LongStream;
 import java.util.stream.Stream;
-import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
@@ -156,11 +155,11 @@ class LayoutCellsTest {
 
     @ParameterizedTest
     @MethodSource("tilingsAndSeeds")
-    void wallsFromCellsAreTheSameRockAsThePolygonWalls(Tiling tiling, long seed) {
+    void wallsFromCellsAreTheSameRockAsTheOutlines(Tiling tiling, long seed) {
         Layout layout = tiling.make().apply(seed);
         var material = Materials.standard().all().getFirst();
         List<Entity> fromCells = layout.cellWalls(material);
-        List<Entity> polygons = layout.walls(material);
+        List<Entity> polygons = layout.walls();
         assertThat(fromCells).hasSameSizeAs(polygons);
         Set<String> named = new HashSet<>();
         for (Entity wall : fromCells) {
@@ -174,8 +173,5 @@ class LayoutCellsTest {
                 .filter(cell -> named.contains(cell.id()))
                 .forEach(cell -> cellPolygons.add(cell.polygon()));
         assertThat(cellPolygons).isEqualTo(new HashSet<>(polygons.stream().map(Entity::polygon).toList()));
-        double total = fromCells.stream().mapToDouble(Entity::mass).sum();
-        assertThat(total).isCloseTo(polygons.stream().mapToDouble(Entity::mass).sum(),
-                Assertions.within(1e-6 * total));
     }
 }

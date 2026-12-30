@@ -34,6 +34,10 @@ class CraftedFloorsTest {
                 new SplittableRandom(seed));
     }
 
+    private static List<List<Position>> outlines(Levels.Level level) {
+        return level.walls().stream().map(new WallOutlines(level)::of).toList();
+    }
+
     @ParameterizedTest
     @MethodSource("crafted")
     void isTheSamePlaceInEveryGameWhereverItIsEntered(SpawnTable crafted) {
@@ -42,8 +46,7 @@ class CraftedFloorsTest {
             Levels.Level level = make(crafted, 5 + seed % 4, seed);
             assertThat(level.cells()).extracting(Cell::polygon, Cell::kind).containsExactlyInAnyOrderElementsOf(
                     first.cells().stream().map(cell -> tuple(cell.polygon(), cell.kind())).toList());
-            assertThat(level.walls()).extracting(Entity::polygon).containsExactlyInAnyOrderElementsOf(
-                    first.walls().stream().map(Entity::polygon).toList());
+            assertThat(outlines(level)).containsExactlyInAnyOrderElementsOf(outlines(first));
             assertThat(level.mobs()).extracting(mob -> mob.creature().name(), mob -> mob.creature().position())
                     .containsExactlyElementsOf(first.mobs().stream().map(mob ->
                             tuple(mob.creature().name(), mob.creature().position())).toList());

@@ -459,13 +459,14 @@ class LevelsTest {
             Material material = new Chance(rng).wallMaterial(List.of());
             assertThat(level.material()).isEqualTo(material);
             seen.add(material.name());
+            WallOutlines wallOutlines = new WallOutlines(level);
             for (Entity wall : level.walls()) {
                 // The walls on the level's edge are bedrock (#387): LevelOutlineTest.
                 Material made = Materials.BEDROCK.equals(wall.material()) ? Materials.standard().get(Materials.BEDROCK)
                         : material;
                 assertThat(wall.material()).isEqualTo(made.name());
                 assertThat(wall.name()).isEqualTo(made.name().replace('-', ' ') + " wall");
-                assertThat(wall.mass()).isCloseTo(made.density() * area(wall.polygon()) * 3.0, within(1e-3));
+                assertThat(wall.mass()).isCloseTo(made.density() * area(wallOutlines.of(wall)) * 3.0, within(1e-3));
             }
         }
         assertThat(seen).hasSizeGreaterThan(4).contains("granite");
@@ -505,8 +506,9 @@ class LevelsTest {
     }
 
     private static void assertClear(Levels.Level level, Position position, double radius, String what) {
+        WallOutlines wallOutlines = new WallOutlines(level);
         for (Entity wall : level.walls()) {
-            assertThat(distance(position, wall.polygon())).as(what).isGreaterThan(radius);
+            assertThat(distance(position, wallOutlines.of(wall))).as(what).isGreaterThan(radius);
         }
     }
 
