@@ -27,6 +27,8 @@ public record BehaviourSettings(
         @Valid @Name("search") SearchSettings searchSettings,
         @Valid @Name("listen") ListenSettings listenSettings,
         @Valid @Name("drift") DriftSettings driftSettings,
+        @Valid @Name("confront") ConfrontSettings confrontSettings,
+        @Valid @Name("graze") GrazeSettings grazeSettings,
         @Valid @Name("pause") PauseSettings pauseSettings) {
 
     /** Any step, whatever for, is at most {@code maxDistance}. */
@@ -67,6 +69,15 @@ public record BehaviourSettings(
 
     /** The spread, in radians, of the headings one that drifts takes around the straight line to its prey. */
     public record DriftSettings(@PositiveOrZero double sd) {
+    }
+
+    /** It calms down {@code patience} after it last saw whom it was confronted by. */
+    public record ConfrontSettings(@Positive double patience) {
+    }
+
+    /** It takes steps of {@code distance}, and stands for {@code duration} on {@code share} of its turns instead. */
+    public record GrazeSettings(@Positive double distance, @PositiveOrZero @DecimalMax("0.95") double share,
+            @Positive double duration) {
     }
 
     /** One pause's {@code duration}. */

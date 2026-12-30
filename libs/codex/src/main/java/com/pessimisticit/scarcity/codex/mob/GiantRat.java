@@ -52,6 +52,11 @@ public final class GiantRat extends Rodent implements Swarm {
     }
 
     @Override
+    public double confrontedWithin() {
+        return 1.5;
+    }
+
+    @Override
     protected Map<String, String> colours() {
         return COLOURS;
     }

@@ -73,6 +73,7 @@
     <module>services/microbe</module>
     <module>services/brawler</module>
     <module>services/predator</module>
+    <module>services/grazer</module>
     <module>services/diver</module>
     <module>services/tasks</module>
   </modules>

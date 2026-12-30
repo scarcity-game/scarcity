@@ -18,6 +18,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
  * @param awake the game time of its first turn since it was made or last slept; null for one that has had none
  * @param left where it set out from on its last step toward a noise, not to go straight back; null for any other step
  * @param stuck the most hp it has had since it lost the way to its foe; null while it has one, or no foe
+ * @param provoked the game time it last had in sight whom it was confronted by; null while nobody bothers it
  */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @JsonIgnoreProperties(ignoreUnknown = true)
@@ -29,7 +30,8 @@ public record Mind(
         Double alarmed,
         Double awake,
         Position left,
-        Double stuck) {
+        Double stuck,
+        Double provoked) {
 
     /** What a mob may be doing. */
     public enum Mode {
@@ -39,7 +41,7 @@ public record Mind(
         @JsonProperty("gather") GATHER,
         /** Done holding back: it goes in, whoever is with it, until its quarry is out of sight. */
         @JsonProperty("pounce") POUNCE,
-        /** Out of its foes' sight: badly hurt, until it has healed, or hurt by one it can't get at. */
+        /** Out of its foes' sight: hurt, until healed; hurt by one it can't get at; or timid and provoked. */
         @JsonProperty("flee") FLEE
     }
 
@@ -52,11 +54,12 @@ public record Mind(
         Check.of("alarmed").optionalNonNegative(alarmed);
         Check.of("awake").optionalNonNegative(awake);
         Check.of("stuck").optionalNonNegative(stuck);
+        Check.of("provoked").optionalNonNegative(provoked);
     }
 
     /** One that never had a foe in sight. */
     public Mind(Mode mode, double since, Double nerve, Position goal) {
-        this(mode, since, nerve, goal, null, null, null, null);
+        this(mode, since, nerve, goal, null, null, null, null, null);
     }
 
     /**
@@ -64,36 +67,41 @@ public record Mind(
      * anywhere it left.
      */
     public Mind in(Mode newMode, double time) {
-        return new Mind(newMode, newMode == mode ? since : time, nerve, null, alarmed, awake, null, stuck);
+        return new Mind(newMode, newMode == mode ? since : time, nerve, null, alarmed, awake, null, stuck, provoked);
     }
 
     /** The same, making for {@code newGoal}; null: for nowhere. */
     public Mind toward(Position newGoal) {
-        return new Mind(mode, since, nerve, newGoal, alarmed, awake, left, stuck);
+        return new Mind(mode, since, nerve, newGoal, alarmed, awake, left, stuck, provoked);
     }
 
     /** The same, on its way toward a noise from {@code place}; null: on no such way. */
     public Mind leaving(Position place) {
-        return new Mind(mode, since, nerve, goal, alarmed, awake, place, stuck);
+        return new Mind(mode, since, nerve, goal, alarmed, awake, place, stuck, provoked);
     }
 
     /** The same, with a foe in sight at game time {@code time}. */
     public Mind alarmedAt(double time) {
-        return new Mind(mode, since, nerve, goal, time, awake, left, stuck);
+        return new Mind(mode, since, nerve, goal, time, awake, left, stuck, provoked);
     }
 
     /** The same, awake since game time {@code time}; null: asleep. */
     public Mind awakeSince(Double time) {
-        return new Mind(mode, since, nerve, goal, alarmed, time, left, stuck);
+        return new Mind(mode, since, nerve, goal, alarmed, time, left, stuck, provoked);
     }
 
     /** The same, with {@code newNerve}. */
     public Mind withNerve(double newNerve) {
-        return new Mind(mode, since, newNerve, goal, alarmed, awake, left, stuck);
+        return new Mind(mode, since, newNerve, goal, alarmed, awake, left, stuck, provoked);
     }
 
     /** The same, cut off from its foe and with at most {@code hp} since; null: not cut off. */
     public Mind stuckAt(Double hp) {
-        return new Mind(mode, since, nerve, goal, alarmed, awake, left, hp);
+        return new Mind(mode, since, nerve, goal, alarmed, awake, left, hp, provoked);
+    }
+
+    /** The same, provoked at game time {@code time}; null: calm. */
+    public Mind provokedAt(Double time) {
+        return new Mind(mode, since, nerve, goal, alarmed, awake, left, stuck, time);
     }
 }

@@ -54,6 +54,11 @@ public final class DireBoar extends Ungulate implements Beast {
     }
 
     @Override
+    public double confrontedWithin() {
+        return 3.0;
+    }
+
+    @Override
     protected Map<String, String> colours() {
         return COLOURS;
     }

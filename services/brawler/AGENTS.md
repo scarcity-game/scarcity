@@ -8,7 +8,7 @@ are [`libs/hunting`](../../libs/hunting/AGENTS.md)'s; the endpoint, token check 
 planning are [`libs/service-controller`](../../libs/service-controller/AGENTS.md)'s.
 
 - Each species says who plays it (`Species.intelligence()`, `libs/codex`). Until
-  grazer has its own service (#1512), world sends its species' turns here too.
+  world is told of grazer (#1512), it sends its species' turns here too.
 - It calls nobody and keeps nothing between turns but the mind it answers with
   (`docs/actions.md`, "Memory"), so any replica answers any turn.
 - **In a fight it weighs what it can do** with `Tactics` (`libs/combat`), which the

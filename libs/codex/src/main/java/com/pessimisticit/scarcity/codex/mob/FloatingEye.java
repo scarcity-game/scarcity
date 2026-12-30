@@ -47,6 +47,11 @@ public final class FloatingEye extends Eye implements Aberration {
     }
 
     @Override
+    public double confrontedWithin() {
+        return 1.5;
+    }
+
+    @Override
     protected Map<String, String> colours() {
         return COLOURS;
     }

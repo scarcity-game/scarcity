@@ -54,6 +54,11 @@ public final class WildBoar extends Ungulate implements Beast {
     }
 
     @Override
+    public double confrontedWithin() {
+        return 2.5;
+    }
+
+    @Override
     protected Map<String, String> colours() {
         return COLOURS;
     }
