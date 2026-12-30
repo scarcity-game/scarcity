@@ -80,8 +80,29 @@ describe('PreferencesPage', () => {
     renderApp('/preferences?tab=messages');
     expect(tab('Messages')).toHaveAttribute('aria-selected', 'true');
     fireEvent.keyDown(tab('Messages'), { key: 'ArrowLeft' });
-    expect(tab('General')).toHaveAttribute('aria-selected', 'true');
-    expect(tab('General')).toHaveFocus();
+    expect(tab('Keys')).toHaveAttribute('aria-selected', 'true');
+    expect(tab('Keys')).toHaveFocus();
+  });
+
+  it('Keys: a press sets a key, and the command that had it is left without', () => {
+    renderApp('/preferences?tab=keys');
+    fireEvent.click(screen.getByRole('button', { name: 'Key for Strike: S' }));
+    fireEvent.keyDown(screen.getByRole('button', { name: /^Key for Strike/ }), { key: 't' });
+    expect(screen.getByRole('button', { name: 'Key for Strike: T' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Key for Throw: none' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Reset all keys' }));
+    expect(screen.getByRole('button', { name: 'Key for Throw: T' })).toBeInTheDocument();
+    expect(window.localStorage.getItem('scarcity.keys.v1')).toBeNull();
+  });
+
+  it('Keys: Esc and the arrows are never a command’s', () => {
+    renderApp('/preferences?tab=keys');
+    const strike = screen.getByRole('button', { name: 'Key for Strike: S' });
+    fireEvent.click(strike);
+    fireEvent.keyDown(strike, { key: 'ArrowUp' });
+    expect(strike).toHaveTextContent('Press a key');
+    fireEvent.keyDown(strike, { key: 'Escape' });
+    expect(screen.getByRole('button', { name: 'Key for Strike: S' })).toBeInTheDocument();
   });
 
   it('Messages: a minimum level per category, default 5, stored only when changed', () => {

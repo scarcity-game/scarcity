@@ -98,3 +98,10 @@
   padding: 0.25rem 0.5rem;
   font-size: 0.85rem;
 }
+
+.pref-key {
+  display: grid;
+  grid-template-columns: 9rem max-content;
+  align-items: center;
+  margin: 0.2rem 0;
+}

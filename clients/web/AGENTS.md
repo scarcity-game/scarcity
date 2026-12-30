@@ -119,7 +119,12 @@ view. Contracts: `docs/resources.md`, `docs/websocket.md`, `docs/actions.md`.
 - **The arrow keys** step whenever the user has a character in the area, and pan only
   for a spectator. A widget with arrow keys of its own needs a role in
   `useStepKeys.ts`.
-- **An action's key** (`useActionKey.ts`) does what its button does, only when the button would.
+- **Every button of the area page is a `CommandButton`** (`src/keys/`): a command with a key the
+  user can change. The key does what the button does, and only when the button would.
+- **An action's button never moves or goes.** One that can't be done now is dimmed and says why
+  (`deeds.ts`). A new action is one entry there and one in `commands.ts`.
+- **There is one target** (`target.ts`) for all that is aimed at a creature: the one selected, else
+  the nearest in sight.
 - A profile the new-game form doesn't know is left out, and the choices come
   from the server's profiles, never hard-coded.
 - The entity panel shows the server's values. A missing value is a dash, never

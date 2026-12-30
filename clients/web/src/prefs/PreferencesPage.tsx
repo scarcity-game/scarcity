@@ -1,5 +1,6 @@
 import { useId, type KeyboardEvent } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router';
+import { KeysPreferences } from '../keys/KeysPreferences.tsx';
 import { field } from '../resources/fields.ts';
 import {
   PREFERENCE_SECTIONS,
@@ -84,6 +85,7 @@ function GeneralPreferences() {
 
 const TABS = [
   { id: 'general', label: 'General' },
+  { id: 'keys', label: 'Keys' },
   { id: 'messages', label: 'Messages' },
 ] as const;
 type TabId = (typeof TABS)[number]['id'];
@@ -139,8 +141,14 @@ function Tabs({ tab, select }: { tab: TabId; select: (id: TabId) => void }) {
   );
 }
 
+const PANELS = {
+  general: GeneralPreferences,
+  keys: KeysPreferences,
+  messages: MessagesPreferences,
+};
+
 /**
- * The preferences page (`/preferences`): General and Messages tabs, the tab in `?tab=`. Every
+ * The preferences page (`/preferences`): General, Keys and Messages tabs, the tab in `?tab=`. Every
  * choice takes effect at once and is remembered in this browser. "Back" returns to where the
  * link was clicked.
  */
@@ -148,6 +156,7 @@ export function PreferencesPage() {
   const { state } = useLocation();
   const [params, setParams] = useSearchParams();
   const tab = tabFrom(params.get('tab'));
+  const Panel = PANELS[tab];
   function select(id: TabId) {
     return setParams(id === 'general' ? {} : { tab: id }, { replace: true, state });
   }
@@ -159,7 +168,7 @@ export function PreferencesPage() {
       </header>
       <Tabs tab={tab} select={select} />
       <div id="pref-panel" role="tabpanel" aria-labelledby={`pref-tab-${tab}`}>
-        {tab === 'general' ? <GeneralPreferences /> : <MessagesPreferences />}
+        <Panel />
       </div>
       <p className="pref-hint">Saved in this browser.</p>
     </section>

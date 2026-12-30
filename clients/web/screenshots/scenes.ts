@@ -88,7 +88,7 @@ async function openPanel(page: Page, name: string): Promise<void> {
 }
 /** Navigate on, the pointer `metres` east and north of the character (the map follows it, framed to its 10 m vision). */
 async function navigateHover(page: Page, east: number, north: number): Promise<void> {
-  await page.getByRole('button', { name: 'Navigate', exact: true }).click();
+  await page.getByRole('button', { name: 'Go to', exact: true }).click();
   const box = (await page.getByRole('img', { name: 'Room' }).boundingBox())!;
   const ppm = Math.min(box.width, box.height) / 20;
   await page.mouse.move(box.x + box.width / 2 + east * ppm, box.y + box.height / 2 - north * ppm);
@@ -645,16 +645,15 @@ async function selectGoblin(page: Page): Promise<void> {
 // The dagger to be thrown at the giant, which is out of its range.
 async function throwTooFar(page: Page): Promise<void> {
   await mark(page, DESCENT_GIANT).click();
-  const control = page.getByRole('group', { name: 'Throw' });
-  await control.getByRole('combobox', { name: 'Item' }).selectOption(DESCENT_DAGGER);
-  await control.getByText('out of range').waitFor();
+  await page.getByRole('combobox', { name: 'Throw' }).selectOption(DESCENT_DAGGER);
+  await page.getByText('it flies').waitFor();
   await page.mouse.move(4, 700);
 }
 
 // A pebble to be thrown at the giant, beyond the sword's reach.
 async function throwPebble(page: Page): Promise<void> {
   await mark(page, DESCENT_GIANT).click();
-  await page.getByRole('group', { name: 'Throw' }).getByText('to hit').waitFor();
+  await page.getByRole('button', { name: 'Throw' }).getByText('%').waitFor();
   await page.mouse.move(4, 700);
 }
 
@@ -705,6 +704,13 @@ export const scenes: Scene[] = [
   {
     name: 'preferences-general',
     path: '/preferences',
+    title: 'Preferences',
+    bare: true,
+    show: async () => {},
+  },
+  {
+    name: 'preferences-keys',
+    path: '/preferences?tab=keys',
     title: 'Preferences',
     bare: true,
     show: async () => {},

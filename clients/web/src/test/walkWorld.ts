@@ -267,7 +267,7 @@ export function pixel(east: number, north: number) {
 }
 
 export function navigateButton() {
-  return screen.getByRole('button', { name: 'Navigate' });
+  return screen.getByRole('button', { name: 'Go to' });
 }
 
 /** Turns Navigate on and clicks the map that far from the character. */
