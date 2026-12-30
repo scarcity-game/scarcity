@@ -3,7 +3,7 @@ import type { Resource } from '../resources/cache.ts';
 import { field } from '../resources/fields.ts';
 
 export const AREA = 'area:00000000-0000-4000-8000-000000000002';
-export const ORBITER = 'entity:00000000-0000-4000-8000-000000000004';
+export const DIVER = 'entity:00000000-0000-4000-8000-000000000004';
 export const RAT = 'entity:00000000-0000-4000-8000-000000000009';
 export const PEBBLE = 'entity:00000000-0000-4000-8000-000000000005';
 
@@ -71,10 +71,10 @@ export function logEntry(kind: string, time: number, extra: Partial<LogEntry> = 
   };
 }
 
-export function intent(time: number, resource = ORBITER, type = 'step') {
+export function intent(time: number, resource = DIVER, type = 'step') {
   return logEntry('intent', time, {
     resource,
-    controller: { kind: 'service', principal: 'orbital' },
+    controller: { kind: 'service', principal: 'diver' },
     actionSpec: { type },
   });
 }

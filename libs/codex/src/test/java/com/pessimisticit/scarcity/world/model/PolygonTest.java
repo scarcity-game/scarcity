@@ -89,7 +89,7 @@ class PolygonTest {
         assertThatThrownBy(() -> WorldJson.MODEL.fromJson(json, Entity.class))
                 .hasMessageContaining("polygon: an entity has a radius or a polygon, not both");
         assertThatThrownBy(() -> wall(square()).withRadius(0.5)).hasMessageStartingWith("polygon:");
-        assertThatThrownBy(() -> Prototypes.standard().get("pillar").withPolygon(square()))
+        assertThatThrownBy(() -> Prototypes.standard().get("statue").withPolygon(square()))
                 .hasMessageStartingWith("polygon:");
     }
 
@@ -151,10 +151,10 @@ class PolygonTest {
 
     @Test
     void theShapeIsDerivedFromTheFlatKeys() {
-        Entity pillar = Prototypes.standard().get("pillar").withPosition(new Position(3, 4));
+        Entity statue = Prototypes.standard().get("statue").withPosition(new Position(3, 4));
 
-        assertThat(pillar.shape()).isEqualTo(new Shape.Circle(new Position(3, 4), 0.5));
-        assertThat(pillar.shape().boundingBox()).isEqualTo(new Shape.BoundingBox(2.5, 3.5, 3.5, 4.5));
+        assertThat(statue.shape()).isEqualTo(new Shape.Circle(new Position(3, 4), 0.4));
+        assertThat(statue.shape().boundingBox()).isEqualTo(new Shape.BoundingBox(2.6, 3.6, 3.4, 4.4));
         assertThat(wall(square()).shape()).isEqualTo(new Shape.Polygon(square()));
         assertThat(wall(square()).shape().boundingBox()).isEqualTo(new Shape.BoundingBox(0, 0, 2, 2));
     }

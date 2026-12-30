@@ -5,13 +5,13 @@ import static org.assertj.core.api.Assertions.tuple;
 
 import com.pessimisticit.scarcity.resourcemodel.ChangeBatch;
 import com.pessimisticit.scarcity.resourcemodel.ChangeBatch.Change;
+import com.pessimisticit.scarcity.world.TestRoom;
 import com.pessimisticit.scarcity.world.TestSupport;
 import com.pessimisticit.scarcity.world.WorldTest;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Prototypes;
 import com.pessimisticit.scarcity.world.model.WorldJson;
-import com.pessimisticit.scarcity.world.seed.WorldIds;
 import java.net.http.HttpResponse;
 import java.util.HashMap;
 import java.util.List;
@@ -120,10 +120,10 @@ class FogApiTest extends WorldTest {
     void theBatchesTakeAClientFromOneViewToTheNext() throws Exception {
         insertHero();
         act(HERO, "wait", "{\"duration\":1.0}", TestSupport.userToken(SUB));
-        Map<String, JsonNode> held = load(WorldIds.AREA);
-        long logSeq = read("resources/" + WorldIds.AREA + "/versions").path("logSeq").asLong();
+        Map<String, JsonNode> held = load(TestRoom.AREA);
+        long logSeq = read("resources/" + TestRoom.AREA + "/versions").path("logSeq").asLong();
         BATCHES.clear();
-        act(WorldIds.ORBITER, "step", "{\"to\":{\"x\":8.0,\"y\":5.0}}", ORBITAL);
+        act(TestRoom.DIVER, "step", "{\"to\":{\"x\":8.0,\"y\":5.0}}", SERVICE);
         long deadline = System.currentTimeMillis() + 10_000;
         while (BATCHES.isEmpty() && System.currentTimeMillis() < deadline) {
             Thread.sleep(20);
@@ -136,8 +136,8 @@ class FogApiTest extends WorldTest {
             assertThat(change.version()).isEqualTo(held.get(change.id()).path("version").asLong() + 1);
             held.put(change.id(), change.applyTo((ObjectNode) held.get(change.id())));
         }
-        assertThat(versionsOf(held)).isEqualTo(versions(WorldIds.AREA));
-        Map<String, JsonNode> now = load(WorldIds.AREA);
+        assertThat(versionsOf(held)).isEqualTo(versions(TestRoom.AREA));
+        Map<String, JsonNode> now = load(TestRoom.AREA);
         batch.changes().forEach(change -> assertThat(WorldJson.MODEL.toJson(held.get(change.id())))
                 .isEqualTo(WorldJson.MODEL.toJson(now.get(change.id()))));
     }
@@ -149,7 +149,7 @@ class FogApiTest extends WorldTest {
             if (up.equals(GOBLIN)) {
                 act(GOBLIN, "strike", "{\"target\":\"" + HERO + "\"}", TestSupport.serviceToken("brawler"));
             } else {
-                act(up, "wait", "{\"duration\":5.0}", up.equals(HERO) ? TestSupport.userToken(SUB) : ORBITAL);
+                act(up, "wait", "{\"duration\":5.0}", up.equals(HERO) ? TestSupport.userToken(SUB) : SERVICE);
             }
         }
         assertThat(store.exists(HERO)).isFalse();
@@ -164,24 +164,24 @@ class FogApiTest extends WorldTest {
             state.put("hp", 0.01).put("maxHp", 1.0).put("damageable", true);
             store.update(WorldJson.MODEL.fromJson(state, Entity.class));
             store.create(Prototypes.standard().get("goblin").withPosition(new Position(2.7, 2.0)).withId(GOBLIN),
-                    WorldIds.AREA);
-            store.create(Prototypes.standard().get("pillar").withPosition(farAway)
-                    .withId("entity:00000000-0000-4000-8000-0000000000d3"), WorldIds.AREA);
+                    TestRoom.AREA);
+            store.create(Prototypes.standard().get("statue").withPosition(farAway)
+                    .withId("entity:00000000-0000-4000-8000-0000000000d3"), TestRoom.AREA);
         });
         act(HERO, "wait", "{\"duration\":1.0}", TestSupport.userToken(SUB));
-        assertThat(load(WorldIds.AREA))
+        assertThat(load(TestRoom.AREA))
                 .containsKey(GOBLIN)
                 .doesNotContainKey("entity:00000000-0000-4000-8000-0000000000d3");
         BATCHES.clear();
 
         fightToTheDeath();
 
-        assertThat(read("log?area=" + WorldIds.AREA).path("entries"))
+        assertThat(read("log?area=" + TestRoom.AREA).path("entries"))
                 .as("what came after its death, the character didn't perceive")
                 .filteredOn(entry -> entry.has("perceived"))
                 .extracting(entry -> entry.path("type").asString(), entry -> entry.path("perceived").asBoolean())
                 .containsExactly(tuple("noise", false), tuple("attack", false));
-        assertThat(versions(WorldIds.AREA)).isEqualTo(new TreeMap<>(store.versions(WorldIds.AREA)));
+        assertThat(versions(TestRoom.AREA)).isEqualTo(new TreeMap<>(store.versions(TestRoom.AREA)));
         long deadline = System.currentTimeMillis() + 10_000;
         while (BATCHES.stream().noneMatch(ChangeBatch::reloading) && System.currentTimeMillis() < deadline) {
             Thread.sleep(20);

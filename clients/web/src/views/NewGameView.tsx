@@ -1,18 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { errorMessage, isAbortError } from '../api/client.ts';
-import {
-  isKnownProfile,
-  listProfiles,
-  type ArenaProfile,
-  type WatchProfile,
-  type KnownProfile,
-  type Mob,
-} from '../api/games.ts';
+import { isKnownProfile, listProfiles, type DiveProfile, type KnownProfile } from '../api/games.ts';
 import { useAuth } from '../auth/AuthProvider.tsx';
 import { FormError } from '../forms/Field.tsx';
 import { DescentForm } from './DescentForm.tsx';
-import { densOf, initialCounts, type Counts } from './newGameForm.ts';
 import { CreateButton, useSubmit } from './newGameSubmit.tsx';
 
 type Profiles = { profiles: KnownProfile[] | null; error: string | null };
@@ -46,9 +38,7 @@ function useProfiles(): Profiles {
 
 const KIND_LABELS: Record<KnownProfile['name'], string> = {
   descent: 'Descent',
-  arena: 'Arena',
   dive: 'Dive',
-  orbiter: 'Orbiter',
 };
 
 function KindChoice(props: {
@@ -79,11 +69,8 @@ function ProfileForm({ profile }: { profile: KnownProfile }) {
   switch (profile.name) {
     case 'descent':
       return <DescentForm profile={profile} />;
-    case 'arena':
-      return <ArenaForm profile={profile} />;
     case 'dive':
-    case 'orbiter':
-      return <WatchForm profile={profile} />;
+      return <DiveForm profile={profile} />;
   }
 }
 
@@ -115,80 +102,17 @@ export function NewGameView() {
   );
 }
 
-const WATCH_ABOUT: Record<WatchProfile['name'], string> = {
-  dive:
-    'A dive: the diver, played by the server, takes the stairs down level after level until it ' +
-    'reaches its last depth, and stops there.',
-  orbiter:
-    'An orbiter game: one room with a pillar and three mice. The orbiter, played by the server, ' +
-    'circles the pillar and throws pebbles at it for 8 game hours, and stops there.',
-};
-
-function WatchForm({ profile }: { profile: WatchProfile }) {
-  const { message, pending, submit } = useSubmit(profile, () => ({ options: {} }));
+function DiveForm({ profile }: { profile: DiveProfile }) {
+  const { message, pending, submit } = useSubmit(profile, () => ({}));
   return (
-    <form className="auth-form new-game-form" onSubmit={submit} noValidate>
+    <form className="auth-form" onSubmit={submit} noValidate>
       <p>
-        {WATCH_ABOUT[profile.name]} You watch. Abandon the game from its page when you are done.
+        A dive: the diver, played by the server, takes the stairs down level after level until it
+        reaches its last depth, and stops there. You watch. Abandon the game from its page when you
+        are done.
       </p>
       <FormError message={message} />
       <CreateButton pending={pending} />
     </form>
-  );
-}
-
-function ArenaForm({ profile }: { profile: ArenaProfile }) {
-  const { mobs, maxDensPerMob } = profile.options;
-  const [counts, setCounts] = useState<Counts>(() => initialCounts(mobs));
-  const { message, pending, submit } = useSubmit(profile, () => {
-    const result = densOf(mobs, counts, maxDensPerMob);
-    return 'error' in result ? result : { options: { dens: result.dens } };
-  });
-  return (
-    <form className="auth-form new-game-form" onSubmit={submit} noValidate>
-      <p>
-        An arena: one room, with a den for each mob below. The mobs fight each other; you watch.
-        Each den may hold up to {maxDensPerMob} of its mob, and 0 leaves the mob out.
-      </p>
-      {mobs.map((mob) => (
-        <MobField
-          key={mob.prototype}
-          mob={mob}
-          max={maxDensPerMob}
-          value={counts[mob.prototype] ?? ''}
-          onChange={(value) => setCounts({ ...counts, [mob.prototype]: value })}
-        />
-      ))}
-      <FormError message={message} />
-      <CreateButton pending={pending} />
-    </form>
-  );
-}
-
-interface MobFieldProps {
-  mob: Mob;
-  max: number;
-  value: string;
-  onChange(value: string): void;
-}
-
-function MobField({ mob, max, value, onChange }: MobFieldProps) {
-  const id = `dens-${mob.prototype}`;
-  return (
-    <div className="field">
-      <label htmlFor={id}>
-        Dens of {mob.name} <span className="field-hint">(faction {mob.faction})</span>
-      </label>
-      <input
-        id={id}
-        type="number"
-        inputMode="numeric"
-        min={0}
-        max={max}
-        step={1}
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-      />
-    </div>
   );
 }

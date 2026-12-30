@@ -3,6 +3,7 @@ package com.pessimisticit.scarcity.world.play;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.data.Offset.offset;
 
+import com.pessimisticit.scarcity.world.TestRoom;
 import com.pessimisticit.scarcity.world.TestSupport;
 import com.pessimisticit.scarcity.world.WorldTest;
 import com.pessimisticit.scarcity.world.model.Attributes;
@@ -11,7 +12,6 @@ import com.pessimisticit.scarcity.world.model.Item;
 import com.pessimisticit.scarcity.world.model.ItemPrototypes;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Prototypes;
-import com.pessimisticit.scarcity.world.seed.WorldIds;
 import java.net.http.HttpResponse;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.JsonNode;
@@ -33,7 +33,7 @@ class OddsApiTest extends WorldTest {
     private void insertGoblin(String id) {
         Entity goblin = Prototypes.standard().get("goblin").withPosition(new Position(2.0, 2.0))
                 .withAttributes(new Attributes(1.0, 4.0, 5.0, 1.0)).withId(id);
-        tx.executeWithoutResult(transaction -> store.create(goblin, WorldIds.AREA));
+        tx.executeWithoutResult(transaction -> store.create(goblin, TestRoom.AREA));
     }
 
     @Test
@@ -58,15 +58,15 @@ class OddsApiTest extends WorldTest {
         insertGoblin(GOBLIN);
         String token = TestSupport.validToken();
         String nobody = "entity:00000000-0000-4000-8000-0000000000ff";
-        assertThat(odds(between(GOBLIN, WorldIds.PILLAR), null).statusCode()).isEqualTo(401);
+        assertThat(odds(between(GOBLIN, TestRoom.STATUE), null).statusCode()).isEqualTo(401);
         HttpResponse<String> missing = odds("?striker=" + GOBLIN, token);
         assertThat(missing.statusCode()).isEqualTo(400);
         assertThat(json(missing).path("error").asText()).isEqualTo("target is required");
         assertThat(odds(between(nobody, GOBLIN), token).statusCode()).isEqualTo(404);
-        assertThat(odds(between(WorldIds.AREA, GOBLIN), token).statusCode()).isEqualTo(404);
+        assertThat(odds(between(TestRoom.AREA, GOBLIN), token).statusCode()).isEqualTo(404);
         assertThat(odds(between(GOBLIN, nobody), token).statusCode()).isEqualTo(422);
-        assertThat(odds(between(GOBLIN, WorldIds.PILLAR), token).statusCode()).isEqualTo(422); // no hp
-        assertThat(odds(between(WorldIds.PILLAR, GOBLIN), token).statusCode()).isEqualTo(422);
+        assertThat(odds(between(GOBLIN, TestRoom.STATUE), token).statusCode()).isEqualTo(422); // no hp
+        assertThat(odds(between(TestRoom.STATUE, GOBLIN), token).statusCode()).isEqualTo(422);
     }
 
     @Test
@@ -90,7 +90,7 @@ class OddsApiTest extends WorldTest {
         assertThat(get(port, "/api/world/odds/threats", token).statusCode()).isEqualTo(400);
         assertThat(get(port, "/api/world/odds/threats?entity=entity:00000000-0000-4000-8000-0000000000ff", token)
                 .statusCode()).isEqualTo(404);
-        assertThat(get(port, "/api/world/odds/threats?entity=" + WorldIds.PILLAR, token).statusCode()).isEqualTo(422);
+        assertThat(get(port, "/api/world/odds/threats?entity=" + TestRoom.STATUE, token).statusCode()).isEqualTo(422);
     }
 
     @Test

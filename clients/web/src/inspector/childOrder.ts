@@ -32,7 +32,6 @@ const NOTABLE: ReadonlySet<string> = new Set([
   'stash',
   'stairs-down',
   'stairs-up',
-  'den',
   'corpse',
   'rotten-corpse',
   'bones',

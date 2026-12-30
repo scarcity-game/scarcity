@@ -11,7 +11,7 @@ import org.junit.jupiter.api.io.TempDir;
 /** Loading and matching API keys, without Spring. */
 class ServiceKeysTest {
 
-    private static final String ORBITAL = "0123456789abcdef-orbital";
+    private static final String DIVER = "0123456789abcdef-diver";
     private static final String OTHER = "0123456789abcdef-other";
 
     @TempDir Path dir;
@@ -22,7 +22,7 @@ class ServiceKeysTest {
             ServiceKeys keys = ServiceKeys.fromDirectory(blank);
             assertThat(keys.isEmpty()).isTrue();
             assertThat(keys.principalFor("")).isEmpty();
-            assertThat(keys.principalFor(ORBITAL)).isEmpty();
+            assertThat(keys.principalFor(DIVER)).isEmpty();
         }
     }
 
@@ -30,19 +30,19 @@ class ServiceKeysTest {
     void readsTheMountedSecretLayoutSkippingDotEntries() throws Exception {
         // A k8s secret volume: ..<timestamp>/<key> files, ..data -> ..<timestamp>, <key> -> ..data/<key>.
         Path version = Files.createDirectory(dir.resolve("..2026_11_14_10_00_00.000000001"));
-        Files.writeString(version.resolve("orbital"), ORBITAL + "\n");
+        Files.writeString(version.resolve("diver"), DIVER + "\n");
         Files.writeString(version.resolve("other"), OTHER);
         Files.createSymbolicLink(dir.resolve("..data"), version.getFileName());
-        Files.createSymbolicLink(dir.resolve("orbital"), Path.of("..data/orbital"));
+        Files.createSymbolicLink(dir.resolve("diver"), Path.of("..data/diver"));
         Files.createSymbolicLink(dir.resolve("other"), Path.of("..data/other"));
 
         ServiceKeys keys = ServiceKeys.fromDirectory(dir.toString());
-        assertThat(keys.principals()).containsExactly("orbital", "other");
-        assertThat(keys.principalFor(ORBITAL)).contains("orbital");
+        assertThat(keys.principals()).containsExactly("diver", "other");
+        assertThat(keys.principalFor(DIVER)).contains("diver");
         assertThat(keys.principalFor(OTHER)).contains("other");
-        assertThat(keys.principalFor(ORBITAL + "\n")).isEmpty();
+        assertThat(keys.principalFor(DIVER + "\n")).isEmpty();
         assertThat(keys.principalFor("")).isEmpty();
-        assertThat(keys.principalFor(ORBITAL.substring(1))).isEmpty();
+        assertThat(keys.principalFor(DIVER.substring(1))).isEmpty();
     }
 
     @Test
@@ -51,19 +51,19 @@ class ServiceKeysTest {
                 .isInstanceOf(IllegalStateException.class);
 
         Path shortKey = Files.createDirectory(dir.resolve("short"));
-        Files.writeString(shortKey.resolve("orbital"), "too-short\n");
+        Files.writeString(shortKey.resolve("diver"), "too-short\n");
         assertThatThrownBy(() -> ServiceKeys.fromDirectory(shortKey.toString()))
-                .hasMessageContaining("orbital").hasMessageNotContaining("too-short");
+                .hasMessageContaining("diver").hasMessageNotContaining("too-short");
 
         Path badName = Files.createDirectory(dir.resolve("name"));
-        Files.writeString(badName.resolve("Orbital Key"), ORBITAL);
+        Files.writeString(badName.resolve("Diver Key"), DIVER);
         assertThatThrownBy(() -> ServiceKeys.fromDirectory(badName.toString()))
-                .hasMessageContaining("principal name").hasMessageNotContaining(ORBITAL);
+                .hasMessageContaining("principal name").hasMessageNotContaining(DIVER);
 
         Path same = Files.createDirectory(dir.resolve("same"));
-        Files.writeString(same.resolve("orbital"), ORBITAL);
-        Files.writeString(same.resolve("other"), ORBITAL);
+        Files.writeString(same.resolve("diver"), DIVER);
+        Files.writeString(same.resolve("other"), DIVER);
         assertThatThrownBy(() -> ServiceKeys.fromDirectory(same.toString()))
-                .hasMessageContaining("same API key").hasMessageNotContaining(ORBITAL);
+                .hasMessageContaining("same API key").hasMessageNotContaining(DIVER);
     }
 }

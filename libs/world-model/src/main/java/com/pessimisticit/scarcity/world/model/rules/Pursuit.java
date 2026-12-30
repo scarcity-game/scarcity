@@ -13,7 +13,7 @@ import java.util.Optional;
  * service that plays the mob follows it.
  *
  * @param areaView the area
- * @param factions the faction relations of its game
+ * @param factions the faction relations
  * @param now the game time
  */
 public record Pursuit(AreaView areaView, Factions factions, double now) {

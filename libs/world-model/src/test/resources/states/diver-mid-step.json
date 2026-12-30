@@ -1,9 +1,9 @@
 {
   "resourceKind": "entity",
   "entityKind": "npc",
-  "prototype": "orbiter",
-  "appearance": {"category": "humanoid", "colours": {"skin": "#e0b894", "hair": "#2a2238", "eyes": "#3fc8b6", "primary": "#5d5380", "secondary": "#3fc8b6", "limbs": "#4a4266", "outline": "#1c1630"}, "overlays": ["hood"], "equipment": []},
-  "name": "orbiter",
+  "prototype": "diver",
+  "appearance": {"category": "humanoid", "colours": {"skin": "#e0b894", "hair": "#3b2a1c", "eyes": "#2a1a0c", "primary": "#b8742a", "secondary": "#f2b84a", "limbs": "#935d22", "outline": "#2a1a0c"}, "overlays": ["lantern"], "equipment": []},
+  "name": "diver",
   "position": {
     "x": 7.6,
     "y": 5.5
@@ -11,12 +11,12 @@
   "speed": 0.5,
   "stepReach": 2.5,
   "actions": [
-    "orbit-step",
+    "circle-step",
     "wait",
     "throw"
   ],
   "actionInProgress": {
-    "type": "orbit-step",
+    "type": "circle-step",
     "params": {
       "center": {
         "x": 5.0,
@@ -36,7 +36,7 @@
       {
         "weight": 2.0,
         "actionSpec": {
-          "type": "orbit-step",
+          "type": "circle-step",
           "params": {
             "center": {
               "x": 5.0,

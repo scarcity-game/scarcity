@@ -1,6 +1,6 @@
 package com.pessimisticit.scarcity.combat;
 
-import static com.pessimisticit.scarcity.world.model.rules.TestArea.ORBITER;
+import static com.pessimisticit.scarcity.world.model.rules.TestArea.DIVER;
 import static com.pessimisticit.scarcity.world.model.rules.TestArea.PILLAR;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
@@ -43,15 +43,15 @@ class LineAttackTest {
     }
 
     private static Entity thrower() {
-        return TestArea.orbiter().withRadius(0.3).withAttributes(new Attributes(1.0, 3.0, 5.0, 1.0));
+        return TestArea.diver().withRadius(0.3).withAttributes(new Attributes(1.0, 3.0, 5.0, 1.0));
     }
 
     /** {@code thrower} has thrown {@code item} at {@code target}, the hit draw's z being {@code hit}. */
     private static FakeContext thrown(Entity thrower, Item item, Entity target, double hit) {
-        FakeContext ctx = new FakeContext(TestArea.ROOM, Map.of(ORBITER, thrower, GOBLIN, target),
+        FakeContext ctx = new FakeContext(TestArea.ROOM, Map.of(DIVER, thrower, GOBLIN, target),
                 new ScriptedRandom().normal(hit));
-        ctx.createItem(ORBITER, item);
-        LINE_ATTACK.run(new LineAttack.Params(ORBITER, GOBLIN, CARRIED), ctx);
+        ctx.createItem(DIVER, item);
+        LINE_ATTACK.run(new LineAttack.Params(DIVER, GOBLIN, CARRIED), ctx);
         return ctx;
     }
 
@@ -114,7 +114,7 @@ class LineAttackTest {
         assertThat(result(miss).hit()).isNull();
         assertThat(miss.triggered).extracting(EffectCall::type)
                 .containsExactly("discover-skill", "discover-skill", "settle", "noise");
-        assertThat(miss.peek(GOBLIN).foes()).as("a miss angers it too").contains(ORBITER);
+        assertThat(miss.peek(GOBLIN).foes()).as("a miss angers it too").contains(DIVER);
         Position point = params(miss, Settle.Params.class).at();
         assertThat(point.x()).isCloseTo(5.0 + goblin().radius(), within(1e-9));
         assertThat(point.y()).isCloseTo(4.0, within(1e-9));
@@ -127,7 +127,7 @@ class LineAttackTest {
         FakeContext ctx = thrown(thrower(), pebbles(1.0), goblin(), -9.0);
         Noise.Params noise = params(ctx, Noise.Params.class);
         assertThat(noise.from()).isEqualTo(result(ctx).point());
-        assertThat(noise.by()).isEqualTo(ORBITER);
+        assertThat(noise.by()).isEqualTo(DIVER);
         assertThat(noise.loudness()).isCloseTo(Din.BLUDGEONING * Math.sqrt(0.03), within(1e-9));
     }
 
@@ -140,10 +140,10 @@ class LineAttackTest {
     @Test
     void aThingWithNoHpIsHitWithNoDraw() {
         FakeContext ctx = new FakeContext(TestArea.ROOM,
-                Map.of(ORBITER, TestArea.orbiter(), PILLAR, TestArea.pillar().withDamageable(false)),
+                Map.of(DIVER, TestArea.diver(), PILLAR, TestArea.pillar().withDamageable(false)),
                 new ScriptedRandom());
-        ctx.createItem(ORBITER, pebbles(1.0));
-        LINE_ATTACK.run(new LineAttack.Params(ORBITER, PILLAR, CARRIED), ctx);
+        ctx.createItem(DIVER, pebbles(1.0));
+        LINE_ATTACK.run(new LineAttack.Params(DIVER, PILLAR, CARRIED), ctx);
         assertThat(result(ctx).hit()).isEqualTo(PILLAR);
         assertThat(ctx.triggered).extracting(EffectCall::type).containsExactly("break", "noise");
         assertThat(ctx.draws).isEmpty();
@@ -151,20 +151,20 @@ class LineAttackTest {
 
     @Test
     void aThrowerWithoutAttributesThrowsAsIfTheyAddedNothing() {
-        FakeContext ctx = thrown(TestArea.orbiter(), pebbles(1.0), goblin(), 9.0);
+        FakeContext ctx = thrown(TestArea.diver(), pebbles(1.0), goblin(), 9.0);
         assertThat(params(ctx, Damage.Params.class).mean())
                 .isCloseTo(LineAttack.THROWN_DAMAGE * Math.sqrt(0.03), within(1e-12));
     }
 
     @Test
     void theOddsAreThoseOfTheDrawsTheThrowMakes() {
-        FakeContext ctx = new FakeContext(TestArea.ROOM, Map.of(ORBITER, thrower(), GOBLIN, goblin()),
+        FakeContext ctx = new FakeContext(TestArea.ROOM, Map.of(DIVER, thrower(), GOBLIN, goblin()),
                 new ScriptedRandom().normal(3.0, 0.0));
-        ctx.createItem(ORBITER, pebbles(4.0));
-        ThrowOdds odds = ThrowOdds.of(ctx, ORBITER, GOBLIN, CARRIED);
+        ctx.createItem(DIVER, pebbles(4.0));
+        ThrowOdds odds = ThrowOdds.of(ctx, DIVER, GOBLIN, CARRIED);
         assertThat(ctx.triggered).isEmpty();
 
-        LINE_ATTACK.run(new LineAttack.Params(ORBITER, GOBLIN, CARRIED), ctx);
+        LINE_ATTACK.run(new LineAttack.Params(DIVER, GOBLIN, CARRIED), ctx);
         Draw.Gaussian hit = (Draw.Gaussian) ctx.draws.getFirst().draw();
         assertThat(odds.hit().mean()).isEqualTo(hit.mean());
         assertThat(odds.hit().sd()).isEqualTo(hit.sd());

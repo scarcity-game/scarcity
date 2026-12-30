@@ -46,7 +46,7 @@ describe('what a stash is drawn as', () => {
   });
 
   it('is nothing for another entity, for a stash whose items are unknown, or with no look', () => {
-    expect(shownOf([LIFE], 'pillar')).toBeUndefined();
+    expect(shownOf([LIFE], 'statue')).toBeUndefined();
     expect(shownOf([])).toBeUndefined();
     expect(shownOf([item('old', { look: undefined })])).toBeUndefined();
   });

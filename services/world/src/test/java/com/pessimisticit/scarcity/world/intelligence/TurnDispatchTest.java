@@ -2,6 +2,7 @@ package com.pessimisticit.scarcity.world.intelligence;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.pessimisticit.scarcity.world.TestRoom;
 import com.pessimisticit.scarcity.world.TestSupport;
 import com.pessimisticit.scarcity.world.WorldTest;
 import com.pessimisticit.scarcity.world.db.AreaRepository;
@@ -15,7 +16,6 @@ import com.pessimisticit.scarcity.world.model.Prototypes;
 import com.pessimisticit.scarcity.world.model.WorldJson;
 import com.pessimisticit.scarcity.world.model.rules.Noise;
 import com.pessimisticit.scarcity.world.play.AreaAdvance;
-import com.pessimisticit.scarcity.world.seed.WorldIds;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
 import java.io.IOException;
@@ -38,7 +38,7 @@ import tools.jackson.databind.JsonNode;
 
 /**
  * world dispatching turns to an intelligence service (docs/actions.md, "Intelligence services";
- * #373). The orbiter's controller, {@code orbital}, is registered here as an intelligence service
+ * #373). The diver's controller, {@code diver}, is registered here as an intelligence service
  * whose {@code /turn} is a stub, as is auth's token exchange. The outbox's own rules (claiming,
  * two dispatchers, leases) are libs/world-db's TurnOutboxTest.
  */
@@ -83,8 +83,8 @@ class TurnDispatchTest extends WorldTest {
     @DynamicPropertySource
     static void intelligence(DynamicPropertyRegistry registry) {
         String base = "http://127.0.0.1:" + STUB.getAddress().getPort();
-        registry.add("world.intelligence.services.orbital.base-url", () -> base);
-        registry.add("world.intelligence.services.orbital.range", () -> "8.0");
+        registry.add("world.intelligence.services.diver.base-url", () -> base);
+        registry.add("world.intelligence.services.diver.range", () -> "8.0");
         registry.add("world.intelligence.auth-url", () -> base);
         registry.add("world.intelligence.api-key", () -> "test-key");
         registry.add("world.intelligence.backoff", () -> "10ms");
@@ -109,47 +109,47 @@ class TurnDispatchTest extends WorldTest {
     }
 
     @Test
-    void theOrbitersTurnIsAskedOfItsServiceAndTheAnswerApplied() throws Exception {
+    void theDiversTurnIsAskedOfItsServiceAndTheAnswerApplied() throws Exception {
         answers(List.of(new Answer(200, WAIT)));
-        offerTheOrbitersTurn();
+        offerTheDiversTurn();
 
         await(() -> intents() == 1);
         assertThat(area().time()).isEqualTo(1.0);
         JsonNode asked = ASKED.peek();
-        assertThat(asked.path("entity").asText()).isEqualTo(WorldIds.ORBITER);
-        assertThat(asked.path("self").path("id").asText()).isEqualTo(WorldIds.ORBITER);
-        assertThat(asked.path("area").asText()).isEqualTo(WorldIds.AREA);
+        assertThat(asked.path("entity").asText()).isEqualTo(TestRoom.DIVER);
+        assertThat(asked.path("self").path("id").asText()).isEqualTo(TestRoom.DIVER);
+        assertThat(asked.path("area").asText()).isEqualTo(TestRoom.AREA);
         assertThat(asked.path("range").asDouble()).isEqualTo(8.0);
         assertThat(asked.path("version").asLong()).isPositive();
         assertThat(asked.path("cells").isArray()).isTrue();
         // world's own service token, a JWT from the exchange.
         assertThat(AUTHORIZATIONS.peek()).startsWith("Bearer ey");
-        // Logged as the orbital's intent, with what it reported.
+        // Logged as the diver's intent, with what it reported.
         JsonNode entry = JSON.readTree(jdbc.queryForObject(
-                "SELECT body::text FROM area_log WHERE area_id = ? AND kind = 'intent'", String.class, WorldIds.AREA));
-        assertThat(entry.path("controller").path("principal").asText()).isEqualTo("orbital");
+                "SELECT body::text FROM area_log WHERE area_id = ? AND kind = 'intent'", String.class, TestRoom.AREA));
+        assertThat(entry.path("controller").path("principal").asText()).isEqualTo("diver");
         assertThat(entry.path("reported").path("choices").path(0).asText()).isEqualTo("wait");
         // An intelligence service plays creatures, not characters: nobody acted in the game (#503).
         assertThat(jdbc.queryForList("SELECT last_intent_at FROM area_log_head WHERE area_id = ?", Object.class,
-                WorldIds.AREA)).containsOnlyNulls();
+                TestRoom.AREA)).containsOnlyNulls();
     }
 
     @Test
     void whatTheMobRemembersIsSentAndSavedWithTheAdvance() throws Exception {
-        // One foe last seen where the orbiter is, so it sees that place is empty; another far out of sight.
-        Position here = ((Entity) resource(WorldIds.ORBITER)).position();
+        // One foe last seen where the diver is, so it sees that place is empty; another far out of sight.
+        Position here = ((Entity) resource(TestRoom.DIVER)).position();
         LastSeen gone = new LastSeen("entity:00000000-0000-4000-8000-0000000000f1", here, 0.0);
         LastSeen far = new LastSeen("entity:00000000-0000-4000-8000-0000000000f2", new Position(500.0, 500.0), 0.0);
-        jdbc.update("INSERT INTO mob_memory (entity, memory) VALUES (?, ?::jsonb)", WorldIds.ORBITER,
+        jdbc.update("INSERT INTO mob_memory (entity, memory) VALUES (?, ?::jsonb)", TestRoom.DIVER,
                 WorldJson.MODEL.toJson(new Memory(List.of(gone, far), null)));
         answers(List.of(new Answer(200, WAIT)));
-        offerTheOrbitersTurn();
+        offerTheDiversTurn();
 
         await(() -> intents() == 1);
         Memory sent = WorldJson.MODEL.fromJson(ASKED.peek().path("memory").toString(), Memory.class);
         assertThat(sent.lastSeen()).containsExactly(far);
         String saved = jdbc.queryForObject("SELECT memory::text FROM mob_memory WHERE entity = ?", String.class,
-                WorldIds.ORBITER);
+                TestRoom.DIVER);
         assertThat(WorldJson.MODEL.fromJson(saved, Memory.class).lastSeen()).containsExactly(far);
     }
 
@@ -159,11 +159,11 @@ class TurnDispatchTest extends WorldTest {
         String west = goblin("entity:00000000-0000-4000-8000-0000000000e2", new Position(6.0, 4.0));
         // The test before may have left the service failing; no advance asks it again until the timeout is over.
         Thread.sleep(TIMEOUT.toMillis());
-        // The dispatched turn is the orbiter's, an npc's: it steps away, heard by both. The advance asks for one, not
+        // The dispatched turn is the diver's, an npc's: it steps away, heard by both. The advance asks for one, not
         // the other.
         String step = "{\"actionSpec\":{\"type\":\"step\",\"params\":{\"to\":{\"x\":8.0,\"y\":6.0}}}}";
         answers(List.of(new Answer(200, step), new Answer(200, WAIT)));
-        offerTheOrbitersTurn();
+        offerTheDiversTurn();
 
         await(() -> intents() == 2);
         Heard toTheNorth = new Heard(Noise.Kind.STEP, 2.5, Compass.NORTH, 0.0);
@@ -186,11 +186,11 @@ class TurnDispatchTest extends WorldTest {
         Thread.sleep(TIMEOUT.toMillis());
         String sleep = "{\"actionSpec\":{\"type\":\"sleep\",\"params\":{}}}";
         String step = "{\"actionSpec\":{\"type\":\"step\",\"params\":{\"to\":{\"x\":8.0,\"y\":6.0}}}}";
-        // The orbiter waits, the goblin sleeps, the orbiter waits twice more, then steps away; the goblin is asked
+        // The diver waits, the goblin sleeps, the diver waits twice more, then steps away; the goblin is asked
         // again.
         answers(List.of(new Answer(200, WAIT), new Answer(200, sleep), new Answer(200, WAIT), new Answer(200, WAIT),
                 new Answer(200, step), new Answer(200, WAIT)));
-        offerTheOrbitersTurn();
+        offerTheDiversTurn();
 
         await(() -> intents() == 6);
         List<JsonNode> asked = ASKED.stream().filter(request -> request.path("entity").asText().equals(mob)).toList();
@@ -199,12 +199,12 @@ class TurnDispatchTest extends WorldTest {
                 .containsExactly(new Heard(Noise.Kind.STEP, 2.5, Compass.NORTH, 3.0));
     }
 
-    /** Adds a goblin that {@code orbital} plays, idle; returns its id. */
+    /** Adds a goblin that {@code diver} plays, idle; returns its id. */
     private String goblin(String id, Position at) {
         Entity goblin = Prototypes.standard().get("goblin").withPosition(at)
-                .withController(entity(WorldIds.ORBITER).controller())
+                .withController(entity(TestRoom.DIVER).controller())
                 .withId(id);
-        tx.executeWithoutResult(_ -> store.create(goblin, WorldIds.AREA));
+        tx.executeWithoutResult(_ -> store.create(goblin, TestRoom.AREA));
         return id;
     }
 
@@ -220,31 +220,31 @@ class TurnDispatchTest extends WorldTest {
         // The first is the dispatched turn's; the advance asks the second and the third itself.
         answers(List.of(
                 new Answer(200, thinking), new Answer(200, WAIT), new Answer(200, thinking.replace("hunt", "flee"))));
-        offerTheOrbitersTurn();
+        offerTheDiversTurn();
 
         await(() -> intents() == 3);
         assertThat(ASKED).extracting(request -> request.path("memory").path("mind").path("mode").asText(""))
                 .startsWith("", "hunt", "hunt", "flee");
         assertThat(jdbc.queryForObject("SELECT memory->'mind'->>'mode' FROM mob_memory WHERE entity = ?", String.class,
-                WorldIds.ORBITER)).isEqualTo("flee");
-        assertThat(WorldJson.MODEL.toJson(resource(WorldIds.ORBITER))).as("a client can't read it")
+                TestRoom.DIVER)).isEqualTo("flee");
+        assertThat(WorldJson.MODEL.toJson(resource(TestRoom.DIVER))).as("a client can't read it")
                 .doesNotContain("mind");
     }
 
     @Test
     void theAdvanceGoesOnThroughEveryTurnTheServiceDecides() throws Exception {
-        // The first answer is the dispatched turn's; the advance it starts asks for the orbiter's next
+        // The first answer is the dispatched turn's; the advance it starts asks for the diver's next
         // turns itself, in memory, until the service fails (503): one advance, so one area version.
         // The test before may have left the service failing; no advance asks it again until the timeout is over.
         Thread.sleep(TIMEOUT.toMillis());
         long version = area().version();
         answers(List.of(new Answer(200, WAIT), new Answer(200, WAIT), new Answer(200, WAIT)));
-        offerTheOrbitersTurn();
+        offerTheDiversTurn();
 
         await(() -> intents() == 3);
         assertThat(area().time()).isEqualTo(3.0);
         assertThat(area().version()).isEqualTo(version + 1);
-        // The in-advance turns saw the orbiter as the advance had it: idle, at its own version.
+        // The in-advance turns saw the diver as the advance had it: idle, at its own version.
         assertThat(ASKED).extracting(request -> request.path("since").asDouble()).startsWith(0.0, 1.0, 2.0);
     }
 
@@ -253,7 +253,7 @@ class TurnDispatchTest extends WorldTest {
         double failed = dispatched("failed");
         answers(List.of(new Answer(503, "down"), new Answer(500, "boom"), new Answer(200, "not json"),
                 new Answer(200, WAIT)));
-        offerTheOrbitersTurn();
+        offerTheDiversTurn();
 
         await(() -> intents() == 1);
         assertThat(ASKED).hasSizeGreaterThanOrEqualTo(4);
@@ -264,13 +264,13 @@ class TurnDispatchTest extends WorldTest {
     @Test
     void anAnswerToATurnThatIsNoLongerUpIsDropped() throws Exception {
         double stale = dispatched("stale");
-        // While the service thinks, the orbiter's turn is taken by an intent posted directly.
+        // While the service thinks, the diver's turn is taken by an intent posted directly.
         TURNS.set(asked -> {
             TURNS.set(TurnDispatchTest::unavailable);
-            assertThat(postIntent(waitIntent(WorldIds.ORBITER, 2.0), ORBITAL).statusCode()).isEqualTo(200);
+            assertThat(postIntent(waitIntent(TestRoom.DIVER, 2.0), SERVICE).statusCode()).isEqualTo(200);
             return new Answer(200, WAIT);
         });
-        offerTheOrbitersTurn();
+        offerTheDiversTurn();
 
         await(() -> dispatched("stale") > stale);
         assertThat(intents()).isEqualTo(1);
@@ -280,24 +280,24 @@ class TurnDispatchTest extends WorldTest {
     @Test
     void aTurnClaimedByADispatcherThatDiedIsDispatchedOnceItsLeaseEnds() throws Exception {
         answers(List.of(new Answer(200, WAIT)));
-        // Another pod claimed the orbiter's turn and died: its lease runs for an hour.
+        // Another pod claimed the diver's turn and died: its lease runs for an hour.
         jdbc.update("INSERT INTO turn_outbox (area_id, entity, since, principal, attempts, next_at) "
-                + "VALUES (?, ?, 0.0, 'orbital', 1, now() + interval '1 hour')", WorldIds.AREA, WorldIds.ORBITER);
+                + "VALUES (?, ?, 0.0, 'diver', 1, now() + interval '1 hour')", TestRoom.AREA, TestRoom.DIVER);
         Thread.sleep(200);
         assertThat(ASKED).isEmpty();
 
-        jdbc.update("UPDATE turn_outbox SET next_at = now() WHERE area_id = ?", WorldIds.AREA);
+        jdbc.update("UPDATE turn_outbox SET next_at = now() WHERE area_id = ?", TestRoom.AREA);
         await(() -> intents() == 1);
         assertThat(area().time()).isEqualTo(1.0);
     }
 
     @Test
     void anAreaWhoseTurnIsNotAnIntelligencesHasNoRow() throws Exception {
-        offerTheOrbitersTurn();
+        offerTheDiversTurn();
         insertHero();
-        // Refreshing the queue writes it: the hero is up (its id is below the orbiter's), a user's
-        // turn, so the commit clears the orbiter's row.
-        tx.executeWithoutResult(status -> areaAdvance.refreshQueue(WorldIds.AREA));
+        // Refreshing the queue writes it: the hero is up (its id is below the diver's), a user's
+        // turn, so the commit clears the diver's row.
+        tx.executeWithoutResult(status -> areaAdvance.refreshQueue(TestRoom.AREA));
         assertThat(jdbc.queryForObject("SELECT count(*) FROM turn_outbox", Integer.class)).isZero();
     }
 
@@ -308,26 +308,26 @@ class TurnDispatchTest extends WorldTest {
         long version = area().version();
 
         // What the startup runner does for each area the seed created.
-        Boolean wrote = tx.execute(status -> areaAdvance.refreshQueue(WorldIds.AREA));
+        Boolean wrote = tx.execute(status -> areaAdvance.refreshQueue(TestRoom.AREA));
         assertThat(wrote).isFalse();
 
         assertThat(area().version()).as("the seeded queue is right, so nothing is written").isEqualTo(version);
         assertThat(jdbc.queryForObject("SELECT count(*) FROM turn_outbox WHERE entity = ?", Integer.class,
-                WorldIds.ORBITER)).isEqualTo(1);
+                TestRoom.DIVER)).isEqualTo(1);
     }
 
-    private void offerTheOrbitersTurn() {
-        tx.executeWithoutResult(status -> areaRepository.offerTurn(WorldIds.AREA, area()));
+    private void offerTheDiversTurn() {
+        tx.executeWithoutResult(status -> areaRepository.offerTurn(TestRoom.AREA, area()));
     }
 
     private int intents() {
         Integer count = jdbc.queryForObject("SELECT count(*) FROM area_log WHERE area_id = ? AND kind = 'intent'",
-                Integer.class, WorldIds.AREA);
+                Integer.class, TestRoom.AREA);
         return count == null ? 0 : count;
     }
 
     private double dispatched(String outcome) {
-        var counter = meters.find("world.turns.dispatched").tag("principal", "orbital").tag("outcome", outcome)
+        var counter = meters.find("world.turns.dispatched").tag("principal", "diver").tag("outcome", outcome)
                 .counter();
         return counter == null ? 0 : counter.count();
     }

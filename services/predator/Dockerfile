@@ -24,7 +24,6 @@ COPY libs/hunting/pom.xml libs/hunting/
 COPY services/auth/pom.xml services/auth/
 COPY services/world/pom.xml services/world/
 COPY services/subscriptions/pom.xml services/subscriptions/
-COPY services/orbital/pom.xml services/orbital/
 COPY services/microbe/pom.xml services/microbe/
 COPY services/brawler/pom.xml services/brawler/
 COPY services/predator/pom.xml services/predator/

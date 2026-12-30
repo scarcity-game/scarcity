@@ -3,7 +3,7 @@
 // snapshot that holds the whole room, so the live view and the replay agree.
 import {
   AREA,
-  ORBITER,
+  DIVER,
   PILLAR,
   RUBBLE,
   throwEntries,
@@ -16,7 +16,7 @@ import { dressedAs, gameAppearances, lookOfItem } from '../src/sprites/appearanc
 
 export { AREA, PILLAR, RUBBLE };
 export const GAME = 'game:00000000-0000-4000-8000-000000000001';
-export const HUMANOID = ORBITER;
+export const HUMANOID = DIVER;
 export const MOUSE = 'entity:00000000-0000-4000-8000-000000000007';
 export const STAIRS = 'entity:00000000-0000-4000-8000-000000000008';
 
@@ -42,8 +42,8 @@ function entity(id: string, fields: Record<string, unknown>) {
 const body = { overlap: false, damageable: true };
 const humanoidState = {
   entityKind: 'mob',
-  prototype: 'orbiter',
-  name: 'orbiter',
+  prototype: 'diver',
+  name: 'diver',
   position: { x: 2, y: 2 },
   mass: 70,
   radius: 0.25,
@@ -65,8 +65,8 @@ const mouseState = {
 };
 const pillarState = {
   entityKind: 'fixed',
-  prototype: 'pillar',
-  name: 'pillar',
+  prototype: 'statue',
+  name: 'statue',
   position: { x: 5, y: 4 },
   mass: 6360000,
   radius: 0.5,
@@ -260,7 +260,7 @@ const snapshot: LogEntry = {
   ],
 };
 
-// After the throw the orbiter walks: the replay stands on the start of a `step`, so its sprite is moving.
+// After the throw the diver walks: the replay stands on the start of a `step`, so its sprite is moving.
 const walk: LogEntry = {
   ...{
     seq: 26,
@@ -310,7 +310,7 @@ const walkOn: LogEntry = {
   ].map((change) => ({ ...change, op: 'changed' as const, version: 6 })),
 };
 
-// Half a second on, something acts upon the orbiter: the mouse's recovery is logged, the step is interrupted where it got to.
+// Half a second on, something acts upon the diver: the mouse's recovery is logged, the step is interrupted where it got to.
 const bite: LogEntry = {
   ...{
     seq: 28,
@@ -380,13 +380,13 @@ export const soloGame = {
   status: 'open',
   owner: { sub: USER.id, username: USER.username },
 };
-/** Someone else's arena, abandoned: the games list shows a closed game and its owner. */
+/** Someone else's descent, abandoned: the games list shows a closed game and its owner. */
 export const bobsGame = {
   id: 'game:00000000-0000-4000-8000-000000000003',
   resourceKind: 'game',
   version: 4,
   children: [AREA],
-  name: 'Arena',
+  name: 'Descent',
   status: 'closed',
   statusAt: '2026-11-28T18:00:00Z',
   closedBecause: 'abandoned',
@@ -457,7 +457,7 @@ export const dive = {
 export const diveCells = diveWalls.map((wall) => wall.cell);
 export { diveEntities };
 
-// An arena (#482, #518, #1487): the user's character, a human fighter adventurer as character generation makes it, is a `player` the signed-in user
+// A vault (#482, #518, #1487): the user's character, a human fighter adventurer as character generation makes it, is a `player` the signed-in user
 // controls, wearing its kit, and a mouse. In one area it is the player's turn, in the other the mouse's.
 const PLAYER_SLOTS = [
   'hand.main',
@@ -509,7 +509,7 @@ const playerState = {
   ...{ controller: { kind: 'user', sub: USER.id } },
   ...dressedAs('human', KIT),
 };
-const arenaMouse = {
+const vaultMouse = {
   ...mouseState,
   position: { x: 6, y: 5 },
   controller: { kind: 'service', principal: 'microbe' },
@@ -529,11 +529,11 @@ function item(id: string, name: string, state: Record<string, unknown>): Fixture
     ...state,
   };
 }
-interface ArenaItems {
+interface VaultItems {
   carried: FixtureItem[];
   stashed: FixtureItem[];
 }
-function arenaItems(serial: number): ArenaItems {
+function vaultItems(serial: number): VaultItems {
   function itemId(index: number) {
     return `item:00000000-0000-4000-8000-00000000${serial}0${index}`;
   }
@@ -551,14 +551,14 @@ function arenaItems(serial: number): ArenaItems {
     ],
   };
 }
-function arenaEntities(ids: [string, string], stashId: string, held: ArenaItems) {
+function vaultEntities(ids: [string, string], stashId: string, held: VaultItems) {
   return [
     entity(ids[0], {
       ...playerState,
       version: 5,
       children: held.carried.map((carried) => carried.id),
     }),
-    entity(ids[1], arenaMouse),
+    entity(ids[1], vaultMouse),
     entity(stashId, {
       entityKind: 'npc',
       prototype: 'stash',
@@ -569,7 +569,7 @@ function arenaEntities(ids: [string, string], stashId: string, held: ArenaItems)
     }),
   ];
 }
-/** The enchantments of what the player of the arena has: a sword's, a ring's and an amulet's. */
+/** The enchantments of what the player of the vault has: a sword's, a ring's and an amulet's. */
 const CLEAVING = {
   ...{ name: 'cleaving', level: 3, changes: {} },
   charges: { use: 'cleave', amount: { flat: 3, share: 0 }, refill: 20 },
@@ -579,7 +579,7 @@ const REGENERATION = {
   mending: { flat: 0, share: 0.01 },
 };
 const EAGLE_EYES = { name: 'eagle-eyes', level: 1, changes: { vision: 1.08 } };
-const plainItems = arenaItems(41);
+const plainItems = vaultItems(41);
 const [plainSword, ...plainRest] = plainItems.carried;
 const sword = {
   ...plainSword!,
@@ -589,7 +589,7 @@ const ring = item('item:00000000-0000-4000-8000-000000004108', 'copper ring', {
   ...{ name: 'copper ring of regeneration (2)', mass: 5, slots: ['ring'], equipped: true },
   enchantment: REGENERATION,
 });
-export const arenaYoursItems: ArenaItems = {
+export const vaultYoursItems: VaultItems = {
   carried: [sword, ...plainRest, ring],
   stashed: plainItems.stashed.map((each) =>
     each.prototype === 'amulet'
@@ -598,12 +598,12 @@ export const arenaYoursItems: ArenaItems = {
   ),
 };
 /** At game time 120 the sword has one of its three cleaves back. */
-const arenaEnchantments = [
+const vaultEnchantments = [
   { item: sword.id, enchantment: CLEAVING, charge: { share: 0, at: 112 } },
   { item: ring.id, enchantment: REGENERATION },
 ];
-export const arenaOtherItems = arenaItems(42);
-function arenaArea(id: string, name: string, children: unknown[], activeEntity: unknown) {
+export const vaultOtherItems = vaultItems(42);
+function vaultArea(id: string, name: string, children: unknown[], activeEntity: unknown) {
   return {
     ...{
       id,
@@ -617,35 +617,35 @@ function arenaArea(id: string, name: string, children: unknown[], activeEntity: 
     activeEntity,
   };
 }
-export const ARENA_YOURS = 'area:00000000-0000-4000-8000-000000000400';
-export const ARENA_OTHER = 'area:00000000-0000-4000-8000-000000000410';
-const plainArena = arenaEntities(
+export const VAULT_YOURS = 'area:00000000-0000-4000-8000-000000000400';
+export const VAULT_OTHER = 'area:00000000-0000-4000-8000-000000000410';
+const plainVault = vaultEntities(
   ['entity:00000000-0000-4000-8000-000000000401', 'entity:00000000-0000-4000-8000-000000000402'],
   'entity:00000000-0000-4000-8000-000000000403',
-  arenaYoursItems,
+  vaultYoursItems,
 );
-export const arenaYoursEntities = plainArena.map((each, index) =>
-  index === 0 ? { ...each, enchantments: arenaEnchantments } : each,
+export const vaultYoursEntities = plainVault.map((each, index) =>
+  index === 0 ? { ...each, enchantments: vaultEnchantments } : each,
 );
-export const arenaOtherEntities = arenaEntities(
+export const vaultOtherEntities = vaultEntities(
   ['entity:00000000-0000-4000-8000-000000000411', 'entity:00000000-0000-4000-8000-000000000412'],
   'entity:00000000-0000-4000-8000-000000000413',
-  arenaOtherItems,
+  vaultOtherItems,
 );
 function turn(actor: { id: string; controller?: unknown }) {
   return { entity: actor.id, controller: actor.controller, since: 100 };
 }
-export const arenaYours = arenaArea(
-  ARENA_YOURS,
-  'Arena',
-  arenaYoursEntities,
-  turn(arenaYoursEntities[0]!),
+export const vaultYours = vaultArea(
+  VAULT_YOURS,
+  'Vault',
+  vaultYoursEntities,
+  turn(vaultYoursEntities[0]!),
 );
-export const arenaOther = arenaArea(
-  ARENA_OTHER,
-  'Arena (mouse to act)',
-  arenaOtherEntities,
-  turn(arenaOtherEntities[1]!),
+export const vaultOther = vaultArea(
+  VAULT_OTHER,
+  'Vault (mouse to act)',
+  vaultOtherEntities,
+  turn(vaultOtherEntities[1]!),
 );
 
 // A descent's floor (#1509): the player's turn beside the stairs down, a goblin and a giant rat within its sword's reach.
@@ -848,7 +848,7 @@ export const descentEntities = [
   stashAt(DESCENT_DARTS, { x: 2.2, y: 5.4 }),
 ];
 export const descent = {
-  ...arenaArea(DESCENT, 'Dungeon 2', descentEntities, turn(descentEntities[0]!)),
+  ...vaultArea(DESCENT, 'Dungeon 2', descentEntities, turn(descentEntities[0]!)),
   depth: 2,
   time: 3725,
 };
@@ -1530,7 +1530,7 @@ export const FOG_JACKAL = fogView.entities.find(
 )!.id;
 /** The kobold in sight. */
 export const FOG_KOBOLD = fogView.entities.find((each) => each.name === 'kobold')!.id;
-export const fogItems = arenaItems(43);
+export const fogItems = vaultItems(43);
 /** Scenery in the room the player is in: lamps on its north and west walls, lichen, and a statue in its corner. */
 const fogScenery = [
   {
@@ -1577,7 +1577,7 @@ export const quietEntities = fogEntities.filter(
   (each) => !('entityKind' in each && each.entityKind === 'mob' && !('remembered' in each)),
 );
 export const quiet = {
-  ...arenaArea(
+  ...vaultArea(
     QUIET,
     'Dungeon 3',
     quietEntities,
@@ -1595,7 +1595,7 @@ export const QUIET_WAY = [
 ];
 export { fogView };
 export const fog = {
-  ...arenaArea(
+  ...vaultArea(
     FOG,
     'Dungeon 3',
     fogEntities,

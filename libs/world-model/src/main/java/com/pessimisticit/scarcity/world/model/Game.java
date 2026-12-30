@@ -32,8 +32,6 @@ public final class Game extends Resource {
     private GameSeed seed;
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
     private MaterialPatterns materialPatterns;
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private Factions factions;
     private GameStatus status;
     private Instant statusAt;
     private ClosedBecause closedBecause;
@@ -89,26 +87,6 @@ public final class Game extends Resource {
     /** Material name to pattern name, in the order written; never null. */
     public MaterialPatterns materialPatterns() {
         return materialPatterns;
-    }
-
-    /**
-     * The game's own faction relations (docs/creatures.md, "Factions"), in the order written; never null,
-     * empty (absent in JSON) when it has none and plays by {@link Factions#standard()}.
-     */
-    public Factions factions() {
-        return factions;
-    }
-
-    /** The relations its creatures play by: its own, else the standard ones. */
-    public Factions relations() {
-        return factions.isEmpty() ? Factions.standard() : factions;
-    }
-
-    /** The same game with these faction relations of its own; empty plays by the standard ones. */
-    public Game withFactions(Factions newFactions) {
-        Game copy = copy();
-        copy.factions = Check.of("factions").required(newFactions).checked();
-        return copy;
     }
 
     /** Never null. */
@@ -235,7 +213,6 @@ public final class Game extends Resource {
         super.validate();
         Check.of("name").text(name);
         materialPatterns = materialPatterns == null ? MaterialPatterns.NONE : materialPatterns;
-        factions = factions == null ? Factions.NONE : factions.checked();
         status = status == null ? GameStatus.OPEN : status;
         checkEnding();
         if (!materialPatterns.valid()) {

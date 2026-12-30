@@ -34,8 +34,8 @@ class ScoreApiTest extends WorldTest {
 
     @Test
     void anyUserReadsHowEveryDescentWentToTheLastDigit() throws Exception {
-        String descent = died("{\"profile\":\"descent\",\"options\":{}}", 3);
-        died(ARENA, 9);
+        String descent = died(DESCENT, 3);
+        died("{\"profile\":\"dive\",\"options\":{}}", 9);
         HttpResponse<String> response = scores("", TestSupport.userToken(OTHER_USER));
         assertThat(response.statusCode()).as(response.body()).isEqualTo(200);
         assertThat(json(response)).isEqualTo(JSON.readTree("""
@@ -50,8 +50,8 @@ class ScoreApiTest extends WorldTest {
 
     @Test
     void theyComeInPages() throws Exception {
-        String second = died("{\"profile\":\"descent\",\"options\":{}}", 1);
-        died("{\"profile\":\"descent\",\"options\":{}}", 2);
+        String second = died(DESCENT, 1);
+        died(DESCENT, 2);
         JsonNode page = json(scores("?page=1&size=1", TestSupport.validToken()));
         assertThat(page.path("items").findValuesAsString("game")).containsExactly(second);
         assertThat(page.path("total").asInt()).isEqualTo(2);

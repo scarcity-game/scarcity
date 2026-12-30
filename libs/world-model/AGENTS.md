@@ -47,7 +47,7 @@ sources, in this module's packages. The rule test helpers (`FakeContext`,
   client's `sheetWords.ts` and `actionWords.ts`.
 - Params are records with their checks in the constructor.
 - A duration can't draw. Draw in an effect and start a second action with the
-  result, as `Spawn` does.
+  result, as `Ageing` does.
 - Take randomness from `ctx.random()`. `ctx.draw` logs a draw, and is only for
   the `hit` and `damage` of `libs/combat` (root `AGENTS.md`, "Randomness").
 - What the game makes from a prototype is varied with `ctx.draws().vary`,

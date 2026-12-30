@@ -173,10 +173,10 @@ class SubscriptionsIntegrationTest {
     @Test
     void aServiceTokenGetsReadyAsItsPrincipal() throws Exception {
         WsClient client = WsClient.connect(port);
-        client.auth(TestSupport.serviceToken("orbital"));
+        client.auth(TestSupport.serviceToken("diver"));
         JsonNode ready = client.next();
         assertThat(ready.path("type").asText()).isEqualTo("ready");
-        assertThat(ready.path("user").asText()).isEqualTo("orbital");
+        assertThat(ready.path("user").asText()).isEqualTo("diver");
         assertThat(ready.path("username").isNull()).isTrue();
         Thread.sleep(800);
         assertThat(client.closed.isDone()).isFalse();
@@ -666,25 +666,25 @@ class SubscriptionsIntegrationTest {
     @Test
     void onSubscribeOnlyTheControllerOfTheEntityThatIsUpGetsATurn() throws Exception {
         String area = areaId(300);
-        String orbiter = entityId(301);
+        String diver = entityId(301);
         String hero = entityId(302);
-        WORLD.area(area, 4, Map.of(orbiter, 7L, hero, 2L),
-                queue(orbiter, service("orbital"), 12.0, hero, user(USER_SUB), 12.5));
-        WsClient orbital = authedWith(TestSupport.serviceToken("orbital"));
+        WORLD.area(area, 4, Map.of(diver, 7L, hero, 2L),
+                queue(diver, service("diver"), 12.0, hero, user(USER_SUB), 12.5));
+        WsClient service = authedWith(TestSupport.serviceToken("diver"));
         WsClient player = authed();
         WsClient stranger = authedWith(TestSupport.serviceToken("stranger"));
-        for (WsClient socket : List.of(orbital, player, stranger)) {
+        for (WsClient socket : List.of(service, player, stranger)) {
             socket.send("{\"type\":\"subscribe\",\"area\":\"" + area + "\"}");
             socket.awaitType("checksum");
         }
 
-        JsonNode turn = orbital.awaitType("turn");
+        JsonNode turn = service.awaitType("turn");
         assertThat(turn.path("area").asText()).isEqualTo(area);
-        assertThat(turn.path("entity").asText()).isEqualTo(orbiter);
+        assertThat(turn.path("entity").asText()).isEqualTo(diver);
         assertThat(turn.path("version").asLong()).isEqualTo(7);
         assertThat(turn.path("since").asDouble()).isEqualTo(12.0);
         Thread.sleep(300);
-        assertThat(turnFrames(orbital)).allMatch(frame -> frame.path("entity").asText().equals(orbiter));
+        assertThat(turnFrames(service)).allMatch(frame -> frame.path("entity").asText().equals(diver));
         // The hero is pending: its player hears nothing until it is up.
         assertThat(turnFrames(player)).isEmpty();
         assertThat(turnFrames(stranger)).isEmpty();
@@ -693,50 +693,50 @@ class SubscriptionsIntegrationTest {
     @Test
     void aUserWhoseSubIsAPrincipalNameIsNotThatService() throws Exception {
         String area = areaId(310);
-        String orbiter = entityId(311);
-        WORLD.area(area, 1, Map.of(orbiter, 1L), queue(orbiter, user("orbital"), 0.0));
-        WsClient orbital = authedWith(TestSupport.serviceToken("orbital"));
-        orbital.send("{\"type\":\"subscribe\",\"area\":\"" + area + "\"}");
-        orbital.awaitType("checksum");
+        String diver = entityId(311);
+        WORLD.area(area, 1, Map.of(diver, 1L), queue(diver, user("diver"), 0.0));
+        WsClient service = authedWith(TestSupport.serviceToken("diver"));
+        service.send("{\"type\":\"subscribe\",\"area\":\"" + area + "\"}");
+        service.awaitType("checksum");
         Thread.sleep(300);
-        assertThat(turnFrames(orbital)).isEmpty();
+        assertThat(turnFrames(service)).isEmpty();
     }
 
     @Test
     void aBatchThatCarriesTheAreaSendsTheNewTurnAfterTheChanges() throws Exception {
         String area = areaId(320);
-        String orbiter = entityId(321);
-        WORLD.area(area, 1, Map.of(orbiter, 1L), queue());
-        WsClient orbital = authedWith(TestSupport.serviceToken("orbital"));
+        String diver = entityId(321);
+        WORLD.area(area, 1, Map.of(diver, 1L), queue());
+        WsClient service = authedWith(TestSupport.serviceToken("diver"));
         WsClient player = authed();
-        for (WsClient socket : List.of(orbital, player)) {
+        for (WsClient socket : List.of(service, player)) {
             socket.send("{\"type\":\"subscribe\",\"area\":\"" + area + "\"}");
             socket.awaitType("checksum");
         }
         Thread.sleep(200);
-        assertThat(turnFrames(orbital)).isEmpty();
+        assertThat(turnFrames(service)).isEmpty();
 
-        // An advance: the orbiter changed (v2) and is up again at 14.
+        // An advance: the diver changed (v2) and is up again at 14.
         publishChanges(area,
-                change(area, ResourceKind.AREA, 2, queue(orbiter, service("orbital"), 14.0)),
-                change(orbiter, ResourceKind.ENTITY, 2, JSON.createObjectNode().put("x", 1.0)));
-        orbital.awaitType("changes");
-        JsonNode turn = orbital.awaitType("turn");
-        assertThat(turn.path("entity").asText()).isEqualTo(orbiter);
+                change(area, ResourceKind.AREA, 2, queue(diver, service("diver"), 14.0)),
+                change(diver, ResourceKind.ENTITY, 2, JSON.createObjectNode().put("x", 1.0)));
+        service.awaitType("changes");
+        JsonNode turn = service.awaitType("turn");
+        assertThat(turn.path("entity").asText()).isEqualTo(diver);
         assertThat(turn.path("version").asLong()).isEqualTo(2);
         assertThat(turn.path("since").asDouble()).isEqualTo(14.0);
-        List<String> order = orbital.seen.stream().map(frame -> frame.path("type").asText())
+        List<String> order = service.seen.stream().map(frame -> frame.path("type").asText())
                 .filter(type -> type.equals("changes") || type.equals("turn")).toList();
         assertThat(order).startsWith("changes", "turn");
 
         // An older area version doesn't replace who is up: the next checksum still repeats 14.0.
         publishChanges(area, change(area, ResourceKind.AREA, 1, queue()));
-        orbital.awaitType("changes");
-        orbital.await(frame -> "checksum".equals(frame.path("type").asText()), 8000);
-        assertThat(orbital.awaitType("turn").path("since").asDouble()).isEqualTo(14.0);
+        service.awaitType("changes");
+        service.await(frame -> "checksum".equals(frame.path("type").asText()), 8000);
+        assertThat(service.awaitType("turn").path("since").asDouble()).isEqualTo(14.0);
         assertThat(turnFrames(player)).isEmpty();
 
-        // The orbiter acted, and the player's hero is up now: its turn goes to the player.
+        // The diver acted, and the player's hero is up now: its turn goes to the player.
         String hero = entityId(322);
         publishChanges(area,
                 change(area, ResourceKind.AREA, 3, queue(hero, user(USER_SUB), 15.0)),
@@ -750,15 +750,15 @@ class SubscriptionsIntegrationTest {
     @Test
     void theTurnIsRepeatedWithEveryPeriodicChecksum() throws Exception {
         String area = areaId(330);
-        String orbiter = entityId(331);
-        WORLD.area(area, 1, Map.of(orbiter, 5L), queue(orbiter, service("orbital"), 3.0));
-        WsClient orbital = authedWith(TestSupport.serviceToken("orbital"));
-        orbital.send("{\"type\":\"subscribe\",\"area\":\"" + area + "\"}");
-        orbital.awaitType("turn");
+        String diver = entityId(331);
+        WORLD.area(area, 1, Map.of(diver, 5L), queue(diver, service("diver"), 3.0));
+        WsClient service = authedWith(TestSupport.serviceToken("diver"));
+        service.send("{\"type\":\"subscribe\",\"area\":\"" + area + "\"}");
+        service.awaitType("turn");
         // checksum-interval is 2s: the next checksum is followed by the same turn.
-        orbital.await(frame -> "checksum".equals(frame.path("type").asText()), 8000);
-        JsonNode again = orbital.awaitType("turn");
-        assertThat(again.path("entity").asText()).isEqualTo(orbiter);
+        service.await(frame -> "checksum".equals(frame.path("type").asText()), 8000);
+        JsonNode again = service.awaitType("turn");
+        assertThat(again.path("entity").asText()).isEqualTo(diver);
         assertThat(again.path("version").asLong()).isEqualTo(5);
     }
 
@@ -775,9 +775,9 @@ class SubscriptionsIntegrationTest {
         String mine = areaId(400);
         String theirs = areaId(401);
         String mouse = entityId(402);
-        String orbiter = entityId(403);
+        String diver = entityId(403);
         WORLD.area(mine, 3, Map.of(mouse, 6L), queue(mouse, service("microbe-a"), 2.0));
-        WORLD.area(theirs, 1, Map.of(orbiter, 1L), queue(orbiter, service("orbital"), 0.0));
+        WORLD.area(theirs, 1, Map.of(diver, 1L), queue(diver, service("diver"), 0.0));
         WsClient microbe = authedWith(TestSupport.serviceToken("microbe-a"));
         microbe.send("{\"type\":\"subscribe\",\"turns\":true}");
 
@@ -841,41 +841,41 @@ class SubscriptionsIntegrationTest {
     @Test
     void everyFrameTypeIsSentAsItsGolden() throws Exception {
         String area = areaId(500);
-        String orbiter = entityId(501);
-        WORLD.area(area, 3, Map.of(orbiter, 7L), queue(orbiter, service("orbital"), 12.5));
+        String diver = entityId(501);
+        WORLD.area(area, 3, Map.of(diver, 7L), queue(diver, service("diver"), 12.5));
         WsClient player = WsClient.connect(port);
         player.auth(TestSupport.validToken());
-        WsClient orbital = authedWith(TestSupport.serviceToken("orbital"));
-        WsClient feed = authedWith(TestSupport.serviceToken("orbital"));
+        WsClient service = authedWith(TestSupport.serviceToken("diver"));
+        WsClient feed = authedWith(TestSupport.serviceToken("diver"));
         List<String> lines = new ArrayList<>();
         lines.add(first(player, "ready"));
-        lines.add(first(orbital, "ready"));
+        lines.add(first(service, "ready"));
 
-        orbital.send("{\"type\":\"subscribe\",\"area\":\"" + area + "\"}");
-        lines.add(first(orbital, "subscribed"));
-        lines.add(first(orbital, "checksum"));
-        lines.add(first(orbital, "turn"));
+        service.send("{\"type\":\"subscribe\",\"area\":\"" + area + "\"}");
+        lines.add(first(service, "subscribed"));
+        lines.add(first(service, "checksum"));
+        lines.add(first(service, "turn"));
         feed.send("{\"type\":\"subscribe\",\"turns\":true}");
         lines.add(first(feed, "subscribed"));
 
         tx.executeWithoutResult(status -> publisher.publish(ChangeBatch.of(area, List.of(
                 ChangeBatch.Change.update(new ResourceVersion(ResourceKind.AREA, area, 4),
-                        new Delta(queue(orbiter, service("orbital"), 14.0), null, List.of(entityId(503)),
+                        new Delta(queue(diver, service("diver"), 14.0), null, List.of(entityId(503)),
                                 List.of(entityId(502)))),
-                change(orbiter, ResourceKind.ENTITY, 8, JSON.createObjectNode().put("x", 1.25).put("hp", 1.0E-7)),
+                change(diver, ResourceKind.ENTITY, 8, JSON.createObjectNode().put("x", 1.25).put("hp", 1.0E-7)),
                 ChangeBatch.Change.created(entityId(503), ResourceKind.ENTITY, 1),
                 ChangeBatch.Change.deleted(entityId(502), ResourceKind.ENTITY)),
                 8810L, 8813L, "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01")));
-        lines.add(first(orbital, "changes"));
+        lines.add(first(service, "changes"));
         tx.executeWithoutResult(status -> publisher.publish(ChangeBatch.reload(area, 8820L,
                 "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01")));
-        lines.add(first(orbital, "reload"));
-        orbital.send("{\"type\":\"ping\"}");
-        lines.add(first(orbital, "pong"));
-        orbital.send("{\"type\":\"dance\"}");
-        lines.add(first(orbital, "error"));
-        orbital.send("{\"type\":\"unsubscribe\",\"area\":\"" + area + "\"}");
-        lines.add(first(orbital, "unsubscribed"));
+        lines.add(first(service, "reload"));
+        service.send("{\"type\":\"ping\"}");
+        lines.add(first(service, "pong"));
+        service.send("{\"type\":\"dance\"}");
+        lines.add(first(service, "error"));
+        service.send("{\"type\":\"unsubscribe\",\"area\":\"" + area + "\"}");
+        lines.add(first(service, "unsubscribed"));
 
         Golden.assertLines("frames.jsonl", lines);
     }
@@ -903,9 +903,9 @@ class SubscriptionsIntegrationTest {
 
         // Someone else's turn in another area joins nothing.
         String other = areaId(412);
-        String orbiter = entityId(413);
-        WORLD.area(other, 1, Map.of(orbiter, 1L), queue(orbiter, service("orbital"), 0.0));
-        publishChanges(other, change(other, ResourceKind.AREA, 1, queue(orbiter, service("orbital"), 0.0)));
+        String diver = entityId(413);
+        WORLD.area(other, 1, Map.of(diver, 1L), queue(diver, service("diver"), 0.0));
+        publishChanges(other, change(other, ResourceKind.AREA, 1, queue(diver, service("diver"), 0.0)));
         Thread.sleep(300);
         assertThat(subscribedAreas(microbe)).containsExactly(area);
     }
@@ -932,29 +932,29 @@ class SubscriptionsIntegrationTest {
     @Test
     void aReloadReadsTheAreaAgainAndSendsTheReloadThenTheTurn() throws Exception {
         String area = areaId(430);
-        String orbiter = entityId(431);
-        WORLD.area(area, 1, Map.of(orbiter, 1L), queue());
-        String token = TestSupport.serviceToken("orbital");
-        WsClient orbital = authedWith(token);
-        orbital.send("{\"type\":\"subscribe\",\"area\":\"" + area + "\"}");
-        orbital.awaitType("checksum");
+        String diver = entityId(431);
+        WORLD.area(area, 1, Map.of(diver, 1L), queue());
+        String token = TestSupport.serviceToken("diver");
+        WsClient service = authedWith(token);
+        service.send("{\"type\":\"subscribe\",\"area\":\"" + area + "\"}");
+        service.awaitType("checksum");
         // Count only this subscriber's reads: open turn-feed clients of earlier tests join the reloaded
         // area asynchronously, with their own tokens.
         int calls = WORLD.callsFor(area, token);
 
         // A crossing: world now has a new entity up in the area, and publishes a reload.
         String hero = entityId(432);
-        WORLD.area(area, 3, Map.of(orbiter, 1L, hero, 5L), queue(hero, service("orbital"), 4.0));
+        WORLD.area(area, 3, Map.of(diver, 1L, hero, 5L), queue(hero, service("diver"), 4.0));
         tx.executeWithoutResult(status -> publisher.publish(ChangeBatch.reload(area, 21L, null)));
 
-        JsonNode reload = orbital.awaitType("reload");
+        JsonNode reload = service.awaitType("reload");
         assertThat(reload.path("area").asText()).isEqualTo(area);
         assertThat(reload.path("logSeq").asLong()).isEqualTo(21);
-        JsonNode turn = orbital.awaitType("turn");
+        JsonNode turn = service.awaitType("turn");
         assertThat(turn.path("entity").asText()).isEqualTo(hero);
         assertThat(turn.path("version").asLong()).isEqualTo(5);
         assertThat(WORLD.callsFor(area, token)).as("the versions and the area, read again").isEqualTo(calls + 2);
-        assertThat(checksumOf(orbital, Map.of(area, 3L, orbiter, 1L, hero, 5L)).path("logSeq").asLong())
+        assertThat(checksumOf(service, Map.of(area, 3L, diver, 1L, hero, 5L)).path("logSeq").asLong())
                 .isEqualTo(21);
     }
 

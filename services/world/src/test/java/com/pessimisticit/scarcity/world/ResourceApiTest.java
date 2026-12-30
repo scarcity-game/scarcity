@@ -26,7 +26,7 @@ class ResourceApiTest extends WorldTest {
                 TestSupport.token(TestSupport.KEY, "someone-else", 60_000)).statusCode()).isEqualTo(401);
         assertThat(get(port, "/api/world/resources?type=game",
                 TestSupport.token(TestSupport.KEY, "scarcity-auth", -120_000)).statusCode()).isEqualTo(401);
-        assertThat(get(port, "/api/world/resources/" + WorldIds.ORBITER, null).statusCode()).isEqualTo(401);
+        assertThat(get(port, "/api/world/resources/" + TestRoom.DIVER, null).statusCode()).isEqualTo(401);
         assertThat(get(port, "/api/world/anything/else", null).statusCode()).isEqualTo(401);
     }
 
@@ -35,29 +35,29 @@ class ResourceApiTest extends WorldTest {
         String tok = TestSupport.validToken();
         JsonNode games = json(get(port, "/api/world/resources?type=game", tok));
         assertThat(games.path("items")).hasSize(2);
-        assertThat(idAt(games, 0)).isEqualTo(WorldIds.GAME);
+        assertThat(idAt(games, 0)).isEqualTo(TestRoom.GAME);
         assertThat(idAt(games, 1)).isEqualTo(WorldIds.DIVE_GAME);
         assertThat(games.path("items").get(1).path("seed").path("build").asText())
                 .as("the dive game's seed names this build (world.build.sha)").isEqualTo("abc1234");
         assertThat(games.path("items").get(1).path("materialPatterns").path("granite").isTextual()).isTrue();
         assertThat(games.path("items").get(0).has("seed")).as("the test game is hand-built").isFalse();
 
-        JsonNode areas = json(get(port, "/api/world/resources/" + WorldIds.GAME + "/children?type=area", tok));
+        JsonNode areas = json(get(port, "/api/world/resources/" + TestRoom.GAME + "/children?type=area", tok));
         assertThat(areas.path("items")).hasSize(1);
-        assertThat(idAt(areas, 0)).isEqualTo(WorldIds.AREA);
+        assertThat(idAt(areas, 0)).isEqualTo(TestRoom.AREA);
 
-        JsonNode ents = json(get(port, "/api/world/resources/" + WorldIds.AREA + "/children", tok));
+        JsonNode ents = json(get(port, "/api/world/resources/" + TestRoom.AREA + "/children", tok));
         assertThat(ents.path("items")).hasSize(6);
-        assertThat(idAt(ents, 0)).isEqualTo(WorldIds.PILLAR);
-        assertThat(idAt(ents, 1)).isEqualTo(WorldIds.ORBITER);
+        assertThat(idAt(ents, 0)).isEqualTo(TestRoom.STATUE);
+        assertThat(idAt(ents, 1)).isEqualTo(TestRoom.DIVER);
         assertThat(ents.path("items").get(2).path("prototype").asText()).isEqualTo("wall");
         assertThat(ents.path("items").get(2).path("polygon")).hasSize(4);
 
-        HttpResponse<String> one = get(port, "/api/world/resources/" + WorldIds.ORBITER, tok);
+        HttpResponse<String> one = get(port, "/api/world/resources/" + TestRoom.DIVER, tok);
         assertThat(one.statusCode()).isEqualTo(200);
         String etag = one.headers().firstValue("ETag").orElseThrow();
         assertThat(etag).isEqualTo("\"" + json(one).path("version").asLong() + "\"");
-        assertThat(get(port, "/api/world/resources/" + WorldIds.ORBITER, tok, "If-None-Match", etag).statusCode())
+        assertThat(get(port, "/api/world/resources/" + TestRoom.DIVER, tok, "If-None-Match", etag).statusCode())
                 .isEqualTo(304);
         assertThat(get(port, "/api/world/resources/entity:00000000-0000-4000-8000-0000000000ff", tok)
                 .statusCode()).isEqualTo(404);
@@ -82,19 +82,19 @@ class ResourceApiTest extends WorldTest {
     @Test
     void versionsGiveTheAreaAndItsEntitiesWithTheirChecksumAndTheLogHead() throws Exception {
         String tok = TestSupport.validToken();
-        JsonNode versionsNode = json(get(port, "/api/world/resources/" + WorldIds.AREA + "/versions", tok));
+        JsonNode versionsNode = json(get(port, "/api/world/resources/" + TestRoom.AREA + "/versions", tok));
 
-        assertThat(versionsNode.path("id").asText()).isEqualTo(WorldIds.AREA);
-        assertThat(versionsNode.path("versions").has(WorldIds.AREA)).isTrue();
-        assertThat(versionsNode.path("versions").has(WorldIds.ORBITER)).isTrue();
-        assertThat(versionsNode.path("versions").has(WorldIds.PILLAR)).isTrue();
+        assertThat(versionsNode.path("id").asText()).isEqualTo(TestRoom.AREA);
+        assertThat(versionsNode.path("versions").has(TestRoom.AREA)).isTrue();
+        assertThat(versionsNode.path("versions").has(TestRoom.DIVER)).isTrue();
+        assertThat(versionsNode.path("versions").has(TestRoom.STATUE)).isTrue();
         Map<String, Long> versions = new HashMap<>();
         versionsNode.path("versions").properties()
                 .forEach(entry -> versions.put(entry.getKey(), entry.getValue().asLong()));
         assertThat(versionsNode.path("checksum").asText()).isEqualTo(VersionChecksum.of(versions)
                 .hex());
         assertThat(versionsNode.path("logSeq").isNumber()).as("the seeded area has a log head").isTrue();
-        assertThat(get(port, "/api/world/resources/" + WorldIds.AREA + "/versions", null).statusCode())
+        assertThat(get(port, "/api/world/resources/" + TestRoom.AREA + "/versions", null).statusCode())
                 .isEqualTo(401);
     }
 }

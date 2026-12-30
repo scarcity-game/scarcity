@@ -6,7 +6,7 @@ import com.pessimisticit.scarcity.world.model.mob.Species;
 
 /** An entity's {@code entityKind} (docs/resources.md, "Glossary"). */
 public enum EntityKind {
-    /** Doesn't move: a pillar, stairs. */
+    /** Doesn't move: a statue, stairs. */
     @JsonProperty("fixed") FIXED,
     /** A character. */
     @JsonProperty("player") PLAYER,

@@ -2,26 +2,10 @@
 import type { Resource } from '../resources/cache.ts';
 import type { Request } from '../resources/worldApi.ts';
 
-export interface Mob {
-  prototype: string;
-  name: string;
-  faction: string;
-}
-
-export interface ArenaOptions {
-  mobs: Mob[];
-  maxDensPerMob: number;
-}
-
-/** A profile as the server lists it; the form knows `descent`, `arena`, `dive` and `orbiter` and leaves out any other. */
+/** A profile as the server lists it; the form knows `descent` and `dive` and leaves out any other. */
 export interface Profile {
   name: string;
   options: unknown;
-}
-
-export interface ArenaProfile extends Profile {
-  name: 'arena';
-  options: ArenaOptions;
 }
 
 /** The races, classes and backgrounds a character may be made of, by name. */
@@ -48,37 +32,18 @@ export interface DescentProfile extends Profile {
   options: { character: CharacterOptions };
 }
 
-/** A dive (#504): the diver npc goes down level after level; it has no options. */
+/** A dive (#504): the server plays the diver, who goes down level after level, and its owner watches; it has no options. */
 export interface DiveProfile extends Profile {
   name: 'dive';
   options: Record<string, never>;
 }
 
-/** An orbiter game (#576): the test room, its orbiter played until 8 game hours; it has no options. */
-export interface OrbiterProfile extends Profile {
-  name: 'orbiter';
-  options: Record<string, never>;
-}
+export type KnownProfile = DescentProfile | DiveProfile;
 
-/** A profile with no options: the server plays it, and its owner watches. */
-export type WatchProfile = DiveProfile | OrbiterProfile;
-
-export type KnownProfile = DescentProfile | ArenaProfile | WatchProfile;
-
-const KNOWN: ReadonlySet<string> = new Set<KnownProfile['name']>([
-  'descent',
-  'arena',
-  'dive',
-  'orbiter',
-]);
+const KNOWN: ReadonlySet<string> = new Set<KnownProfile['name']>(['descent', 'dive']);
 
 export function isKnownProfile(profile: Profile): profile is KnownProfile {
   return KNOWN.has(profile.name);
-}
-
-export interface Den {
-  prototype: string;
-  count: number;
 }
 
 export interface NewGame {

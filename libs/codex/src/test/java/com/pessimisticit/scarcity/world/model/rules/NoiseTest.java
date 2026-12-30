@@ -137,7 +137,7 @@ class NoiseTest {
     void aMobAServicePlaysIsToldWhatAPlayerWouldLearnAndNothingIsTriggered() {
         Entity mob = listener(new Position(6.0, 4.0)).withController(new Controller.Service("brawler"));
         FakeContext ctx = ctx(Map.of(
-                LISTENER, mob, MAKER, mob.withPosition(MIDDLE), TestArea.ORBITER, TestArea.orbiter()));
+                LISTENER, mob, MAKER, mob.withPosition(MIDDLE), TestArea.DIVER, TestArea.diver()));
         assertThat(heard(ctx, new Noise.Params(Noise.Kind.YELL, 100.0, MIDDLE, null, MAKER))).isEmpty();
         assertThat(ctx.heard).as("not the maker, nor an npc")
                 .isEqualTo(Map.of(LISTENER, new Heard(Noise.Kind.YELL, 6.25, Compass.WEST, ctx.time())));

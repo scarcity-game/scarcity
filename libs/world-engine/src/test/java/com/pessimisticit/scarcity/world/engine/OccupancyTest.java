@@ -1,6 +1,6 @@
 package com.pessimisticit.scarcity.world.engine;
 
-import static com.pessimisticit.scarcity.world.engine.Room.ORBITER;
+import static com.pessimisticit.scarcity.world.engine.Room.DIVER;
 import static com.pessimisticit.scarcity.world.engine.Room.RAT;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -55,8 +55,8 @@ class OccupancyTest {
 
     @Test
     void theAreaStopsWhenItsLastNpcLeaves() {
-        Entity traveller = Room.orbiter().withActions(List.of("step", "wait", "traverse"));
-        Store store = new Store(Room.area(10.0)).put(ORBITER, traveller)
+        Entity traveller = Room.diver().withActions(List.of("step", "wait", "traverse"));
+        Store store = new Store(Room.area(10.0)).put(DIVER, traveller)
                 .put(STAIRS, Stairs.down("stairs").withPosition(new Position(8.5, 4.0)))
                 .put(RAT, mouse(40.0));
 
@@ -72,13 +72,13 @@ class OccupancyTest {
     @Test
     void anArrivalGivesTheMobsTurnsUntilItEnds() {
         Entity placeholder = new Arrive.Params(3.0)
-                .placeholder(Room.orbiter().withId(ORBITER), List.of(), new Position(5.0, 4.0));
+                .placeholder(Room.diver().withId(DIVER), List.of(), new Position(5.0, 4.0));
         Store store = new Store(Room.area(0.0)).put(PLACEHOLDER, placeholder).put(RAT, mouse(null));
 
         AdvanceResult warm = store.warmUp(3.0, new ScriptedRandom()).orElseThrow();
         assertThat(warm.area().time()).as("the warm-up stops for the idle mouse").isEqualTo(0.0);
         assertThat(warm.area().activeEntity()).isEqualTo(new Turn(RAT, MICROBE, 0.0));
-        assertThat(store.has(ORBITER)).isFalse();
+        assertThat(store.has(DIVER)).isFalse();
 
         AdvanceResult turn = store.advance(Intent.of(RAT, Room.waitFor(2.0), MICROBE), new ScriptedRandom());
         assertThat(turn.area().time()).isEqualTo(2.0);
@@ -86,7 +86,7 @@ class OccupancyTest {
 
         AdvanceResult last = store.advance(Intent.of(RAT, Room.waitFor(2.0), MICROBE), new ScriptedRandom());
         assertThat(last.area().time()).as("the arrival ends at game time").isEqualTo(3.0);
-        assertThat(store.has(ORBITER)).isTrue();
-        assertThat(last.area().activeEntity()).isEqualTo(new Turn(ORBITER, Room.ORBITAL, 3.0));
+        assertThat(store.has(DIVER)).isTrue();
+        assertThat(last.area().activeEntity()).isEqualTo(new Turn(DIVER, Room.SERVICE, 3.0));
     }
 }

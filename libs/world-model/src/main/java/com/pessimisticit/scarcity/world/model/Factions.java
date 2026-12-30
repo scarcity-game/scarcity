@@ -9,8 +9,8 @@ import java.util.Map;
 
 /**
  * The faction relations (docs/creatures.md, "Factions"): faction name to its {@link Faction}, in the
- * order written; in JSON, that object. The standard ones are {@code /factions.json}; a game may set
- * its own ({@link Game#factions()}). A faction they don't list is neutral.
+ * order written; in JSON, that object. Every game plays by the standard ones, {@code /factions.json}. A faction they
+ * don't list is neutral.
  */
 public record Factions(@JsonValue Map<String, Faction> byName) {
 

@@ -3,6 +3,7 @@ package com.pessimisticit.scarcity.world.play;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
 
+import com.pessimisticit.scarcity.world.TestRoom;
 import com.pessimisticit.scarcity.world.TestSupport;
 import com.pessimisticit.scarcity.world.WorldTest;
 import com.pessimisticit.scarcity.world.model.Attributes;
@@ -15,7 +16,6 @@ import com.pessimisticit.scarcity.world.model.Player;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Stash;
 import com.pessimisticit.scarcity.world.model.WorldJson;
-import com.pessimisticit.scarcity.world.seed.WorldIds;
 import java.net.URI;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
@@ -42,13 +42,13 @@ class GoApiTest extends WorldTest {
 
     @BeforeEach
     void alone() {
-        jdbc.update("DELETE FROM resources WHERE parent_id = ?", WorldIds.ORBITER);
-        jdbc.update("DELETE FROM resources WHERE id IN (?, ?)", WorldIds.ORBITER, WorldIds.PILLAR);
+        jdbc.update("DELETE FROM resources WHERE parent_id = ?", TestRoom.DIVER);
+        jdbc.update("DELETE FROM resources WHERE id IN (?, ?)", TestRoom.DIVER, TestRoom.STATUE);
     }
 
     private void put(String id, String json) {
         Entity entity = WorldJson.MODEL.fromJson(json, Entity.class).withId(id);
-        tx.executeWithoutResult(_ -> store.create(entity, WorldIds.AREA));
+        tx.executeWithoutResult(_ -> store.create(entity, TestRoom.AREA));
     }
 
     private void hero(double x, double y, double vision) {
@@ -57,7 +57,7 @@ class GoApiTest extends WorldTest {
                 .withAttributes(new Attributes(0.1, 0.1, 0.1, 0.1))
                 .withActions(List.of("step", "wait", "pick-up", "drop"))
                 .withController(new Controller.User(SUB)).withId(HERO);
-        tx.executeWithoutResult(_ -> store.create(hero, WorldIds.AREA));
+        tx.executeWithoutResult(_ -> store.create(hero, TestRoom.AREA));
     }
 
     /** A mob of radius 0.2 that stands still. */
@@ -81,7 +81,7 @@ class GoApiTest extends WorldTest {
     private void wall(double x0, double y0, double x1, double y1) {
         Entity wall = Materials.standard().get("granite").wall(List.of(new Position(x0, y0), new Position(x1, y0),
                 new Position(x1, y1), new Position(x0, y1))).withId(WALL);
-        tx.executeWithoutResult(_ -> store.create(wall, WorldIds.AREA));
+        tx.executeWithoutResult(_ -> store.create(wall, TestRoom.AREA));
     }
 
     private HttpResponse<String> post(String body, String token) throws Exception {
@@ -133,7 +133,7 @@ class GoApiTest extends WorldTest {
     /** The params of each step the hero took. */
     private List<JsonNode> steps() throws Exception {
         List<JsonNode> steps = new ArrayList<>();
-        for (JsonNode entry : json(get(port, "/api/world/log?area=" + WorldIds.AREA + "&limit=500", TOKEN))
+        for (JsonNode entry : json(get(port, "/api/world/log?area=" + TestRoom.AREA + "&limit=500", TOKEN))
                 .path("entries")) {
             if (entry.path("kind").asString().equals("intent")) {
                 steps.add(entry.path("actionSpec").path("params"));
@@ -149,7 +149,7 @@ class GoApiTest extends WorldTest {
         JsonNode first = go(to(8.0, 2.0));
         assertThat(first.path("more").asBoolean()).isTrue();
         assertThat(first.path("time").asDouble()).isEqualTo(10.0);
-        assertThat(first.path("area").asString()).isEqualTo(WorldIds.AREA);
+        assertThat(first.path("area").asString()).isEqualTo(TestRoom.AREA);
         assertThat(first.path("version").asLong()).isEqualTo(resource(HERO).version());
         assertThat(entity(HERO).position()).isEqualTo(new Position(7.0, 2.0));
         assertThat(steps()).as("ordinary steps of a second").hasSize(10)
@@ -181,7 +181,7 @@ class GoApiTest extends WorldTest {
             assertThat(answer.path("version").asLong()).isEqualTo(1);
         }
         assertThat(resource(HERO).version()).isEqualTo(1);
-        assertThat(jdbc.queryForObject("SELECT count(*) FROM area_log WHERE area_id = ?", Long.class, WorldIds.AREA))
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM area_log WHERE area_id = ?", Long.class, TestRoom.AREA))
                 .isZero();
     }
 
@@ -255,7 +255,7 @@ class GoApiTest extends WorldTest {
         Entity stash = Stash.at(new Position(x, y)).withId(STASH + number);
         Item item = ItemPrototypes.standard().get(prototype).withId(LOOT + number);
         tx.executeWithoutResult(_ -> {
-            store.create(stash, WorldIds.AREA);
+            store.create(stash, TestRoom.AREA);
             store.create(item, STASH + number);
         });
     }
@@ -455,13 +455,13 @@ class GoApiTest extends WorldTest {
         assertRefused(403, me + to(5.0, 2.0) + "}", STRANGER);
         assertRefused(403, me + to(2.0, 2.0) + "}", STRANGER);
         assertRefused(404, "{\"entity\":\"" + NOBODY + "\"," + to(5.0, 2.0) + "}", TOKEN);
-        assertRefused(404, "{\"entity\":\"" + WorldIds.AREA + "\"," + to(5.0, 2.0) + "}", TOKEN);
+        assertRefused(404, "{\"entity\":\"" + TestRoom.AREA + "\"," + to(5.0, 2.0) + "}", TOKEN);
         assertRefused(409, me + "\"ifVersion\":7," + to(5.0, 2.0) + "}", TOKEN);
         assertRefused(409, me + "\"ifVersion\":7," + to(2.0, 2.0) + "}", TOKEN);
         assertRefused(422, me + upTo(HERO, "1") + "}", TOKEN);
         assertRefused(422, me + upTo(GOBLIN, "\"throw\"") + ",\"item\":\"" + PEBBLE + "\"}", TOKEN);
         assertThat(resource(HERO).version()).isEqualTo(1);
-        assertThat(jdbc.queryForObject("SELECT count(*) FROM area_log WHERE area_id = ?", Long.class, WorldIds.AREA))
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM area_log WHERE area_id = ?", Long.class, TestRoom.AREA))
                 .isZero();
     }
 }

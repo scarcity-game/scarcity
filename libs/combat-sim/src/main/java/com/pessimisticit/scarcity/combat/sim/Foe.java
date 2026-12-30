@@ -12,12 +12,13 @@ import com.pessimisticit.scarcity.world.model.mob.Mobs;
 import com.pessimisticit.scarcity.world.model.mob.Species;
 import com.pessimisticit.scarcity.world.model.mob.Variant;
 import com.pessimisticit.scarcity.world.model.rules.Kit;
+import com.pessimisticit.scarcity.world.model.rules.Spawned;
 import com.pessimisticit.scarcity.world.model.rules.Step;
 import java.util.List;
 import java.util.random.RandomGenerator;
 
 /**
- * A creature of the game, of a species: made as a den makes it ({@code spawn-make}), with its own kit drawn, so the
+ * A creature of the game, of a species: made as the game makes it ({@link Spawned}), with its own kit drawn, so the
  * simulation fights what the game spawns. Its values are the species'; none are written in the roster.
  *
  * @param variant which of its species
@@ -50,7 +51,7 @@ record Foe(Variant variant) implements Combatant {
     }
 
     /**
-     * As {@code spawn-make} makes a mob: its level and what follows it, radius, mass, attributes, natural weapon,
+     * As a level makes a mob: its level and what follows it, radius, mass, attributes, natural weapon,
      * natural armour and skills (each above 0) drawn around the variant's ({@link Draws#vary}, unlogged), its hp times
      * its toughness factor ({@link Growth#toughenedAtMaking}); then its kit
      * ({@link Kit#draw}), equipped where it fits. It has no blood (a bleed would only add stains) and only

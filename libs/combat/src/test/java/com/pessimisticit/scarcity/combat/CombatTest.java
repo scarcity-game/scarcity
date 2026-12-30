@@ -1,6 +1,6 @@
 package com.pessimisticit.scarcity.combat;
 
-import static com.pessimisticit.scarcity.world.model.rules.TestArea.ORBITER;
+import static com.pessimisticit.scarcity.world.model.rules.TestArea.DIVER;
 import static com.pessimisticit.scarcity.world.model.rules.TestArea.PILLAR;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -88,59 +88,59 @@ class CombatTest {
     }
 
     /**
-     * The orbiter, 3 m from the pillar, with a pebble, a longsword it can't throw, and a wall beside it if
+     * The diver, 3 m from the pillar, with a pebble, a longsword it can't throw, and a wall beside it if
      * {@code walled}.
      */
-    private static Actor orbiter(double x, boolean walled) {
+    private static Actor diver(double x, boolean walled) {
         Map<String, Entity> entities = new HashMap<>(Map.of(PILLAR, TestArea.pillar().<Entity>withId(PILLAR),
-                ORBITER, TestArea.orbiter().<Entity>withId(ORBITER).withRadius(0.3)
+                DIVER, TestArea.diver().<Entity>withId(DIVER).withRadius(0.3)
                         .withPosition(new Position(x, 4.0))));
         if (walled) {
             entities.put(TestArea.WALL, TestArea.wall(6.5, 3.0, 7.0, 5.0).withId(TestArea.WALL));
         }
         FakeContext ctx = new FakeContext(TestArea.ROOM, entities, new ScriptedRandom());
-        ctx.createItem(ORBITER, ItemPrototypes.standard().get("pebble"));
-        ctx.createItem(ORBITER, ItemPrototypes.standard().get("longsword"));
+        ctx.createItem(DIVER, ItemPrototypes.standard().get("pebble"));
+        ctx.createItem(DIVER, ItemPrototypes.standard().get("longsword"));
         ctx.createItem(PILLAR, ItemPrototypes.standard().get("dagger"));
-        return new Actor(ORBITER, ctx.peek(ORBITER), ctx);
+        return new Actor(DIVER, ctx.peek(DIVER), ctx);
     }
 
     @Test
     void aThrowOfWhatItCarriesSetsOffALineAttackAndTakesLessTimeWithPractice() {
-        Actor self = orbiter(8.0, false);
+        Actor self = diver(8.0, false);
         BoundAction<?> bound = CATALOGUE.start(throwing("item:created-1", PILLAR), self);
         assertThat(bound.action()).isInstanceOf(Throw.class);
         assertThat(bound.timing()).isEqualTo(Timing.START);
         assertThat(bound.duration(self)).isEqualTo(Throw.THROW_TIME);
         Entity practised = self.entity().withSkills(Map.of("throwing", MeleeAttack.SKILL_K));
-        assertThat(bound.duration(new Actor(ORBITER, practised, self.areaView())))
+        assertThat(bound.duration(new Actor(DIVER, practised, self.areaView())))
                 .isEqualTo(Throw.THROW_TIME / (1 + Math.log(2)));
         assertThat(bound.onStart(self)).extracting(EffectCall::params)
-                .isEqualTo(List.of(new LineAttack.Params(ORBITER, PILLAR, "item:created-1")));
+                .isEqualTo(List.of(new LineAttack.Params(DIVER, PILLAR, "item:created-1")));
     }
 
     @Test
     void aThrowNamesAThrowableItemItCarriesAndATargetInRangeWithNoWallBetween() {
         String pebble = "item:created-1";
-        refused(throwing("item:created-9", PILLAR), orbiter(8.0, false),
-                "throw: item: " + ORBITER + " carries no item");
-        refused(throwing("item:created-3", PILLAR), orbiter(8.0, false),
-                "throw: item: " + ORBITER + " carries no item");
-        refused(throwing("item:created-2", PILLAR), orbiter(8.0, false),
+        refused(throwing("item:created-9", PILLAR), diver(8.0, false),
+                "throw: item: " + DIVER + " carries no item");
+        refused(throwing("item:created-3", PILLAR), diver(8.0, false),
+                "throw: item: " + DIVER + " carries no item");
+        refused(throwing("item:created-2", PILLAR), diver(8.0, false),
                 "throw: item: a longsword isn't made to be thrown");
-        refused(throwing(pebble, ORBITER), orbiter(8.0, false), "throw: target: an entity can't throw at itself");
-        refused(throwing(pebble, "entity:nobody"), orbiter(8.0, false), "throw: target: no entity entity:nobody");
-        refused(throwing(pebble, PILLAR), orbiter(8.0, true),
+        refused(throwing(pebble, DIVER), diver(8.0, false), "throw: target: an entity can't throw at itself");
+        refused(throwing(pebble, "entity:nobody"), diver(8.0, false), "throw: target: no entity entity:nobody");
+        refused(throwing(pebble, PILLAR), diver(8.0, true),
                 "throw: target: " + PILLAR + " is behind " + TestArea.WALL);
         // Edge to edge, 0.3 and 0.5 off the distance between centres.
-        refused(throwing(pebble, PILLAR), orbiter(5.0 + Throw.RANGE + 0.81, false), "beyond reach");
-        assertThat(CATALOGUE.start(throwing(pebble, PILLAR), orbiter(5.0 + Throw.RANGE + 0.79, false))).isNotNull();
+        refused(throwing(pebble, PILLAR), diver(5.0 + Throw.RANGE + 0.81, false), "beyond reach");
+        assertThat(CATALOGUE.start(throwing(pebble, PILLAR), diver(5.0 + Throw.RANGE + 0.79, false))).isNotNull();
     }
 
     @Test
     void theRangeGrowsWithStrengthAndDexterityAsTheWeaponSplitsThem() {
-        Entity strong = TestArea.orbiter().withAttributes(new Attributes(1.0, 8.0, 2.0, 1.0));
-        Entity deft = TestArea.orbiter().withAttributes(new Attributes(1.0, 2.0, 8.0, 1.0));
+        Entity strong = TestArea.diver().withAttributes(new Attributes(1.0, 8.0, 2.0, 1.0));
+        Entity deft = TestArea.diver().withAttributes(new Attributes(1.0, 2.0, 8.0, 1.0));
         Item dagger = ItemPrototypes.standard().get("dagger");
         Item hatchet = ItemPrototypes.standard().get("hatchet");
         assertThat(new Missile(deft, dagger).range())
@@ -154,7 +154,7 @@ class CombatTest {
     void aThrowThatSaysWhatItsMissileIsLikeIsInvalid() {
         ActionSpec conjured = spec("throw",
                 "{\"item\":\"item:created-1\",\"target\":\"" + PILLAR + "\",\"projectile\":{}}");
-        assertThatThrownBy(() -> CATALOGUE.start(conjured, orbiter(8.0, false))).isInstanceOf(InvalidAction.class)
+        assertThatThrownBy(() -> CATALOGUE.start(conjured, diver(8.0, false))).isInstanceOf(InvalidAction.class)
                 .hasMessage("throw params at 'projectile': projectile: unknown key");
     }
 

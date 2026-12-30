@@ -45,7 +45,7 @@ class FactionsTest {
     void aPlayerIsOnThePlayersSideWhateverItsFaction() {
         assertThat(hero().side()).isEqualTo(Factions.PLAYER);
         assertThat(goblin().side()).isEqualTo("goblin");
-        assertThat(Prototypes.standard().get("pillar").side()).isNull();
+        assertThat(Prototypes.standard().get("statue").side()).isNull();
     }
 
     @Test
@@ -55,10 +55,10 @@ class FactionsTest {
         assertThat(standard.hostile(goblin(), dog())).isFalse();
         assertThat(standard.hostile(goblin(), goblin().withId(DOG))).isFalse();
         assertThat(standard.hostile(mouse(), hero())).isFalse();
-        Factions arena = new Factions(Map.of("goblin", new Faction(List.of("beast"))));
-        assertThat(arena.hostile(goblin(), dog())).isTrue();
-        assertThat(arena.hostile(goblin(), hero())).isFalse();
-        assertThat(arena.hostile(dog(), goblin())).as("beast isn't listed: neutral").isFalse();
+        Factions feud = new Factions(Map.of("goblin", new Faction(List.of("beast"))));
+        assertThat(feud.hostile(goblin(), dog())).isTrue();
+        assertThat(feud.hostile(goblin(), hero())).isFalse();
+        assertThat(feud.hostile(dog(), goblin())).as("beast isn't listed: neutral").isFalse();
     }
 
     @Test
@@ -78,21 +78,6 @@ class FactionsTest {
         assertThat(WorldJson.MODEL.toJson(mouse())).doesNotContain("foes");
         assertThatThrownBy(() -> mouse().withFoe("area:00000000-0000-4000-8000-000000000001"))
                 .isInstanceOf(IllegalArgumentException.class);
-    }
-
-    @Test
-    void aGameHasItsOwnRelationsOrTheStandardOnes() {
-        Game plain = new Game("Dive game");
-        assertThat(plain.factions().byName()).isEmpty();
-        assertThat(plain.relations()).isEqualTo(Factions.standard());
-        assertThat(WorldJson.MODEL.toJson(plain)).doesNotContain("factions");
-
-        Factions arena = new Factions(Map.of("goblin", new Faction(List.of("beast")),
-                "beast", new Faction(List.of("goblin"))));
-        Game game = plain.withFactions(arena);
-        Game read = WorldJson.MODEL.fromJson(WorldJson.MODEL.toJson(game), Game.class);
-        assertThat(read.factions()).isEqualTo(arena);
-        assertThat(read.relations()).isEqualTo(arena);
     }
 
     @Test

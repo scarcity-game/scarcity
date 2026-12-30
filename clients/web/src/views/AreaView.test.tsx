@@ -12,7 +12,7 @@ beforeEach(showEveryMessage);
 const GAME = 'game:00000000-0000-4000-8000-000000000001';
 const AREA = 'area:00000000-0000-4000-8000-000000000002';
 const PILLAR = 'entity:00000000-0000-4000-8000-000000000003';
-const ORBITER = 'entity:00000000-0000-4000-8000-000000000004';
+const DIVER = 'entity:00000000-0000-4000-8000-000000000004';
 const enc = encodeURIComponent;
 const GAME_PATH = '/games/00000000-0000-4000-8000-000000000001';
 const AREA_PATH = `${GAME_PATH}/areas/00000000-0000-4000-8000-000000000002`;
@@ -21,7 +21,7 @@ const areaRes = {
   id: AREA,
   resourceKind: 'area',
   version: 3,
-  children: [PILLAR, ORBITER],
+  children: [PILLAR, DIVER],
   name: 'Test room',
   time: 1042.0,
 };
@@ -32,13 +32,13 @@ const pillar = {
   children: [],
   ...{ entityKind: 'fixed', name: 'pillar', position: { x: 5, y: 4 } },
 };
-function orbiter(version: number, x: number, y: number) {
+function diver(version: number, x: number, y: number) {
   return {
-    id: ORBITER,
+    id: DIVER,
     resourceKind: 'entity',
     version,
     children: [],
-    ...{ entityKind: 'mob', name: 'orbiter', position: { x, y } },
+    ...{ entityKind: 'mob', name: 'diver', position: { x, y } },
   };
 }
 
@@ -62,7 +62,7 @@ function logEntry(seq: number, extra: Record<string, unknown> = {}) {
     kind: 'action-start',
     cause: null,
     root: seq,
-    resource: ORBITER,
+    resource: DIVER,
     actionInProgress: { type: 'throw', seq },
     draws: [],
     changes: [],
@@ -107,7 +107,7 @@ function mockWorld(extra: Record<string, () => Response> = {}) {
       json(200, { items: [areaRes], page: 0, size: 50, total: 1 }),
     [`GET /api/world/resources/${enc(AREA)}`]: () => json(200, areaRes),
     [`GET /api/world/resources/${enc(AREA)}/children?size=200&page=0`]: () =>
-      page([pillar, orbiter(1, 8, 4)]),
+      page([pillar, diver(1, 8, 4)]),
     ...extra,
     // The log store's first request is a one-entry probe for first and last.
     [`GET /api/world/log?area=${enc(AREA)}&after=0&limit=1`]:
@@ -124,13 +124,13 @@ function expectAuthorized(api: Api, prefix: string) {
   }
 }
 
-async function expectLoaded(api: Api, orbiterMark: () => Element | null) {
+async function expectLoaded(api: Api, diverMark: () => Element | null) {
   // First test in the file: allow for module cold start under parallel load.
   expect(
     await screen.findByRole('heading', { level: 1, name: 'Test room' }, { timeout: 4000 }),
   ).toBeInTheDocument();
-  await waitFor(() => expect(orbiterMark()).toHaveAttribute('cx', '8'));
-  expect(orbiterMark()).toHaveAttribute('cy', '-4');
+  await waitFor(() => expect(diverMark()).toHaveAttribute('cx', '8'));
+  expect(diverMark()).toHaveAttribute('cy', '-4');
   expectAuthorized(api, '/api/world');
 }
 
@@ -150,7 +150,7 @@ function resourceReads(api: ReturnType<typeof mockApi>) {
   return api.requests.filter(({ path }) => path.startsWith('/api/world/resources')).length;
 }
 
-async function expectOrbiterMoves(api: Api, ws: StubWebSocket, orbiterMark: () => Element | null) {
+async function expectDiverMoves(api: Api, ws: StubWebSocket, diverMark: () => Element | null) {
   // A checksum of what we hold: no resync, no extra GETs.
   const before = resourceReads(api);
   act(() =>
@@ -161,32 +161,32 @@ async function expectOrbiterMoves(api: Api, ws: StubWebSocket, orbiterMark: () =
         versionChecksum([
           [AREA, 3],
           [PILLAR, 1],
-          [ORBITER, 1],
+          [DIVER, 1],
         ]),
       ),
     }),
   );
   expect(resourceReads(api)).toBe(before);
 
-  // A tick: the orbiter moves to (5, 7), which is drawn at y = 8 - 7 = 1.
+  // A tick: the diver moves to (5, 7), which is drawn at y = 8 - 7 = 1.
   act(() =>
     ws.receive({
       type: 'changes',
       area: AREA,
       changes: [
         {
-          id: ORBITER,
+          id: DIVER,
           resourceKind: 'entity',
           version: 2,
-          set: { position: orbiter(2, 5, 7).position },
+          set: { position: diver(2, 5, 7).position },
         },
       ],
     }),
   );
-  expect(orbiterMark()).toHaveAttribute('cx', '5');
-  expect(orbiterMark()).toHaveAttribute('cy', '-7');
-  // Selected, the orbiter's panel shows the new position.
-  fireEvent.click(orbiterMark()!.closest('[data-entity-id]')!);
+  expect(diverMark()).toHaveAttribute('cx', '5');
+  expect(diverMark()).toHaveAttribute('cy', '-7');
+  // Selected, the diver's panel shows the new position.
+  fireEvent.click(diverMark()!.closest('[data-entity-id]')!);
   const panel = within(screen.getByRole('region', { name: 'Selected' }));
   expect(panel.getByText('(5, 7) m')).toBeInTheDocument();
   expect(resourceReads(api)).toBe(before); // patch applied without a GET
@@ -199,17 +199,17 @@ function goLive(ws: StubWebSocket) {
 }
 
 describe('area view', () => {
-  it('loads the area, shows it, subscribes after ready and moves the orbiter on changes', async () => {
+  it('loads the area, shows it, subscribes after ready and moves the diver on changes', async () => {
     const api = mockWorld();
     const { container } = renderAt(AREA_PATH);
-    function orbiterMark() {
-      return container.querySelector(`[data-entity-id="${ORBITER}"] circle`);
+    function diverMark() {
+      return container.querySelector(`[data-entity-id="${DIVER}"] circle`);
     }
 
-    await expectLoaded(api, orbiterMark);
+    await expectLoaded(api, diverMark);
     const ws = StubWebSocket.last;
     expectSubscribesAfterReady(ws);
-    await expectOrbiterMoves(api, ws, orbiterMark);
+    await expectDiverMoves(api, ws, diverMark);
   });
 
   it('shows the area time and jumps to the new one from an area change', async () => {
@@ -337,10 +337,10 @@ describe('games and game views', () => {
 /** Hovering an entry rings its entity in the room. */
 async function expectHoverRingsEntity(container: HTMLElement, logPanel: HTMLElement) {
   await waitFor(() =>
-    expect(container.querySelector(`[data-entity-id="${ORBITER}"]`)).not.toBeNull(),
+    expect(container.querySelector(`[data-entity-id="${DIVER}"]`)).not.toBeNull(),
   );
   fireEvent.mouseOver(logPanel.querySelector('[data-seq="1"]') as HTMLElement);
-  expect(container.querySelector(`[data-entity-id="${ORBITER}"] .highlight-ring`)).not.toBeNull();
+  expect(container.querySelector(`[data-entity-id="${DIVER}"] .highlight-ring`)).not.toBeNull();
   fireEvent.mouseOut(logPanel.querySelector('[data-seq="1"]') as HTMLElement);
   expect(container.querySelector('.highlight-ring')).toBeNull();
 }

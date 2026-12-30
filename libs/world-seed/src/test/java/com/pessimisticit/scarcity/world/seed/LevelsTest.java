@@ -496,15 +496,6 @@ class LevelsTest {
                 .isEqualTo(Levels.mainDungeon().make(0, new SplittableRandom(5)).material());
     }
 
-    @Test
-    void theHandMadeRoomsMiceStayAtThePrototypesValues() {
-        for (int i = 0; i < 3; i++) {
-            assertThat(TestArea.standard().mouse(i).radius()).isEqualTo(0.04);
-            assertThat(TestArea.standard().mouse(i).mass()).isEqualTo(20.0);
-            assertThat(TestArea.standard().mouse(i).speed()).isEqualTo(0.5);
-        }
-    }
-
     private static void assertClear(Levels.Level level, Position position, double radius, String what) {
         WallOutlines wallOutlines = new WallOutlines(level);
         for (Entity wall : level.walls()) {

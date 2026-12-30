@@ -45,7 +45,7 @@ describe('RoomSvg bounds and labels', () => {
     const { container } = render(
       <RoomSvg
         entities={[
-          entity('entity:named', { name: 'orbiter', position: { x: 2, y: 4 } }),
+          entity('entity:named', { name: 'diver', position: { x: 2, y: 4 } }),
           entity('entity:proto', { prototype: 'mouse', position: { x: 5, y: 4 } }),
           entity('entity:bare', { position: { x: 8, y: 4 } }),
         ]}
@@ -55,7 +55,7 @@ describe('RoomSvg bounds and labels', () => {
     function name(id: string): string | null | undefined {
       return container.querySelector(`[data-entity-id="${id}"]`)?.getAttribute('aria-label');
     }
-    expect(name('entity:named')).toBe('orbiter');
+    expect(name('entity:named')).toBe('diver');
     expect(name('entity:proto')).toBe('mouse');
     expect(name('entity:bare')).toBe('entity:bare');
   });

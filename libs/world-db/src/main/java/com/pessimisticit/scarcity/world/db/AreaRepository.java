@@ -78,7 +78,7 @@ public final class AreaRepository {
                 .orElseThrow(() -> new ResourceNotFoundException(areaId));
         List<Entity> entities = entities(areaId);
         return new AreaSnapshot(area, entities, items(areaId), logTable.roots(areaId, actionSeqs(entities)),
-                cells(areaId), new GameRelations(resourceStore).of(areaId));
+                cells(areaId));
     }
 
     /**

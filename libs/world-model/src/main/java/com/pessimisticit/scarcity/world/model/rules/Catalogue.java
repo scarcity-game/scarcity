@@ -52,20 +52,18 @@ public final class Catalogue {
         Appear appear = Appear.INSTANCE;
         Decay decay = new Decay(destroy);
         Break breakEffect = new Break(settle);
-        SpawnWait spawnWait = SpawnWait.INSTANCE;
-        SpawnMake spawnMake = new SpawnMake(create);
         Take take = new Take(createItem, stack);
         Drop drop = new Drop(settle);
         Equip equip = Equip.INSTANCE;
         Drink drink = Drink.INSTANCE;
         Unequip unequip = Unequip.INSTANCE;
         return of(
-                List.of(new Spawn(spawnWait, spawnMake), Step.INSTANCE, Wait.INSTANCE, Rest.INSTANCE, decay,
+                List.of(Step.INSTANCE, Wait.INSTANCE, Rest.INSTANCE, decay,
                         new Traverse(depart), new Arrive(appear), new Age(nextStage), DigAction.INSTANCE,
                         FillAction.INSTANCE, new PickUp(take), new DropAction(drop), new EquipAction(equip),
                         new UnequipAction(unequip), new DrinkAction(drink), new Train(raiseSkill),
                         new Yell(Noise.INSTANCE), Sleep.INSTANCE),
-                List.of(spawnWait, spawnMake, create, destroy, die, nextStage, bleed, breakEffect, settle, createItem,
+                List.of(create, destroy, die, nextStage, bleed, breakEffect, settle, createItem,
                         stack, depart, appear, Fill.INSTANCE, Dig.INSTANCE, take, drop, equip, unequip, drink,
                         Heal.INSTANCE, Affect.INSTANCE, GainMaxHp.INSTANCE, GainStrength.INSTANCE,
                         GainExperience.INSTANCE, experience, levelUp, discoverSkill, raiseSkill, Noise.INSTANCE, hear));

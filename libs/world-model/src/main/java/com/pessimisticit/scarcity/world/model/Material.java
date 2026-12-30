@@ -4,7 +4,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.List;
 
 /**
- * What a wall or a pillar is made of (docs/areas.md, "Materials"): its {@code name} (an
+ * What a wall or a statue is made of (docs/areas.md, "Materials"): its {@code name} (an
  * entity's {@code material}), its {@code density} in grams per cubic metre, the {@code weight}
  * level generation gives it when it draws a level's walls, and the wall {@code patterns}
  * ({@code content/sprites}, {@code patterns}) a game may draw it with, the first the fallback. The
@@ -22,7 +22,7 @@ public record Material(
     public static final String WALL = "wall";
 
 
-    /** How tall a wall or a pillar stands, floor to ceiling, in metres. */
+    /** How tall a wall or a statue stands, floor to ceiling, in metres. */
     public static final double HEIGHT = 3.0;
 
     public Material {

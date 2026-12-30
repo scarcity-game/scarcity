@@ -37,11 +37,11 @@ class AttributesTest {
 
     @Test
     void anEntityWithoutThemReadsAsBefore() {
-        Entity pebble = Prototypes.standard().get("pebble");
-        assertThat(pebble.attributes()).isNull();
-        assertThat(pebble.faction()).isNull();
-        assertThat(WorldJson.MODEL.toTree(pebble).has("level")).isFalse();
-        assertThat(WorldJson.MODEL.toTree(pebble).has("faction")).isFalse();
+        Entity statue = Prototypes.standard().get("statue");
+        assertThat(statue.attributes()).isNull();
+        assertThat(statue.faction()).isNull();
+        assertThat(WorldJson.MODEL.toTree(statue).has("level")).isFalse();
+        assertThat(WorldJson.MODEL.toTree(statue).has("faction")).isFalse();
     }
 
     @Test

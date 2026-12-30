@@ -16,7 +16,7 @@ and never edit them by hand.
   `libs/combat`); the character only strikes. A mob with nothing spare makes no draw to choose.
 - Brawler's pauses (`brawler.contemplate`) are left out: they are the service's setting, for looks, and
   cost a brawler a few of each hundred blows.
-- Both sides are made as the game makes them: a creature like a den's mob with
+- Both sides are made as the game makes them: a creature with
   its drawn kit, the character by `Characters` and `Growth`. When spawning or
   levelling changes, change `Foe` and `FighterBuild` with it.
 - **A mob's `challenge` is measured here** (`Challenge`) and, when rebalancing, written into its class.

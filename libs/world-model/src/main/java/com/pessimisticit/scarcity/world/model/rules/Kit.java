@@ -18,7 +18,7 @@ import java.util.Set;
 import java.util.random.RandomGenerator;
 
 /**
- * One piece of the gear a creature of a prototype may be made with (docs/action-types.md, {@code spawn-make}): with
+ * One piece of the gear a creature of a prototype may be made with (docs/action-types.md, "Kits"): with
  * chance {@code p}, {@code count} of {@code item}, 1 when absent. The standard kits are {@code /kits.json}, a list
  * per prototype; a prototype it doesn't list is made with nothing.
  */

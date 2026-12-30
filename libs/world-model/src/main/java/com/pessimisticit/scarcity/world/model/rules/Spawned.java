@@ -9,7 +9,7 @@ import com.pessimisticit.scarcity.world.model.Skills;
 import com.pessimisticit.scarcity.world.model.mob.Species;
 import java.util.random.RandomGenerator;
 
-/** How the game makes a mob from its prototype, for a den ({@link SpawnMake}) and for a new level alike. */
+/** How the game makes a mob from its prototype. */
 public final class Spawned {
 
     private final RandomGenerator rng;

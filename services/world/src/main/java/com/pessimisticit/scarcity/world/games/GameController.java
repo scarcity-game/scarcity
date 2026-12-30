@@ -33,7 +33,7 @@ public class GameController {
 
     private static final String PREFIX = "/api/world/";
 
-    /** By name, in the order they are listed: the arena first. */
+    /** By name, in the order they are listed. */
     private final Map<String, GameProfile> gameProfiles;
     private final GameAbandon gameAbandon;
 

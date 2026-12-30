@@ -32,7 +32,6 @@ clients never make a value up.
 | `speed` | m/s, on things that move. **1 m/s is the usual speed** of something that walks |
 | `stepReach` | metres one `step` may go: `speed` × 5 s. **Derived** |
 | `vision` | metres it sees, from its prototype. Clients frame the entity they control to it, and an intelligence service is told only of what is within it (`actions.md`, "Line of sight") |
-| `spawner` | the id of the den that made it, by which the den counts its live mobs; absent on every other entity |
 
 The keys for acting (`actions`, `actionInProgress`, `behaviour`,
 `controller`) are in `actions.md`.
@@ -92,7 +91,6 @@ says what is unusual: `mighty huge goblin`.
   `libs/codex`), each `worth` what `libs/combat-sim/floors.md` measures. A charge it has
   starts full.
 - Don't use these words in a species' own name.
-- A den's mobs are of the usual level and build, varied a little.
 
 ## Max hp
     maxHp = body × (1 + ln(1 + strength / 10) + ln(1 + dexterity / 10)) × toughness factor
@@ -206,7 +204,7 @@ A user's **character** is a `player` made from three choices, each a class in
 - A `player` made otherwise has no `characterClass` or `background`.
 
 ## Factions
-A game's **faction relations** say whom each faction's creatures attack on
+The **faction relations** say whom each faction's creatures attack on
 sight: a map of faction name to `{"hostileTo": [side, …]}`. A side is a faction,
 or `player`, which names every `player` entity whatever its `faction`.
 
@@ -216,9 +214,8 @@ or `player`, which names every `player` entity whatever its `faction`.
 - **They guide controllers; no rule refuses a `strike`** at a creature the
   striker isn't hostile to. The engine reads them only to share a kill
   (`experience`) and for a mob's pursuit (`actions.md`, "Pursuit").
-- A game may set its own in `factions` (`games.md`, "Games"). Without them it
-  plays by the standard ones, `libs/codex/src/main/resources/factions.json`.
-  world sends the relations with each intelligence turn.
+- Every game plays by the same ones, `libs/codex/src/main/resources/factions.json`.
+  world sends them with each intelligence turn.
 
 ## Bodies
 A creature may have a `body`, `{"bones": bool}`, from its prototype. One with a

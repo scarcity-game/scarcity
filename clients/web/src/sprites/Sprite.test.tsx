@@ -31,15 +31,15 @@ function hrefs(container: Element) {
 
 describe('EntitySprite', () => {
   it('draws one use of the frame, with its colours, scaled to the radius', () => {
-    const testEntity = entity({ ...drawnAs('pillar') });
+    const testEntity = entity({ ...drawnAs('statue') });
     const { container } = inSvg(<EntitySprite entity={testEntity} x={3} y={4} />);
     const group = container.querySelector<SVGGElement>('g.sprite')!;
     expect(group.getAttribute('transform')).toBe(`translate(3 4) scale(${0.5 / 16})`);
     expect(group.getAttribute('data-sprite-state')).toBe('static');
     expect(group.querySelectorAll('use')).toHaveLength(1);
-    expect(firstHref(group)).toBe('#pillar.static.0');
+    expect(firstHref(group)).toBe('#statue.static.0');
     expect(group.style.getPropertyValue('--sprite-body')).toBe(
-      appearanceFor('pillar').colours.body,
+      appearanceFor('statue').colours.body,
     );
   });
 
@@ -56,10 +56,10 @@ describe('EntitySprite', () => {
 
   it('adds the appearance overlays as further uses', () => {
     const { container } = inSvg(
-      <EntitySprite entity={entity({ ...drawnAs('orbiter') })} x={0} y={0} />,
+      <EntitySprite entity={entity({ ...drawnAs('diver') })} x={0} y={0} />,
     );
     const hrefs = [...container.querySelectorAll('use')].map((use) => use.getAttribute('href'));
-    expect(hrefs).toEqual(['#humanoid.idle.0', '#overlay.hood']);
+    expect(hrefs).toEqual(['#humanoid.idle.0', '#overlay.lantern']);
   });
 
   it('draws what it wears at its anchors, each in the item colours, and no worn item at an anchor its frame lacks', () => {
@@ -124,8 +124,8 @@ describe('EntitySprite', () => {
     expect(effect?.getAttribute('transform')).toMatch(/^translate\(/);
   });
 
-  it('draws a pebble at the minimum size', () => {
-    const testEntity = entity({ ...drawnAs('pebble'), radius: 0.015 });
+  it('draws a tiny creature at the minimum size', () => {
+    const testEntity = entity({ ...drawnAs('mouse'), radius: 0.015 });
     const { container } = inSvg(<EntitySprite entity={testEntity} x={0} y={0} />);
     const transform = container.querySelector('g.sprite')?.getAttribute('transform');
     expect(transform).toBe(`translate(0 0) scale(${0.15 / 16})`);

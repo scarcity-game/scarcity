@@ -1,6 +1,6 @@
 package com.pessimisticit.scarcity.world.engine;
 
-import static com.pessimisticit.scarcity.world.engine.Room.ORBITER;
+import static com.pessimisticit.scarcity.world.engine.Room.DIVER;
 import static com.pessimisticit.scarcity.world.engine.Room.RAT;
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -26,7 +26,7 @@ import java.util.Optional;
 import java.util.function.Function;
 import org.junit.jupiter.api.Test;
 
-/** Mobs that sleep (docs/actions.md, "Dormant mobs"). The orbiter, an npc, keeps the area running. */
+/** Mobs that sleep (docs/actions.md, "Dormant mobs"). The diver, an npc, keeps the area running. */
 class DormancyTest {
 
     private static final String GOBLIN = "entity:00000000-0000-4000-8000-0000000000b5";
@@ -62,7 +62,7 @@ class DormancyTest {
     }
 
     private static Store room() {
-        return new Store(Room.area(10.0)).put(ORBITER, Room.orbiter());
+        return new Store(Room.area(10.0)).put(DIVER, Room.diver());
     }
 
     @Test
@@ -76,7 +76,7 @@ class DormancyTest {
         for (int i = 0; i < 3; i++) {
             AdvanceResult result = store.advance(Room.intent(Room.waitFor(100.0)), new ScriptedRandom(), asked);
             assertThat(result.write(RAT)).isEmpty();
-            assertThat(result.area().queue()).extracting(Turn::entity).containsExactly(ORBITER);
+            assertThat(result.area().queue()).extracting(Turn::entity).containsExactly(DIVER);
         }
 
         assertThat(store.area().time()).isEqualTo(315.0);
@@ -111,7 +111,7 @@ class DormancyTest {
 
     @Test
     void aNoiseWakesOneInEarshotAsItSoundsAndNoOther() {
-        // The orbiter's step sounds 2 m from the rat, and 8 m from the goblin.
+        // The diver's step sounds 2 m from the rat, and 8 m from the goblin.
         Store store = room().put(RAT, rat().withPosition(new Position(8.0, 2.0)))
                 .put(GOBLIN, rat().withPosition(new Position(1.0, 1.0)));
         Asked asked = new Asked(turn -> turn.since() == 10.0 ? Sleep.specFor() : Room.waitFor(1.0));
@@ -164,23 +164,23 @@ class DormancyTest {
     @Test
     void aWarmUpInWhichEveryoneSleepsEndsAtTheArrival() {
         Entity placeholder = new Arrive.Params(100.0)
-                .placeholder(Room.orbiter().withId(ORBITER), List.of(), new Position(5.0, 4.0));
+                .placeholder(Room.diver().withId(DIVER), List.of(), new Position(5.0, 4.0));
         Store store = new Store(Room.area(0.0)).put(PLACEHOLDER, placeholder).put(RAT, rat());
         Asked asked = new Asked(_ -> Sleep.specFor());
 
         AdvanceResult warm = store.warmUp(100.0, new ScriptedRandom(), asked).orElseThrow();
 
         assertThat(warm.area().time()).isEqualTo(100.0);
-        assertThat(warm.area().activeEntity()).isEqualTo(new Turn(ORBITER, Room.ORBITAL, 100.0));
+        assertThat(warm.area().activeEntity()).isEqualTo(new Turn(DIVER, Room.SERVICE, 100.0));
         assertThat(asked.turns()).hasSize(1);
     }
 
     @Test
     void anAreaLeftWithASleeperByTheStairsStopsAtOnce() {
-        Store store = room().put(ORBITER, Room.orbiter().withActions(List.of("wait", "traverse")))
+        Store store = room().put(DIVER, Room.diver().withActions(List.of("wait", "traverse")))
                 .put(STAIRS, Stairs.down("stairs").withTo(PLACEHOLDER, "area:00000000-0000-4000-8000-0000000000a2")
                         .withPosition(new Position(8.5, 4.0)))
-                .put(RAT, rat().withFoe(ORBITER).withPosition(new Position(5.5, 4.0)));
+                .put(RAT, rat().withFoe(DIVER).withPosition(new Position(5.5, 4.0)));
         AdvanceResult result = store.advance(Room.intent(new Traverse.Params(STAIRS).spec()),
                 new ScriptedRandom(), new Asked(_ -> Sleep.specFor()));
 

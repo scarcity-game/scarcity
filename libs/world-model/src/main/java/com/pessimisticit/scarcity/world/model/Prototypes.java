@@ -5,7 +5,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Entity prototypes: a name ({@code pillar}, {@code stairs-down}, {@code goblin}) and the defaults of that kind of
+ * Entity prototypes: a name ({@code statue}, {@code stairs-down}, {@code goblin}) and the defaults of that kind of
  * entity, an entity without an {@code id}, a {@code version} or a {@code position}. A creature of the game is a mob
  * class ({@link Mobs}); every other prototype is a flat entity JSON in {@code /prototypes/<name>.json}. Most of those
  * are only data. One that has keys of its own has a class, registered in {@link #CLASSES}; every other prototype
@@ -85,7 +85,7 @@ public final class Prototypes {
     }
 
     /**
-     * A prototype with a {@code material}, a shape and no {@code mass} (the {@code pillar}) weighs what
+     * A prototype with a {@code material}, a shape and no {@code mass} (a {@code statue}) weighs what
      * that much of the material does, {@link Material#HEIGHT} tall: its mass is derived, not written.
      */
     private static Entity derived(Entity entity) {

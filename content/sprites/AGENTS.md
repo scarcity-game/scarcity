@@ -22,7 +22,7 @@ the client draws from it.
   writes a category's sheet and its manifest entry, `effects.mjs` the effect icons, and
   `gear.mjs` the combat gear and quality marks, `scenery.mjs` the scenery, `floors.mjs` the
   floors and `patterns.mjs` the natural rock and sandstone walls. A few categories and the other patterns have no
-  script (`stone`, `pillar`, `rubble`, `stairs`, `stash`), nor do the overlays
+  script (`rubble`, `stairs`, `stash`), nor do the overlays
   named at the top of `gear.mjs`: those are typed by hand.
 - `items.svg` has the picture of every item lying by itself, by the `overlay` of its
   look, written by `scripts/draw/items.mjs`: a worn overlay is too small to tell on

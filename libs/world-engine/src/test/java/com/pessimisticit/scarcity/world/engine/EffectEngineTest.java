@@ -1,7 +1,7 @@
 package com.pessimisticit.scarcity.world.engine;
 
 import static com.pessimisticit.scarcity.world.engine.Room.AREA;
-import static com.pessimisticit.scarcity.world.engine.Room.ORBITER;
+import static com.pessimisticit.scarcity.world.engine.Room.DIVER;
 import static com.pessimisticit.scarcity.world.engine.Room.PILLAR;
 import static com.pessimisticit.scarcity.world.engine.Room.RAT;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -157,10 +157,10 @@ class EffectEngineTest {
                 {"resourceKind":"entity","entityKind":"npc","prototype":"wizard","name":"wizard",
                  "position":{"x":8.0,"y":4.0},
                  "actions":["wait","smite","strike","shout","conjure"],
-                 "controller":{"kind":"service","principal":"orbital"}}""");
+                 "controller":{"kind":"service","principal":"diver"}}""");
         Entity rat = Room.rat(Room.repeatWait(1.0)).withAction(new ActionInProgress("wait",
                 Room.object("{\"duration\":1.0}"), 10.0, 11.0, Timing.NONE, null));
-        return new Store(Room.area(10.0), RULES).put(PILLAR, Room.pillar()).put(ORBITER, wizard).put(RAT, rat);
+        return new Store(Room.area(10.0), RULES).put(PILLAR, Room.pillar()).put(DIVER, wizard).put(RAT, rat);
     }
 
     private static ActionSpec at(String action, String target) {

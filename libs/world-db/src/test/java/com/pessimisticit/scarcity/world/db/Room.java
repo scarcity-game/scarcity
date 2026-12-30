@@ -16,24 +16,24 @@ import tools.jackson.databind.node.ObjectNode;
 
 /**
  * A test room in the database, with fresh ids: 10 x 8, a pillar at (5, 4),
- * the orbiter at (8, 4) played by orbital, with 500 pebbles, and a rat that waits 1.0 again
+ * the diver at (8, 4) played by diver, with 500 pebbles, and a rat that waits 1.0 again
  * and again (no draws).
  */
 final class Room {
 
-    static final Controller ORBITAL = new Controller.Service("orbital");
+    static final Controller SERVICE = new Controller.Service("diver");
     private static final ObjectMapper PLAIN = new ObjectMapper();
 
     final String area;
     final String pillar;
-    final String orbiter;
+    final String diver;
     final String rat;
     final String pebbles;
 
     Room(ResourceStore resourceStore, TransactionTemplate tx) {
         this.area = ResourceKind.AREA.newId();
         this.pillar = ResourceKind.ENTITY.newId();
-        this.orbiter = ResourceKind.ENTITY.newId();
+        this.diver = ResourceKind.ENTITY.newId();
         this.rat = ResourceKind.ENTITY.newId();
         this.pebbles = ResourceKind.ITEM.newId();
         tx.executeWithoutResult(_ -> {
@@ -42,14 +42,14 @@ final class Room {
                     {"resourceKind":"entity","entityKind":"fixed","prototype":"pillar","name":"pillar",
                      "position":{"x":5.0,"y":4.0},"mass":6360000.0,"radius":0.5,"hp":100.0,"overlap":false,
                     "damageable":true}"""), area);
-            resourceStore.create(entity(orbiter, """
-                    {"resourceKind":"entity","entityKind":"npc","prototype":"orbiter","name":"orbiter",
+            resourceStore.create(entity(diver, """
+                    {"resourceKind":"entity","entityKind":"npc","prototype":"diver","name":"diver",
                      "position":{"x":8.0,"y":4.0},"mass":70000.0,"speed":0.5,"radius":0.3,
                     "actions":["step","wait","throw"],
-                     "controller":{"kind":"service","principal":"orbital"}}"""), area);
+                     "controller":{"kind":"service","principal":"diver"}}"""), area);
             resourceStore.create(WorldJson.MODEL.fromJson(object("""
                     {"resourceKind":"item","prototype":"pebble","name":"pebble","measure":"count","count":500.0,
-                     "mass":15000.0}"""), Item.class).withId(pebbles), orbiter);
+                     "mass":15000.0}"""), Item.class).withId(pebbles), diver);
             resourceStore.create(entity(rat, """
                     {"resourceKind":"entity","entityKind":"mob","prototype":"rat","name":"rat",
                      "position":{"x":2.0,"y":2.0},"mass":300.0,"speed":1.0,"radius":0.1,"actions":["wait"],
@@ -66,12 +66,12 @@ final class Room {
     }
 
     Intent waitFor(double duration) {
-        return Intent.of(orbiter, new ActionSpec("wait", object("{\"duration\":" + duration + "}")), ORBITAL);
+        return Intent.of(diver, new ActionSpec("wait", object("{\"duration\":" + duration + "}")), SERVICE);
     }
 
     /** A pebble at the pillar. */
     Intent throwAtPillar() {
-        return Intent.of(orbiter, Throw.specFor(pebbles, pillar), ORBITAL);
+        return Intent.of(diver, Throw.specFor(pebbles, pillar), SERVICE);
     }
 
     /** The draws of {@link #throwAtPillar()}: a hit, its damage, the pebble breaks. */

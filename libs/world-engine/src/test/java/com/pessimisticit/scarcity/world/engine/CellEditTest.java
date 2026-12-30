@@ -1,6 +1,6 @@
 package com.pessimisticit.scarcity.world.engine;
 
-import static com.pessimisticit.scarcity.world.engine.Room.ORBITER;
+import static com.pessimisticit.scarcity.world.engine.Room.DIVER;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.pessimisticit.scarcity.world.model.ActionSpec;
@@ -34,8 +34,8 @@ class CellEditTest {
     }
 
     private Store store() {
-        Entity digger = Room.orbiter().withActions(List.of("step", "wait", "dig", "fill"));
-        Store store = new Store(Room.area(10.0)).putCells(strip).put(ORBITER, digger);
+        Entity digger = Room.diver().withActions(List.of("step", "wait", "dig", "fill"));
+        Store store = new Store(Room.area(10.0)).putCells(strip).put(DIVER, digger);
         strip.stream().filter(cell -> cell.kind() == Cell.Kind.WALL).forEach(cell ->
                 store.put(ResourceKind.ENTITY.newId(rng), Materials.standard().get("granite").wall(cell)));
         return store;

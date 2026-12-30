@@ -75,8 +75,8 @@ lose, such as the decider's note of which service just failed.
   it the store can't find its table.
 
 ## Seeding
-With `world.seed.enabled` the test area and a dive game are made at startup when
-missing. It is off in k8s, where users make every game.
+With `world.seed.enabled` a dive game is made at startup when missing. It is off
+in k8s, where users make every game.
 
 Build and test, from this directory (needs Docker):
 `mvn -B -f ../../pom.xml -pl services/world -am verify`. The suite covers HTTP and

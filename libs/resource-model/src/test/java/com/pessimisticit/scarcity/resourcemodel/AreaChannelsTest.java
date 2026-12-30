@@ -78,12 +78,12 @@ class AreaChannelsTest extends AbstractDbTest {
         String area = "area:" + unique();
         ObjectNode up = Json.MAPPER.createObjectNode();
         up.putObject("activeEntity").put("entity", "entity:1").putObject("controller")
-                .put("kind", "service").put("principal", "orbital");
+                .put("kind", "service").put("principal", "diver");
         tx.executeWithoutResult(_ -> publisher.publish(batch(area, List.of(
                 change("entity:1", 2, null), change(area, ResourceKind.AREA, 5, up, null)), 9L, null)));
         TurnNotice notice = noticeFor(area);
         assertThat(notice.mustRead()).isFalse();
-        assertThat(notice.controller().path("principal").asText()).isEqualTo("orbital");
+        assertThat(notice.controller().path("principal").asText()).isEqualTo("diver");
     }
 
     @Test

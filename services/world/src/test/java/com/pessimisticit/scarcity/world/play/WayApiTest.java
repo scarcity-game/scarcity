@@ -3,6 +3,7 @@ package com.pessimisticit.scarcity.world.play;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.pessimisticit.scarcity.pathfinding.Pathfinder;
+import com.pessimisticit.scarcity.world.TestRoom;
 import com.pessimisticit.scarcity.world.TestSupport;
 import com.pessimisticit.scarcity.world.WorldTest;
 import com.pessimisticit.scarcity.world.db.AreaRepository;
@@ -11,7 +12,6 @@ import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Materials;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Prototypes;
-import com.pessimisticit.scarcity.world.seed.WorldIds;
 import java.net.http.HttpResponse;
 import java.util.Comparator;
 import java.util.List;
@@ -54,7 +54,7 @@ class WayApiTest extends WorldTest {
     private void insertWall(String id, double x0, double y0, double x1, double y1) {
         Entity wall = Materials.standard().get("granite").wall(List.of(new Position(x0, y0), new Position(x1, y0),
                 new Position(x1, y1), new Position(x0, y1))).withId(id);
-        tx.executeWithoutResult(_ -> store.create(wall, WorldIds.AREA));
+        tx.executeWithoutResult(_ -> store.create(wall, TestRoom.AREA));
     }
 
     @Test
@@ -109,8 +109,8 @@ class WayApiTest extends WorldTest {
     void eachRefusalHasItsStatus() throws Exception {
         String token = TestSupport.validToken();
         assertThat(way(to("entity:00000000-0000-4000-8000-0000000000ff", "3", "2"), token).statusCode()).isEqualTo(404);
-        assertThat(way(to(WorldIds.AREA, "3", "2"), token).statusCode()).isEqualTo(404);
-        assertThat(way(to(WorldIds.PILLAR, "3", "2"), token).statusCode()).as("can't step").isEqualTo(422);
+        assertThat(way(to(TestRoom.AREA, "3", "2"), token).statusCode()).isEqualTo(404);
+        assertThat(way(to(TestRoom.STATUE, "3", "2"), token).statusCode()).as("can't step").isEqualTo(422);
         for (String x : List.of("NaN", "Infinity", "east")) {
             assertThat(way(to(HERO, x, "2"), token).statusCode()).as(x).isEqualTo(400);
         }
@@ -131,7 +131,7 @@ class WayApiTest extends WorldTest {
 
     /** The way as it would be if the whole area were known. */
     private List<Position> trueWay(double x, double y) {
-        return tx.execute(_ -> new Pathfinder(areaRepository.load(WorldIds.AREA).view(), HERO)
+        return tx.execute(_ -> new Pathfinder(areaRepository.load(TestRoom.AREA).view(), HERO)
                 .path(new Position(x, y))).orElseThrow();
     }
 
@@ -148,7 +148,7 @@ class WayApiTest extends WorldTest {
         // Behind the wall, on the way: a block, and a goblin beside it.
         insertWall(OTHER_WALL, 3.8, 2.5, 4.0, 2.7);
         Entity goblin = Prototypes.standard().get("goblin").withPosition(new Position(4.1, 2.4)).withId(GOBLIN);
-        tx.executeWithoutResult(_ -> store.create(goblin, WorldIds.AREA));
+        tx.executeWithoutResult(_ -> store.create(goblin, TestRoom.AREA));
         look();
 
         assertThat(isShown(WALL)).isTrue();

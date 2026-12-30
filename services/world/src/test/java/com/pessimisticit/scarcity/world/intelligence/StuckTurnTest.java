@@ -6,12 +6,12 @@ import ch.qos.logback.classic.Level;
 import ch.qos.logback.classic.Logger;
 import ch.qos.logback.classic.spi.ILoggingEvent;
 import ch.qos.logback.core.read.ListAppender;
+import com.pessimisticit.scarcity.world.TestRoom;
 import com.pessimisticit.scarcity.world.TestSupport;
 import com.pessimisticit.scarcity.world.WorldTest;
 import com.pessimisticit.scarcity.world.db.AreaRepository;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Prototypes;
-import com.pessimisticit.scarcity.world.seed.WorldIds;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
 import io.opentelemetry.api.common.AttributeKey;
@@ -45,7 +45,7 @@ import tools.jackson.databind.JsonNode;
 
 /**
  * A turn whose answer world refuses again and again for one reason (docs/actions.md, "Intelligence services"; #1615).
- * {@code orbital} plays a goblin here and is a stub that answers a step out of reach, or fails, for as many turns as a
+ * {@code diver} plays a goblin here and is a stub that answers a step out of reach, or fails, for as many turns as a
  * test says; it has every other creature wait.
  */
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
@@ -99,8 +99,8 @@ class StuckTurnTest extends WorldTest {
     @DynamicPropertySource
     static void intelligence(DynamicPropertyRegistry registry) {
         String base = "http://127.0.0.1:" + STUB.getAddress().getPort();
-        registry.add("world.intelligence.services.orbital.base-url", () -> base);
-        registry.add("world.intelligence.services.orbital.range", () -> "8.0");
+        registry.add("world.intelligence.services.diver.base-url", () -> base);
+        registry.add("world.intelligence.services.diver.range", () -> "8.0");
         registry.add("world.intelligence.auth-url", () -> base);
         registry.add("world.intelligence.api-key", () -> "test-key");
         registry.add("world.intelligence.backoff", () -> "10ms");
@@ -157,8 +157,8 @@ class StuckTurnTest extends WorldTest {
         assertThat(errors).hasSize(1);
         Map<String, String> fields = errors.getFirst().getKeyValuePairs().stream()
                 .collect(Collectors.toMap(pair -> pair.key, pair -> String.valueOf(pair.value)));
-        assertThat(fields).containsEntry("scarcity.area", WorldIds.AREA).containsEntry("scarcity.entity", GOBLIN)
-                .containsEntry("scarcity.principal", "orbital").containsEntry("scarcity.action", STEP)
+        assertThat(fields).containsEntry("scarcity.area", TestRoom.AREA).containsEntry("scarcity.entity", GOBLIN)
+                .containsEntry("scarcity.principal", "diver").containsEntry("scarcity.action", STEP)
                 .containsEntry("scarcity.refusals", String.valueOf(STUCK_AFTER));
         assertThat(fields.get("scarcity.reason")).contains("beyond the entity's reach");
 
@@ -214,8 +214,8 @@ class StuckTurnTest extends WorldTest {
 
     @Test
     void aStuckTurnThatHoldsUpNoPlayerIsReportedButNotTold() throws Exception {
-        answersBadly(WorldIds.ORBITER, REFUSED, FOR_EVER);
-        tx.executeWithoutResult(_ -> areaRepository.offerTurn(WorldIds.AREA, area()));
+        answersBadly(TestRoom.DIVER, REFUSED, FOR_EVER);
+        tx.executeWithoutResult(_ -> areaRepository.offerTurn(TestRoom.AREA, area()));
 
         await(() -> stuckTurns() > stuckBefore);
         assertThat(stuckTurn()).isEqualTo("{\"stuck\":false}");
@@ -227,16 +227,16 @@ class StuckTurnTest extends WorldTest {
         BAD_LEFT.set(times);
     }
 
-    /** The hero waits 5 s; the orbiter and a goblin at {@code position}, both of them orbital's, are up next. */
+    /** The hero waits 5 s; the diver and a goblin at {@code position}, both of them diver's, are up next. */
     private void theHeroWaitsBeside(Position position) throws Exception {
         insertHero();
         tx.executeWithoutResult(_ -> store.create(Prototypes.standard().get("goblin").withPosition(position)
-                .withController(entity(WorldIds.ORBITER).controller()).withId(GOBLIN), WorldIds.AREA));
+                .withController(entity(TestRoom.DIVER).controller()).withId(GOBLIN), TestRoom.AREA));
         assertThat(postIntent(waitIntent(HERO, 5.0), TestSupport.userToken(SUB)).statusCode()).isEqualTo(200);
     }
 
     private String stuckTurn() throws Exception {
-        var response = get(port, "/api/world/games/" + WorldIds.GAME + "/stuck-turn", TestSupport.userToken(SUB));
+        var response = get(port, "/api/world/games/" + TestRoom.GAME + "/stuck-turn", TestSupport.userToken(SUB));
         assertThat(response.statusCode()).as(response.body()).isEqualTo(200);
         return response.body();
     }
@@ -246,7 +246,7 @@ class StuckTurnTest extends WorldTest {
     }
 
     private double stuckTurns() {
-        return meters.get("world.turns.stuck").tag("principal", "orbital").counter().count();
+        return meters.get("world.turns.stuck").tag("principal", "diver").counter().count();
     }
 
     private List<ILoggingEvent> errors() {

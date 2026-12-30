@@ -33,7 +33,7 @@ import org.junit.jupiter.api.Test;
 class TurnContextsTest {
 
     private static final URI BASE_URL = URI.create("http://microbe:8080");
-    private static final Factions ARENA = new Factions(Map.of("goblin", new Faction(List.of("beast"))));
+    private static final Factions FEUD = new Factions(Map.of("goblin", new Faction(List.of("beast"))));
     private static final String AREA = "area:00000000-0000-4000-8000-000000000002";
     private static final String MOUSE = "entity:00000000-0000-4000-8000-0000000000a1";
     private static final String NEAR = "entity:00000000-0000-4000-8000-0000000000a2";
@@ -59,7 +59,7 @@ class TurnContextsTest {
         assertThat(request.since()).isEqualTo(3.0);
         assertThat(request.range()).isEqualTo(0.2);
         assertThat(request.area()).isEqualTo(AREA);
-        assertThat(request.factions()).isEqualTo(ARENA);
+        assertThat(request.factions()).isEqualTo(FEUD);
     }
 
     @Test
@@ -72,7 +72,7 @@ class TurnContextsTest {
 
     @Test
     void inAnAdvanceAnEntityItMadeIsSentWithItsIdAndFirstVersion() {
-        // As an advance holds the area: the mouse a den just made has no id or version on it.
+        // As an advance holds the area: a mouse just made has no id or version on it.
         Map<String, Entity> entities = new TreeMap<>();
         snapshot.entities().forEach(entity -> entities.put(entity.id(), entity));
         String made = "entity:00000000-0000-4000-8000-0000000000a5";
@@ -99,7 +99,7 @@ class TurnContextsTest {
                 .withVersion(1);
         AreaSnapshot carrying = new AreaSnapshot(snapshot.area(), snapshot.entities(),
                 new TreeMap<>(Map.of(MOUSE, List.of(own), NEAR, List.of(others))), Map.of(),
-                new TreeMap<>(snapshot.cells()), ARENA);
+                new TreeMap<>(snapshot.cells()), FEUD);
         TurnContexts turnContexts = new TurnContexts(service(8.0), AreaMemories.none());
         assertThat(turnContexts.of(carrying, MOUSE, 3.0).orElseThrow().items()).containsExactly(own);
         assertThat(turnContexts.of(carrying.view(), MOUSE, 3.0).orElseThrow().items()).as("in an advance")
@@ -138,7 +138,7 @@ class TurnContextsTest {
         List<Entity> entities = new ArrayList<>(snapshot.entities());
         entities.add(stored(mouse(new Position(2.5, 0.5)), hidden));
         AreaSnapshot walled = new AreaSnapshot(snapshot.area(), entities, new TreeMap<>(), Map.of(),
-                new TreeMap<>(snapshot.cells()), ARENA);
+                new TreeMap<>(snapshot.cells()), FEUD);
         TurnRequest request = new TurnContexts(service(8.0), AreaMemories.none()).of(walled, MOUSE, 3.0).orElseThrow();
         assertThat(request.entities()).extracting(Entity::id).containsExactlyInAnyOrder(NEAR, WALL);
         assertThat(request.cells()).hasSize(2);
@@ -154,7 +154,7 @@ class TurnContextsTest {
                 new Position(-2.0, 3.0), new Position(-3.0, 3.0))), bare));
         entities.add(stored(mouse(new Position(-4.0, 0.5)), hidden));
         AreaSnapshot walled = new AreaSnapshot(snapshot.area(), entities, new TreeMap<>(), Map.of(),
-                new TreeMap<>(snapshot.cells()), ARENA);
+                new TreeMap<>(snapshot.cells()), FEUD);
         TurnRequest request = new TurnContexts(service(8.0), AreaMemories.none()).of(walled, MOUSE, 3.0).orElseThrow();
         assertThat(request.entities()).extracting(Entity::id).containsExactlyInAnyOrder(NEAR, WALL, bare);
     }
@@ -166,7 +166,7 @@ class TurnContextsTest {
         List<Entity> entities = new ArrayList<>(snapshot.entities());
         entities.add(stored(mouse(new Position(0.5, 5.5)), above));
         AreaSnapshot open = new AreaSnapshot(snapshot.area(), entities, new TreeMap<>(), Map.of(),
-                new TreeMap<>(snapshot.cells()), ARENA);
+                new TreeMap<>(snapshot.cells()), FEUD);
         assertThat(new TurnContexts(service(8.0), AreaMemories.none()).of(open, MOUSE, 3.0).orElseThrow().entities())
                 .extracting(Entity::id).contains(above);
         assertThat(new TurnContexts(service(4.0), AreaMemories.none()).of(open, MOUSE, 3.0).orElseThrow().entities())
@@ -249,7 +249,7 @@ class TurnContextsTest {
         List<Entity> entities = new ArrayList<>(snapshot.entities());
         entities.addAll(List.of(more));
         return new AreaSnapshot(snapshot.area(), entities, new TreeMap<>(), Map.of(),
-                new TreeMap<>(snapshot.cells()), ARENA);
+                new TreeMap<>(snapshot.cells()), FEUD);
     }
 
     @Test
@@ -273,7 +273,7 @@ class TurnContextsTest {
         Map<String, Cell> byId = new TreeMap<>();
         cells.forEach(cell -> byId.put(cell.id(), cell));
         Area area = (Area) new Area("test", 3.0).withId(AREA);
-        return new AreaSnapshot(area, entities, new TreeMap<>(), Map.of(), new TreeMap<>(byId), ARENA);
+        return new AreaSnapshot(area, entities, new TreeMap<>(), Map.of(), new TreeMap<>(byId), FEUD);
     }
 
     private static Entity stored(Entity entity, String id) {

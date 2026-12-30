@@ -9,9 +9,8 @@ A **user** is a login account (the `auth` service). A **character** is a
 | key | meaning |
 |---|---|
 | `name` | text |
-| `seed` | `{"value", "build"}`, on every game but the seeded test game. `value` is an integer in [0, 2^53), exact in JavaScript; `build` is the git sha of the server that made it (`unknown` from a local build). It gives the game's `materialPatterns` and nothing else: levels are drawn from world's own random source, so **a seed doesn't remake a game**. Another build may draw other patterns from the same value |
+| `seed` | `{"value", "build"}`, on every game. `value` is an integer in [0, 2^53), exact in JavaScript; `build` is the git sha of the server that made it (`unknown` from a local build). It gives the game's `materialPatterns` and nothing else: levels are drawn from world's own random source, so **a seed doesn't remake a game**. Another build may draw other patterns from the same value |
 | `materialPatterns` | `areas.md`, "Materials" |
-| `factions` | the game's faction relations (`creatures.md`, "Factions"); absent: the standard ones |
 | `status` | "Game status"; a new game is `open`, and absent reads as `open` |
 | `statusAt` | the wall time (ISO 8601, UTC) the status was set, on an `archived` game when it was closed; absent: since the game was made |
 | `closedBecause` | exactly on a `closed` or `archived` game: `abandoned`, `died`, `idle`, or `won` |
@@ -55,7 +54,7 @@ The periods are in `services/tasks/src/main/resources/application.yml`
   commits before the game closes.
 - **Its last character dies:** the advance that killed it closes the game in
   the same transaction (`died`, with its `result`). This holds for any game
-  with a `player` in it, an arena too. One whose only traveller is an `npc` (a
+  with a `player` in it. One whose only traveller is an `npc` (a
   dive) isn't closed by a death. Nothing is revived.
 - **A player picks up the prize** at the bottom of the dungeon (`items.md`, "The
   prize"): the game closes in the same transaction (`won`, with its `result`).
@@ -77,8 +76,8 @@ What is left of a game once its areas and their log are deleted. `GET
  "events": [{"kind": "depth", "body": {"depth": 1, "area": "Dungeon 2"}, "time": 812.5, "wallTime": "2026-12-30T…"}]}
 ```
 
-- **A game's own** are the players and npcs in it: a character, a dive's diver, an
-  orbiter. The totals are of them together.
+- **A game's own** are the players and npcs in it: a character, a dive's
+  diver. The totals are of them together.
 
 | total | what it sums |
 |---|---|
@@ -120,12 +119,12 @@ ended, counts, also once archived.
 throughout. The caller becomes its `owner`.
 
 ```json
-{"profile": "arena", "options": {"dens": [{"prototype": "goblin", "count": 2}, {"prototype": "wild-dog", "count": 1}]}}
+{"profile": "descent", "options": {"character": {"race": "human", "characterClass": "fighter", "background": "adventurer"}}}
 ```
 
 - **201** with `Location: /api/world/resources/<game id>` and
   `{"game": "game:…", "area": "area:…", "entity": "entity:…"}`. `entity` is the
-  caller's own character, or in a dive or orbiter game the one it is about.
+  caller's own character, or in a dive the diver.
 - **400** `{"error"}`, with nothing written: an unknown profile, options that
   don't fit it, an unknown key, or a body that isn't JSON.
 - **401** with no token, **403** for a service principal: only users make
@@ -135,18 +134,14 @@ throughout. The caller becomes its `owner`.
 be. Clients build their form from it and don't hard-code them:
 
 ```json
-{"profiles": [{"name": "arena", "options": {
-  "mobs": [{"prototype": "goblin", "name": "goblin", "faction": "goblin"}, "…"],
-  "maxDensPerMob": 4,
+{"profiles": [{"name": "descent", "options": {
   "character": {"races": ["human"], "characterClasses": ["fighter"], "backgrounds": ["adventurer"],
                 "defaultChoice": {"race": "human", "characterClass": "fighter", "background": "adventurer"},
                 "maxNameLength": 32}}},
-  {"name": "descent", "options": {"character": {"…": "as the arena's"}}},
-  {"name": "dive", "options": {}},
-  {"name": "orbiter", "options": {}}]}
+  {"name": "dive", "options": {}}]}
 ```
 
-**`options.character`** (descent and arena) is `{"race", "characterClass",
+**`options.character`** of a descent is `{"race", "characterClass",
 "background", "name"}`. Absent, it is the `defaultChoice`; one that names
 something there isn't is a 400. `name` is optional, and absent means the
 caller's username. It has at most `maxNameLength` characters: letters of any
@@ -162,15 +157,7 @@ The profiles (`libs/world-seed`):
   owner plays nothing. `options` must be `{}`. At `diver.max-depth` the diver
   posts nothing more, and the level stands still until the owner abandons the
   game or the sweep closes it.
-- **`orbiter`** is a copy of the test room: a pillar, three mice, and an
-  orbiter played by `orbital`, which stops at `orbital.max-time` in the same
-  way. `options` must be `{}`.
-- **`arena`** is one open room with the caller's character in the middle, a
-  stash of sample gear beside it, and dens. `options.dens` lists at least one
-  of the `mobs`, each once, with a `count` of 1 to `maxDensPerMob`. The game's
-  `factions` make each chosen faction hostile to the others and none to
-  `player`, so the mobs leave the player alone until it strikes one. The cells
-  are sized for the biggest creature of the chosen dens.
 
 Production seeds no games (`WORLD_SEED_ENABLED` in
-`k8s-resources/world/deployment.yaml`): users make them all.
+`k8s-resources/world/deployment.yaml`): users make them all. A local world seeds one
+dive.

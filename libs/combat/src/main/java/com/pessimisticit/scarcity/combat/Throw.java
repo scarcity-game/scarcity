@@ -23,7 +23,7 @@ import java.util.Optional;
 /**
  * {@code throw}: at its start, a {@code line-attack} at {@code target} with {@code item}, a throwable item the entity
  * carries (one of a stack), equipped or not. The target must be within the {@link Missile#range}, edge to edge, with
- * no wall or pillar between. The duration is {@link #THROW_TIME} divided by the {@code throwing} skill's factor.
+ * no wall or statue between. The duration is {@link #THROW_TIME} divided by the {@code throwing} skill's factor.
  */
 public final class Throw implements Action<Throw.Params> {
 

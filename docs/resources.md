@@ -208,7 +208,7 @@ many it has of each `resourceKind`, a kind with none left out, e.g.
 the area afresh (`GET` it, then page through its children and their items) and
 take `logSeq` as the new head of the chain. It is sent for an area someone
 arrives in by stairs, whose resources are new or were written outside an
-advance, and for the first area of a new descent, dive or orbiter game. A
+advance, and for the first area of a new descent or dive. A
 publisher may send it in place of any batch too big to be worth splitting.
 
 ### Turn notices

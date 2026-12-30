@@ -23,7 +23,7 @@ import java.util.Optional;
 /**
  * {@code strike}: a blow at {@code target}, which must be within the reach of the striker's weapon (the one it
  * wields, else its natural weapon, else a fist: {@link Arms}), edge to edge (centre distance minus both radii),
- * with no wall or pillar on the line between their centres ({@link Reach}).
+ * with no wall or statue on the line between their centres ({@link Reach}).
  * At its start it sets off {@code melee-attack}, which draws the hit and the damage. The duration is the
  * weapon's {@code strikeTime}, and for a wielded item times {@code 1 + soft(item kg / strength, MASS_K)}: a
  * heavy weapon in weak hands is slow. The whole is divided by the blow weapon's skill factor

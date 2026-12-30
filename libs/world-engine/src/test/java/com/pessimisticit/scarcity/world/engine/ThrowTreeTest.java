@@ -1,6 +1,6 @@
 package com.pessimisticit.scarcity.world.engine;
 
-import static com.pessimisticit.scarcity.world.engine.Room.ORBITER;
+import static com.pessimisticit.scarcity.world.engine.Room.DIVER;
 import static com.pessimisticit.scarcity.world.engine.Room.PILLAR;
 import static com.pessimisticit.scarcity.world.engine.Room.RAT;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -22,7 +22,7 @@ import org.junit.jupiter.api.Test;
  */
 class ThrowTreeTest {
 
-    /** Time 10: the orbiter idle, the rat in a wait that ends at 11 (its start is seq 15), the log at seq 20. */
+    /** Time 10: the diver idle, the rat in a wait that ends at 11 (its start is seq 15), the log at seq 20. */
     private static Store example() {
         return Room.armed(Room.walled(10.0))
                 .put(PILLAR, Room.pillar())
@@ -39,7 +39,7 @@ class ThrowTreeTest {
     }
 
     private static String name(String id) {
-        return Map.of(ORBITER, "orbiter", RAT, "rat", PILLAR, "pillar").getOrDefault(id, "new");
+        return Map.of(DIVER, "diver", RAT, "rat", PILLAR, "pillar").getOrDefault(id, "new");
     }
 
     /** A 30 g pebble from a thrower with no attributes, the damage draw's z 0.4. */
@@ -57,8 +57,8 @@ class ThrowTreeTest {
         AdvanceResult result = store.advance(Room.intent(Room.throwPebble()), rng);
 
         assertThat(tree(result.log())).containsExactly(
-                "20 intent orbiter <- null",
-                "21 action-start orbiter <- 20",
+                "20 intent diver <- null",
+                "21 action-start diver <- 20",
                 "22 effect line-attack <- 21",
                 "23 effect discover-skill <- 22",
                 "24 effect damage <- 22",
@@ -68,7 +68,7 @@ class ThrowTreeTest {
                 "28 effect noise <- 22",
                 "29 action-end rat <- 15",
                 "30 action-start rat <- null",
-                "31 action-end orbiter <- 21",
+                "31 action-end diver <- 21",
                 "32 action-end rat <- 30",
                 "33 action-start rat <- null");
         assertThat(result.log().subList(0, 9)).allMatch(logEntry -> logEntry.root() == 20);
@@ -108,7 +108,7 @@ class ThrowTreeTest {
         assertThat(result.destroyed()).isEmpty();
         assertThat(result.writes())
                 .extracting(Write::id)
-                .containsExactly(PILLAR, ORBITER, RAT, stash, Room.PEBBLES, made.id());
+                .containsExactly(PILLAR, DIVER, RAT, stash, Room.PEBBLES, made.id());
         assertThat(result.write(stash).orElseThrow().version()).as("made, then its first item: one bump").isEqualTo(2L);
         assertThat(store.state(stash)).isInstanceOf(Stash.class);
         assertThat(store.state(stash).radius()).as("a 30 g pile: the smallest radius").isEqualTo(Stash.radiusFor(30.0));
@@ -118,7 +118,7 @@ class ThrowTreeTest {
             assertThat(item.prototype()).isEqualTo("rubble");
             assertThat(item.mass()).as("the pebble's mass").isEqualTo(30.0);
         });
-        assertThat(store.itemsIn(ORBITER).get(Room.PEBBLES).count()).isEqualTo(499.0);
+        assertThat(store.itemsIn(DIVER).get(Room.PEBBLES).count()).isEqualTo(499.0);
         assertThat(store.state(RAT).actionInProgress().end()).as("pending for the next advance").isEqualTo(13.0);
     }
 

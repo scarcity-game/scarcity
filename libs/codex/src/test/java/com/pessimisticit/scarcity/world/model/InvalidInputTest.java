@@ -16,7 +16,7 @@ class InvalidInputTest {
     @Test
     void missingPosition() {
         Entity unplaced = WorldJson.MODEL.fromJson(
-                "{\"resourceKind\":\"entity\",\"entityKind\":\"mob\",\"prototype\":\"orbiter\",\"name\":\"orbiter\","
+                "{\"resourceKind\":\"entity\",\"entityKind\":\"mob\",\"prototype\":\"diver\",\"name\":\"diver\","
                         + "\"speed\":0.5}",
                 Entity.class);
         assertThatThrownBy(() -> unplaced.withId("entity:00000000-0000-4000-8000-000000000001").withVersion(1)
@@ -79,7 +79,7 @@ class InvalidInputTest {
         entity("""
                 {"resourceKind":"entity","entityKind":"mob","prototype":"o","name":"o","position":{"x":1.0,"y":0.0},
                  "behaviour":{"kind":"repeat","actionSpec":{"type":"wait","params":{"duration":1.0}}},
-                 "controller":{"kind":"service","principal":"orbital"}}""")
+                 "controller":{"kind":"service","principal":"diver"}}""")
                 .hasMessageContaining("controller: an entity with a behaviour has no controller");
     }
 

@@ -29,8 +29,8 @@ import java.util.TreeMap;
  *     missing (its entry was pruned) is its own root.
  * @param cells the area's cells by id (docs/areas.md, "Cells"); every wall that names a cell
  *     is resolved against it here, so the engine sees each wall's shape
- * @param factions the faction relations of the area's game ({@code Game.relations()}), which the rules read
- *     ({@code experience}); {@code Factions.standard()} when it is built without them
+ * @param factions the faction relations, which the rules read ({@code experience});
+ *     {@code Factions.standard()} when it is built without them
  */
 public record AreaSnapshot(Area area, List<Entity> entities, SortedMap<String, List<Item>> items,
         Map<Long, Long> roots, SortedMap<String, Cell> cells, Factions factions) {

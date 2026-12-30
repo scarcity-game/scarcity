@@ -1,7 +1,7 @@
 package com.pessimisticit.scarcity.world.engine;
 
 import static com.pessimisticit.scarcity.world.engine.Room.AREA;
-import static com.pessimisticit.scarcity.world.engine.Room.ORBITER;
+import static com.pessimisticit.scarcity.world.engine.Room.DIVER;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -32,8 +32,8 @@ class TraverseTest {
     }
 
     private static Store store(Stairs stairs, Position stairsAt) {
-        Entity traveller = Room.orbiter().withActions(List.of("step", "wait", "traverse"));
-        return new Store(Room.area(10.0)).put(ORBITER, traveller)
+        Entity traveller = Room.diver().withActions(List.of("step", "wait", "traverse"));
+        return new Store(Room.area(10.0)).put(DIVER, traveller)
                 .put(STAIRS, stairs.withPosition(stairsAt));
     }
 
@@ -44,7 +44,7 @@ class TraverseTest {
 
         assertThat(result.departures()).hasSize(1);
         Departure departure = result.departures().getFirst();
-        assertThat(departure.entity().id()).isEqualTo(ORBITER);
+        assertThat(departure.entity().id()).isEqualTo(DIVER);
         assertThat(departure.entity().actionInProgress()).as("it leaves idle").isNull();
         assertThat(departure.made()).isTrue();
         assertThat(departure.fromStairs()).isEqualTo(STAIRS);
@@ -52,7 +52,7 @@ class TraverseTest {
         assertThat(((Stairs) store.state(STAIRS)).toArea())
                 .as("the stairs name the level made")
                 .isEqualTo(departure.toArea());
-        assertThat(store.has(ORBITER)).as("it is out of the area").isFalse();
+        assertThat(store.has(DIVER)).as("it is out of the area").isFalse();
         assertThat(store.area().time()).as("a crossing takes 1.0").isEqualTo(11.0);
     }
 
@@ -112,8 +112,8 @@ class TraverseTest {
     @Test
     void whatTheTravellerCarriesArrivesWithItsIdWornAsItWas() {
         Store store = store(Stairs.down("stairs"), new Position(8.5, 4.0));
-        store.putItem(ORBITER, DAGGER, ItemPrototypes.standard().get("dagger").withEquipped(true))
-                .putItem(ORBITER, CAP, ItemPrototypes.standard().get("leather-cap"));
+        store.putItem(DIVER, DAGGER, ItemPrototypes.standard().get("dagger").withEquipped(true))
+                .putItem(DIVER, CAP, ItemPrototypes.standard().get("leather-cap"));
         Departure left = store.advance(Room.intent(traverse(STAIRS)), new ScriptedRandom()).departures().getFirst();
         assertThat(store.items()).as("nothing stays behind").isEmpty();
         assertThat(left.items()).extracting(Item::id).containsExactly(DAGGER, CAP);
@@ -121,14 +121,14 @@ class TraverseTest {
         Entity placeholder = new Arrive.Params(3.0).placeholder(left.entity(), left.items(), new Position(5.0, 4.0));
         Store below = new Store(Room.area(0.0)).put("entity:00000000-0000-4000-8000-0000000000b1", placeholder);
         below.warmUp(3.0, new ScriptedRandom());
-        assertThat(below.itemsIn(ORBITER)).containsOnlyKeys(DAGGER, CAP);
+        assertThat(below.itemsIn(DIVER)).containsOnlyKeys(DAGGER, CAP);
         assertThat(below.items().get(DAGGER).equipped()).isTrue();
         assertThat(below.items().get(CAP).equipped()).isFalse();
         assertThat(below.items().get(DAGGER).version()).as("its version continues").isEqualTo(2);
     }
 
     private static Store arriving(double areaTime, double duration) {
-        Entity traveller = Room.orbiter().withId(ORBITER);
+        Entity traveller = Room.diver().withId(DIVER);
         Entity placeholder = new Arrive.Params(duration).placeholder(traveller, List.of(), new Position(5.0, 4.0));
         return new Store(Room.area(areaTime)).put("entity:00000000-0000-4000-8000-0000000000b1", placeholder);
     }
@@ -138,8 +138,8 @@ class TraverseTest {
         Store store = arriving(0.0, 3.0);
         AdvanceResult result = store.warmUp(3.0, new ScriptedRandom()).orElseThrow();
 
-        assertThat(store.has(ORBITER)).isTrue();
-        assertThat(store.state(ORBITER).position()).isEqualTo(new Position(5.0, 4.0));
+        assertThat(store.has(DIVER)).isTrue();
+        assertThat(store.state(DIVER).position()).isEqualTo(new Position(5.0, 4.0));
         assertThat(store.entities().values()).noneMatch(Placeholder.class::isInstance);
         assertThat(store.area().time()).isEqualTo(3.0);
         assertThat(result.log()).noneMatch(logEntry -> logEntry.kind() == LogEntry.Kind.CATCH_UP);
@@ -154,7 +154,7 @@ class TraverseTest {
         assertThat(jump.result().path("from").asDouble()).isEqualTo(0.0);
         assertThat(jump.result().path("to").asDouble()).isEqualTo(1500.0 - Arrive.WARM_UP);
         assertThat(store.area().time()).isEqualTo(1500.0);
-        assertThat(store.has(ORBITER)).isTrue();
+        assertThat(store.has(DIVER)).isTrue();
     }
 
     @Test

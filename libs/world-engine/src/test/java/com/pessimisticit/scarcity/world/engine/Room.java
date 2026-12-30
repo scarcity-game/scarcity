@@ -15,16 +15,16 @@ import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.node.ObjectNode;
 
 /**
- * The test room of the seed (10 x 8, the pillar at (5, 4), the orbiter at
- * (8, 4) played by orbital) and a rat whose behaviour each test picks.
+ * The rule tests' room (10 x 8, the pillar at (5, 4), the diver at
+ * (8, 4) played by diver) and a rat whose behaviour each test picks.
  */
 final class Room {
 
     static final String AREA = "area:00000000-0000-4000-8000-000000000002";
     static final String PILLAR = "entity:00000000-0000-4000-8000-000000000003";
-    static final String ORBITER = "entity:00000000-0000-4000-8000-000000000004";
+    static final String DIVER = "entity:00000000-0000-4000-8000-000000000004";
     static final String RAT = "entity:00000000-0000-4000-8000-000000000009";
-    static final Controller ORBITAL = new Controller.Service("orbital");
+    static final Controller SERVICE = new Controller.Service("diver");
     private static final ObjectMapper PLAIN = new ObjectMapper();
 
     static final String PEBBLES = "item:00000000-0000-4000-8000-000000000008";
@@ -75,11 +75,11 @@ final class Room {
                  "position":{"x":5.0,"y":4.0},"radius":0.5,"hp":100.0,"overlap":false,"damageable":true}""");
     }
 
-    static Entity orbiter() {
+    static Entity diver() {
         return state("""
-                {"resourceKind":"entity","entityKind":"npc","prototype":"orbiter","name":"orbiter",
+                {"resourceKind":"entity","entityKind":"npc","prototype":"diver","name":"diver",
                  "position":{"x":8.0,"y":4.0},"speed":0.5,"mass":70000.0,
-                 "actions":["step","wait","throw"],"controller":{"kind":"service","principal":"orbital"}}""");
+                 "actions":["step","wait","throw"],"controller":{"kind":"service","principal":"diver"}}""");
     }
 
     /** A rat at (2, 2) that can wait and step, with {@code behaviour} (JSON; null: none). */
@@ -107,21 +107,21 @@ final class Room {
         return new ActionSpec("step", object("{\"to\":{\"x\":" + x + ",\"y\":" + y + "}}"));
     }
 
-    /** The orbiter, with a stack of 500 pebbles of 30 g, as orbiter games have it. */
+    /** The diver, with a stack of 500 pebbles of 30 g, as diver games have it. */
     static Store armed(Store store) {
-        return store.put(ORBITER, orbiter().withRadius(0.3))
-                .putItem(ORBITER, PEBBLES, WorldJson.MODEL.fromJson(object("""
+        return store.put(DIVER, diver().withRadius(0.3))
+                .putItem(DIVER, PEBBLES, WorldJson.MODEL.fromJson(object("""
                 {"resourceKind":"item","prototype":"pebble","name":"pebble","measure":"count","count":500.0,
                  "mass":15000.0}"""),
                 Item.class));
     }
 
-    /** One of the orbiter's pebbles at the pillar. */
+    /** One of the diver's pebbles at the pillar. */
     static ActionSpec throwPebble() {
         return Throw.specFor(PEBBLES, PILLAR);
     }
 
     static Intent intent(ActionSpec action) {
-        return Intent.of(ORBITER, action, ORBITAL);
+        return Intent.of(DIVER, action, SERVICE);
     }
 }

@@ -3,6 +3,8 @@ package com.pessimisticit.scarcity.world.model.rules;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.pessimisticit.scarcity.world.model.ActionSpec;
 import com.pessimisticit.scarcity.world.model.Check;
+import com.pessimisticit.scarcity.world.model.Draw;
+import com.pessimisticit.scarcity.world.model.Draws;
 import com.pessimisticit.scarcity.world.model.WorldJson;
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -16,9 +18,31 @@ import java.util.Optional;
  * null. The standard stages are {@code /ageing.json}, keyed by prototype; a prototype it doesn't
  * list stays as it is.
  */
-public record Ageing(String into, @JsonProperty(required = true) Spawn.Interval after) {
+public record Ageing(String into, @JsonProperty(required = true) Interval after) {
 
     private static final Map<String, Ageing> STANDARD = load();
+
+    /**
+     * The wait: a gaussian {@code mean}, {@code sd}, truncated to [{@code min}, {@code max}), in seconds, so
+     * {@code min} > 0.
+     */
+    public record Interval(
+            @JsonProperty(required = true) double mean,
+            @JsonProperty(required = true) double sd,
+            @JsonProperty(required = true) double min,
+            @JsonProperty(required = true) double max) {
+        public Interval {
+            Check.of("mean").finite(mean);
+            Check.of("sd").positive(sd);
+            Check.of("min").positive(min);
+            new Draw.Truncate(min, max);
+        }
+
+        /** One wait, in seconds. */
+        double draw(Draws draws) {
+            return draws.truncatedGaussian(mean, sd, min, max).value();
+        }
+    }
 
     public Ageing {
         into = Check.of("into").optionalText(into);

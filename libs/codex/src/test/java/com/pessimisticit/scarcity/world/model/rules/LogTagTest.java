@@ -1,6 +1,6 @@
 package com.pessimisticit.scarcity.world.model.rules;
 
-import static com.pessimisticit.scarcity.world.model.rules.TestArea.ORBITER;
+import static com.pessimisticit.scarcity.world.model.rules.TestArea.DIVER;
 import static com.pessimisticit.scarcity.world.model.rules.TestArea.PILLAR;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -23,7 +23,7 @@ class LogTagTest {
 
     private static AreaView servicePlayed() {
         Map<String, Entity> entities = new TreeMap<>(TestArea.seed());
-        entities.put(ORBITER, entities.get(ORBITER).withController(new Controller.Service("orbital")));
+        entities.put(DIVER, entities.get(DIVER).withController(new Controller.Service("diver")));
         return TestArea.view(entities);
     }
 
@@ -37,20 +37,20 @@ class LogTagTest {
 
     @Test
     void anEntityIsPlayedByAUserOnlyWhenItsControllerIsAUser() {
-        assertThat(played(ORBITER).playedByUser(ORBITER)).isTrue();
-        assertThat(servicePlayed().playedByUser(ORBITER)).isFalse();
+        assertThat(played(DIVER).playedByUser(DIVER)).isTrue();
+        assertThat(servicePlayed().playedByUser(DIVER)).isFalse();
         assertThat(TestArea.view(TestArea.seed()).playedByUser(PILLAR)).isFalse();
-        assertThat(played(ORBITER).playedByUser("entity:gone")).isFalse();
+        assertThat(played(DIVER).playedByUser("entity:gone")).isFalse();
     }
 
     @Test
     void destroyingSomethingWithHpIsADeath() {
         Destroy.Params pillar = new Destroy.Params(PILLAR);
-        assertThat(Destroy.INSTANCE.logTag(pillar, servicePlayed(), ORBITER))
+        assertThat(Destroy.INSTANCE.logTag(pillar, servicePlayed(), DIVER))
                 .isEqualTo(new LogTag(MessageType.DEATH, 6));
-        assertThat(Destroy.INSTANCE.logTag(pillar, played(PILLAR), ORBITER))
+        assertThat(Destroy.INSTANCE.logTag(pillar, played(PILLAR), DIVER))
                 .isEqualTo(new LogTag(MessageType.DEATH, 9));
-        assertThat(Destroy.INSTANCE.logTag(new Destroy.Params(ORBITER), servicePlayed(), ORBITER))
+        assertThat(Destroy.INSTANCE.logTag(new Destroy.Params(DIVER), servicePlayed(), DIVER))
                 .isEqualTo(MessageType.EVENT.tag());
     }
 
@@ -58,8 +58,8 @@ class LogTagTest {
     void movementIsLevel3AndItsRoutineLevel1() {
         Step step = Step.INSTANCE;
         Step.Params params = new Step.Params(new Position(1.0, 1.0));
-        assertThat(step.logTag(params, ORBITER, servicePlayed())).isEqualTo(new LogTag(MessageType.MOVEMENT, 3));
-        assertThat(step.logTag(params, ORBITER, servicePlayed()).routine())
+        assertThat(step.logTag(params, DIVER, servicePlayed())).isEqualTo(new LogTag(MessageType.MOVEMENT, 3));
+        assertThat(step.logTag(params, DIVER, servicePlayed()).routine())
                 .isEqualTo(new LogTag(MessageType.MOVEMENT, 1));
     }
 
@@ -76,6 +76,6 @@ class LogTagTest {
 
     @Test
     void anUntaggedRuleIsAnEvent() {
-        assertThat(Create.INSTANCE.logTag(null, servicePlayed(), ORBITER)).isEqualTo(MessageType.EVENT.tag());
+        assertThat(Create.INSTANCE.logTag(null, servicePlayed(), DIVER)).isEqualTo(MessageType.EVENT.tag());
     }
 }

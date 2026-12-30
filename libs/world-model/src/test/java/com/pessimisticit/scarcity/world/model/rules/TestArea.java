@@ -13,13 +13,13 @@ import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.node.ObjectNode;
 
 /**
- * The test room of the seed: 10 x 8 inside four stone walls, the pillar at (5, 4) with radius 0.5, the orbiter at
+ * The rule tests' room: 10 x 8 inside four stone walls, the pillar at (5, 4) with radius 0.5, the diver at
  * (8, 4).
  */
 public final class TestArea {
 
     public static final String PILLAR = "entity:00000000-0000-4000-8000-000000000003";
-    public static final String ORBITER = "entity:00000000-0000-4000-8000-000000000004";
+    public static final String DIVER = "entity:00000000-0000-4000-8000-000000000004";
     public static final double WIDTH = 10.0;
     public static final double HEIGHT = 8.0;
     public static final Area ROOM = new Area("Test room", 10.0);
@@ -46,11 +46,11 @@ public final class TestArea {
                  "position":{"x":5.0,"y":4.0},"radius":0.5,"hp":100.0,"overlap":false,"damageable":true}""");
     }
 
-    public static Entity orbiter() {
+    public static Entity diver() {
         return state("""
-                {"resourceKind":"entity","entityKind":"npc","prototype":"orbiter","name":"orbiter",
+                {"resourceKind":"entity","entityKind":"npc","prototype":"diver","name":"diver",
                  "position":{"x":8.0,"y":4.0},"speed":0.5,
-                 "actions":["step","wait","throw"],"controller":{"kind":"service","principal":"orbital"}}""");
+                 "actions":["step","wait","throw"],"controller":{"kind":"service","principal":"diver"}}""");
     }
 
     public static final String WALL = "entity:00000000-0000-4000-8000-0000000000b1";
@@ -84,7 +84,7 @@ public final class TestArea {
     }
 
     public static Map<String, Entity> seed() {
-        return Map.of(PILLAR, pillar(), ORBITER, orbiter());
+        return Map.of(PILLAR, pillar(), DIVER, diver());
     }
 
     public static AreaView view(Map<String, Entity> entities) {

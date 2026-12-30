@@ -13,7 +13,7 @@
 
   <artifactId>world-seed</artifactId>
   <name>world-seed</name>
-  <description>The test area: its fixed ids, its fresh states and seeding it.</description>
+  <description>New games, and the levels they are played on.</description>
 
   <dependencies>
     <dependency>

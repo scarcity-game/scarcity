@@ -58,7 +58,7 @@ class ChoicesTest {
     static final String HERO = "entity:00000000-0000-4000-8000-000000000024";
     static final String FAR_DOG = "entity:00000000-0000-4000-8000-000000000025";
     private static final Controller BRAWLER = new Controller.Service("brawler");
-    /** An arena's relations: goblins and beasts fight each other, nobody fights players. */
+    /** Relations of the tests' arena: goblins and beasts fight each other, nobody fights players. */
     static final Factions ARENA = new Factions(Map.of("goblin", new Faction(List.of("beast")),
             "beast", new Faction(List.of("goblin"))));
 
@@ -171,7 +171,7 @@ class ChoicesTest {
 
     @Test
     void aSideTheFactionIsNotHostileToIsLeftAlone() {
-        // The arena leaves players alone; the standard relations make goblins attack them on sight.
+        // These relations leave players alone; the standard relations make goblins attack them on sight.
         assertThat(only(situation(goblin(SELF, 0.0, 0.0), ARENA, hero(0.6, 0.0))).actionSpec().type())
                 .isEqualTo("step");
         assertThat(only(situation(goblin(SELF, 0.0, 0.0), Factions.standard(), hero(0.6, 0.0))).actionSpec())
@@ -387,7 +387,7 @@ class ChoicesTest {
     @Test
     void fightersFromDensFurtherApartThanTheRangeMeetAndFight() {
         // 15 m apart, past the 8 m range: neither sees the other until roaming brings them near,
-        // in a ring of walls 10 m in radius (the arena's are 20 m).
+        // in a ring of walls 10 m in radius.
         Map<String, Entity> fighters = new LinkedHashMap<>();
         fighters.put(SELF, goblin(SELF, -7.5, 0.0));
         fighters.put(DOG, dog(DOG, 7.5, 0.0));
@@ -416,9 +416,9 @@ class ChoicesTest {
 
     @Test
     void whatCannotBeStruckIsNoQuarry() {
-        Entity pillar = Prototypes.standard().get("pillar").withPosition(new Position(0.8, 0.0))
+        Entity statue = Prototypes.standard().get("statue").withPosition(new Position(0.8, 0.0))
                 .withFaction("beast").withId(DOG).withVersion(1);
-        assertThat(only(situation(goblin(SELF, 0.0, 0.0), ARENA, pillar)).actionSpec().type()).isEqualTo("step");
+        assertThat(only(situation(goblin(SELF, 0.0, 0.0), ARENA, statue)).actionSpec().type()).isEqualTo("step");
     }
 
     private static Position stepTo(Choice.Plan plan) {
