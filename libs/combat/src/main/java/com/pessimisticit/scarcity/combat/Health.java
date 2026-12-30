@@ -40,8 +40,8 @@ public record Health(double hp, Breakdown maxHp, Breakdown hpPerSecond, Double s
     }
 
     private static Breakdown rate(Factors factors, Creature creature) {
-        Breakdown rate = Breakdown.of("max-hp", creature.maxHp())
-                .with(Operation.MULTIPLY, "regeneration-share", creature.regenerationShare());
+        Breakdown rate = Breakdown.of("share-of-max-hp", Breakdown.of("max-hp", creature.maxHp())
+                .with(Operation.MULTIPLY, "regeneration-share", creature.regenerationShare()));
         if (factors.entity().attributes() != null) {
             rate = rate.with(Operation.MULTIPLY, Factors.ATTRIBUTES, factors.regenerationFactor());
         }

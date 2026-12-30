@@ -45,7 +45,7 @@ class SheetApiTest extends WorldTest {
         assertThat(body.path("health").path("hp").asDouble()).isEqualTo(goblin.asOf(0.0).hp()).isGreaterThan(1.0);
         JsonNode rate = body.path("health").path("hpPerSecond");
         assertThat(rate.path("value").asDouble()).isEqualTo(goblin.hpPerSecond());
-        assertThat(rate.path("steps").get(0).path("label").asText()).isEqualTo("max-hp");
+        assertThat(rate.path("steps").get(0).path("label").asText()).isEqualTo("share-of-max-hp");
         assertThat(rate.path("steps").get(1).path("operation").asText()).isEqualTo("multiply");
         assertThat(body.path("level").path("level").asInt()).isEqualTo(1);
         assertThat(body.path("actions").get(2).path("action").asText()).isEqualTo("strike");
