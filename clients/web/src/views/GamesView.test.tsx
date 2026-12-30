@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { ALICE, json, mockApi, storeTestSession } from '../test/mockApi.ts';
 import { renderAt } from '../test/renderAt.tsx';
@@ -26,6 +26,15 @@ const games = [
     closedBecause: 'abandoned',
     owner: { sub: 'bob-sub', username: 'bob' },
   },
+  {
+    id: `game:${uuid(45)}`,
+    resourceKind: 'game',
+    version: 4,
+    name: "Alice's old one",
+    status: 'archived',
+    closedBecause: 'died',
+    owner: { sub: ALICE.id, username: ALICE.username },
+  },
   { id: `game:${uuid(44)}`, resourceKind: 'game', version: 1, name: 'Old game' },
 ];
 
@@ -38,7 +47,7 @@ beforeEach(() => {
   mockApi({
     'GET /api/auth/me': () => json(200, ALICE),
     'GET /api/world/resources?type=game': () =>
-      json(200, { items: games, page: 0, size: 50, total: 4 }),
+      json(200, { items: games, page: 0, size: 50, total: 5 }),
     'GET /api/world/games/totals': () =>
       json(200, {
         items: [
@@ -72,5 +81,27 @@ describe('the games list', () => {
     await screen.findByRole('link', { name: 'Old game' });
     expect(row('Old game')).toHaveTextContent('Open');
     expect(row('Old game')).not.toHaveTextContent('Made by');
+  });
+
+  function names(links: HTMLElement[]) {
+    return links.map((link) => link.textContent);
+  }
+
+  it("has the user's own first, and folds away what is over or nobody plays", async () => {
+    renderAt('/games');
+    const summary = await screen.findByText('Inactive games (2)');
+    const folded = summary.closest('details')!;
+    expect(folded).not.toHaveAttribute('open');
+    expect(names(within(folded).getAllByRole('link', { hidden: true }))).toEqual([
+      "Alice's old one",
+      "Bob's arena",
+    ]);
+    const shown = screen.getAllByRole('list').find((list) => !folded.contains(list))!;
+    // An idle game of the user's own can be taken up again.
+    expect(names(within(shown).getAllByRole('link'))).toEqual([
+      'My arena',
+      'Test area',
+      'Old game',
+    ]);
   });
 });
