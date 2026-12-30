@@ -80,7 +80,9 @@ export interface Blow {
   skill: string;
   damageTypes: DamageShares;
   accuracy: Breakdown;
-  /** The damage draw of a hit, before armour, truncated to [min, max). */
+  /** The chance of a crushing hit against an evasion of 1. */
+  crushing: number;
+  /** The damage draw of a hit that isn't crushing, before armour, truncated to [min, max). */
   damageDraw: { dist: string; mean: Breakdown; sd: Breakdown; min: number; max: number };
 }
 

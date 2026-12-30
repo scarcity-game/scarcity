@@ -42,12 +42,16 @@ public record Description(List<Fact> facts, List<String> needs, List<String> eff
      *
      * @param weapon the item it is struck with, by name; absent for a natural weapon
      * @param accuracy what the {@code hit} draw weighs against the target's evasion
+     * @param crushing the probability of a crushing hit against an evasion of 1
      */
     public record Blow(@JsonInclude(JsonInclude.Include.NON_NULL) String weapon, String skill, DamageTypes damageTypes,
-            Breakdown accuracy, DamageDraw damageDraw) {
+            Breakdown accuracy, double crushing, DamageDraw damageDraw) {
     }
 
-    /** The {@code damage} draw of a hit, before armour: {@code dist}, truncated to [{@code min}, {@code max}). */
+    /**
+     * The {@code damage} draw of a hit that isn't crushing, before armour: {@code dist}, truncated to [{@code min},
+     * {@code max}).
+     */
     public record DamageDraw(String dist, Breakdown mean, Breakdown sd, double min, double max) {
     }
 

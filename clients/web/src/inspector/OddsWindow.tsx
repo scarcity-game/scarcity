@@ -1,4 +1,4 @@
-import { strikeOddsPath, throwOddsPath, type Odds } from '../api/odds.ts';
+import { strikeOddsPath, throwOddsPath, type DamageCurve, type Odds } from '../api/odds.ts';
 import { useOdds } from '../game/control/useOdds.ts';
 import type { Resource } from '../resources/cache.ts';
 import { resourceName } from '../resources/resourceName.ts';
@@ -38,7 +38,7 @@ function Side({
 }
 
 function HitTable({ striker, target, item, odds }: OddsWindowProps & { odds: Odds }) {
-  const { mean, sd, chance, accuracy, evasion } = odds.hit;
+  const { mean, sd, chance, accuracy, evasion, crushing } = odds.hit;
   const aim = item ? 'accuracy:throw' : 'accuracy:strike';
   return (
     <table className="sum">
@@ -53,8 +53,20 @@ function HitTable({ striker, target, item, odds }: OddsWindowProps & { odds: Odd
           <th scope="row">chance to hit: above 0</th>
           <td title={percentOf(chance).title}>{percentOf(chance).value}</td>
         </tr>
+        <SumRow shown={percentOf(crushing.chance)}>
+          chance of a crushing blow, far over the evasion: above {plainNumber(crushing.above).value}
+        </SumRow>
       </tfoot>
     </table>
+  );
+}
+
+function CurveRows({ of, curve }: { of: string; curve: DamageCurve }) {
+  return (
+    <>
+      <SumRow shown={quantityOf(curve.mean, 'hp')}>mean of {of}</SumRow>
+      <SumRow shown={quantityOf(curve.sd, 'hp')}>its standard deviation (sd)</SumRow>
+    </>
   );
 }
 
@@ -69,9 +81,10 @@ function DamageTable({ striker, item, odds }: OddsWindowProps & { odds: Odds }) 
           <LinkButton onOpen={() => show({ kind: 'part', id: striker.id, part })}>
             damage
           </LinkButton>{' '}
-          of a hit, after armour
+          of a hit on average, after armour
         </SumRow>
-        <SumRow shown={quantityOf(damage.sd, 'hp')}>its standard deviation (sd)</SumRow>
+        <CurveRows of="a plain hit" curve={damage.plain} />
+        <CurveRows of="a crushing blow" curve={damage.crushing} />
         <SumRow shown={quantityOf(duration, 'time')}>time it takes</SumRow>
       </tbody>
     </table>
@@ -88,7 +101,12 @@ export function OddsWindow(props: OddsWindowProps) {
   if (odds === null) return <p>There are no odds of it now.</p>;
   return (
     <>
-      <BellChart label="The hit draw" {...odds.hit} threshold={0} />
+      <BellChart
+        label="The hit draw"
+        {...odds.hit}
+        threshold={0}
+        crushing={odds.hit.crushing.above}
+      />
       <HitTable {...props} odds={odds} />
       <DamageTable {...props} odds={odds} />
     </>

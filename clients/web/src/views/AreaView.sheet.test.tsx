@@ -100,6 +100,7 @@ function sheetOf(hp: number): CreatureSheet {
           effects: ['melee-attack'],
           blow: {
             ...{ weapon: 'short sword', skill: 'swords', accuracy: given(1.7) },
+            crushing: 0.2,
             damageTypes: { slashing: 0.5, piercing: 0.5, bludgeoning: 0 },
             damageDraw: {
               ...{ dist: 'gaussian', mean: swordDamage, sd: given(0.421345) },
@@ -130,8 +131,16 @@ function sheetOf(hp: number): CreatureSheet {
 
 function oddsOf(chance: number) {
   return {
-    hit: { mean: 0.1, sd: 0.7, chance, accuracy: 1.7, evasion: 1.5382 },
-    ...{ damage: { mean: 2, sd: 0.2 }, duration: 1 },
+    hit: {
+      mean: 0.1,
+      sd: 0.7,
+      chance,
+      accuracy: 1.7,
+      evasion: 1.5382,
+      crushing: { above: 0.6931, chance: 0.2 },
+    },
+    damage: { mean: 2, plain: { mean: 1.7, sd: 0.17 }, crushing: { mean: 2.55, sd: 0.255 } },
+    duration: 1,
   };
 }
 

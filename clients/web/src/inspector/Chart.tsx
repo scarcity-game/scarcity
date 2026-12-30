@@ -131,6 +131,8 @@ interface BellChartProps {
   sd: number;
   /** What is above it, a hit, is filled. */
   threshold?: number;
+  /** What is above it, a crushing hit, is filled more. */
+  crushing?: number;
 }
 
 /** The mean, and one and two standard deviations from it. */
@@ -151,6 +153,34 @@ function Deviations({ axes, mean, sd }: { axes: Axes; mean: number; sd: number }
   });
 }
 
+/** What is above `from`, filled. */
+function Above({ axes, curve, from }: { axes: Axes; curve: (x: number) => number; from: number }) {
+  if (from >= axes.x[1]) return null;
+  return (
+    <path
+      className="chart-above"
+      d={`${pathOf(axes, curve, [from, axes.x[1]])}V${yAt(axes, 0)}H${xAt(axes, from)}Z`}
+    />
+  );
+}
+
+/** Where a crushing hit begins. */
+function Crushing({ x, base }: { x: number; base: number }) {
+  if (x > WIDTH - RIGHT) return null;
+  return (
+    <>
+      <path className="chart-mark" d={`M${x},${TOP}V${base}`} />
+      <text
+        className="chart-mark-text"
+        {...(x > WIDTH * 0.8 ? { x: x - 6, textAnchor: 'end' } : { x: x + 6 })}
+        y={TOP + 14}
+      >
+        crushing
+      </text>
+    </>
+  );
+}
+
 /** Where a miss ends and a hit begins. */
 function Threshold({ x, base }: { x: number; base: number }) {
   return (
@@ -167,7 +197,7 @@ function Threshold({ x, base }: { x: number; base: number }) {
 }
 
 /** A gaussian: its mean, one and two standard deviations, and, with a threshold, what is above it. */
-export function BellChart({ label, mean, sd, threshold }: BellChartProps) {
+export function BellChart({ label, mean, sd, threshold, crushing }: BellChartProps) {
   const from = Math.min(mean - 3.2 * sd, threshold ?? Infinity);
   const to = Math.max(mean + 3.2 * sd, threshold ?? -Infinity);
   const axes: Axes = { x: [from, to], y: [0, 1.04] };
@@ -177,17 +207,14 @@ export function BellChart({ label, mean, sd, threshold }: BellChartProps) {
   const base = yAt(axes, 0);
   return (
     <Picture label={label}>
-      {threshold !== undefined && (
-        <path
-          className="chart-above"
-          d={`${pathOf(axes, density, [threshold, to])}V${base}H${xAt(axes, threshold)}Z`}
-        />
-      )}
+      {threshold !== undefined && <Above axes={axes} curve={density} from={threshold} />}
+      {crushing !== undefined && <Above axes={axes} curve={density} from={crushing} />}
       <line className="chart-axis" {...{ x1: LEFT, x2: WIDTH - RIGHT, y1: base, y2: base }} />
       <XTicks axes={axes} />
       <Deviations {...{ axes, mean, sd }} />
       <path className="chart-line" d={pathOf(axes, density)} />
       {threshold !== undefined && <Threshold x={xAt(axes, threshold)} base={base} />}
+      {crushing !== undefined && <Crushing x={xAt(axes, crushing)} base={base} />}
     </Picture>
   );
 }

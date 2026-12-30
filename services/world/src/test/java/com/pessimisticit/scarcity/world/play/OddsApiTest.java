@@ -46,7 +46,9 @@ class OddsApiTest extends WorldTest {
         assertThat(body.path("hit").path("chance").asDouble()).isStrictlyBetween(0.0, 1.0);
         assertThat(body.path("hit").path("sd").asDouble()).isEqualTo(0.7);
         assertThat(body.path("damage").path("mean").asDouble()).isPositive();
-        assertThat(body.path("damage").path("sd").asDouble()).isPositive();
+        assertThat(body.path("hit").path("crushing").path("chance").asDouble())
+                .isStrictlyBetween(0.0, body.path("hit").path("chance").asDouble());
+        assertThat(body.path("damage").path("plain").path("sd").asDouble()).isPositive();
         assertThat(body.path("duration").asDouble()).isPositive();
         assertThat(resource(OTHER).version()).isEqualTo(version);
         assertThat(BATCHES).isEmpty();

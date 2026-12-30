@@ -1,15 +1,29 @@
 // Odds (`docs/actions.md` "Odds"): what an action would draw, worked out by the server's own rules.
 import type { Request } from '../resources/worldApi.ts';
 
+/** A gaussian truncated at 0. */
+export interface DamageCurve {
+  mean: number;
+  sd: number;
+}
+
 /** What a strike would draw. */
 export interface Odds {
   /**
    * The hit draw, a gaussian that hits above 0, and the probability that it does. Its mean is `ln(accuracy / evasion)`:
    * the one's accuracy, and the other's evasion.
    */
-  hit: { mean: number; sd: number; chance: number; accuracy: number; evasion: number };
-  /** The hp a hit takes, after armour: a gaussian truncated at 0. */
-  damage: { mean: number; sd: number };
+  hit: {
+    mean: number;
+    sd: number;
+    chance: number;
+    accuracy: number;
+    evasion: number;
+    /** What the draw of a crushing hit is above, and the probability of one. */
+    crushing: { above: number; chance: number };
+  };
+  /** The hp a hit takes, after armour: the average of all hits, and the draw of a plain and of a crushing one. */
+  damage: { mean: number; plain: DamageCurve; crushing: DamageCurve };
   /** Seconds. */
   duration: number;
 }

@@ -203,7 +203,7 @@ class StrikeTest {
         assertThat(attack.draws()).containsExactly(new LoggedDraw("hit",
                 new Draw.Gaussian(HIT_MEAN, MeleeAttack.HIT_SD, null, HIT_MEAN + MeleeAttack.HIT_SD * 0.5)));
         assertThat(attack.result()).isEqualTo(WorldJson.MODEL.toTree(new MeleeAttack.Result(ACCURACY, EVASION, FORCE,
-                true, null)));
+                true, null, null)));
         EffectEntry damage = effect(result, "damage").orElseThrow();
         assertThat(damage.cause()).isEqualTo(attack.seq());
         assertThat(damage.draws()).containsExactly(new LoggedDraw("damage",
@@ -235,7 +235,8 @@ class StrikeTest {
         // hit: -0.112 - 0.7 * 0.5 = -0.462, not above 0
         AdvanceResult result = strike(striker(), target(0.5, 10.0), new ScriptedRandom().normal(-0.5));
         assertThat(effect(result, "melee-attack").orElseThrow().result())
-                .isEqualTo(WorldJson.MODEL.toTree(new MeleeAttack.Result(ACCURACY, EVASION, FORCE, false, null)));
+                .isEqualTo(WorldJson.MODEL.toTree(new MeleeAttack.Result(ACCURACY, EVASION, FORCE, false, null,
+                        null)));
         assertThat(effect(result, "damage")).isEmpty();
         assertThat(((Entity) result.write(TARGET).orElseThrow().resource()).foes()).as("a miss makes a foe too")
                 .containsExactly(STRIKER);
@@ -251,7 +252,7 @@ class StrikeTest {
     @Test
     void damageIsNeverBelowZero() {
         // The damage draw's z of -50 would be MEAN - 50 SD < 0: rejected, and the next, 0.0, is the damage.
-        AdvanceResult result = strike(striker(), target(0.5, 10.0), new ScriptedRandom().normal(1.0, -50.0, 0.0));
+        AdvanceResult result = strike(striker(), target(0.5, 10.0), new ScriptedRandom().normal(0.5, -50.0, 0.0));
         EffectEntry damage = effect(result, "damage").orElseThrow();
         assertThat(damage.draws().get(0).draw()).isEqualTo(
                 new Draw.Gaussian(MEAN, SD, new Draw.Truncate(0.0, Double.MAX_VALUE), MEAN));
@@ -387,7 +388,7 @@ class StrikeTest {
     void theWeaponsSkillRaisesAccuracyAndDamageAndShortensTheBlow() {
         WeaponStats sword = new WeaponStats("swords", 3.0, new DamageTypes(0.7, 0.3, 0.0), 1.2, 0.6, 1.0, 0.0);
         Entity skilled = wielding(sword, 1000.0).withSkills(Map.of("swords", 10.0, "unarmed", 99.0));
-        AdvanceResult result = strike(skilled, target(0.9, 100.0), new ScriptedRandom().normal(0.5, 0.0));
+        AdvanceResult result = strike(skilled, target(0.9, 100.0), new ScriptedRandom().normal(-0.3, 0.0));
         double skill = factor(10.0);
         double slowing = 1 + Math.log1p(0.25 / Strike.MASS_K);
         assertThat(strikeStart(result).actionInProgress().end()).isEqualTo(slowing / skill, within(1e-12));

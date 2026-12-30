@@ -23,20 +23,45 @@ public record StrikeOdds(Hit hit, Wound damage, double duration) {
      * The {@code hit} draw, a gaussian that hits above 0. Its mean is {@code ln(accuracy / evasion)}.
      *
      * @param chance the probability that it does
+     * @param crushing when it does and is crushing
      * @param accuracy the striker's, whose sheet says what it is made of
      * @param evasion the target's, likewise
      */
-    public record Hit(double mean, double sd, double chance, double accuracy, double evasion) {
+    public record Hit(double mean, double sd, double chance, Crushing crushing, double accuracy, double evasion) {
+
+        /** The draw of a crushing hit is {@code above} this ({@link MeleeAttack#crushingAbove}): its {@code chance}. */
+        public record Crushing(double above, double chance) {
+
+            /** That of a {@code hit} draw of {@code mean}. */
+            static Crushing of(double mean) {
+                double above = MeleeAttack.crushingAbove(mean);
+                return new Crushing(above, chanceAbove(above, mean));
+            }
+        }
 
         static Hit of(MeleeAttack.Blow blow) {
             double mean = blow.hitMean();
-            return new Hit(mean, MeleeAttack.HIT_SD, normalCdf(mean / MeleeAttack.HIT_SD), blow.accuracy().value(),
-                    blow.evasion().value());
+            return new Hit(mean, MeleeAttack.HIT_SD, chanceAbove(0.0, mean), Crushing.of(mean),
+                    blow.accuracy().value(), blow.evasion().value());
         }
     }
 
-    /** The hp a hit takes: the {@code damage} draw, a gaussian truncated at 0, after the target's armour. */
-    public record Wound(double mean, double sd) {
+    /**
+     * The hp a hit takes, after the target's armour.
+     *
+     * @param mean the average of all hits, the crushing ones too
+     * @param plain the {@code damage} draw of a hit that isn't crushing
+     * @param crushing that of one that is
+     */
+    public record Wound(double mean, Drawn plain, Drawn crushing) {
+
+        /** A gaussian truncated at 0. */
+        public record Drawn(double mean, double sd) {
+
+            private Drawn times(double factor) {
+                return new Drawn(mean * factor, sd * factor);
+            }
+        }
 
         /** What a hit by {@code blow} with {@code weapon} takes from {@code struck} at {@code time}. */
         static Wound of(MeleeAttack.Blow blow, WeaponStats weapon, Entity struck, double time) {
@@ -44,7 +69,11 @@ public record StrikeOdds(Hit hit, Wound damage, double duration) {
                     : Protection.NONE;
             DamageRoll roll = DamageRoll.around(blow.force().mean());
             double share = Damage.taken(1.0, weapon.damageTypes(), armour);
-            return new Wound(roll.mean() * share, roll.sd() * share);
+            Drawn plain = new Drawn(roll.mean(), roll.sd()).times(share);
+            Drawn crushing = plain.times(MeleeAttack.CRUSHING_DAMAGE);
+            Hit hit = Hit.of(blow);
+            double crushes = hit.crushing().chance() / hit.chance();
+            return new Wound(plain.mean() * (1 - crushes) + crushing.mean() * crushes, plain, crushing);
         }
     }
 
@@ -80,6 +109,11 @@ public record StrikeOdds(Hit hit, Wound damage, double duration) {
             throw new InvalidAction("target: " + target + " has no hp");
         }
         return struck;
+    }
+
+    /** The probability that a {@code hit} draw of {@code mean} is above {@code least}. */
+    private static double chanceAbove(double least, double mean) {
+        return normalCdf((mean - least) / MeleeAttack.HIT_SD);
     }
 
     /** The standard normal distribution function, to within 7.5e-8 (Abramowitz and Stegun, 26.2.17). */
