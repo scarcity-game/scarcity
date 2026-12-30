@@ -3,7 +3,7 @@ import { isArrowKey } from './steps.ts';
 
 const FORM_FIELDS = 'input, select, textarea, [contenteditable]';
 
-/** Widgets with keys of their own (WAI-ARIA), arrows or letters, even for those they ignore: a vertical splitter's up and down. */
+/** Widgets with keys of their own (WAI-ARIA), arrows or letters, even for those they ignore. */
 export const OWN_KEYS = [
   FORM_FIELDS,
   ...['separator', 'slider', 'spinbutton', 'tablist', 'menu', 'menubar'].map(

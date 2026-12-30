@@ -1,64 +1,23 @@
-import type { CSSProperties, ReactNode } from 'react';
-import { useLayoutSizes, type LayoutSizes } from './layoutStore.ts';
-import { Splitter } from './Splitter.tsx';
+import type { ReactNode } from 'react';
 
-export interface AreaScreenProps {
-  /** The slim top bar: connection, game time, replay controls. */
-  header: ReactNode;
-  /** The centre; fills the space the others leave. */
+interface AreaScreenProps {
+  /** What the user does: their entity, its actions, the log. */
+  left: ReactNode;
   map: ReactNode;
-  /** The inspector. */
-  side: ReactNode;
-  /** The log. */
-  log: ReactNode;
-}
-
-interface SplittersProps {
-  sizes: LayoutSizes;
-  update: (patch: Partial<LayoutSizes>) => void;
-  which: keyof LayoutSizes;
-}
-
-function Splitters({ sizes, update, which }: SplittersProps) {
-  const vertical = which === 'side';
-  return (
-    <Splitter
-      orientation={vertical ? 'vertical' : 'horizontal'}
-      label={vertical ? 'Resize inspector' : 'Resize log'}
-      value={sizes[which]}
-      max={Math.round((vertical ? window.innerWidth : window.innerHeight) * (vertical ? 0.7 : 0.6))}
-      onChange={(size) => update({ [which]: size })}
-    />
-  );
-}
-
-function sizeStyle(sizes: LayoutSizes): CSSProperties {
-  return {
-    '--side-size': `min(${sizes.side}px, 70%)`,
-    '--log-size': `min(${sizes.log}px, 60%)`,
-  } as CSSProperties;
+  /** What the user looks at. */
+  right: ReactNode;
 }
 
 /**
- * The area as an application screen: it fills its parent and never scrolls as a page; each region
- * scrolls inside itself. The map is in the centre, the inspector on the side and the log below, with
- * splitters whose sizes are remembered per browser.
+ * The area as an application screen: a square map between two columns, each of which scrolls inside itself. The map's
+ * size follows from the window alone, so nothing in the columns moves or resizes it (`docs/live-area.md`, "Area screen").
  */
-export function AreaScreen({ header, map, side, log }: AreaScreenProps) {
-  const { sizes, update, reset } = useLayoutSizes();
+export function AreaScreen({ left, map, right }: AreaScreenProps) {
   return (
-    <div className="area-screen" style={sizeStyle(sizes)}>
-      <header className="area-bar">
-        {header}
-        <button type="button" className="reset-layout" onClick={reset}>
-          Reset layout
-        </button>
-      </header>
-      <div className="area-region area-map">{map}</div>
-      <Splitters sizes={sizes} update={update} which="side" />
-      <div className="area-region area-side">{side}</div>
-      <Splitters sizes={sizes} update={update} which="log" />
-      <div className="area-region area-footer">{log}</div>
+    <div className="area-screen">
+      <div className="area-column">{left}</div>
+      <div className="area-map">{map}</div>
+      <div className="area-column">{right}</div>
     </div>
   );
 }

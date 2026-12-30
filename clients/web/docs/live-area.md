@@ -86,6 +86,9 @@ down service looks the same from here. A creature that isn't in sight isn't name
 
 ## Area screen
 
-The screen fills the window and never scrolls as a page; each region scrolls
-inside itself. The two splitters are our own. Moving, tabbing or collapsing
-panels would need a docking library.
+A square map between two columns: what the user does on the left, what they look at on
+the right. The page never scrolls; each column scrolls inside itself.
+
+- **The map's size follows from the window alone.** Nothing in the columns may resize or
+  move it, and only the user, or following, changes its centre and zoom.
+- An area has no bar of its own: what belongs in one goes in the app's header (`PageBar`).

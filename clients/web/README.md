@@ -3,7 +3,7 @@
 The browser client for [Scarcity](../../README.md), an online turn-based
 roguelike. It renders game state and sends player intents; the server decides all
 outcomes. React, TypeScript and Vite, served in production as static files by
-nginx. It is made for desktop browsers, in a window of at least 960x720.
+nginx. It is made for desktop browsers, in a window of at least 1280x640.
 
 Rules for changing it are in [`AGENTS.md`](AGENTS.md); the screens are listed in
 [`src/routes.tsx`](src/routes.tsx).

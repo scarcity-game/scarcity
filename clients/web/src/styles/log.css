@@ -12,9 +12,8 @@ button.log-name {
 .area-log {
   display: flex;
   flex-direction: column;
-  height: 100%;
-  min-height: 0;
-  padding: 0 0.5rem;
+  flex: 1 1 0;
+  min-height: 12rem;
 }
 
 .area-log h2 {

@@ -41,14 +41,10 @@ describe('the arrow keys, with a character of mine here', () => {
     expect(svg.getAttribute('viewBox')).toBe(box);
   });
 
-  it('are left to form fields, splitters and tabs, and to shortcuts with a modifier', async () => {
+  it('are left to form fields and tabs, and to shortcuts with a modifier', async () => {
     const world = walkWorld();
     const { svg } = await openMap();
     fireEvent.keyDown(screen.getByLabelText('Wait for'), { key: 'ArrowDown' });
-    for (const splitter of screen.getAllByRole('separator')) {
-      fireEvent.keyDown(splitter, { key: 'ArrowUp' });
-      fireEvent.keyDown(splitter, { key: 'ArrowLeft' });
-    }
     fireEvent.keyDown(screen.getAllByRole('tab')[0]!, { key: 'ArrowRight' });
     fireEvent.keyDown(svg, { key: 'ArrowUp', altKey: true });
     await aWhile();
