@@ -79,6 +79,11 @@ export function formatNumber(value: number): string {
 /** The highest character level (`docs/creatures.md`, "Experience"). */
 const HIGHEST_LEVEL = 64;
 
+/** The character level alone: how far it is to the next doesn't show. */
+export function wholeLevel(level: number): number {
+  return Math.max(1, Math.floor(level));
+}
+
 /**
  * A character level (`docs/creatures.md`, "Attributes") as the whole level and the progress to the
  * next: "1 (40% to 2)". It stays under 100%: the next level isn't reached before the server says
@@ -86,7 +91,7 @@ const HIGHEST_LEVEL = 64;
  */
 export function formatLevel(level: number): string {
   if (level >= HIGHEST_LEVEL) return String(HIGHEST_LEVEL);
-  const whole = Math.max(1, Math.floor(level));
+  const whole = wholeLevel(level);
   const percent = Math.min(99, Math.max(0, Math.round((level - whole) * 100)));
   return `${whole} (${percent}% to ${whole + 1})`;
 }

@@ -11,7 +11,7 @@ import type { Resource } from '../resources/cache.ts';
 import { ActionsSection, OffenceSection } from './ActionSheets.tsx';
 import { AgainstSection } from './AgainstSection.tsx';
 import { BreakdownRow, operationShown } from './BreakdownRow.tsx';
-import { EntityHead, EntityPanel, FactList } from './EntityPanel.tsx';
+import { EntityPanel, FactList, StaleNote } from './EntityPanel.tsx';
 import { entityFacts, plainNumber, quantityOf, type Fact, type Surroundings } from './facts.ts';
 import { percentOf, Section } from './sheetParts.tsx';
 import { capital, effectWords, statWords } from './sheetWords.ts';
@@ -189,7 +189,7 @@ export function CreatureSheet({ entity, own, stale, ...around }: CreatureSheetPr
   const { main, more } = entityFacts(entity, around);
   return (
     <div className="entity-panel" data-resource-id={entity.id}>
-      <EntityHead resource={entity} stale={stale} />
+      <StaleNote stale={stale} />
       <FactList facts={main.filter((fact) => !IN_THE_SHEET.has(fact.label))} />
       <SheetSections {...{ sheet, own, entity }} />
       <details className="entity-details">

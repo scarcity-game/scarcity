@@ -141,13 +141,14 @@ const everything = offers(
 );
 const beyondReach = { type: 'pick-up', params: { item: AMULET }, distance: 1.5, reach: 1 };
 let offered: unknown[] = [];
+let lyingNear = [BUCKLER];
 
 function accepted() {
   return json(200, { area: AREA, time: 11, logSeq: 9, version: 6 });
 }
 
 function mockWorld(own = spectator(), active: unknown = myTurn, intent = accepted) {
-  const near = stash(NEAR, 21, [BUCKLER]);
+  const near = stash(NEAR, 21, lyingNear);
   const far = stash(FAR, 21.5, [AMULET]);
   return mockApi({
     'GET /api/auth/me': () => json(200, ALICE),
@@ -157,7 +158,7 @@ function mockWorld(own = spectator(), active: unknown = myTurn, intent = accepte
     [`GET /api/world/resources/${enc(AREA)}`]: () => json(200, area(active)),
     ...pageOf(AREA, [own, near, far]),
     ...pageOf(SPECTATOR, byId(...own.children)),
-    ...pageOf(NEAR, byId(BUCKLER)),
+    ...pageOf(NEAR, byId(...lyingNear)),
     ...pageOf(FAR, byId(AMULET)),
     [INTENTS]: intent,
     'GET /api/world/options': () => json(200, { time: 10, options: offered }),
@@ -166,6 +167,7 @@ function mockWorld(own = spectator(), active: unknown = myTurn, intent = accepte
 
 beforeEach(() => {
   offered = [...everything, { ...beyondReach, refusal: 'too-far' }];
+  lyingNear = [BUCKLER];
   StubWebSocket.reset();
   vi.stubGlobal('WebSocket', StubWebSocket);
   vi.spyOn(console, 'debug').mockImplementation(() => {});
@@ -190,6 +192,25 @@ function button(panel: HTMLElement, name: string) {
 function posts(api: ReturnType<typeof mockWorld>) {
   return api.requests.filter((request) => request.path === '/api/world/intents');
 }
+
+describe('a right click on a stash of several things', () => {
+  it('opens a window with each of them to pick up', async () => {
+    lyingNear = [BUCKLER, AMULET];
+    offered = offers(['pick-up', BUCKLER], ['pick-up', AMULET]);
+    const { requests } = mockWorld();
+    renderAt(AREA_PATH);
+    await screen.findByRole('region', { name: 'Your entity' });
+    act(() => StubWebSocket.last.open());
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Pick up' })).toBeEnabled());
+    // The map has no size here: a pixel is a metre, and (20, 20) is at 0.
+    fireEvent.contextMenu(screen.getByRole('img', { name: 'Room' }), { clientX: 1, clientY: 0 });
+    const ground = screen.getByRole('region', { name: 'On the ground' });
+    expect(button(ground, 'Pick up buckler')).toBeEnabled();
+    fireEvent.click(button(ground, 'Pick up amulet'));
+    const intent = { actionSpec: { type: 'pick-up', params: { item: AMULET } } };
+    await waitFor(() => expect(requests.at(-1)?.body).toMatchObject(intent));
+  });
+});
 
 describe('the inventory panel', () => {
   it('offers Equip, Unequip and Drop for what is carried, with the equipped slots', async () => {
@@ -247,7 +268,8 @@ describe('the inventory panel', () => {
   it('disables every button when it is not my turn', async () => {
     mockWorld(spectator(), { entity: NEAR, controller: { kind: 'service' }, since: 0 });
     const panel = await openPanel('Inventory');
-    for (const each of within(panel).getAllByRole('button')) expect(each).toBeDisabled();
+    const buttons = within(panel).getAllByRole('button', { name: /^(?!Close)/ });
+    for (const each of buttons) expect(each).toBeDisabled();
   });
 
   it('offers only what the server says can be done', async () => {

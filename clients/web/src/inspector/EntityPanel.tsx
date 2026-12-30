@@ -20,38 +20,35 @@ export function FactList({ facts }: { facts: readonly Fact[] }) {
 }
 
 /** An item as it looks, a stash as the map draws it, any other entity as its sprite; an area and a cell have none. */
-function ResourceIcon({ resource, resources }: { resource: Resource; resources?: CellLookup }) {
+export function ResourceIcon(props: { resource: Resource; resources?: CellLookup; size?: number }) {
+  const { resource, resources, size } = props;
   const item = itemLookOf(resource);
-  if (item) return <ItemIcon item={item} />;
+  if (item) return <ItemIcon item={item} size={size} />;
   const stash = stashLookOf(resource, resources);
-  if (stash) return <ItemIcon {...stash} />;
-  return resource.resourceKind === 'entity' ? <SpriteIcon entity={resource} /> : null;
-}
-
-interface EntityHeadProps {
-  resource: Resource;
-  resources?: CellLookup;
-  stale?: boolean;
+  if (stash) return <ItemIcon {...stash} size={size} />;
+  return resource.resourceKind === 'entity' ? <SpriteIcon entity={resource} size={size} /> : null;
 }
 
 /** The resource's icon beside its name. */
-export function EntityHead({ resource, resources, stale = false }: EntityHeadProps) {
+function EntityHead({ resource, resources }: { resource: Resource; resources?: CellLookup }) {
   return (
     <div className="entity-panel-head">
       <ResourceIcon {...{ resource, resources }} />
-      <h3 className="entity-panel-title">
-        {resourceName(resource)}
-        {stale && <em> (stale)</em>}
-      </h3>
+      <h3 className="entity-panel-title">{resourceName(resource)}</h3>
     </div>
   );
+}
+
+/** Says that the values may be out of date: a fetch for them failed. */
+export function StaleNote({ stale }: { stale?: boolean }) {
+  return stale ? <p className="entity-remembered">These values may be out of date</p> : null;
 }
 
 interface EntityPanelProps extends Surroundings {
   resource: Resource;
   /** Marks the values as possibly out of date (a fetch for them failed). */
   stale?: boolean;
-  /** Only the rows a player looks for: the hover card, which can't be unfolded. */
+  /** The hover card, which has no title and can't be unfolded: its name, and only the rows a player looks for. */
   brief?: boolean;
 }
 
@@ -72,16 +69,16 @@ function shownFacts(resource: Resource, brief: boolean, around: Surroundings) {
 }
 
 /**
- * The entity panel (#79): one component, used as the hover card and in the dock.
- * Every value is the server's; a missing one shows "—". The entity's icon (#208)
- * stands beside its name.
+ * The entity panel (#79): one component, used as the hover card and in the windows.
+ * Every value is the server's; a missing one shows "—".
  */
 export function EntityPanel(props: EntityPanelProps) {
   const { resource, stale = false, brief = false, ...around } = props;
   const { main, more } = shownFacts(resource, brief, around);
   return (
     <div className="entity-panel" data-resource-id={resource.id}>
-      <EntityHead {...{ resource, stale }} resources={around.resources} />
+      {brief && <EntityHead resource={resource} resources={around.resources} />}
+      <StaleNote stale={stale} />
       {shownFromMemory(resource, around.resources) && (
         <p className="entity-remembered">Last seen here; out of sight now</p>
       )}

@@ -170,7 +170,7 @@ the world's origin, so they line up across walls and scale with zoom.
 ## Animation
 
 Presentation only: the server's state is the truth and the animation shows what
-already happened. Only the room animates; the readout, inspector and hover card
+already happened. Only the room animates; the readout, windows and hover card
 always show the truth. The animator and its helpers never read a clock: `now`
 is a parameter, so tests drive time. The model is in
 [`docs/live-area.md`](docs/live-area.md), "Game time readout and animation".

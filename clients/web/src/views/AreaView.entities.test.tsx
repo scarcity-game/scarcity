@@ -195,7 +195,7 @@ describe('area view entities appear and disappear', () => {
     await waitFor(() =>
       expect(container.querySelector('[data-entity-id="' + ORBITER + '"]')).toBeNull(),
     );
-    const panel = within(screen.getByRole('complementary', { name: 'Inspector' }));
+    const panel = within(screen.getByRole('region', { name: 'Nearby' }));
     expect(panel.queryByRole('button', { name: 'orbiter' })).not.toBeInTheDocument();
     expect(container.querySelector('[data-entity-id="' + PILLAR + '"]')).not.toBeNull();
   });
@@ -229,7 +229,7 @@ describe('area view entities appear and disappear', () => {
     await waitFor(() =>
       expect(container.querySelector('[data-entity-id="' + ORBITER + '"]')).toBeNull(),
     );
-    const panel = within(screen.getByRole('complementary', { name: 'Inspector' }));
+    const panel = within(screen.getByRole('region', { name: 'Nearby' }));
     expect(panel.queryByRole('button', { name: 'orbiter' })).not.toBeInTheDocument();
     expect(container.querySelector('[data-entity-id="' + PILLAR + '"]')).not.toBeNull();
   });

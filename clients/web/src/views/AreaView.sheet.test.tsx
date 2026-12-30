@@ -135,7 +135,7 @@ async function openArea(sheet: Handlers) {
     [odds(MOUSE, HERO)]: () => json(200, oddsOf(0.25)),
   });
   const { container } = renderAt(AREA_PATH);
-  const picture = await screen.findByRole('button', { name: 'Show alice in the inspector' });
+  const picture = await screen.findByRole('button', { name: 'Character sheet of alice' });
   act(() => StubWebSocket.last.open());
   function reads() {
     return mock.requests.filter((request) => `${request.method} ${request.path}` === SHEET).length;
@@ -143,8 +143,8 @@ async function openArea(sheet: Handlers) {
   return { container, picture, reads, requests: mock.requests };
 }
 
-function inspector() {
-  return within(screen.getByRole('complementary', { name: 'Inspector' }));
+function inspector(name = 'Character') {
+  return within(screen.getByRole('region', { name }));
 }
 
 function changed(version: number, hp: number) {
@@ -188,8 +188,10 @@ describe('the sheet of my character', () => {
   it('opens from the map too', async () => {
     const { container } = await openArea(() => json(200, sheetOf(3)));
     fireEvent.click(container.querySelector(`[data-entity-id="${HERO}"]`)!);
-    expect(await inspector().findByRole('region', { name: 'Health' })).toBeInTheDocument();
-    expect(inspector().queryByRole('region', { name: 'Against each other' })).toBeNull();
+    expect(
+      await inspector('Selected').findByRole('region', { name: 'Health' }),
+    ).toBeInTheDocument();
+    expect(inspector('Selected').queryByRole('region', { name: 'Against each other' })).toBeNull();
   });
 
   it('lists every action, one the client has no words for too', async () => {
@@ -252,19 +254,23 @@ describe('the sheet of another creature', () => {
   it('shows a mob in sight, and what it and mine would do to each other', async () => {
     const { container, requests } = await openArea(() => json(200, sheetOf(3)));
     fireEvent.click(container.querySelector(`[data-entity-id="${MOUSE}"]`)!);
-    const against = await inspector().findByRole('region', { name: 'Against each other' });
+    const against = await inspector('Selected').findByRole('region', {
+      name: 'Against each other',
+    });
     await waitFor(() => expect(against).toHaveTextContent('Your strike 75% to hit'));
     await waitFor(() => expect(against).toHaveTextContent('Its strike 25% to hit'));
-    expect(inspector().getByRole('region', { name: 'Defence' })).toBeInTheDocument();
+    expect(inspector('Selected').getByRole('region', { name: 'Defence' })).toBeInTheDocument();
     expect(requests.map(({ path }) => `GET ${path}`)).toContain(MOUSE_SHEET);
   });
 
   it('shows only what is remembered of one out of sight, and asks for nothing', async () => {
     const { container, requests } = await openArea(() => json(200, sheetOf(3)));
     fireEvent.click(container.querySelector(`[data-entity-id="${RAT}"]`)!);
-    expect(await inspector().findByText('Last seen here; out of sight now')).toBeInTheDocument();
-    expect(inspector().getByText('2 / 3')).toBeInTheDocument();
-    expect(inspector().queryByRole('region', { name: 'Health' })).toBeNull();
+    expect(
+      await inspector('Selected').findByText('Last seen here; out of sight now'),
+    ).toBeInTheDocument();
+    expect(inspector('Selected').getByText('2 / 3')).toBeInTheDocument();
+    expect(inspector('Selected').queryByRole('region', { name: 'Health' })).toBeNull();
     expect(requests.filter(({ path }) => path.includes(enc(RAT)))).toEqual([]);
   });
 });

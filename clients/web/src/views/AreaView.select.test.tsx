@@ -57,12 +57,15 @@ async function openArea() {
     expect(container.querySelector(`[data-entity-id="${MOUSE}"]`)).not.toBeNull(),
   );
   const mark = container.querySelector(`[data-entity-id="${MOUSE}"]`) as Element;
-  const inspector = within(screen.getByRole('complementary', { name: 'Inspector' }));
-  return { container, mark, inspector };
+  return { container, mark };
 }
 
-function titleOf(panel: HTMLElement) {
-  return panel.querySelector('.entity-panel-title')?.textContent;
+function selected() {
+  return screen.queryByRole('region', { name: 'Selected' });
+}
+
+function titleOf(panel: HTMLElement | null) {
+  return panel?.querySelector('.window-title, .entity-panel-title')?.textContent;
 }
 
 function fact(scope: HTMLElement, label: string) {
@@ -70,12 +73,12 @@ function fact(scope: HTMLElement, label: string) {
 }
 
 describe('area view selection', () => {
-  it('draws no labels, and shows the area and its entities in the inspector', async () => {
-    const { container, inspector } = await openArea();
+  it('draws no labels, and lists what is in the area', async () => {
+    const { container } = await openArea();
     expect(container.querySelector('.room-svg text')).toBeNull();
-    const panel = screen.getByRole('complementary', { name: 'Inspector' });
-    expect(fact(panel, 'depth')).toBe('1');
-    expect(inspector.getByRole('button', { name: 'mouse' })).toBeInTheDocument();
+    const nearby = within(screen.getByRole('region', { name: 'Nearby' }));
+    expect(nearby.getByRole('button', { name: 'mouse' })).toBeInTheDocument();
+    expect(selected()).toBeNull();
   });
 
   it('shows the entity panel as a card on hover, and hides it on leave', async () => {
@@ -89,25 +92,34 @@ describe('area view selection', () => {
     expect(screen.queryByRole('tooltip')).toBeNull();
   });
 
-  it('selects on click into the dock, goes up to the area, and Esc clears', async () => {
+  it('opens a window on what is clicked, or picked from the list, and Esc closes it', async () => {
     const { mark } = await openArea();
-    const panel = screen.getByRole('complementary', { name: 'Inspector' });
     fireEvent.click(mark);
-    expect(titleOf(panel)).toBe('mouse');
-    expect(fact(panel, 'mass')).toBe('20 g');
-    expect(within(panel).getByRole('button', { name: 'Follow' })).toBeInTheDocument();
-    fireEvent.click(within(panel).getByRole('button', { name: 'Show area: Test room' }));
-    fireEvent.click(within(panel).getByRole('button', { name: 'pillar' }));
-    expect(fact(panel, 'hp')).toBe('100');
+    expect(titleOf(selected())).toBe('mouse');
+    expect(fact(selected()!, 'mass')).toBe('20 g');
+    expect(within(selected()!).getByRole('button', { name: 'Follow' })).toBeInTheDocument();
+    const nearby = within(screen.getByRole('region', { name: 'Nearby' }));
+    fireEvent.click(nearby.getByRole('button', { name: 'pillar' }));
+    expect(fact(selected()!, 'hp')).toBe('100');
     fireEvent.keyDown(document, { key: 'Escape' });
+    expect(selected()).toBeNull();
+  });
+
+  it('keeps one open beside the next', async () => {
+    const { mark } = await openArea();
+    fireEvent.click(mark);
+    fireEvent.click(within(selected()!).getByRole('button', { name: 'Keep' }));
+    const nearby = within(screen.getByRole('region', { name: 'Nearby' }));
+    fireEvent.click(nearby.getByRole('button', { name: 'pillar' }));
+    expect(titleOf(selected())).toBe('pillar');
+    expect(titleOf(screen.getByRole('region', { name: 'mouse' }))).toBe('mouse');
   });
 
   it('clears the selection on a click on the empty map', async () => {
     const { mark } = await openArea();
-    const panel = screen.getByRole('complementary', { name: 'Inspector' });
     fireEvent.click(mark);
-    expect(titleOf(panel)).toBe('mouse');
+    expect(titleOf(selected())).toBe('mouse');
     fireEvent.click(screen.getByRole('img', { name: 'Room' }));
-    expect(titleOf(panel)).toBe('Test room');
+    expect(selected()).toBeNull();
   });
 });

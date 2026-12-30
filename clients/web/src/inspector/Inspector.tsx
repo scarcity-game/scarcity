@@ -14,30 +14,6 @@ export function parentOf(
   return undefined;
 }
 
-function UpLink({
-  parent,
-  onSelect,
-}: {
-  parent: Resource | undefined;
-  onSelect: (id: string | null) => void;
-}) {
-  if (!parent) return null;
-  const isArea = parent.resourceKind === 'area';
-  const label = isArea
-    ? `Show area: ${resourceName(parent)}`
-    : `Show container: ${resourceName(parent)}`;
-  return (
-    <button
-      type="button"
-      className="inspector-up"
-      title="Shows this resource's parent here. It doesn't move anything in the game."
-      onClick={() => onSelect(isArea ? null : parent.id)}
-    >
-      {label}
-    </button>
-  );
-}
-
 /** What the spectator follows, and how to change it. */
 export interface FollowControl {
   followedId: string | null;
@@ -73,6 +49,7 @@ function isCreature({ entityKind }: Resource): boolean {
 }
 
 interface InspectorProps {
+  shown: Resource;
   /** The game the area is in: where the stairs' link finds the level beyond. */
   gameId?: string;
   /** For a spectator: a player's map follows their own entity. */
@@ -83,9 +60,6 @@ interface InspectorProps {
   live?: boolean;
   /** The user's own entity. */
   own?: Resource;
-  /** The selected resource; null or not loaded shows `area`. */
-  selected: Resource | undefined;
-  area: Resource | undefined;
   resources: ReadonlyMap<string, Resource>;
   onSelect: (id: string | null) => void;
   isStale: (id: string) => boolean;
@@ -95,15 +69,7 @@ interface InspectorProps {
  * The panel of the shown resource; stairs get the way to the level beyond too, and a creature in sight its sheet. One
  * out of sight has only what is remembered of it.
  */
-function ShownPanel({
-  shown,
-  gameId,
-  resources,
-  isStale,
-  now,
-  live,
-  own,
-}: InspectorProps & { shown: Resource }) {
+function ShownPanel({ shown, gameId, resources, isStale, now, live, own }: InspectorProps) {
   const around = { stale: isStale(shown.id), resources, now };
   if (gameId !== undefined && isStairs(shown))
     return <StairsInspector stairs={shown} gameId={gameId} {...around} />;
@@ -112,29 +78,27 @@ function ShownPanel({
   return <EntityPanel resource={shown} {...around} />;
 }
 
-/**
- * The docked panel (#79, docked by #80): the selected resource in the entity
- * panel, with a way up to its parent and down to its children. With nothing
- * selected it shows the area and its entities.
- */
+/** All there is to know of a resource, with a way up to its holder and down to what it holds. */
 export function Inspector(props: InspectorProps) {
-  const { selected, area, resources, onSelect, following, own } = props;
-  const shown = selected ?? area;
+  const { shown, resources, onSelect, following, own } = props;
+  const holder = parentOf(shown.id, resources);
   return (
-    <aside className="area-panel inspector" aria-label="Inspector">
-      <h2>Inspector</h2>
-      {selected && <UpLink parent={parentOf(selected.id, resources)} onSelect={onSelect} />}
-      {shown ? (
-        <>
-          <ShownPanel {...props} shown={shown} />
-          {following && shown.resourceKind === 'entity' && (
-            <FollowButton entity={shown} following={following} />
-          )}
-          <ChildList parent={shown} {...{ resources, own, onSelect }} />
-        </>
-      ) : (
-        <p>Loading…</p>
+    <div className="inspector">
+      {holder?.resourceKind === 'entity' && (
+        <button
+          type="button"
+          className="inspector-up"
+          title="Shows what holds it. It doesn't move anything in the game."
+          onClick={() => onSelect(holder.id)}
+        >
+          Show container: {resourceName(holder)}
+        </button>
       )}
-    </aside>
+      <ShownPanel {...props} />
+      {following && shown.resourceKind === 'entity' && (
+        <FollowButton entity={shown} following={following} />
+      )}
+      <ChildList parent={shown} {...{ resources, own, onSelect }} />
+    </div>
   );
 }

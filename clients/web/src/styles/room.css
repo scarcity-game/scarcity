@@ -436,20 +436,9 @@ kbd {
   font-variant-numeric: tabular-nums;
 }
 
-.items-panel {
-  padding: 0.25rem 0.5rem;
-  border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
-  border-radius: 6px;
-}
-
-.items-panel h3 {
-  margin: 0 0 0.25rem;
-  font-size: 1em;
-}
-
 .items-list {
   margin: 0;
-  padding-left: 1rem;
+  padding: 0;
 }
 
 .items-panel h4 {

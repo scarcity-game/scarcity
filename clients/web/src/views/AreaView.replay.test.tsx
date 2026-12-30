@@ -142,8 +142,9 @@ function stepToDamage(container: HTMLElement, controls: HTMLElement) {
   expect(controls).toHaveTextContent('entry 18');
   expect(room(container, PEBBLE)).not.toBeNull();
   // The inspector shows the replay's pillar, damaged.
-  const panel = within(screen.getByRole('complementary', { name: 'Inspector' }));
-  fireEvent.click(panel.getByRole('button', { name: 'pillar' }));
+  const nearby = within(screen.getByRole('region', { name: 'Nearby' }));
+  fireEvent.click(nearby.getByRole('button', { name: 'pillar' }));
+  const panel = within(screen.getByRole('region', { name: 'Selected' }));
   expect(panel.getByText('97.5')).toBeInTheDocument();
   // The log panel shows the replay's entries with the current one marked.
   const current = container.querySelector('.log-entry[aria-current="true"]');

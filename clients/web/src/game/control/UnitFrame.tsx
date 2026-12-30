@@ -12,8 +12,8 @@ interface Props {
   myTurn: boolean;
   /** The area's game time. */
   now: number | undefined;
-  /** Shows the entity in the inspector. */
-  onShow: (entityId: string) => void;
+  /** Opens its character sheet. */
+  onShow: () => void;
 }
 
 interface Stat {
@@ -111,9 +111,9 @@ function Picture({ entity, onShow }: Pick<Props, 'entity' | 'onShow'>) {
     <button
       type="button"
       className="unit-frame-picture"
-      aria-label={`Show ${resourceName(entity)} in the inspector`}
+      aria-label={`Character sheet of ${resourceName(entity)}`}
       title="Character sheet"
-      onClick={() => onShow(entity.id)}
+      onClick={onShow}
     >
       <SpriteIcon entity={entity} size={48} />
     </button>

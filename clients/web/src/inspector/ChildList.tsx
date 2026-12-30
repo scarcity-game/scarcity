@@ -1,7 +1,8 @@
-import { formatQuantity } from '../format/units.ts';
+import { exactQuantity, formatRoughQuantity, wholeLevel } from '../format/units.ts';
 import { PREFS } from '../prefs/catalogue.ts';
 import { usePreference } from '../prefs/store.ts';
 import { isRemembered, type Resource } from '../resources/cache.ts';
+import { finiteNumber } from '../resources/fields.ts';
 import {
   CHILD_ORDERS,
   isFixture,
@@ -40,25 +41,42 @@ interface RowsProps {
   resources: Loaded;
   /** Whom the distances are from; absent: none are shown. */
   from?: Resource;
+  selectedId?: string | null;
   onSelect: (id: string) => void;
 }
 
-function Rows({ rows, resources, from, onSelect }: RowsProps) {
-  return rows.map((child) => {
-    const metres = from && from.id !== child.id ? metresBetween(from, child) : null;
-    const notes = [
-      contentsOf(child, resources),
-      metres === null ? '' : formatQuantity(metres, 'length'),
-    ].filter((note) => note !== '');
-    return (
-      <li key={child.id} data-resource-id={child.id}>
-        <button type="button" onClick={() => onSelect(child.id)}>
-          {resourceName(child)}
-        </button>
-        {notes.length > 0 && <span className="inspector-child-notes">{notes.join(' · ')}</span>}
-      </li>
-    );
-  });
+/** "level 5", for a creature that says so. */
+function levelOf(child: Resource): string {
+  const level = finiteNumber(child.level);
+  return level === undefined ? '' : `level ${wholeLevel(level)}`;
+}
+
+function Row({
+  child,
+  resources,
+  from,
+  selectedId,
+  onSelect,
+}: Omit<RowsProps, 'rows'> & { child: Resource }) {
+  const metres = from && from.id !== child.id ? metresBetween(from, child) : null;
+  const notes = [contentsOf(child, resources), levelOf(child)].filter((note) => note !== '');
+  return (
+    <li data-resource-id={child.id} data-selected={child.id === selectedId || undefined}>
+      <button type="button" onClick={() => onSelect(child.id)}>
+        {resourceName(child)}
+      </button>
+      {notes.length > 0 && <span className="inspector-child-notes">{notes.join(' · ')}</span>}
+      {metres !== null && (
+        <span className="inspector-child-metres" title={exactQuantity(metres, 'length')}>
+          {formatRoughQuantity(metres, 'length')}
+        </span>
+      )}
+    </li>
+  );
+}
+
+function Rows({ rows, ...props }: RowsProps) {
+  return rows.map((child) => <Row key={child.id} child={child} {...props} />);
 }
 
 function OrderControl({ measured }: { measured: boolean }) {
@@ -99,6 +117,7 @@ interface ChildListProps {
   resources: Loaded;
   /** The user's own entity: what is nearest is nearest to it. */
   own?: Resource;
+  selectedId?: string | null;
   onSelect: (id: string) => void;
 }
 
@@ -129,18 +148,21 @@ function countOf(fixtures: readonly Resource[]): string {
 
 /** What is in an area, sorted as the user likes, its walls and other fixtures folded away at the end. */
 function AreaList(props: ChildListProps & { children: Resource[] }) {
-  const { parent, resources, own, onSelect, children } = props;
+  const { parent, resources, own, selectedId, onSelect, children } = props;
   const [order] = usePreference(PREFS.childOrder);
   const [inSight] = usePreference(PREFS.childrenInSight);
   // A spectator sees everything: there is nothing to leave out, nor a way to say so.
-  const shown = own && inSight ? children.filter((child) => !isRemembered(child)) : children;
+  const others = children.filter((child) => child.id !== own?.id);
+  const shown = own && inSight ? others.filter((child) => !isRemembered(child)) : others;
   const sorted = ordered(shown, order, own);
   const fixtures = sorted.filter((child) => isFixture(child));
-  const rest = { resources, onSelect, from: order === 'nearest' ? own : undefined };
+  const rest = { resources, selectedId, onSelect, from: own };
   return (
     <>
-      <OrderControl measured={own !== undefined} />
-      {own && <SightControl />}
+      <div className="inspector-orders">
+        <OrderControl measured={own !== undefined} />
+        {own && <SightControl />}
+      </div>
       <ul className="inspector-children" aria-label={`In ${resourceName(parent)}`}>
         <Rows rows={sorted.filter((child) => !isFixture(child))} {...rest} />
       </ul>

@@ -118,7 +118,7 @@ interface Moves {
   walking: Walking;
 }
 
-/** What the keys do: an arrow ends a walk and steps, on the entity's turn; Esc ends a walk. */
+/** What the keys do: an arrow ends a walk and steps, on the entity's turn. */
 function stepKeys({ entity, myTurn }: OwnEntity, { step, walking }: Moves): StepKeys {
   return {
     onArrow: (key) => {
@@ -127,9 +127,6 @@ function stepKeys({ entity, myTurn }: OwnEntity, { step, walking }: Moves): Step
       const aim = from && arrowTarget(key, from);
       const to = aim && toward(from, aim, numberField(entity, 'stepReach') ?? Infinity);
       if (to && myTurn) step.post(to);
-    },
-    onEscape: () => {
-      if (walking.walk) walking.end(null);
     },
   };
 }

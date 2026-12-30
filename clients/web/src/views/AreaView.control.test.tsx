@@ -67,6 +67,10 @@ async function openArea() {
   return frame;
 }
 
+function region(name: string) {
+  return screen.queryByRole('region', { name });
+}
+
 function centre() {
   return screen.getByRole('button', { name: 'Centre' });
 }
@@ -95,21 +99,47 @@ describe('the controls for my entity: the frame and the bar', () => {
     expect(within(views).getByRole('button', { name: 'Equipment' })).toBeInTheDocument();
   });
 
-  it('opens one item panel at a time, and closes it again', async () => {
+  it('opens windows beside each other, and closes them by button, ✕ or Esc', async () => {
     await openArea();
     const inventory = screen.getByRole('button', { name: 'Inventory' });
     fireEvent.click(inventory);
     expect(inventory).toHaveAttribute('aria-expanded', 'true');
-    expect(screen.getByRole('region', { name: 'Inventory' })).toHaveTextContent(
-      'Carrying nothing.',
-    );
-    fireEvent.click(screen.getByRole('button', { name: 'Equipment' }));
-    expect(screen.queryByRole('region', { name: 'Inventory' })).toBeNull();
-    expect(screen.getByRole('region', { name: 'Equipment' })).toHaveTextContent('can wear nothing');
-    fireEvent.click(screen.getByRole('button', { name: 'Equipment' }));
-    expect(screen.queryByRole('region', { name: 'Equipment' })).toBeNull();
+    fireEvent.keyDown(document.body, { key: '3' });
+    expect(region('Inventory')).toHaveTextContent('Carrying nothing.');
+    expect(region('Equipment')).toHaveTextContent('can wear nothing');
+    fireEvent.click(inventory);
+    expect(region('Inventory')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Close Equipment' }));
+    expect(region('Equipment')).toBeNull();
+    fireEvent.click(inventory);
+    fireEvent.keyDown(document.body, { key: 'Escape' });
+    expect(region('Inventory')).toBeNull();
+  });
+
+  it('floats a window that is dragged by its title, and remembers where', async () => {
+    await openArea();
+    fireEvent.click(screen.getByRole('button', { name: 'Inventory' }));
+    const title = within(region('Inventory')!).getByRole('heading', { name: 'Inventory' });
+    drag(title, [2, 0]);
+    expect(region('Inventory')).not.toHaveClass('floating');
+    drag(title, [200, 100]);
+    expect(region('Inventory')).toHaveClass('floating');
+    const kept = window.localStorage.getItem('scarcity.windows.v1');
+    expect(JSON.parse(kept!)).toEqual({ inventory: { x: 200, y: 100 } });
+    fireEvent.doubleClick(title);
+    expect(region('Inventory')).not.toHaveClass('floating');
   });
 });
+
+/** Takes `title` at the corner of the page, which is 1000 x 600 px, and lets go so far from there. */
+function drag(title: HTMLElement, [clientX, clientY]: [number, number]) {
+  const page = { left: 0, top: 0, width: 1000, height: 600 } as DOMRect;
+  document.querySelector('.app-main')!.getBoundingClientRect = () => page;
+  const pointer = { pointerId: 1, button: 0 };
+  fireEvent.pointerDown(title, { ...pointer, clientX: 0, clientY: 0 });
+  fireEvent.pointerMove(title, { ...pointer, clientX, clientY });
+  fireEvent.pointerUp(title, pointer);
+}
 
 describe('the controls for my entity: the camera', () => {
   it('follows my entity, framed to its vision', async () => {

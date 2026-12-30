@@ -99,7 +99,7 @@ async function navigateChase(page: Page): Promise<void> {
   await page.getByText(/Up to giant rat/).waitFor();
 }
 
-/** The goblin beside the player, enchanted, in the inspector. */
+/** The goblin beside the player, enchanted, in a window. */
 async function enchantedMob(page: Page): Promise<void> {
   const quick = { name: 'quick', level: 1, changes: { speed: 1.35 } };
   const set = { name: 'goblin (quick)', enchantments: [{ enchantment: quick, worth: 1.3 }] };
@@ -508,14 +508,14 @@ async function rememberedFloorHover(page: Page): Promise<void> {
   await page.getByRole('tooltip').waitFor();
 }
 
-// A floor cell picked on the map: the inspector shows its kind, neighbours, clearance and widths.
+// A floor cell picked on the map: its window shows its kind, neighbours, clearance and widths.
 async function floorCellSelected(page: Page): Promise<void> {
   await setPreference(page, 'Show floor cells');
   await page.locator(`[data-cell-id="${FLOOR_CELL}"]`).dispatchEvent('click');
   await page.mouse.move(4, 700);
 }
 
-// Stairs picked on the map: the inspector shows where they lead, with the way there (scrolled into view when it is below the fold).
+// Stairs picked on the map: their window shows where they lead, with the way there (scrolled into view when it is below the fold).
 async function stairsSelected(page: Page, id: string, way: 'link' | 'none'): Promise<void> {
   await mark(page, id).click();
   const target =
@@ -553,11 +553,25 @@ async function skillsPanel(page: Page): Promise<void> {
   await page.getByRole('button', { name: 'Train swords' }).waitFor();
 }
 
+// Two windows docked, and one dragged over the map.
+async function windowsOpen(page: Page): Promise<void> {
+  await page.getByRole('button', { name: 'Inventory', exact: true }).click();
+  await page.getByRole('button', { name: 'Equipment', exact: true }).click();
+  await selectGoblin(page);
+  const title = page.getByRole('region', { name: 'Equipment' }).getByRole('heading');
+  const map = (await page.locator('.area-map').boundingBox())!;
+  await title.hover();
+  await page.mouse.down();
+  await page.mouse.move(map.x + 60, map.y + map.height - 260, { steps: 4 });
+  await page.mouse.up();
+  await page.mouse.move(4, 700);
+}
+
 // The character's sheet, from its picture in the unit frame; `open` are the numbers opened, outermost first.
 async function characterSheet(page: Page, open: string[] = []): Promise<void> {
-  await page.getByRole('button', { name: 'Show alice in the inspector' }).click();
+  await page.getByRole('button', { name: 'Character sheet of alice' }).click();
   await page.getByRole('region', { name: 'Health' }).waitFor();
-  let within = page.getByRole('complementary', { name: 'Inspector' });
+  let within = page.getByRole('region', { name: 'Character' });
   for (const label of open) {
     within = within
       .locator('details', { has: page.locator('> summary', { hasText: label }) })
@@ -898,6 +912,12 @@ export const scenes: Scene[] = [
     path: `${DESCENT_BASE}1${DESCENT_AREA}`,
     title: 'Dungeon 2',
     show: selectGoblin,
+  },
+  {
+    name: 'windows',
+    path: `${DESCENT_BASE}1${DESCENT_AREA}`,
+    title: 'Dungeon 2',
+    show: windowsOpen,
   },
   {
     name: 'descent-stairs-hover',
