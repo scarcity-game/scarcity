@@ -68,6 +68,14 @@ public record SpawnTable(DungeonBranch dungeonBranch) {
         }
         dungeonBranch.walls().forEach(Materials.standard()::get);
         dungeonBranch.scenery().values().forEach(pieces -> pieces.forEach(Scenery::of));
+        Check.of("squareMetresPerMark").positive(dungeonBranch.squareMetresPerMark());
+        dungeonBranch.marks().values().forEach(marks -> marks.forEach(SpawnTable::checkMark));
+    }
+
+    private static void checkMark(String name) {
+        if (!Scenery.of(name).overlap()) {
+            throw new IllegalArgumentException("marks: " + name + " is in the way");
+        }
     }
 
     private static void checkFinds(DungeonBranch dungeonBranch) {
@@ -239,9 +247,18 @@ public record SpawnTable(DungeonBranch dungeonBranch) {
 
     /** One piece of scenery, drawn by its rarity, unlogged and as its prototype is. The branch must have some. */
     public Scenery scenery(RandomGenerator rng) {
+        return piece(rng, dungeonBranch.scenery());
+    }
+
+    /** One mark of wear, likewise. */
+    public Scenery mark(RandomGenerator rng) {
+        return piece(rng, dungeonBranch.marks());
+    }
+
+    private static Scenery piece(RandomGenerator rng, Map<Rarity, List<String>> pieces) {
         Map<String, Double> weights = new LinkedHashMap<>();
         for (Rarity rarity : Rarity.values()) {
-            dungeonBranch.scenery().getOrDefault(rarity, List.of())
+            pieces.getOrDefault(rarity, List.of())
                     .forEach(name -> weights.put(name, rarity.weight()));
         }
         return Scenery.of(pick(rng, weights));

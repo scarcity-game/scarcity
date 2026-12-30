@@ -58,6 +58,48 @@ public final class Scenery extends Fixed {
     /** The prototype of a sarcophagus, as solid as a gravestone. */
     public static final String SARCOPHAGUS = "sarcophagus";
 
+    /** The prototype of an old stain on the ground, of nobody knows what. */
+    public static final String FLOOR_STAIN = "floor-stain";
+
+    /** The prototype of mould on the ground. */
+    public static final String MOULD = "mould";
+
+    /** The prototype of a scorch mark on the ground. */
+    public static final String SCORCH = "scorch";
+
+    /** The prototype of scuff marks on the ground. */
+    public static final String SCUFFS = "scuffs";
+
+    /** The prototype of a crack in the ground. */
+    public static final String FLOOR_CRACK = "floor-crack";
+
+    /** The prototype of weeds that grow without light. */
+    public static final String WEEDS = "weeds";
+
+    /** The prototype of a fern that grows without light. */
+    public static final String FERN = "fern";
+
+    /** The prototype of a puddle, which one walks through. */
+    public static final String PUDDLE = "puddle";
+
+    /** The prototype of loose pebbles, which nobody can pick up. */
+    public static final String PEBBLES = "pebbles";
+
+    /** The prototype of a gargoyle on a wall. It is stone. */
+    public static final String GARGOYLE = "gargoyle";
+
+    /** The prototype of a small altar in a wall. Nobody hears prayers at it. */
+    public static final String WALL_ALTAR = "wall-altar";
+
+    /** The prototype of a crack in a wall. It is no weaker there. */
+    public static final String WALL_CRACK = "wall-crack";
+
+    /** The prototype of a damp, mouldy patch on a wall. */
+    public static final String DAMP = "damp";
+
+    /** The prototype of ivy on a wall. */
+    public static final String IVY = "ivy";
+
     /** The corners of the outline an opaque one hides things with, on the circle it is. */
     private static final int CORNERS = 8;
 

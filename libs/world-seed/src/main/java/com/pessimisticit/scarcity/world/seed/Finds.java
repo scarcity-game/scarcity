@@ -16,8 +16,8 @@ import java.util.Set;
 import java.util.random.RandomGenerator;
 
 /**
- * The items lying on the floor of a level as it is made (#1627): each find in a stash of its own, on the middle of a
- * floor cell that a character can walk to from the stairs up. A layout's spawns won't do: a few are out of reach
+ * The items lying on the floor of a level as it is made (#1627): each find in a stash of its own, anywhere on
+ * the floor that a character can walk to from the stairs up. A layout's spawns won't do: a few are out of reach
  * (#1606), and they are only part of the floor. Every draw is unlogged.
  *
  * @param spawnTable what they are drawn from
@@ -29,9 +29,11 @@ record Finds(SpawnTable spawnTable, int depth, List<Promise> promises) {
         promises = List.copyOf(promises);
     }
 
-
     /** The least distance between a find and any stairs, or another find, in metres. */
     static final double APART = 1.0;
+
+    /** Where a find lies: a character can stand on it. */
+    private static final OpenFloor.Need NEED = new OpenFloor.Need(Levels.PASSER_RADIUS, APART);
 
     /**
      * The finds of the level laid out as {@code layout} in {@code box} ({@link #scatter}), then at the branch's bottom
@@ -65,28 +67,32 @@ record Finds(SpawnTable spawnTable, int depth, List<Promise> promises) {
             return List.of();
         }
         int count = promises.size() + Population.count(box, spawnTable.dungeonBranch().squareMetresPerFind(), rng);
-        List<Position> spots = spots(layout);
+        OpenFloor openFloor = new OpenFloor(layout);
+        List<Cell> spots = spots(layout);
+        List<Position> taken = new ArrayList<>(layout.stairs());
         Chance chance = new Chance(rng);
         List<FilledStash> finds = new ArrayList<>();
         while (finds.size() < count && !spots.isEmpty()) {
             Item item = (finds.size() < promises.size() ? spawnTable.promised(rng, depth, promises.get(finds.size()))
                     : spawnTable.find(rng, depth)).withId(ResourceKind.ITEM.newId(rng));
-            Position spot = spots.get(chance.index(spots.size()));
+            Cell cell = spots.get(chance.index(spots.size()));
+            Position spot = openFloor.in(cell, NEED, taken, rng).orElse(cell.position());
+            taken.add(spot);
             finds.add(FilledStash.at(spot, List.of(item)));
-            spots.removeIf(other -> other.distanceTo(spot) < APART);
+            spots.removeIf(other -> other.position().distanceTo(spot) < APART);
         }
         return finds;
     }
 
-    /** The middles of the cells in reach that are {@link #APART} from every stairs, in the layout's order. */
-    private static List<Position> spots(Layout layout) {
+    /** The cells in reach whose middles are {@link #APART} from every stairs, in the layout's order. */
+    private static List<Cell> spots(Layout layout) {
         Set<String> reached = new Reach(layout).cells(Levels.PASSER_RADIUS, Set.of());
-        List<Position> spots = new ArrayList<>();
+        List<Cell> spots = new ArrayList<>();
         for (Cell cell : layout.cells()) {
             Position middle = cell.position();
             if (reached.contains(cell.id())
                     && layout.stairs().stream().allMatch(stairs -> middle.distanceTo(stairs) >= APART)) {
-                spots.add(middle);
+                spots.add(cell);
             }
         }
         return spots;

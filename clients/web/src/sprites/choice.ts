@@ -201,6 +201,11 @@ export function frameIndex(state: StateFrames, clockMs: number, phaseMs = 0): nu
   return Math.floor((clockMs + phaseMs) / state.frameMs) % count;
 }
 
+/** The frame (index into `frames`) of a state that isn't animated: one of its shapes, picked by the entity's id so it stays put. */
+export function stillFrameIndex(state: StateFrames, id: string): number {
+  return phaseOf(id, state.frames.length);
+}
+
 /** Where one copy of an overlay goes on a frame: its symbol and SVG transform, and the transform of its quality mark. */
 export interface OverlayPlacement {
   symbol: string;

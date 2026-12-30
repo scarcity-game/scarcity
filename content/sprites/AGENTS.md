@@ -20,7 +20,8 @@ the client draws from it.
   its schema in `sprites.schema.json`.
 - **Sheets are written by scripts, not by hand:** `scripts/draw/<category>.mjs`
   writes a category's sheet and its manifest entry, `effects.mjs` the effect icons, and
-  `gear.mjs` the combat gear and quality marks, `scenery.mjs` the scenery. A few categories have no
+  `gear.mjs` the combat gear and quality marks, `scenery.mjs` the scenery, `floors.mjs` the
+  floors and `patterns.mjs` the natural rock and sandstone walls. A few categories and the other patterns have no
   script (`stone`, `pillar`, `rubble`, `stairs`, `stash`), nor do the overlays
   named at the top of `gear.mjs`: those are typed by hand.
 - `items.svg` has the picture of every item lying by itself, by the `overlay` of its
@@ -53,6 +54,18 @@ the client draws from it.
   in greys through the slots.
 - `materials` gives each material the pattern used when a game has no map of its
   own. It must be one of that material's `patterns` in `libs/world-model`.
+
+## Scenery and marks
+- A `static` category has one frame, or up to 4 **shapes** (`frameMs` 0) so that a floor
+  doesn't repeat one stamp. The client picks one by the entity's id; it is never animated.
+- **What hangs on a wall points right.** The wall's face is at about x = -1.8: what is left
+  of it lies on the wall, what is right of it on the floor. A front view is folded down,
+  its top to the left, and the same on both sides of the x axis.
+- **A mark** (a stain, mould, a crack, weeds, a relief) lies flat and must stay quieter than anything
+  on it: see-through fills close to the floor's tone and **no outline**, with a paler rim
+  or a soft shade under it instead, so it reads on the dark floors too. It must never look
+  like an item, a creature or fresh blood, nor have an up side: the client turns those on
+  the ground to any angle.
 
 ## Remains
 A creature with a `body` leaves a corpse, then a rotten corpse and, if it has bones,
@@ -99,7 +112,7 @@ shapes must make a mess.
 - **Legible at 16 px and good at 64 px:** bold solid shapes, no detail below 2
   units, no stroke thinner than 1.5.
 - **Colour only through slots:** `var(--sprite-<slot>, #fallback)`, `none` or
-  `currentColor`. Every sprite has an outline 1.5 wide, so it reads on light and
+  `currentColor`. Every sprite but a mark has an outline 1.5 wide, so it reads on light and
   dark ground.
 - **Allowed SVG** is in `scripts/svg-rules.mjs`: plain shapes and groups, paths
   with absolute commands only. No scripts, images, styles, text, filters,
@@ -128,7 +141,8 @@ polygon needs no appearance.
    [`docs/categories.md`](docs/categories.md), then draw it as below. Nothing
    changes in `clients/web`.
 3. `npm test`, `npm run preview`, `npm run contact-sheet`, then render the PNG and
-   commit it: `rsvg-convert docs/contact-sheet.svg -o docs/contact-sheet.png`.
+   commit it: `rsvg-convert docs/contact-sheet.svg -o docs/contact-sheet.png`. `floors.mjs`
+   and `patterns.mjs` render their own.
 
 ## Drawing a category
 Describe the creature once, as a function of a few parameters (an offset, a lifted

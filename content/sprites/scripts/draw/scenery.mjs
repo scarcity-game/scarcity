@@ -4,6 +4,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { root } from '../lib.mjs';
+import { closed, f, random } from './kit.mjs';
 
 const slot = (name, fallback) => `var(--sprite-${name}, ${fallback})`;
 const OUTLINE = slot('outline', '#231d17');
@@ -119,6 +120,263 @@ function sarcophagus({ body, accent, detail }) {
     + circle(-7.2, -1, 2.6, accent) + poly('-4.4,-3 5,-3.4 9,-2 9,0 5,1.4 -4.4,1', accent) + `<path d="M -1.6 -3 L -1.6 1" fill="none" stroke="${detail}"/>`;
 }
 
+// Marks (AGENTS.md, "Marks"): flat, see-through and with no outline, 3 shapes each, turned to any angle.
+
+/** `shape` (a path `d`) filled flat, `opacity` seen. */
+const flat = (d, fill, opacity) => `<path d="${d}" fill="${fill}" fill-opacity="${opacity}"/>`;
+const polar = (angle, r, [cx, cy] = [0, 0]) => [cx + r * Math.cos(angle), cy + r * Math.sin(angle)];
+const straight = (points) => `M${points.map(([x, y]) => `${f(x)} ${f(y)}`).join('L')}Z`;
+const between = (rng, least, most) => least + (most - least) * rng();
+/** One shape for each seed. */
+const shapes = (seeds, draw) => (fills) => seeds.map((seed, i) => draw(random(seed), fills, i));
+
+/** The points of an uneven round edge about `at`, `rough` of its radius in and out; `k` draws the same edge smaller. */
+function edge(rng, at, r, { n = 9, rough = 0.18, wide = 1 } = {}) {
+  const reach = Array.from({ length: n }, () => 1 + (rng() - 0.5) * 2 * rough);
+  return (k = 1) => closed(reach.map((by, i) => {
+    const [x, y] = polar((i / n) * 2 * Math.PI, r * by * k);
+    return [at[0] + x * wide, at[1] + y];
+  }));
+}
+
+/** Spots in one path, each [x, y, r], as small uneven quads. */
+const specks = (rng, list) => list.map(([x, y, r]) => {
+  const turn = rng() * Math.PI;
+  return straight([0, 1.4, 3, 4.6].map((a) => polar(turn + a, r * between(rng, 0.8, 1.2), [x, y])));
+}).join('');
+
+/** `count` spots about `at`, from `from` to `to` out, of radius `small` to `big`. */
+const strewn = (rng, count, at, from, to, small, big) => Array.from({ length: count }, (_, i) => {
+  const [x, y] = polar(((i + between(rng, 0.1, 0.9)) / count) * 2 * Math.PI, between(rng, from, to), at);
+  return [x, y, between(rng, small, big)];
+});
+
+/** What was spilt dried from its edge inwards: a dark blot in a paler ring. */
+const floorStain = shapes([3, 8, 21], (rng, { body, accent, detail }, i) => {
+  const blots = [[[[-1, 0], 11.5, 1]], [[[-4, -2.5], 8.5, 1.05], [[6.5, 5.5], 5.6, 1]], [[[-1, -1], 6.6, 1.75]]][i];
+  const edges = blots.map(([at, r, wide]) => edge(rng, at, r, { wide, rough: 0.2 }));
+  const all = (k) => edges.map((d) => d(k)).join('');
+  const drops = [[[9.5, -10, 1.6], [12.6, -6, 1]], [[-9, 9.5, 1.5], [6, -7, 1.3], [10, -9, 0.9]], [[-10, 9, 1.4], [8, -10, 1.7], [12, 7.5, 1.1]]][i];
+  return flat(all(1), accent, 0.32) + flat(all(0.86), body, 0.5) + flat(all(0.5), detail, 0.35) + flat(specks(rng, drops), accent, 0.3);
+});
+
+/** Ragged tufts run together, paler inside, with dark spores on them and strays round about. */
+const mould = shapes([5, 14, 27], (rng, { body, accent, detail }, i) => {
+  const tufts = [
+    [[-5, -4, 5.4], [2, -6, 4], [-7, 3, 3.6], [-0.5, 1.5, 4.6], [5, 4, 4.4], [9, -1.5, 2.2]],
+    [[-6.5, 5, 4.4], [-8.5, -2, 3.4], [-4, -7.5, 3.4], [3.5, -8, 3.2], [8, -3, 3.6], [5, 6.5, 2.4]],
+    [[-7, -6, 4.6], [-1, -3, 3.6], [-9, 1.5, 2.6], [5.5, 5.5, 4.8], [9.5, -0.5, 2.4], [0, 8.5, 2.8]],
+  ][i];
+  const ragged = tufts.map(([x, y, r]) => Array.from({ length: 8 }, (_, n) => [(n / 8) * 2 * Math.PI, r * between(rng, 0.72, 1.18), [x, y]]));
+  const all = (k) => ragged.map((tuft) => straight(tuft.map(([angle, r, at]) => polar(angle, r * k, at)))).join('');
+  const spores = tufts.flatMap(([x, y, r]) => strewn(rng, 1, [x, y], r * 0.2, r * 0.7, 0.7, 1.1));
+  return flat(all(1), body, 0.42) + flat(all(0.55), accent, 0.16) + flat(specks(rng, spores), detail, 0.7)
+    + flat(specks(rng, strewn(rng, 9, [0, 0], 10, 13.8, 0.6, 1.3)), body, 0.45);
+});
+
+/** Soot about where it burnt, thinner outwards and flung out in faint tongues, with a little ash left in it. */
+const scorch = shapes([2, 9, 16], (rng, { body, accent, detail }, i) => {
+  const [at, wide] = [[[0, 0], 1], [[-1, 0.5], 1.18], [[1, -1], 0.85]][i];
+  const [halo, soot, core] = [10, 8.2, 4.8].map((r) => edge(rng, at, r, { wide, rough: 0.24, n: 10 }));
+  const tongues = Array.from({ length: 8 }, (_, n) => {
+    const angle = ((n + between(rng, 0, 0.8)) / 8) * 2 * Math.PI;
+    return sliver(polar(angle, 4, at), polar(angle, between(rng, 9.8, 12), at), between(rng, -0.6, 0.6), 5);
+  }).join('');
+  return flat(halo(), detail, 0.35) + flat(tongues, body, 0.24) + flat(soot(), body, 0.42) + flat(core(), body, 0.5)
+    + flat(specks(rng, strewn(rng, 6, at, 1.5, 6.5, 0.5, 1.1)), accent, 0.3);
+});
+
+/** A thin sliver from `from` to `to`, `bow` off the straight in its middle. */
+function sliver([x1, y1], [x2, y2], bow, width) {
+  const long = Math.hypot(x2 - x1, y2 - y1);
+  const [nx, ny] = [-(y2 - y1) / long, (x2 - x1) / long];
+  const middle = (by) => `${f((x1 + x2) / 2 + nx * by)} ${f((y1 + y2) / 2 + ny * by)}`;
+  return `M${f(x1)} ${f(y1)}Q${middle(2 * bow + width)} ${f(x2)} ${f(y2)}Q${middle(2 * bow - width)} ${f(x1)} ${f(y1)}Z`;
+}
+
+/** Something hard dragged over the ground: pale scrapes with a dark side. */
+const scuffs = ({ body, detail }) => [
+  [[[-12, -5], [6, -7.5], 0.6], [[-8, -1.5], [12, -3.5], 0.8], [[-11.5, 3], [3, 1.5], 0.4], [[-3, 6.5], [11, 4.6], 0.5]],
+  [[[-11, 7], [5, -9], -1.4], [[-6.5, 9.5], [10.5, -6.5], -1.6], [[-10, -6.5], [1, -1.5], 0.6], [[3, 4], [11.5, 8], 0.5]],
+  [[[-12, 2], [10, -3], 3.4], [[-10, 6.5], [11.5, 1.6], 3.2], [[-6, 9.6], [8, 7], 1.8], [[-9, -7], [-1, -9], 0.6]],
+].map((strokes) => {
+  const all = (by) => strokes.map(([[x1, y1], [x2, y2], bow]) => sliver([x1, y1 + by], [x2, y2 + by], bow, 1.9)).join('');
+  return flat(all(1.1), detail, 0.5) + flat(all(0), body, 0.42);
+});
+
+/** A crack along `points`, `width` wide where it is widest: [x, y] corners, narrowing to its end (and its start). */
+function cracked(points, width, whole = true) {
+  const last = points.length - 1;
+  const side = (sign) => points.map(([x, y], i) => {
+    const [a, b] = [points[Math.max(0, i - 1)], points[Math.min(last, i + 1)]];
+    const long = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    const half = (width / 2) * (whole ? Math.sin((Math.PI * (i + 0.15)) / (last + 0.3)) : 1 - i / (last + 0.2));
+    return [x - ((b[1] - a[1]) / long) * half * sign, y + ((b[0] - a[0]) / long) * half * sign];
+  });
+  return straight([...side(1), ...side(-1).reverse()]);
+}
+
+/** Cracks, each [points, width, whole], dark, over the same a little off: the lit lip. */
+const cracks = (list, { body, accent }, [dx, dy] = [0.8, 0.9]) => {
+  const all = (x0, y0) => list.map(([points, width, whole]) => cracked(points.map(([x, y]) => [x + x0, y + y0]), width, whole)).join('');
+  return flat(all(dx, dy), accent, 0.35) + flat(all(0, 0), body, 0.85);
+};
+
+const floorCrack = (fills) => [
+  [[[[-14, 3], [-9, 0.5], [-5.5, 3], [-1, -1], [3, 0.5], [7, -4], [13.5, -5.5]], 2.6, true], [[[-1, -1], [-3, -6], [0, -9], [-1.5, -13]], 1.8, false], [[[3, 0.5], [5, 5.5], [3.5, 8.5], [7, 12]], 1.8, false]],
+  [[[[0.5, 0.5], [-4, -3.5], [-5, -8], [-9.5, -11]], 2.6, false], [[[0, 0], [5.5, -1.5], [8, -5.5], [13, -6.5]], 2.6, false], [[[0, 0], [1.5, 5], [-1.5, 8.5], [0.5, 13.5]], 2.6, false], [[[5.5, -1.5], [9, 1.5], [12.5, 1.5]], 1.7, false], [[[1.5, 5], [6, 7], [7.5, 10.5]], 1.7, false]],
+  [[[[-13, -7], [-8, -7.5], [-5, -3], [0.5, -3.5], [3, 2], [8, 3], [12, 8]], 2.4, true], [[[-5, -3], [-8, 1.5], [-6.5, 5], [-10, 9]], 1.8, false], [[[3, 2], [0, 6], [1.5, 10.5]], 1.6, false]],
+].map((list) => cracks(list, fills));
+
+/** Blades from `at`, each [angle in degrees, length], bent a little, in one path. */
+const blades = (at, list, width) => list.map(([deg, long], i) => sliver(at, polar((deg * Math.PI) / 180, long, at), (i % 2 ? 1 : -1) * long * 0.09, width)).join('');
+
+/** Thin pale grass flattened round a few roots, seen from above. */
+const weeds = shapes([8, 15, 30], (rng, { body, accent, outline }, i) => {
+  const tufts = [
+    [[[-4, 1], 9, 9.5], [[6.5, -5], 6, 6.5]],
+    [[[-7, -5], 5, 7], [[1, 5.5], 7, 7.8], [[8, -3.5], 5, 6]],
+    [[[-1, 0], 13, 13]],
+  ][i].map(([at, count, long]) => [at, Array.from({ length: count }, (_, n) => [((n + between(rng, 0, 0.8)) / count) * 360, long * between(rng, 0.65, 1.05)])]);
+  const all = (width, every = () => true) => tufts.map(([at, list]) => blades(at, list.filter((_, n) => every(n)), width)).join('');
+  return flat(all(3.6), outline, 0.4) + flat(all(1.9), body, 0.85) + flat(all(1.7, (n) => n % 3 === 0), accent, 0.6);
+});
+
+/** A frond from `at` toward `deg`, `long`, curling, with `pairs` of leaflets swept to its tip: one jagged outline. */
+function frond(at, deg, long, width) {
+  const pairs = 5;
+  const point = (along, off) => {
+    const angle = (deg * Math.PI) / 180 + (0.55 * along) / long;
+    return [at[0] + along * Math.cos(angle) - off * Math.sin(angle), at[1] + along * Math.sin(angle) + off * Math.cos(angle)];
+  };
+  const side = (sign) => Array.from({ length: pairs }, (_, i) => {
+    const along = (long * (i + 0.7)) / (pairs + 0.6);
+    return [point(along, sign * 0.7), point(along + long * 0.17, sign * width * (1 - 0.75 * (i / pairs)))];
+  }).flat();
+  return straight([at, ...side(1), point(long, 0), ...side(-1).reverse()]);
+}
+
+const fern = ({ body, accent, outline }) => [
+  [[0, 1], [[-35, 12.5], [40, 11], [105, 12.5], [165, 10], [228, 13]]],
+  [[-5, 5], [[-88, 13], [-45, 16], [-8, 14], [50, 8], [190, 8]]],
+  [[1, 0], [[-110, 13], [-20, 12], [75, 13], [160, 12.5]]],
+].map(([at, list]) => {
+  const tip = ([deg, long], k) => polar((deg * Math.PI) / 180 + 0.55 * k, long * k, at);
+  const shade = list.map((each) => sliver(at, tip(each, 1), -1.2, 7)).join('');
+  const ribs = list.map((each) => sliver(at, tip(each, 0.8), -0.8, 1.1)).join('');
+  return flat(shade, outline, 0.35) + flat(list.map(([deg, long]) => frond(at, deg, long, 4)).join(''), body, 0.9) + flat(ribs, accent, 0.5);
+});
+
+/** Still water: a damp edge, dark water, and a dull shine on two sides, so that no side is up. */
+const puddle = shapes([6, 19, 33], (rng, { body, accent, outline }, i) => {
+  const pools = [[[[0, 0], 9.4, 1.22]], [[[-2.5, -1.5], 8, 1.25], [[5, 5.5], 5.4, 1.1]], [[[-4.5, 3], 6.4, 1.25], [[4.5, -2.5], 6.6, 1.2]]][i];
+  const edges = pools.map(([at, r, wide]) => edge(rng, at, r, { wide, rough: 0.2, n: 9 }));
+  const all = (k) => edges.map((d) => d(k)).join('');
+  const [[x, y], r, wide] = pools[pools.length - 1];
+  const shine = (turn, long) => {
+    const [a, b] = [turn - long, turn + long].map((angle) => polar(angle, r * 0.68, [0, 0]));
+    return sliver([x + a[0] * wide, y + a[1]], [x + b[0] * wide, y + b[1]], -r * 0.13, 1.6);
+  };
+  return flat(all(1.12), outline, 0.35) + flat(all(0.96), body, 0.72) + flat(shine(-2.2, 0.5) + shine(0.9, 0.3), accent, 0.28);
+});
+
+/** A few small stones of the floor's own rock, each with its shadow; too many and too dull to be a find. */
+const pebbles = shapes([7, 13, 29], (rng, { body, accent, detail, outline }, i) => {
+  const stones = [
+    [[-8, -3, 2.6], [-3.5, 1, 1.9], [-6, 5.5, 1.6], [2, -6, 1.7], [4, 3.5, 2.7], [9, -2, 1.8], [0.5, 9, 1.5], [10, 7.5, 1.4]],
+    [[-10, 4, 1.7], [-5, 6.5, 2.4], [-1, 2.5, 1.6], [2.5, 6, 1.5], [5, -1.5, 2.3], [9.5, -5.5, 2], [6, -9, 1.4], [-6, -7, 1.5]],
+    [[-2, -9, 2.2], [3, -5, 1.6], [-7, -4, 1.6], [-3, 0, 2.6], [4.5, 1.5, 1.8], [9, 5, 2.3], [-8.5, 5.5, 1.5], [1, 8.5, 1.7]],
+  ][i].map(([x, y, r]) => {
+    const turn = rng() * Math.PI;
+    return (k, by = 0) => straight([0, 1, 2.1, 3, 4.2, 5.3].map((a) => {
+      const [px, py] = polar(turn + a, r * k);
+      return [x + px * 1.1 + by, y + py * 0.9 + by];
+    }));
+  });
+  const some = (every, k, by) => stones.filter((_, n) => every(n)).map((stone) => stone(k, by)).join('');
+  return flat(some(() => true, 1.2, 0.6), outline, 0.6) + flat(some((n) => n % 2 === 0, 1), body, 0.95) + flat(some((n) => n % 2 === 1, 1), detail, 0.95)
+    + flat(some((n) => n % 3 === 0, 0.5, -0.4), accent, 0.5);
+});
+
+// On a wall's face. The face is at about x = -1.8: what is left of it lies on the wall, what is right of it on the floor.
+
+/** A crack that opens at the wall's face and runs back into the wall, with crumbs at its foot. */
+const wallCrack = (fills) => [
+  [[[[1, 0], [-3, 1.5], [-5.5, -2], [-9.5, -1], [-14, -4]], 3.4, false], [[[-5.5, -2], [-7, -7], [-11, -10]], 2, false], [[[-3, 1.5], [-6, 6], [-5.5, 10], [-9, 13]], 2.2, false]],
+  [[[[1, -4], [-4, -3], [-6, 1.5], [-11, 2.5], [-14, 6]], 3.2, false], [[[-4, -3], [-7, -7.5], [-6, -12]], 2, false], [[[1, 7], [-3, 8.5], [-5, 12], [-9.5, 13]], 2.6, false]],
+  [[[[0, -13], [-3.5, -9], [-2.5, -4], [-6, 0], [-3.5, 5], [-5.5, 9], [-2, 13]], 3, true], [[[-6, 0], [-10, -1.5], [-14, 1.5]], 2, false], [[[-3.5, -9], [-8, -8], [-11, -10.5]], 1.8, false]],
+].map((list, i) => cracks(list, fills) + flat(specks(random(40 + i), [[3, 1 - i * 3, 1.3], [4.6, 3.5 - i, 0.9], [2.4, 5 + i, 1]]), fills.detail, 0.8));
+
+/** Water seeping out of the wall: a dark patch on it that runs down onto the floor, mould on its edge. */
+const damp = shapes([4, 11, 25], (rng, { body, accent, detail }, i) => {
+  const patches = [[[-6, -1], 7, 0.95, 1.45], [[-5.5, 1], 6.4, 1.1, 1.6], [[-7, 0], 6.4, 1, 1.3]][i];
+  const [[x, y], r, wide, tall] = patches;
+  const reach = Array.from({ length: 12 }, () => between(rng, 0.84, 1.08));
+  const patch = (k) => closed(reach.map((by, n) => {
+    const [px, py] = polar((n / 12) * 2 * Math.PI, r * by * k);
+    return [x + px * wide, y + py * tall];
+  }));
+  const runs = [[[-7, 6.5], [-2, 4.6], [4, 7]], [[-8, 5], [1.5, 7]], [[-5.5, 7.5], [0, 5], [6, 4.4]]][i].map(([at, to]) => sliver([-6, at], [to, at + 0.4], 0.2, 4)).join('');
+  const spots = strewn(rng, 9, [x, y], 5.6, 7.4, 0.7, 1.5).map(([sx, sy, sr]) => [Math.max(-14, sx), sy * 1.25, sr]);
+  return flat(patch(1), detail, 0.4) + flat(patch(0.78), body, 0.45) + flat(runs, body, 0.5) + flat(specks(rng, spots), accent, 0.6);
+});
+
+/** Ivy: stems along the wall's face and back over it, and a few leaves hanging out over the floor. */
+const ivy = shapes([10, 22, 35], (rng, { body, accent, detail, outline }, i) => {
+  const stems = [
+    [[-3, -14], [-5, -7], [-2, 0], [-6, 6], [-3, 13.5]],
+    [[-12, -11], [-7, -8], [-4, -2], [-5, 4], [-10, 10]],
+    [[-2, -13], [-7, -9], [-9, -2], [-4, 3], [-4, 12.5]],
+  ][i];
+  const leaves = stems.flatMap(([x, y], n) => [-1, 0, 1].map((side) => {
+    const [lx, ly] = [x + side * 4 + between(rng, -1, 1), y + (side === 0 ? 3.4 : 0) + between(rng, -1.4, 1.4)];
+    return [Math.max(-12, Math.min(5.5, lx)), Math.max(-12, Math.min(12, ly)), between(rng, 1.9, 2.8), (n * 3 + side + 1) % 3];
+  }));
+  // Three points and two notches: an ivy leaf, a drop at 16 px.
+  const POINTS = [[-1.5, 1.05], [-0.75, 0.62], [0, 1.2], [0.75, 0.62], [1.5, 1.05], [2.9, 0.75]];
+  const some = (list) => list.map(([x, y, r]) => {
+    const turn = Math.atan2(y - stems[2][1], x + 5);
+    return straight(POINTS.map(([a, k]) => polar(turn + a, r * k, [x, y])));
+  }).join('');
+  const shade = leaves.map(([x, y, r]) => straight([0, 1.6, 3.1, 4.7].map((a) => polar(a, r * 1.45, [x, y])))).join('');
+  const stem = stems.slice(1).map((to, n) => sliver(stems[n], to, n % 2 ? 0.8 : -0.8, 1.7)).join('');
+  return flat(shade, outline, 0.4) + flat(stem, detail, 0.9) + flat(some(leaves.filter(([, , , tone]) => tone)), body, 0.95) + flat(some(leaves.filter(([, , , tone]) => !tone)), accent, 0.85);
+});
+
+// Reliefs: carved into the wall, so all of it lies left of the face, in no colour but the wall's own, darker where it
+// is sunk and lighter where it stands out. Each is the same on both sides of the x axis, as it is seen from any side.
+
+/** The outline of a shape, given its half [across, down], as it lies folded down from the wall, its top to the left. */
+const middlePiece = (half) => straight([...half, ...half.map(([across, down]) => [-across, down]).reverse()].map(([across, down]) => [down, across]));
+/** A shape beside the middle and its mirror image, both drawn the way round `middlePiece` is, so that overlaps don't cancel. */
+const sidePieces = (points) => straight(points.map(([across, down]) => [down, across])) + straight(points.map(([across, down]) => [down, -across]).reverse());
+/** What is sunk, then what stands out in it, then what is cut into that. */
+const relief = ({ body, accent }, sunk, raised, cuts) => flat(sunk, body, 0.32) + flat(raised, accent, 0.2) + flat(cuts, body, 0.45);
+
+/** A worn grotesque: a horned face, one with wings, and one with a mane and an open mouth. */
+const gargoyle = (fills) => [
+  relief(fills, middlePiece([[3.4, -13.6], [8, -13.6], [8.8, -8], [6.4, -3], [3, -1.8]]),
+    middlePiece([[3.6, -9.4], [5, -6.4], [3.8, -3.2], [1.8, -2]]) + sidePieces([[1.6, -9.6], [4.4, -12.6], [6.8, -12.6], [6.2, -9.6], [4.4, -7.6]]),
+    sidePieces([[1, -6.4], [3.8, -7.8], [3.4, -5.6]]) + middlePiece([[2.2, -4.2], [1.2, -2.6]])),
+  relief(fills, middlePiece([[3, -11.6], [8, -14.4], [13.4, -12], [12.8, -5], [7, -3], [3, -1.8]]),
+    middlePiece([[3, -10], [4, -6.6], [2.8, -3], [1.4, -2.2]]) + sidePieces([[4.8, -8.6], [8, -12.8], [12, -10.8], [11.6, -6.4], [9.6, -7.8], [8, -5], [6.4, -6.6], [4.6, -4.8]]),
+    sidePieces([[0.8, -6.6], [3, -7.8], [2.8, -5.8]]) + middlePiece([[1.7, -4.2], [1, -2.8]])),
+  relief(fills, middlePiece([[3, -14.4], [5, -12], [8, -12], [8, -9], [9.8, -7], [8, -4.6], [7, -1.6], [3, -1.8]]),
+    middlePiece([[3, -11.6], [5.4, -9], [5.4, -5.4], [3, -2.4]]),
+    sidePieces([[1.2, -8.4], [3.8, -9.4], [3.6, -7.4]]) + middlePiece([[1.4, -6.4], [2.6, -4.8], [1.4, -3.2]])),
+];
+
+/** A shallow niche: arched with a slab and a bowl, arched with an idol, and square with a standing stone. */
+const wallAltar = (fills) => {
+  const arch = (wide, top) => middlePiece([[wide * 0.4, top], [wide * 0.8, top + 1.8], [wide, top + 5], [wide, -1.8]]);
+  const slab = middlePiece([[8.4, -3.8], [8.4, -1.8]]);
+  return [
+    relief(fills, arch(7, -13.6), slab + middlePiece([[3.4, -7], [2.2, -4]]), middlePiece([[2.2, -6.4], [1.4, -5.2]])),
+    relief(fills, arch(6.6, -14.4), slab + middlePiece([[1.4, -12], [2.4, -10.6], [1.6, -8.8], [3.6, -7.6], [3, -4]]), sidePieces([[2.2, -6.6], [1.4, -4], [0.6, -4]])),
+    relief(fills, middlePiece([[7.4, -12.4], [6.6, -1.8]]), slab + middlePiece([[1.6, -11], [2.8, -9.4], [2.8, -4]]), middlePiece([[1.4, -8.2], [1.4, -6.8]])),
+  ];
+};
+
 const GENERIC = {
   body: { paints: 'the main mass', large: true },
   accent: { paints: 'the bright bit' },
@@ -141,16 +399,33 @@ const SCENERY = {
   lava: { draw: lava, fallbackColor: '#d8481a' },
   'ore-cart': { draw: oreCart, fallbackColor: '#5a5e64' },
   sarcophagus: { draw: sarcophagus, fallbackColor: '#a8a294' },
+  'floor-stain': { draw: floorStain, fallbackColor: '#3a2e22', mark: true },
+  mould: { draw: mould, fallbackColor: '#6e7760', mark: true },
+  scorch: { draw: scorch, fallbackColor: '#1c1815', mark: true },
+  scuffs: { draw: scuffs, fallbackColor: '#8a7a66', mark: true },
+  'floor-crack': { draw: floorCrack, fallbackColor: '#15110e', mark: true },
+  weeds: { draw: weeds, fallbackColor: '#76794f', mark: true },
+  fern: { draw: fern, fallbackColor: '#56694a', mark: true },
+  puddle: { draw: puddle, fallbackColor: '#2c3337', mark: true },
+  pebbles: { draw: pebbles, fallbackColor: '#6a6056', mark: true },
+  gargoyle: { draw: gargoyle, fallbackColor: '#0d0a08', mark: true },
+  'wall-altar': { draw: wallAltar, fallbackColor: '#0d0a08', mark: true },
+  'wall-crack': { draw: wallCrack, fallbackColor: '#15110e', mark: true },
+  damp: { draw: damp, fallbackColor: '#2c322c', mark: true },
+  ivy: { draw: ivy, fallbackColor: '#4e6238', mark: true },
 };
 
 const manifestPath = join(root, 'sprites.json');
 const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
-for (const [name, { draw, fallbackColor }] of Object.entries(SCENERY)) {
-  const fills = { body: slot('body', fallbackColor), accent: slot('accent', '#d8c890'), detail: slot('detail', '#6a655c') };
+for (const [name, { draw, fallbackColor, mark }] of Object.entries(SCENERY)) {
+  const fills = { body: slot('body', fallbackColor), accent: slot('accent', '#d8c890'), detail: slot('detail', '#6a655c'), outline: OUTLINE };
   const file = `categories/${name}.svg`;
-  writeFileSync(join(root, file), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-16 -16 32 32">\n<symbol id="${name}.static.0" viewBox="-16 -16 32 32">${wrap(draw(fills))}</symbol>\n</svg>\n`);
+  // One drawing, or several shapes the client picks one of.
+  const frames = [draw(fills)].flat();
+  const symbols = frames.map((inner, i) => `<symbol id="${name}.static.${i}" viewBox="-16 -16 32 32">${mark ? inner : wrap(inner)}</symbol>\n`);
+  writeFileSync(join(root, file), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-16 -16 32 32">\n${symbols.join('')}</svg>\n`);
   manifest.categories[name] = {
-    kind: 'static', file, fallbackColor, slots: GENERIC, states: { static: { frames: [`${name}.static.0`], frameMs: 0 } },
+    kind: 'static', file, fallbackColor, slots: GENERIC, states: { static: { frames: frames.map((_, i) => `${name}.static.${i}`), frameMs: 0 } },
   };
 }
 writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);

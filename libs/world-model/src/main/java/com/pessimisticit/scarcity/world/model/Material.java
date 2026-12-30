@@ -60,9 +60,13 @@ public record Material(
         return entity.withMaterial(name).withMass(mass(footprint));
     }
 
-    /** A wall of this material with this outline: the {@code wall} prototype, named "{@code <name>} wall". */
+    private String wallName() {
+        return name.replace('-', ' ') + " wall";
+    }
+
+    /** A wall of this material with this outline: the {@code wall} prototype, named after it: "rough granite wall". */
     public Entity wall(List<Position> polygon) {
-        return make(Prototypes.standard().get(WALL).withPolygon(polygon).withName(name + " wall"));
+        return make(Prototypes.standard().get(WALL).withPolygon(polygon).withName(wallName()));
     }
 
     /**
@@ -70,7 +74,7 @@ public record Material(
      * shape the cell's polygon, its mass from the cell's area (docs/areas.md, "Walls").
      */
     public Entity wall(Cell wallCell) {
-        Entity wall = Prototypes.standard().get(WALL).withName(name + " wall").withCell(wallCell);
+        Entity wall = Prototypes.standard().get(WALL).withName(wallName()).withCell(wallCell);
         return wall.withMaterial(name).withMass(mass(wallCell.area()));
     }
 }

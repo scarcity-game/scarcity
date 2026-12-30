@@ -8,5 +8,9 @@ public enum Floor {
     @JsonProperty("clay") CLAY,
     @JsonProperty("sand") SAND,
     @JsonProperty("moss") MOSS,
-    @JsonProperty("flagstone") FLAGSTONE
+    @JsonProperty("flagstone") FLAGSTONE,
+    /** Dark, bare rock. */
+    @JsonProperty("rock") ROCK,
+    /** Dark, packed soil. */
+    @JsonProperty("soil") SOIL
 }

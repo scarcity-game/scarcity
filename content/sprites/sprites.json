@@ -8156,6 +8156,426 @@
           "frameMs": 0
         }
       }
+    },
+    "floor-stain": {
+      "kind": "static",
+      "file": "categories/floor-stain.svg",
+      "fallbackColor": "#3a2e22",
+      "slots": {
+        "body": {
+          "paints": "the main mass",
+          "large": true
+        },
+        "accent": {
+          "paints": "the bright bit"
+        },
+        "detail": {
+          "paints": "shade or a second colour"
+        },
+        "outline": {
+          "paints": "the dark edge"
+        }
+      },
+      "states": {
+        "static": {
+          "frames": [
+            "floor-stain.static.0",
+            "floor-stain.static.1",
+            "floor-stain.static.2"
+          ],
+          "frameMs": 0
+        }
+      }
+    },
+    "mould": {
+      "kind": "static",
+      "file": "categories/mould.svg",
+      "fallbackColor": "#6e7760",
+      "slots": {
+        "body": {
+          "paints": "the main mass",
+          "large": true
+        },
+        "accent": {
+          "paints": "the bright bit"
+        },
+        "detail": {
+          "paints": "shade or a second colour"
+        },
+        "outline": {
+          "paints": "the dark edge"
+        }
+      },
+      "states": {
+        "static": {
+          "frames": [
+            "mould.static.0",
+            "mould.static.1",
+            "mould.static.2"
+          ],
+          "frameMs": 0
+        }
+      }
+    },
+    "scorch": {
+      "kind": "static",
+      "file": "categories/scorch.svg",
+      "fallbackColor": "#1c1815",
+      "slots": {
+        "body": {
+          "paints": "the main mass",
+          "large": true
+        },
+        "accent": {
+          "paints": "the bright bit"
+        },
+        "detail": {
+          "paints": "shade or a second colour"
+        },
+        "outline": {
+          "paints": "the dark edge"
+        }
+      },
+      "states": {
+        "static": {
+          "frames": [
+            "scorch.static.0",
+            "scorch.static.1",
+            "scorch.static.2"
+          ],
+          "frameMs": 0
+        }
+      }
+    },
+    "scuffs": {
+      "kind": "static",
+      "file": "categories/scuffs.svg",
+      "fallbackColor": "#8a7a66",
+      "slots": {
+        "body": {
+          "paints": "the main mass",
+          "large": true
+        },
+        "accent": {
+          "paints": "the bright bit"
+        },
+        "detail": {
+          "paints": "shade or a second colour"
+        },
+        "outline": {
+          "paints": "the dark edge"
+        }
+      },
+      "states": {
+        "static": {
+          "frames": [
+            "scuffs.static.0",
+            "scuffs.static.1",
+            "scuffs.static.2"
+          ],
+          "frameMs": 0
+        }
+      }
+    },
+    "floor-crack": {
+      "kind": "static",
+      "file": "categories/floor-crack.svg",
+      "fallbackColor": "#15110e",
+      "slots": {
+        "body": {
+          "paints": "the main mass",
+          "large": true
+        },
+        "accent": {
+          "paints": "the bright bit"
+        },
+        "detail": {
+          "paints": "shade or a second colour"
+        },
+        "outline": {
+          "paints": "the dark edge"
+        }
+      },
+      "states": {
+        "static": {
+          "frames": [
+            "floor-crack.static.0",
+            "floor-crack.static.1",
+            "floor-crack.static.2"
+          ],
+          "frameMs": 0
+        }
+      }
+    },
+    "weeds": {
+      "kind": "static",
+      "file": "categories/weeds.svg",
+      "fallbackColor": "#76794f",
+      "slots": {
+        "body": {
+          "paints": "the main mass",
+          "large": true
+        },
+        "accent": {
+          "paints": "the bright bit"
+        },
+        "detail": {
+          "paints": "shade or a second colour"
+        },
+        "outline": {
+          "paints": "the dark edge"
+        }
+      },
+      "states": {
+        "static": {
+          "frames": [
+            "weeds.static.0",
+            "weeds.static.1",
+            "weeds.static.2"
+          ],
+          "frameMs": 0
+        }
+      }
+    },
+    "fern": {
+      "kind": "static",
+      "file": "categories/fern.svg",
+      "fallbackColor": "#56694a",
+      "slots": {
+        "body": {
+          "paints": "the main mass",
+          "large": true
+        },
+        "accent": {
+          "paints": "the bright bit"
+        },
+        "detail": {
+          "paints": "shade or a second colour"
+        },
+        "outline": {
+          "paints": "the dark edge"
+        }
+      },
+      "states": {
+        "static": {
+          "frames": [
+            "fern.static.0",
+            "fern.static.1",
+            "fern.static.2"
+          ],
+          "frameMs": 0
+        }
+      }
+    },
+    "puddle": {
+      "kind": "static",
+      "file": "categories/puddle.svg",
+      "fallbackColor": "#2c3337",
+      "slots": {
+        "body": {
+          "paints": "the main mass",
+          "large": true
+        },
+        "accent": {
+          "paints": "the bright bit"
+        },
+        "detail": {
+          "paints": "shade or a second colour"
+        },
+        "outline": {
+          "paints": "the dark edge"
+        }
+      },
+      "states": {
+        "static": {
+          "frames": [
+            "puddle.static.0",
+            "puddle.static.1",
+            "puddle.static.2"
+          ],
+          "frameMs": 0
+        }
+      }
+    },
+    "pebbles": {
+      "kind": "static",
+      "file": "categories/pebbles.svg",
+      "fallbackColor": "#6a6056",
+      "slots": {
+        "body": {
+          "paints": "the main mass",
+          "large": true
+        },
+        "accent": {
+          "paints": "the bright bit"
+        },
+        "detail": {
+          "paints": "shade or a second colour"
+        },
+        "outline": {
+          "paints": "the dark edge"
+        }
+      },
+      "states": {
+        "static": {
+          "frames": [
+            "pebbles.static.0",
+            "pebbles.static.1",
+            "pebbles.static.2"
+          ],
+          "frameMs": 0
+        }
+      }
+    },
+    "gargoyle": {
+      "kind": "static",
+      "file": "categories/gargoyle.svg",
+      "fallbackColor": "#0d0a08",
+      "slots": {
+        "body": {
+          "paints": "the main mass",
+          "large": true
+        },
+        "accent": {
+          "paints": "the bright bit"
+        },
+        "detail": {
+          "paints": "shade or a second colour"
+        },
+        "outline": {
+          "paints": "the dark edge"
+        }
+      },
+      "states": {
+        "static": {
+          "frames": [
+            "gargoyle.static.0",
+            "gargoyle.static.1",
+            "gargoyle.static.2"
+          ],
+          "frameMs": 0
+        }
+      }
+    },
+    "wall-altar": {
+      "kind": "static",
+      "file": "categories/wall-altar.svg",
+      "fallbackColor": "#0d0a08",
+      "slots": {
+        "body": {
+          "paints": "the main mass",
+          "large": true
+        },
+        "accent": {
+          "paints": "the bright bit"
+        },
+        "detail": {
+          "paints": "shade or a second colour"
+        },
+        "outline": {
+          "paints": "the dark edge"
+        }
+      },
+      "states": {
+        "static": {
+          "frames": [
+            "wall-altar.static.0",
+            "wall-altar.static.1",
+            "wall-altar.static.2"
+          ],
+          "frameMs": 0
+        }
+      }
+    },
+    "wall-crack": {
+      "kind": "static",
+      "file": "categories/wall-crack.svg",
+      "fallbackColor": "#15110e",
+      "slots": {
+        "body": {
+          "paints": "the main mass",
+          "large": true
+        },
+        "accent": {
+          "paints": "the bright bit"
+        },
+        "detail": {
+          "paints": "shade or a second colour"
+        },
+        "outline": {
+          "paints": "the dark edge"
+        }
+      },
+      "states": {
+        "static": {
+          "frames": [
+            "wall-crack.static.0",
+            "wall-crack.static.1",
+            "wall-crack.static.2"
+          ],
+          "frameMs": 0
+        }
+      }
+    },
+    "damp": {
+      "kind": "static",
+      "file": "categories/damp.svg",
+      "fallbackColor": "#2c322c",
+      "slots": {
+        "body": {
+          "paints": "the main mass",
+          "large": true
+        },
+        "accent": {
+          "paints": "the bright bit"
+        },
+        "detail": {
+          "paints": "shade or a second colour"
+        },
+        "outline": {
+          "paints": "the dark edge"
+        }
+      },
+      "states": {
+        "static": {
+          "frames": [
+            "damp.static.0",
+            "damp.static.1",
+            "damp.static.2"
+          ],
+          "frameMs": 0
+        }
+      }
+    },
+    "ivy": {
+      "kind": "static",
+      "file": "categories/ivy.svg",
+      "fallbackColor": "#4e6238",
+      "slots": {
+        "body": {
+          "paints": "the main mass",
+          "large": true
+        },
+        "accent": {
+          "paints": "the bright bit"
+        },
+        "detail": {
+          "paints": "shade or a second colour"
+        },
+        "outline": {
+          "paints": "the dark edge"
+        }
+      },
+      "states": {
+        "static": {
+          "frames": [
+            "ivy.static.0",
+            "ivy.static.1",
+            "ivy.static.2"
+          ],
+          "frameMs": 0
+        }
+      }
     }
   },
   "overlays": {
@@ -8699,9 +9119,9 @@
     "sandstone": {
       "file": "patterns/sandstone.svg",
       "tile": 64,
-      "metres": 1.6,
-      "fallbackColor": "#a98e68",
-      "description": "Bedded sandstone: dry layers cut through."
+      "metres": 3.2,
+      "fallbackColor": "#a08158",
+      "description": "Big worn blocks of sandstone, no two of a size, pitted and faintly bedded: dry halls and tombs."
     },
     "carved": {
       "file": "patterns/carved.svg",
@@ -8751,6 +9171,41 @@
       "metres": 3.2,
       "fallbackColor": "#5d6f82",
       "description": "Worn slabs, fitted together."
+    },
+    "floor-rock": {
+      "file": "patterns/floor-rock.svg",
+      "tile": 64,
+      "metres": 3.2,
+      "fallbackColor": "#372f2a",
+      "description": "Dark bare rock, uneven and cracked."
+    },
+    "floor-soil": {
+      "file": "patterns/floor-soil.svg",
+      "tile": 64,
+      "metres": 3.2,
+      "fallbackColor": "#3b2c1e",
+      "description": "Dark packed soil, with crumbs in it."
+    },
+    "crag": {
+      "file": "patterns/crag.svg",
+      "tile": 64,
+      "metres": 2.4,
+      "fallbackColor": "#706a66",
+      "description": "Jagged rock, all facets and fissures: hard natural walls."
+    },
+    "boulders": {
+      "file": "patterns/boulders.svg",
+      "tile": 64,
+      "metres": 2.4,
+      "fallbackColor": "#7d705e",
+      "description": "Rounded lumps of rock grown together: water-worn natural walls."
+    },
+    "strata": {
+      "file": "patterns/strata.svg",
+      "tile": 64,
+      "metres": 2.4,
+      "fallbackColor": "#857b6c",
+      "description": "Rock in uneven, folded layers: natural walls of old sea beds."
     }
   },
   "floors": {
@@ -8758,7 +9213,9 @@
     "clay": "floor-clay",
     "sand": "floor-sand",
     "moss": "floor-moss",
-    "flagstone": "floor-flagstone"
+    "flagstone": "floor-flagstone",
+    "rock": "floor-rock",
+    "soil": "floor-soil"
   },
   "materials": {
     "granite": "ashlar",
@@ -8775,7 +9232,12 @@
     "iron": "setts",
     "steel": "setts",
     "ice": "cave-rock",
-    "bedrock": "bedrock"
+    "bedrock": "bedrock",
+    "rough-granite": "cave-rock",
+    "rough-limestone": "strata",
+    "rough-slate": "strata",
+    "rough-basalt": "basalt",
+    "rough-sandstone": "strata"
   },
   "qualities": {
     "crude": {

@@ -9,6 +9,7 @@ import com.pessimisticit.scarcity.world.model.Attributes;
 import com.pessimisticit.scarcity.world.model.Cell;
 import com.pessimisticit.scarcity.world.model.Draws;
 import com.pessimisticit.scarcity.world.model.Entity;
+import com.pessimisticit.scarcity.world.model.Floor;
 import com.pessimisticit.scarcity.world.model.GameSeed;
 import com.pessimisticit.scarcity.world.model.Item;
 import com.pessimisticit.scarcity.world.model.Material;
@@ -28,6 +29,7 @@ import com.pessimisticit.scarcity.world.model.rules.DungeonBranch;
 import com.pessimisticit.scarcity.world.model.rules.SpawnTable;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.Deque;
 import java.util.HashMap;
@@ -128,10 +130,9 @@ class LevelsTest {
         return reached;
     }
 
-    /** The cell whose centroid is {@code position}: the generator and the mesh compute it apart, to within rounding. */
+    /** The open cell {@code position} is in. */
     private static Cell cellAt(Levels.Level level, Position position) {
-        return level.cells().stream().filter(cell -> cell.position().distanceTo(position) < 1e-6).findFirst()
-                .orElseThrow();
+        return OpenFloor.at(level.cells().stream().filter(cell -> cell.kind().open()).toList(), position);
     }
 
     @Test
@@ -173,7 +174,7 @@ class LevelsTest {
             Set<Cell> shut = new HashSet<>();
             for (Entity piece : level.scenery()) {
                 made.merge(piece.prototype(), 1, Integer::sum);
-                double radius = piece.prototype().equals(Scenery.WALL_LAMP) ? 0.0 : piece.radius();
+                double radius = ((Scenery) piece).mounted() ? 0.0 : piece.radius();
                 assertClear(level, piece.position(), radius * 0.999, piece.prototype() + ", " + which);
                 if (!piece.overlap()) {
                     level.cells().stream().filter(cell -> cell.kind().open()
@@ -189,7 +190,40 @@ class LevelsTest {
             level.finds().forEach(find ->
                     assertThat(left).as(which).contains(cellAt(level, find.stash().position())));
         }
-        assertThat(made).containsOnlyKeys(Scenery.WALL_LAMP, Scenery.LICHEN, Scenery.STATUE);
+        DungeonBranch branch = SpawnTable.of(SpawnTable.DUNGEON).dungeonBranch();
+        assertThat(made).containsOnlyKeys(Stream.of(branch.scenery(), branch.marks()).map(Map::values)
+                .flatMap(Collection::stream).flatMap(List::stream).toArray(String[]::new));
+    }
+
+    @Test
+    void nothingShowsTheTilingByLyingOnTheMiddlesOfItsCells() {
+        int all = 0;
+        int centred = 0;
+        for (int seed = 0; seed < 20; seed++) {
+            Levels.Level level = new Levels(SMALL, SpawnTable.of(SpawnTable.DUNGEON))
+                    .make(seed % 16, new SplittableRandom(seed));
+            List<Entity> lying = Stream.of(level.stairsUp(), level.stairsDown(), level.scenery(),
+                    level.finds().stream().map(FilledStash::stash).toList()).<Entity>flatMap(List::stream).toList();
+            all += lying.size();
+            centred += (int) lying.stream().filter(entity -> cellAt(level, entity.position()).position()
+                    .distanceTo(entity.position()) < 0.02).count();
+        }
+        // A stairs or a find goes there when there is no other room in its cell.
+        assertThat((double) centred / all).isLessThan(0.03);
+    }
+
+    @Test
+    void theMainDungeonIsMostlyDarkGroundBetweenRoughRock() {
+        int rough = 0;
+        int dark = 0;
+        for (int seed = 0; seed < 100; seed++) {
+            Levels.Level level = new Levels(SMALL, SpawnTable.of(SpawnTable.DUNGEON))
+                    .make(seed % 16, new SplittableRandom(seed));
+            rough += level.material().name().startsWith("rough-") ? 1 : 0;
+            dark += Set.of(Floor.ROCK, Floor.SOIL).contains(level.floor()) ? 1 : 0;
+        }
+        assertThat(rough).isBetween(70, 95);
+        assertThat(dark).isBetween(55, 85);
     }
 
     @Test
@@ -430,7 +464,7 @@ class LevelsTest {
                 Material made = Materials.BEDROCK.equals(wall.material()) ? Materials.standard().get(Materials.BEDROCK)
                         : material;
                 assertThat(wall.material()).isEqualTo(made.name());
-                assertThat(wall.name()).isEqualTo(made.name() + " wall");
+                assertThat(wall.name()).isEqualTo(made.name().replace('-', ' ') + " wall");
                 assertThat(wall.mass()).isCloseTo(made.density() * area(wall.polygon()) * 3.0, within(1e-3));
             }
         }

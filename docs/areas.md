@@ -31,8 +31,9 @@ Both ends of a pair are linked when the lower level is made, and never
 relinked. **Every stairs down of an area with the same `leadsTo` leads to one
 area:** taking the first links them all, and that area is made with a stairs up
 for each. An area of the main dungeon has two to five down, fewer if there is no
-room, at least 3 m apart but for the first of each kind, and as far along the
-floor from the others as it can be.
+room, about 3 m apart but for the first of each kind, and as far along the
+floor from the others as it can be. In a generated area nothing lies on the middle of its
+cell for that alone, stairs neither: it would show the tiling.
 
 A branch has a **bottom** (`DungeonBranch.isBottom`; the main dungeon's is floor 16).
 An area there has no stairs down; the branch's prize (`items.md`, "The prize") or its
@@ -173,6 +174,9 @@ drawn with, the first the fallback.
 
 - **One per area.** A generated level draws its walls' material once, by
   `weight`.
+- **`rough-…` is the same rock as nature left it,** with patterns of its own: a game draws
+  a material with one pattern everywhere, so a cave and a castle can't share one. They
+  weigh most, so the main dungeon, which takes any material, is mostly rough rock.
 - **Mass is derived:** footprint × density × 3 m, floor to ceiling.
 - **Bedrock** marks the area's outline: it tells players the area ends there
   and can't be dug. Its `weight` is 0, so no level draws it as its material and
@@ -190,7 +194,7 @@ drawn with, the first the fallback.
 ## Floors
 A generated area has a **`floor`**, what its floor is made of: a name of `Floor`,
 drawn once, after the rest of the level but its finds. It says only how the floor looks. The
-texture is the client's (`content/sprites`, `floors`), and an area without one is
+texture is the client's (`content/sprites`, `floors`; the map is dark in light mode too), and an area without one is
 drawn as `dirt`. Remembered floor (`resources.md`, "What a player sees") keeps
 its texture in grey, so no floor's own colours are greys.
 
@@ -248,7 +252,7 @@ its weight over the sum of all, by the mobs' formula with its home floor over
   rocks, a potion that helps in a fight. Floors 1 to 3 together: an enchanted weapon, an
   enchanted piece of armour or shield, and two such potions, on floors that follow from
   the game's seed (`Dungeon.promises`).
-- Each find has its own stash, on the middle of a cell that a mover of radius
+- Each find has its own stash, anywhere in a cell that a mover of radius
   0.3 m can plan a way to from the stairs up (above, "Passable"), and at least a
   metre from every stairs and from any other find. Layout spawns aren't used: a
   few are out of reach.
@@ -279,3 +283,8 @@ how a theme gets its look**. Depth doesn't matter.
   widest creature the area was made for. In a narrow area there is often no such
   place, and it is left out.
 - It is drawn last, unlogged.
+- **Marks of wear** are scenery too, drawn after the rest from a list of their own
+  (`marks`), closer together, and never solid. On the ground: `floor-stain`, `mould`,
+  `scorch`, `scuffs`, `floor-crack`, `weeds`, `fern`, `puddle`, `pebbles`. On walls:
+  `gargoyle`, `wall-altar`, `wall-crack`, `damp`, `ivy`. No rule reads them: a cracked wall
+  is as strong as any. A crafted floor has none, as it is always the same.

@@ -55,6 +55,14 @@ public final class Swamp extends Wing {
     }
 
     @Override
+    public Map<Rarity, List<String>> marks() {
+        return Map.of(
+                Rarity.COMMON, List.of(Scenery.PUDDLE, Scenery.WEEDS, Scenery.DAMP),
+                Rarity.UNCOMMON, List.of(Scenery.FERN, Scenery.MOULD, Scenery.IVY),
+                Rarity.RARE, List.of(Scenery.FLOOR_STAIN, Scenery.PEBBLES));
+    }
+
+    @Override
     public Map<Rarity, List<String>> scenery() {
         return Map.of(
                 Rarity.COMMON, List.of(Scenery.REEDS),

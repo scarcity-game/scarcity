@@ -3,6 +3,7 @@ package com.pessimisticit.scarcity.world.model.rules;
 import com.pessimisticit.scarcity.world.model.Check;
 import com.pessimisticit.scarcity.world.model.Floor;
 import com.pessimisticit.scarcity.world.model.Quality;
+import com.pessimisticit.scarcity.world.model.Scenery;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -101,7 +102,7 @@ public interface DungeonBranch {
         return List.of();
     }
 
-    /** What its floors may be made of, each as likely. */
+    /** What its floors may be made of: one listed twice is twice as likely. */
     default List<Floor> floors() {
         return List.of(Floor.values());
     }
@@ -161,6 +162,23 @@ public interface DungeonBranch {
      */
     default Map<Rarity, List<String>> scenery() {
         return Map.of();
+    }
+
+    /** The floor space per mark of wear, on average. */
+    default double squareMetresPerMark() {
+        return 30.0;
+    }
+
+    /**
+     * The wear of its floors and walls, by prototype name ({@code Scenery}), each under one rarity. Marks lie closer
+     * together than the {@link #scenery} and none is in the way.
+     */
+    default Map<Rarity, List<String>> marks() {
+        return Map.of(
+                Rarity.COMMON, List.of(Scenery.FLOOR_STAIN, Scenery.SCUFFS, Scenery.FLOOR_CRACK, Scenery.PEBBLES,
+                        Scenery.WALL_CRACK),
+                Rarity.UNCOMMON, List.of(Scenery.MOULD, Scenery.SCORCH, Scenery.PUDDLE, Scenery.WEEDS, Scenery.DAMP),
+                Rarity.RARE, List.of(Scenery.FERN, Scenery.IVY, Scenery.GARGOYLE, Scenery.WALL_ALTAR));
     }
 
     /** How rarely an item strays above its home floor: the curve's sd there, in the logarithm of floor over home. */

@@ -14,6 +14,7 @@ import {
   phaseOf,
   spriteScale,
   stateOf,
+  stillFrameIndex,
   type Look,
   type RemainsLook,
 } from './choice.ts';
@@ -164,13 +165,13 @@ function noSubscription() {
   return () => {};
 }
 
-/** The frame number now showing; the component re-renders only when it changes. */
+/** The frame number now showing, the entity's own one when they aren't an animation; the component re-renders only when it changes. */
 function useFrameNo(state: StateFrames, id: string): number {
   const clock = useSpriteClock();
   const animated = state.frames.length > 1 && state.frameMs > 0;
   const phase = phaseOf(id, state.frameMs * state.frames.length);
   return useSyncExternalStore(animated ? clock.subscribe : noSubscription, () =>
-    animated ? frameIndex(state, clock.now(), phase) : 0,
+    animated ? frameIndex(state, clock.now(), phase) : stillFrameIndex(state, id),
   );
 }
 
@@ -336,7 +337,7 @@ function OwnSprite({ entity, effect, x, y, wallTurn }: EntitySpriteProps) {
   );
 }
 
-/** The entity's picture for the entity panel: the first idle frame, still, `size` px square. */
+/** The entity's picture for the entity panel: the first idle frame (scenery: the one the map shows), still, `size` px square. */
 export function SpriteIcon({ entity, size = 40 }: { entity: Resource; size?: number }) {
   const look = lookOf(entity, manifest, reportGap);
   return (
@@ -361,19 +362,20 @@ export function SpriteIcon({ entity, size = 40 }: { entity: Resource; size?: num
           <use href={`#${look.stain.frame}`} {...BOX} />
         </g>
       )}
-      {look.kind === 'sprite' && <IconUses look={look} />}
+      {look.kind === 'sprite' && <IconUses look={look} id={entity.id} />}
     </svg>
   );
 }
 
-function IconUses({ look }: { look: Extract<Look, { kind: 'sprite' }> }) {
+function IconUses({ look, id }: { look: Extract<Look, { kind: 'sprite' }>; id: string }) {
   const { states } = manifest.categories[look.appearance.category]!;
   const frames = states.idle ?? states.static!;
+  const frameNo = states.idle === undefined ? stillFrameIndex(frames, id) : 0;
   return (
     <g style={coloursStyle(look.appearance.colours)}>
       <Uses
-        frame={frames.frames[0]!}
-        anchors={frames.anchors?.[0]}
+        frame={frames.frames[frameNo]!}
+        anchors={frames.anchors?.[frameNo]}
         appearance={look.appearance}
         sprites={manifest}
       />

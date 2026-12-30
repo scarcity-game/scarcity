@@ -274,7 +274,8 @@ public final class Levels {
 
     /**
      * The level at {@code depth}, every choice drawn from {@code rng}, none logged: the way it is
-     * made and its wall material ({@link Chance#wallMaterial}), its {@link Ground}, the stairs' masses, and each mob
+     * made and its wall material ({@link Chance#wallMaterial}), its {@link Ground}, where in their cells its stairs are
+     * ({@link OpenFloor}), their masses, and each mob
      * made and placed ({@link Population#settle}), its floor, the finds that
      * lie on it ({@link Finds#lie}), and last its scenery ({@link Furnishing}). A crafted floor is made from its plan
      * instead ({@link PlannedLevel}), with one stairs up.
@@ -295,7 +296,8 @@ public final class Levels {
                 : new WorldGen.StairCount(ups, branch.minStairsDown() + wings.size(),
                         branch.maxStairsDown() + wings.size()), 1 + wings.size(), rng);
         LevelShape shape = ground.shape();
-        Layout layout = ground.layout();
+        Layout layout = new OpenFloor(ground.layout()).withStairsAnywhere(
+                new OpenFloor.Need(Math.max(STAIRS_CLEAR, ground.passerRadius() + WorldGen.MARGIN), Finds.APART), rng);
         List<Stairs> up = layout.ups().stream().map(at -> varied(rng, Stairs.up("stairs up"), at)).toList();
         List<Stairs> down = branch.isBottom(depth) ? List.of() : down(depth, wings, layout.downs(), rng);
         List<Inhabitant> mobs = ground.population().settle(layout, PASSER_RADIUS, rng);
@@ -329,6 +331,9 @@ public final class Levels {
         }
         return down;
     }
+
+    /** How far the middle of a stairs is from the walls where there is room, in metres: its radius. */
+    private static final double STAIRS_CLEAR = 0.5;
 
     /**
      * How many grounds are drawn for a level before the roomiest of them is taken, short of the branch's least floor

@@ -12,6 +12,7 @@ import com.pessimisticit.scarcity.codex.item.PotionOfStoneShell;
 import com.pessimisticit.scarcity.codex.item.PotionOfStrength;
 import com.pessimisticit.scarcity.codex.item.Quintessence;
 import com.pessimisticit.scarcity.codex.item.Rock;
+import com.pessimisticit.scarcity.world.model.Floor;
 import com.pessimisticit.scarcity.world.model.Item;
 import com.pessimisticit.scarcity.world.model.Scenery;
 import com.pessimisticit.scarcity.world.model.item.Armour;
@@ -22,6 +23,7 @@ import com.pessimisticit.scarcity.world.model.rules.Find;
 import com.pessimisticit.scarcity.world.model.rules.Promise;
 import com.pessimisticit.scarcity.world.model.rules.Rarity;
 import com.pessimisticit.scarcity.world.model.rules.SpawnTable;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -178,6 +180,14 @@ public final class MainDungeon implements DungeonBranch {
     @Override
     public double squareMetresPerFind() {
         return 300.0;
+    }
+
+    /** Dark rock and soil; the rest are the odd floor out. */
+    @Override
+    public List<Floor> floors() {
+        return Stream.of(Collections.nCopies(8, Floor.ROCK), Collections.nCopies(6, Floor.SOIL),
+                Collections.nCopies(2, Floor.DIRT), List.of(Floor.FLAGSTONE, Floor.CLAY, Floor.SAND, Floor.MOSS))
+                .flatMap(List::stream).toList();
     }
 
     @Override

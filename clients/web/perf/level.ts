@@ -23,6 +23,8 @@ const REMAINS = 40;
 const MOVING = 15;
 
 interface Level {
+  /** What the floor is made of. */
+  ground: string;
   floor: number[][];
   walls: { polygon: number[]; material: string }[];
   scenery: Record<string, unknown>[];
@@ -123,6 +125,7 @@ export const area = {
   id: AREA,
   version: 1,
   name: 'Busy level',
+  floor: level.ground,
   children: children.map((each) => each.id),
   activeEntity: { ...(arenaYours.activeEntity as object), entity: player.id },
 };

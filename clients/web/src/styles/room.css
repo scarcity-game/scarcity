@@ -112,7 +112,11 @@
   font-weight: 600;
 }
 
+/* The dungeon is dark whichever mode the page is in. */
 .room-svg {
+  color-scheme: dark;
+  background: var(--paper);
+  color: var(--ink);
   display: block;
   width: 100%;
   flex: 1 1 0;
