@@ -64,9 +64,9 @@ record Furnishing(SpawnTable spawnTable, double widest) {
             return new Spot(on.toward(direction, OFF_WALL), 0.0, direction);
         }
 
-        /** Anywhere a piece of {@code radius} doesn't stick out past an end; the middle of a face too short for it. */
+        /** Anywhere a piece of {@code radius} doesn't stick out past an end; on a short face, in its middle half. */
         Spot anywhere(double radius, RandomGenerator rng) {
-            double end = Math.min(0.5, radius / edge.from().distanceTo(edge.to()));
+            double end = Math.min(0.25, radius / edge.from().distanceTo(edge.to()));
             return at(new Draws(rng).uniform(end, 1.0 - end).value());
         }
     }

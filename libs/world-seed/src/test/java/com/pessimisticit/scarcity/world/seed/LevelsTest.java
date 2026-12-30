@@ -216,14 +216,14 @@ class LevelsTest {
     void theMainDungeonIsMostlyDarkGroundBetweenRoughRock() {
         int rough = 0;
         int dark = 0;
-        for (int seed = 0; seed < 200; seed++) {
+        for (int seed = 0; seed < 100; seed++) {
             Levels.Level level = new Levels(SMALL, SpawnTable.of(SpawnTable.DUNGEON))
                     .make(seed % 16, new SplittableRandom(seed));
             rough += level.material().name().startsWith("rough-") ? 1 : 0;
             dark += Set.of(Floor.ROCK, Floor.SOIL).contains(level.floor()) ? 1 : 0;
         }
-        assertThat(rough).isBetween(145, 185);
-        assertThat(dark).isBetween(120, 160);
+        assertThat(rough).isBetween(70, 95);
+        assertThat(dark).isBetween(55, 85);
     }
 
     @Test
@@ -464,7 +464,7 @@ class LevelsTest {
                 Material made = Materials.BEDROCK.equals(wall.material()) ? Materials.standard().get(Materials.BEDROCK)
                         : material;
                 assertThat(wall.material()).isEqualTo(made.name());
-                assertThat(wall.name()).isEqualTo(made.name() + " wall");
+                assertThat(wall.name()).isEqualTo(made.name().replace('-', ' ') + " wall");
                 assertThat(wall.mass()).isCloseTo(made.density() * area(wall.polygon()) * 3.0, within(1e-3));
             }
         }

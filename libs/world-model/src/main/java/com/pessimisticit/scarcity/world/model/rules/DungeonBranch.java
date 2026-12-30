@@ -166,7 +166,7 @@ public interface DungeonBranch {
 
     /** The floor space per mark of wear, on average. */
     default double squareMetresPerMark() {
-        return 20.0;
+        return 30.0;
     }
 
     /**

@@ -11,7 +11,7 @@
     "stairs-down": {"category":"stairs","colours":{"body":"#6d665b","accent":"#15120f","detail":"#5a5348","outline":"#0e0c0a"},"overlays":["chevron-down"]},
     "stairs-up": {"category":"stairs","colours":{"body":"#8a7f6c","accent":"#e9b95b","detail":"#f6dc9c","outline":"#2a2218"},"overlays":["chevron-up"]},
     "wall-lamp": {"category":"lamp","colours":{"body":"#6a655c","accent":"#ffce6a","detail":"#8a6a34","outline":"#231d17"},"overlays":[]},
-    "lichen": {"category":"lichen","colours":{"body":"#7f9a5a","accent":"#b4c47a","detail":"#5f7a48","outline":"#3e5230"},"overlays":[]},
+    "lichen": {"category":"lichen","colours":{"body":"#5c6b45","accent":"#78865a","detail":"#495838","outline":"#2b3622"},"overlays":[]},
     "statue": {"category":"statue","colours":{"body":"#9a958c","accent":"#c8c4ba","detail":"#6e6a62","outline":"#231d17"},"overlays":[]},
     "gravestone": {"category":"gravestone","colours":{"body":"#8b8f94","accent":"#c2c6ca","detail":"#5e6268","outline":"#231d17"},"overlays":[]},
     "stalagmite": {"category":"stalagmite","colours":{"body":"#a3937a","accent":"#cdbfa4","detail":"#7a6b55","outline":"#2a2218"},"overlays":[]},
