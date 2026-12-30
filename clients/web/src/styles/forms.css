@@ -122,7 +122,20 @@
   padding: 0.25rem 1rem;
 }
 
+.game-status .enter-game {
+  border: 1px solid var(--mark);
+  border-radius: 0.25rem;
+  background: var(--mark);
+  color: var(--paper);
+  font-weight: bold;
+}
+
+.game-status .enter-game:disabled {
+  opacity: 0.5;
+}
+
 .abandon-confirm {
+  margin-top: 0.5rem;
   max-width: 32rem;
   padding: 0.5rem 0.75rem;
   border: 1px solid var(--flame);

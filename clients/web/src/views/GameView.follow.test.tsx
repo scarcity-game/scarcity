@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { fireEvent, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ALICE, json, mockApi, storeTestSession } from '../test/mockApi.ts';
 import { currentLocation, renderAt } from '../test/renderAt.tsx';
@@ -138,10 +138,13 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllGlobals());
 
-describe('game page follows the player or npc', () => {
+describe('Enter goes to the player or npc', () => {
   it('goes to the area holding the npc', async () => {
     mockWorld([entity(MOUSE, 'mob')], [entity(DIVER, 'npc')]);
     renderAt(GAME_PATH);
+    const enter = await screen.findByRole('link', { name: 'Enter' });
+    expect(currentLocation()).toBe(GAME_PATH);
+    fireEvent.click(enter);
     const heading = await screen.findByRole('heading', { level: 1, name: 'Depth 1' });
     expect(heading).toBeInTheDocument();
     expect(currentLocation()).toBe(pathOf(uuid(13)));
@@ -150,7 +153,8 @@ describe('game page follows the player or npc', () => {
   it('prefers a player to an npc', async () => {
     mockWorld([entity(DIVER, 'npc')], [entity(MOUSE, 'player')]);
     renderAt(GAME_PATH);
-    expect(await screen.findByRole('heading', { level: 1, name: 'Depth 1' })).toBeInTheDocument();
+    const enter = await screen.findByRole('link', { name: 'Enter' });
+    expect(enter).toHaveAttribute('href', pathOf(uuid(13)));
   });
 
   it('shows the filtered area list, Active by default, while nobody is found', async () => {
@@ -159,6 +163,7 @@ describe('game page follows the player or npc', () => {
     expect(
       await screen.findByText(/Looking for the area where the player or npc is/),
     ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Enter' })).toBeDisabled();
     expect(await screen.findByRole('link', { name: 'Depth 0' })).toHaveAttribute(
       'href',
       pathOf(uuid(12)),

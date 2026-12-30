@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router';
 import { abandonGame } from '../api/games.ts';
 import { worldErrorMessage } from '../api/client.ts';
 import { useAuth } from '../auth/AuthProvider.tsx';
@@ -86,16 +87,31 @@ function AbandonControl({
   );
 }
 
-/** The game's status; for its owner, while it can be played, the control to abandon it. */
-export function GameStatusPanel({
-  game,
-  onAbandoned,
-}: {
+/** To where the one who plays it is; it keeps its place while they are between areas. */
+function Enter({ to }: { to: string | null }) {
+  if (to === null)
+    return (
+      <button type="button" className="enter-game" disabled>
+        Enter
+      </button>
+    );
+  return (
+    <Link className="button-link enter-game" to={to}>
+      Enter
+    </Link>
+  );
+}
+
+interface GameStatusPanelProps {
   game: Resource;
+  /** The path of the area where it is played now. */
+  enter: string | null;
   onAbandoned: (game: Resource) => void;
-}) {
+}
+
+/** The game's status; while it can be played, the way in, and for its owner the control to abandon it. */
+export function GameStatusPanel({ game, enter, onAbandoned }: GameStatusPanelProps) {
   const { user } = useAuth();
-  const owned = ownedBy(game, user?.id);
   const madeBy = ownerText(game, user?.id);
   return (
     <section className="game-status" aria-label="Game status">
@@ -103,7 +119,12 @@ export function GameStatusPanel({
         Status: <strong>{statusText(game)}</strong>
         {madeBy && <span className="game-owner"> · {madeBy}</span>}
       </p>
-      {owned && isPlayable(game) && <AbandonControl game={game} onAbandoned={onAbandoned} />}
+      {isPlayable(game) && (
+        <>
+          <Enter to={enter} />{' '}
+          {ownedBy(game, user?.id) && <AbandonControl game={game} onAbandoned={onAbandoned} />}
+        </>
+      )}
     </section>
   );
 }
