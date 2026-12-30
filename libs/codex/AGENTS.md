@@ -22,12 +22,12 @@ The game's content. Depends on `libs/world-model` only, and is pure like it
 - **A new race, class or background** is one class in `codex.character` and one line in
   `Codex`. A race's appearance is its line in `appearances.json`.
 - **A new crafted floor** is one class in `codex.wing`, extending `CraftedFloor`: its map
-  and what the marks on it are; and one line in `Codex.branches`. `CraftedFloorsTest`
+  and what the marks on it are; and one line in `BranchList`. `CraftedFloorsTest`
   (libs/world-seed) checks that everything on it can be reached; its rows in
   `libs/combat-sim`'s floors.md say how hard it is, and what an enchantment only its mobs
   have is worth.
 - **A new wing** is one class in `codex.wing`, extending `Wing`, and one line in
-  `Codex`. `DungeonTest` checks its own creatures are of a level for every floor it can
+  `BranchList`. `DungeonTest` checks its own creatures are of a level for every floor it can
   be entered from; `libs/combat-sim`'s `floors.md` shows how a fighter fares there.
 - Kits, factions and appearances are the JSON files in `src/main/resources`.
 - `Codex` is found through `META-INF/services`. Anything that builds entities or reads

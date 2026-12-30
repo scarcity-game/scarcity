@@ -37,6 +37,27 @@ public final class Scenery extends Fixed {
     /** The prototype of reeds on the ground, which one walks through and sees through. */
     public static final String REEDS = "reeds";
 
+    /** The prototype of a tree, which grows without light; as solid as a statue. */
+    public static final String TREE = "tree";
+
+    /** The prototype of a mushroom as high as one's waist, as solid as a gravestone. */
+    public static final String GIANT_MUSHROOM = "giant-mushroom";
+
+    /** The prototype of a case of books, as solid as a statue. */
+    public static final String BOOKCASE = "bookcase";
+
+    /** The prototype of a steaming pool, which one wades through. */
+    public static final String HOT_POOL = "hot-pool";
+
+    /** The prototype of a pool of lava, crusted over: it burns nobody. */
+    public static final String LAVA = "lava";
+
+    /** The prototype of a cart of ore, as solid as a gravestone. */
+    public static final String ORE_CART = "ore-cart";
+
+    /** The prototype of a sarcophagus, as solid as a gravestone. */
+    public static final String SARCOPHAGUS = "sarcophagus";
+
     /** The corners of the outline an opaque one hides things with, on the circle it is. */
     private static final int CORNERS = 8;
 

@@ -18,6 +18,13 @@
     "brazier": {"category":"brazier","colours":{"body":"#4a4a50","accent":"#ffb040","detail":"#e0562a","outline":"#17130f"},"overlays":[]},
     "banner": {"category":"banner","colours":{"body":"#8a2a2a","accent":"#d8b45a","detail":"#5e1a1e","outline":"#231d17"},"overlays":[]},
     "reeds": {"category":"reeds","colours":{"body":"#6f8a42","accent":"#a8b85e","detail":"#8a6a3a","outline":"#33411f"},"overlays":[]},
+    "tree": {"category":"tree","colours":{"body":"#5f7a3a","accent":"#8aa850","detail":"#5a4028","outline":"#1e2a14"},"overlays":[]},
+    "giant-mushroom": {"category":"giant-mushroom","colours":{"body":"#b06a5a","accent":"#f0dcc8","detail":"#8a7a68","outline":"#2a1614"},"overlays":[]},
+    "bookcase": {"category":"bookcase","colours":{"body":"#6a4a2a","accent":"#a83a3a","detail":"#3a5a7a","outline":"#1e140a"},"overlays":[]},
+    "hot-pool": {"category":"hot-pool","colours":{"body":"#4a98a8","accent":"#c8ecec","detail":"#8a7a5a","outline":"#24484e"},"overlays":[]},
+    "lava": {"category":"lava","colours":{"body":"#d8481a","accent":"#ffc84a","detail":"#3a1a14","outline":"#1a0c0a"},"overlays":[]},
+    "ore-cart": {"category":"ore-cart","colours":{"body":"#5a5e64","accent":"#c89a4a","detail":"#6a4a2a","outline":"#17150f"},"overlays":[]},
+    "sarcophagus": {"category":"sarcophagus","colours":{"body":"#a8a294","accent":"#d8d2c2","detail":"#6e685a","outline":"#231f17"},"overlays":[]},
     "stash": {"category":"stash","colours":{"accent":"#c8963e","body":"#8a7d68","detail":"#5b5349","outline":"#231d17"},"overlays":[]}
   },
   "equipment": {

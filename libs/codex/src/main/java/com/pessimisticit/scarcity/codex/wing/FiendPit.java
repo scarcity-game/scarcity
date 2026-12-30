@@ -20,7 +20,7 @@ public final class FiendPit extends Wing {
                 Rarity.COMMON, List.of(
                         "lesser-demon", "greater-demon", "pit-fiend", "demon-lord", "hellhound"),
                 Rarity.UNCOMMON, List.of(
-                        "imp", "fire-drake", "fire-giant", "archdemon"),
+                        "imp", "fire-drake", "fire-giant", "archdemon", "magma-ooze", "flame-spirit"),
                 Rarity.RARE, List.of(
                         "elder-gazer", "fire-ant", "wraith", "dread-wraith"));
     }
