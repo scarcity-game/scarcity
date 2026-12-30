@@ -187,7 +187,7 @@ async function expectOrbiterMoves(api: Api, ws: StubWebSocket, orbiterMark: () =
   expect(orbiterMark()).toHaveAttribute('cy', '-7');
   // Selected, the orbiter's panel shows the new position.
   fireEvent.click(orbiterMark()!.closest('[data-entity-id]')!);
-  const panel = within(screen.getByRole('complementary', { name: 'Inspector' }));
+  const panel = within(screen.getByRole('region', { name: 'Selected' }));
   expect(panel.getByText('(5, 7) m')).toBeInTheDocument();
   expect(resourceReads(api)).toBe(before); // patch applied without a GET
 }

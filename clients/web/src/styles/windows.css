@@ -1,0 +1,116 @@
+/* A window: in the flow of its column until it is dragged off, then over the page. */
+.window {
+  flex: none;
+  box-sizing: border-box;
+  border: 1px solid color-mix(in srgb, currentColor 40%, transparent);
+  border-radius: 6px;
+  background: Canvas;
+  color: CanvasText;
+}
+
+.window.floating {
+  position: fixed; /* in .app-main, which is its containing block */
+  display: flex;
+  flex-direction: column;
+  width: max-content;
+  min-width: 18rem;
+  max-width: 26rem;
+  max-height: calc(100cqh - 1rem);
+  box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 45%);
+}
+
+.window-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0 0.25rem 0 0;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+  background: color-mix(in srgb, currentColor 8%, transparent);
+}
+
+.window-title {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0.25rem 0.5rem;
+  font-size: 0.95rem;
+  cursor: move;
+  user-select: none;
+  touch-action: none;
+}
+
+.window-bar button {
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.window-bar button:hover {
+  background: color-mix(in srgb, currentColor 16%, transparent);
+}
+
+/* Docked, a long one scrolls inside itself, so that the next is in sight too. */
+.window-body {
+  max-height: 24rem;
+  padding: 0.4rem 0.5rem;
+  font-size: 0.9rem;
+  overflow: auto;
+}
+
+.window.floating .window-body {
+  max-height: none;
+}
+
+/* The buttons and what is near stay in their places; only this scrolls. */
+.docked-windows {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-height: 10rem;
+  overflow: auto;
+}
+
+/* What is near: it stays in its place, and scrolls inside itself. */
+.nearby {
+  flex: none;
+  max-height: 16rem;
+  overflow: auto;
+}
+
+.nearby h2 {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.nearby .inspector-children {
+  margin-top: 0.25rem;
+  font-size: 0.9rem;
+}
+
+.nearby li {
+  padding: 0 0.4rem;
+  border-radius: 4px;
+}
+
+.nearby li:hover {
+  background: color-mix(in srgb, currentColor 8%, transparent);
+}
+
+.nearby li[data-selected] {
+  background: color-mix(in srgb, Highlight 25%, transparent);
+}
+
+.nearby li button {
+  padding: 0.1rem 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}

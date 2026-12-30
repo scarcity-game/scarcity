@@ -307,7 +307,7 @@ describe('the inspector', () => {
   it('offers a player no Follow: the map follows their character', async () => {
     await openArea();
     fireEvent.click(document.querySelector(`[data-entity-id="${GOBLIN}"]`)!);
-    const panel = within(screen.getByRole('complementary', { name: 'Inspector' }));
+    const panel = within(screen.getByRole('region', { name: 'Selected' }));
     expect(panel.getByRole('heading', { name: 'goblin' })).toBeInTheDocument();
     expect(panel.queryByRole('button', { name: 'Follow' })).toBeNull();
   });

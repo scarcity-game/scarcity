@@ -1,4 +1,4 @@
-import { exactNumber, exactQuantity, formatLevel, formatQuantity } from '../../format/units.ts';
+import { exactNumber, exactQuantity, formatQuantity, wholeLevel } from '../../format/units.ts';
 import { metresBetween } from '../../inspector/childOrder.ts';
 import type { Resource } from '../../resources/cache.ts';
 import { finiteNumber } from '../../resources/fields.ts';
@@ -17,7 +17,7 @@ interface TargetCardProps {
 function Level({ creature }: { creature: Resource }) {
   const level = finiteNumber(creature.level);
   if (level === undefined) return null;
-  return <span title={exactNumber(level)}>level {formatLevel(level).replace(/ \(.*/, '')}</span>;
+  return <span title={exactNumber(level)}>level {wholeLevel(level)}</span>;
 }
 
 /** Whom the actions are aimed at. It keeps its place when there is nobody. */

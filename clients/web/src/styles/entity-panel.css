@@ -1,8 +1,3 @@
-.inspector h2 {
-  margin: 0 0 0.25rem;
-  font-size: 1rem;
-}
-
 .entity-panel-head {
   display: flex;
   align-items: center;
@@ -81,9 +76,22 @@
   opacity: 0.8;
 }
 
-.inspector-order {
-  display: block;
-  margin-top: 0.75rem;
+.inspector-orders {
+  display: flex;
+  gap: 1rem;
+  font-size: 0.85rem;
+}
+
+.inspector-children li {
+  display: flex;
+  align-items: baseline;
+}
+
+.inspector-child-metres {
+  margin-left: auto;
+  padding-left: 0.5rem;
+  opacity: 0.8;
+  font-variant-numeric: tabular-nums;
 }
 
 .inspector-fixtures {

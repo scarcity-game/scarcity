@@ -31,10 +31,9 @@ export function isPlainKey(event: KeyboardEvent): boolean {
 export interface StepKeys {
   /** An arrow key, wherever the focus is but where arrow keys mean something else. */
   onArrow: (key: string) => void;
-  onEscape: () => void;
 }
 
-/** The keys of the user's character, while they have one here (`keys`): the arrows are never the page's then. */
+/** The arrow keys of the user's character, while they have one here (`keys`): the arrows are never the page's then. */
 export function useStepKeys(keys: StepKeys | null): void {
   const latest = useRef(keys);
   latest.current = keys;
@@ -43,7 +42,6 @@ export function useStepKeys(keys: StepKeys | null): void {
     if (!listening) return;
     function onKey(event: KeyboardEvent) {
       if (!isPlainKey(event)) return;
-      if (event.key === 'Escape') latest.current?.onEscape();
       if (!isArrowKey(event.key) || isWithin(event.target, OWN_KEYS)) return;
       event.preventDefault();
       latest.current?.onArrow(event.key);

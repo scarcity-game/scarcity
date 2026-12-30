@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { render, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Resource } from '../resources/cache.ts';
@@ -58,12 +58,11 @@ const there: Resource = {
 };
 
 function show(selected: Resource) {
-  render(
+  const { container } = render(
     <MemoryRouter>
       <Inspector
         gameId={GAME}
-        selected={selected}
-        area={area}
+        shown={selected}
         resources={
           new Map([
             [area.id, area],
@@ -75,7 +74,7 @@ function show(selected: Resource) {
       />
     </MemoryRouter>,
   );
-  return screen.getByRole('complementary', { name: 'Inspector' });
+  return container;
 }
 
 describe('Inspector with stairs selected, the level beyond', () => {

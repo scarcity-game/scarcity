@@ -91,4 +91,8 @@ the right. The page never scrolls; each column scrolls inside itself.
 
 - **The map's size follows from the window alone.** Nothing in the columns may resize or
   move it, and only the user, or following, changes its centre and zoom.
+- **What opens is a window** (`src/windows/`): docked in the right column until it is dragged off
+  by its title, then over the page. The selection has one too, which changes with it until it is
+  kept. A window follows the game, and says so when what it shows is gone.
+- **Esc ends one thing at a time:** a walk or a rest, the window opened last, the selection.
 - An area has no bar of its own: what belongs in one goes in the app's header (`PageBar`).

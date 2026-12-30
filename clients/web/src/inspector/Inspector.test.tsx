@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import type { Resource } from '../resources/cache.ts';
 import { Inspector } from './Inspector.tsx';
@@ -23,29 +23,24 @@ const stairs: Resource = {
   to: null,
 };
 
-describe('Inspector with stairs selected', () => {
-  it('names the parent without suggesting travel, and selects it on click', () => {
-    const onSelect = vi.fn();
+describe('Inspector of stairs', () => {
+  it('says where they lead, with no id and no way up to the area', () => {
     render(
       <Inspector
-        selected={stairs}
-        area={area}
+        shown={stairs}
         resources={
           new Map([
             [area.id, area],
             [stairs.id, stairs],
           ])
         }
-        onSelect={onSelect}
+        onSelect={vi.fn()}
         isStale={() => false}
       />,
     );
-    const panel = screen.getByRole('complementary', { name: 'Inspector' });
-    expect(within(panel).queryByRole('button', { name: /^Up to/ })).toBeNull();
-    expect(within(panel).getByText('up (to another level)')).toBeInTheDocument();
-    expect(within(panel).queryByText(/entity:/)).toBeNull();
-    fireEvent.click(within(panel).getByRole('button', { name: 'Show area: Level 3' }));
-    expect(onSelect).toHaveBeenCalledWith(null);
+    expect(screen.getByText('up (to another level)')).toBeInTheDocument();
+    expect(screen.queryByText(/entity:/)).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Show/ })).toBeNull();
   });
 });
 
@@ -67,17 +62,18 @@ describe('Inspector with something remembered', () => {
   };
 
   function inspect(selected: Resource, followedId: string | null = null) {
+    const onSelect = vi.fn();
     const following = { followedId, follow: vi.fn(), stop: vi.fn() };
     render(
       <Inspector
-        selected={selected}
-        area={area}
+        shown={selected}
         resources={new Map([area, stashed, cloak].map((each) => [each.id, each]))}
-        onSelect={vi.fn()}
+        onSelect={onSelect}
         isStale={() => false}
         following={following}
       />,
     );
+    return onSelect;
   }
 
   it('says so and does not offer to follow it', () => {
@@ -86,9 +82,11 @@ describe('Inspector with something remembered', () => {
     expect(screen.queryByRole('button', { name: 'Follow' })).toBeNull();
   });
 
-  it('says so of an item it holds', () => {
-    inspect(cloak);
+  it('says so of an item it holds, which leads back to it', () => {
+    const onSelect = inspect(cloak);
     expect(screen.getByText('Last seen here; out of sight now')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Show container: stash' }));
+    expect(onSelect).toHaveBeenCalledWith(stashed.id);
   });
 
   it('still lets the viewer stop following what went out of sight', () => {

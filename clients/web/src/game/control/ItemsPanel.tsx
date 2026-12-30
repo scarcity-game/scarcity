@@ -4,14 +4,15 @@ import type { Resource } from '../../resources/cache.ts';
 import { resourceName } from '../../resources/resourceName.ts';
 import type { ItemActionType } from '../../api/intents.ts';
 import type { Option } from '../../api/options.ts';
+import { ActionError } from './ActionError.tsx';
 import { choicesOf, startable } from './choices.ts';
 import { carriedItems, filling, isEquipped, slotLabel, slotsOf, textList } from './itemRules.ts';
 import { useActionPost } from './useActionPost.ts';
 
-export type ItemsPanelKind = 'inventory' | 'equipment';
-
 interface Props {
-  kind: ItemsPanelKind;
+  kind: 'inventory' | 'equipment' | 'stash';
+  /** The stash, for its own window. */
+  stash?: Resource;
   entity: Resource;
   view: ReadonlyMap<string, Resource>;
   options: readonly Option[];
@@ -156,25 +157,41 @@ function Equipment(props: Pick<Props, 'entity' | 'view'> & { doing: Doing }) {
   );
 }
 
-/** What the entity carries and what lies within reach, or what it wears; the buttons post the item actions. */
-export function ItemsPanel({ kind, entity, view, options, myTurn }: Props) {
+/** What lies in a stash, each to take when it is in reach. */
+function Stash({
+  stash,
+  view,
+  doing,
+}: {
+  stash: Resource | undefined;
+  view: Props['view'];
+  doing: Doing;
+}) {
+  const items = stash ? carriedItems(stash, view) : [];
+  if (items.length === 0) return <p className="items-empty">Nothing left here.</p>;
+  const near = items.some((item) => doing.itemsFor('pick-up').includes(item));
+  return (
+    <>
+      <ItemList items={items} doing={doing} />
+      {!near && <p className="items-empty">Out of reach.</p>}
+    </>
+  );
+}
+
+/** What the entity carries and what lies within reach, what it wears, or what is in a stash; the buttons post the item actions. */
+export function ItemsPanel({ kind, stash, entity, view, options, myTurn }: Props) {
   const actions = useActionPost(entity, myTurn);
   const doing: Doing = {
     run: (type, item) => actions.post({ type, params: { item } }),
     ready: actions.ready,
     itemsFor: (type) => startable(choicesOf(options, type, 'item', view)).map(({ aim }) => aim),
   };
-  const title = kind === 'inventory' ? 'Inventory' : 'Equipment';
-  const Body = kind === 'inventory' ? Inventory : Equipment;
   return (
-    <section className="items-panel" aria-label={title}>
-      <h3>{title}</h3>
-      <Body entity={entity} view={view} doing={doing} />
-      {actions.error && (
-        <span className="form-error" role="alert">
-          {resourceName(entity)}: {actions.error}
-        </span>
-      )}
-    </section>
+    <div className="items-panel">
+      {kind === 'inventory' && <Inventory entity={entity} view={view} doing={doing} />}
+      {kind === 'equipment' && <Equipment entity={entity} view={view} doing={doing} />}
+      {kind === 'stash' && <Stash stash={stash} view={view} doing={doing} />}
+      <ActionError entity={entity} error={actions.error} />
+    </div>
   );
 }

@@ -1,0 +1,54 @@
+import { CommandButton } from '../../keys/CommandButton.tsx';
+import type { Resource } from '../../resources/cache.ts';
+import { numberField } from '../../resources/fields.ts';
+import type { Windows } from '../../windows/useWindows.ts';
+import { textList } from './itemRules.ts';
+import { nextTarget, targetOf, targetsOf } from './target.ts';
+
+/** "Skills", with the points there are to spend: "Skills (2)". */
+function skillsLabel(entity: Resource): string {
+  const unspent = numberField(entity, 'skillPoints') ?? 0;
+  return unspent > 0 ? `Skills (${unspent})` : 'Skills';
+}
+
+interface OwnViewsProps {
+  entity: Resource;
+  view: ReadonlyMap<string, Resource>;
+  windows: Windows;
+  selectedId: string | null;
+  onSelect: (entityId: string) => void;
+  /** The map is centred on the own entity. */
+  centred: boolean;
+  onCentre: () => void;
+}
+
+/** Selects the next creature in sight, further away; null with none. */
+function nextOf({ entity, view, selectedId, onSelect }: OwnViewsProps): (() => void) | null {
+  const targets = targetsOf(entity, view);
+  const next = nextTarget(targets, targetOf(targets, selectedId));
+  return next ? () => onSelect(next.id) : null;
+}
+
+/** What only changes what the user sees: the windows of their own things, the target and the camera. */
+export function OwnViews(props: OwnViewsProps) {
+  const { entity, windows, centred, onCentre } = props;
+  function opening(kind: 'character' | 'inventory' | 'equipment' | 'skills') {
+    return {
+      command: kind,
+      expanded: windows.isOpen({ kind }),
+      onAct: () => windows.toggle({ kind }),
+    };
+  }
+  return (
+    <div className="view-grid" role="toolbar" aria-label="View">
+      <CommandButton {...opening('character')} />
+      <CommandButton {...opening('inventory')} />
+      <CommandButton {...opening('equipment')} />
+      {textList(entity, 'actions').includes('train') && (
+        <CommandButton {...opening('skills')} label={skillsLabel(entity)} />
+      )}
+      <CommandButton command="next-target" onAct={nextOf(props)} />
+      <CommandButton command="centre" pressed={centred} onAct={onCentre} />
+    </div>
+  );
+}

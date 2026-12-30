@@ -68,8 +68,7 @@ export function SkillsPanel({ entity, myTurn }: { entity: Resource; myTurn: bool
     train: (skill) => action.post({ type: 'train', params: { skill, points: 1 } }),
   };
   return (
-    <section className="items-panel skills-panel" aria-label="Skills">
-      <h3>Skills</h3>
+    <div className="items-panel skills-panel">
       <PointsText unspent={unspent} />
       {skills?.length === 0 && (
         <p className="items-empty">No skills yet: each appears the first time it is used.</p>
@@ -80,6 +79,6 @@ export function SkillsPanel({ entity, myTurn }: { entity: Resource; myTurn: bool
         ))}
       </ul>
       <ActionError entity={entity} error={action.error} />
-    </section>
+    </div>
   );
 }

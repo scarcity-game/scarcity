@@ -43,13 +43,14 @@ export function isFixture(child: Resource): boolean {
   return child.entityKind === 'fixed' && !NOTABLE.has(String(child.prototype));
 }
 
-/** Metres between the middles of two entities; null when either has no position. */
+/** Metres between the edges of two entities, 0 when they touch; null when either has no position. */
 export function metresBetween(one: Resource, other: Resource): number | null {
   const [from, to] = [field(one, 'position'), field(other, 'position')];
   const dx = (numberField(from, 'x') ?? NaN) - (numberField(to, 'x') ?? NaN);
   const dy = (numberField(from, 'y') ?? NaN) - (numberField(to, 'y') ?? NaN);
-  const metres = Math.hypot(dx, dy);
-  return Number.isNaN(metres) ? null : metres;
+  const radii = (numberField(one, 'radius') ?? 0) + (numberField(other, 'radius') ?? 0);
+  const metres = Math.hypot(dx, dy) - radii;
+  return Number.isNaN(metres) ? null : Math.max(0, metres);
 }
 
 /**

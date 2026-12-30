@@ -1,17 +1,16 @@
-import { useRef, useState, type RefObject } from 'react';
+import { useEffect, useRef, useState, type RefObject } from 'react';
 import { Link } from 'react-router';
 import { useAuth } from '../auth/AuthProvider.tsx';
 import { GameTimeReadout } from '../components/GameTimeReadout.tsx';
 import type { MaterialPatterns } from '../components/materials.ts';
-import { OwnControls, OwnViews, type PanelKind } from '../game/control/OwnControls.tsx';
+import { OwnControls } from '../game/control/OwnControls.tsx';
+import { OwnViews } from '../game/control/OwnViews.tsx';
 import { useOptions } from '../game/control/useOptions.ts';
 import { useOwnActions } from '../game/control/useOwnActions.ts';
 import { useOwnEntity } from '../game/control/useOwnEntity.ts';
 import { StuckTurnNotice } from '../game/StuckTurnNotice.tsx';
-import { ownEntity } from '../game/turn.ts';
 import type { AreaAnimation } from '../game/useAreaAnimation.ts';
 import { HoverCard } from '../inspector/HoverCard.tsx';
-import { Inspector } from '../inspector/Inspector.tsx';
 import { useSelection, type Selection } from '../inspector/useSelection.ts';
 import { AreaScreen } from '../layout/AreaScreen.tsx';
 import { PageBar } from '../layout/PageBar.tsx';
@@ -26,8 +25,10 @@ import type { Point } from '../resources/fields.ts';
 import { resourceName } from '../resources/resourceName.ts';
 import { areaListPath, gamePath } from '../resources/routeIds.ts';
 import type { ConnectionStatus } from '../ws/subscriptionsClient.ts';
+import { keyOfWindow, useWindows, type Windows } from '../windows/useWindows.ts';
 import { AnimatedRoom } from './AnimatedRoom.tsx';
 import type { AreaScene } from './areaScene.ts';
+import { AreaWindows } from './AreaWindows.tsx';
 import { GameResultPanel } from './GameResultPanel.tsx';
 import { useAwaited } from './useAwaited.ts';
 import type { Following } from './useFollowing.ts';
@@ -114,12 +115,12 @@ interface ControlScene {
   following: Following;
   animation: AreaAnimation;
   selection: Selection;
+  windows: Windows;
 }
 
 /** The user's own entity here (live only: none in a replay), what it does, what it waits on, and how the game went once it is over. */
 function useAreaControl(props: ControlScene) {
-  const { gameId, scene, following, replaying, animation, selection } = props;
-  const [open, setOpen] = useState<PanelKind | null>(null);
+  const { gameId, scene, following, replaying, animation, selection, windows } = props;
   const found = useOwnEntity(scene.area, scene.view, following);
   const result = useGameOver(gameId, found);
   const own = replaying || result ? null : found;
@@ -127,13 +128,13 @@ function useAreaControl(props: ControlScene) {
   const actions = useOwnActions(own, {
     ...{ area: scene.area, view: scene.view, options, settled: !animation.isBusy() },
     selectedId: selection.selectedId,
-    onStash: () => setOpen('inventory'),
+    onStash: (stash) => windows.show({ kind: 'stash', id: stash.id }),
   });
   const game = useGame(gameId);
   const materialPatterns = game?.materialPatterns as MaterialPatterns | undefined;
   const waiting = useAwaited(replaying || result ? undefined : scene.area, found, game);
   const ended = replaying ? null : result;
-  return { own, options, actions, result: ended, waiting, materialPatterns, open, setOpen };
+  return { own, options, actions, result: ended, waiting, materialPatterns };
 }
 
 type AreaControl = ReturnType<typeof useAreaControl>;
@@ -146,7 +147,8 @@ interface AreaControlsProps {
 }
 
 /** The controls for the user's own entity, when they have one here, or how the game went once it is over. */
-function AreaControls({ control, scene, selection }: Omit<AreaControlsProps, 'following'>) {
+function AreaControls(props: Omit<AreaControlsProps, 'following'> & { windows: Windows }) {
+  const { control, scene, selection, windows } = props;
   const { own, options, actions, result } = control;
   if (result) return <GameResultPanel result={result} />;
   if (own === null) return null;
@@ -155,19 +157,21 @@ function AreaControls({ control, scene, selection }: Omit<AreaControlsProps, 'fo
       {...{ own, options, actions }}
       {...{ view: scene.view, now: scene.now }}
       selectedId={selection.selectedId}
-      onSelect={selection.select}
+      onShow={() => windows.show({ kind: 'character' })}
     />
   );
 }
 
-/** What the user's own entity carries, wears and knows, and the camera on it. */
-function AreaViews({ control, scene, following, selection }: AreaControlsProps) {
-  const { own, options, open, setOpen } = control;
+/** The windows of the user's own things, the next target, and the camera. */
+function AreaViews(props: AreaControlsProps & { windows: Windows }) {
+  const { control, scene, following, selection, windows } = props;
+  const { own } = control;
   if (own === null) return null;
-  const id = own.entity.id;
+  const { entity } = own;
+  const { id } = entity;
   return (
     <OwnViews
-      {...{ own, options, view: scene.view, open, setOpen }}
+      {...{ entity, view: scene.view, windows }}
       selectedId={selection.selectedId}
       onSelect={selection.select}
       centred={following.followedId === id}
@@ -306,37 +310,6 @@ interface AreaPageProps {
   animation: AreaAnimation;
 }
 
-function AreaInspector({
-  gameId,
-  scene,
-  selection,
-  following,
-  isStale,
-}: {
-  gameId: string;
-  scene: AreaScene;
-  selection: Selection;
-  following: Following;
-  isStale: (id: string) => boolean;
-}) {
-  const { selectedId, select } = selection;
-  const { user } = useAuth();
-  const own = user === null ? null : ownEntity(scene.area, scene.view, user.id);
-  return (
-    <Inspector
-      gameId={gameId}
-      selected={selectedId === null ? undefined : scene.view.get(selectedId)}
-      area={scene.area}
-      resources={scene.view}
-      onSelect={select}
-      isStale={isStale}
-      following={own === null ? following : undefined}
-      {...{ live: scene.live, own: own?.entity }}
-      now={scene.now}
-    />
-  );
-}
-
 /** In the app's header: the area's name, connection, game time, and the way to its replay. */
 function AreaBar({ gameId, scene, connection, replay }: AreaPageProps) {
   return (
@@ -360,26 +333,49 @@ function staleCheck(store: ResourceStore, replaying: boolean) {
   return (id: string) => !replaying && store.isStale(id);
 }
 
+/** Esc ends one thing at a time: a walk or a rest, the window opened last, the selection. */
+function useEscape({ actions }: AreaControl, selection: Selection, windows: Windows): void {
+  const { navigation, resting } = actions;
+  const latest = useRef<() => void>(() => {});
+  latest.current = () => {
+    const last = windows.open.at(-1);
+    if (navigation.walking) navigation.go(null);
+    else if (resting.resting) resting.set(false);
+    else if (last) windows.close(keyOfWindow(last));
+    else selection.select(null);
+  };
+  useEffect(() => {
+    function onKey(event: KeyboardEvent) {
+      if (event.key === 'Escape' && !event.defaultPrevented) latest.current();
+    }
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, []);
+}
+
 /** What the columns and the map share: what is picked and pointed at, and the user's own entity. */
 function useAreaPage({ gameId, scene, replay, store, following, animation }: AreaPageProps) {
   const replaying = replay.state !== null;
   const [highlightId, setHighlightId] = useState<string | null>(null);
   const mapRef = useRef<HTMLDivElement>(null);
   const selection = useSelection(mapRef);
-  const control = useAreaControl({ gameId, scene, following, replaying, animation, selection });
+  const windows = useWindows();
+  const own = { gameId, scene, following, replaying, animation, selection, windows };
+  const control = useAreaControl(own);
+  useEscape(control, selection, windows);
   const isStale = staleCheck(store, replaying);
-  return { replaying, highlightId, setHighlightId, mapRef, selection, control, isStale };
+  return { replaying, highlightId, setHighlightId, mapRef, selection, windows, control, isStale };
 }
 
 type Page = ReturnType<typeof useAreaPage>;
 
 function LeftColumn({ page, ...props }: AreaPageProps & { page: Page }) {
   const { scene, replay, logStore, logEntries } = props;
-  const { selection, control, setHighlightId } = page;
+  const { selection, windows, control, setHighlightId } = page;
   return (
     <>
       <ReplaySection replay={replay} />
-      <AreaControls {...{ control, scene, selection }} />
+      <AreaControls {...{ control, scene, selection, windows }} />
       <LogSection
         {...{ logStore, logEntries, replay, scene, selection }}
         onHighlight={setHighlightId}
@@ -390,11 +386,12 @@ function LeftColumn({ page, ...props }: AreaPageProps & { page: Page }) {
 
 function RightColumn({ page, ...props }: AreaPageProps & { page: Page }) {
   const { gameId, scene, following } = props;
-  const { selection, control, isStale } = page;
+  const { selection, windows, control, isStale } = page;
+  const { own, options } = control;
   return (
     <>
-      <AreaViews {...{ control, scene, following, selection }} />
-      <AreaInspector {...{ gameId, scene, selection, following, isStale }} />
+      <AreaViews {...{ control, scene, following, selection, windows }} />
+      <AreaWindows {...{ gameId, scene, selection, following, windows, own, options, isStale }} />
     </>
   );
 }
