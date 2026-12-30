@@ -131,6 +131,20 @@ describe('PreferencesPage', () => {
     ).toBeInTheDocument();
   });
 
+  it('General: the kinds to pick up are chosen one by one, and remembered', () => {
+    renderApp('/preferences');
+    const kinds = within(screen.getByRole('group', { name: 'Pick up in passing' }));
+    expect(kinds.getByLabelText('Potions')).toBeChecked();
+    fireEvent.click(kinds.getByLabelText('Potions'));
+    fireEvent.click(kinds.getByLabelText('Armour and shields'));
+    expect(kinds.getByLabelText('Potions')).not.toBeChecked();
+    expect(JSON.parse(localStorage.getItem('scarcity.pickUp.v1')!)).toEqual([
+      'throwable',
+      'jewellery',
+      'armour',
+    ]);
+  });
+
   it('Messages: a colour change shows in the sample, is stored, and Reset removes it', () => {
     renderApp('/preferences?tab=messages');
     const sample = screen.getByTestId('sample-dark-game-death');

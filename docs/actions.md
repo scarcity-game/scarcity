@@ -576,6 +576,18 @@ answer says `more`**, and stops a walk by not doing so: `world` keeps nothing be
 - **A creature that is only remembered** is walked to where it was last seen, never to where it is.
 - **To a point with a mob in sight** a walk is one step.
 
+**What lies on the way is picked up in passing** when the walk says so: `pickUp` lists the kinds
+the player wants (`throwable`, `potion`, `jewellery`, `weapon`, `armour`, `other`; an item is of the
+first that fits). With any of them in reach and no mob in sight, a request is an ordinary `pick-up`
+of its usual time instead of a step, and the walk goes on. An item somebody dropped has
+`putDown: true` until it is taken: a walk leaves it. `"to": "loot"` walks to whatever of `pickUp` the
+player knows of, the shortest way first, until there is none left:
+
+```json
+{"entity": "entity:…", "ifVersion": 812, "to": {"x": 7.6, "y": 5.5}, "pickUp": ["throwable", "potion"]}
+{"entity": "entity:…", "ifVersion": 812, "to": "loot", "pickUp": ["throwable", "potion"]}
+```
+
 The answer is an intent's, with `more`, and once that is false why in `ended`:
 
 ```json
@@ -593,7 +605,8 @@ The answer is an intent's, with `more`, and once that is false why in `ended`:
 | `hurt` | the step cost it hp, whatever it regained meanwhile |
 | `mob-in-sight` | a mob is in sight that wasn't before the step: `mob`, the nearest. Never the one gone up to |
 | `cut-short` | the step was interrupted |
-| `one-step` | to a point, with a mob in sight when it set out |
+| `one-step` | to a point or to loot, with a mob in sight when it set out |
+| `nothing-left` | there is no more of `pickUp` that the player knows of |
 
 When it is over before a step, no game time passes and nothing is written. The statuses are
 an intent's, then too. 422 also when the entity has no `speed`, the creature has no `radius`
@@ -626,7 +639,7 @@ statuses are an intent's, then too.
 
 ### The way there
 `GET /api/world/way?entity=<entity>&x=<m>&y=<m>`, or `…&to=<entity>&distance=<distance>&item=<item>`
-as in `go` (a user's or a service's JWT), says how the entity would get there by `go`, round walls and
+as in `go`, or `…&to=loot&pickUp=<kind>,<kind>` (a user's or a service's JWT), says how the entity would get there by `go`, round walls and
 whoever stands in the way now (`libs/pathfinding`). It draws and changes nothing. **Clients never
 plan a way themselves**, and ask again after each step.
 

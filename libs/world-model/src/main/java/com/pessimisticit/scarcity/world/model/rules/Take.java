@@ -56,7 +56,7 @@ public final class Take implements Effect<Take.Params> {
             ctx.result(new Skipped("gone"));
             return;
         }
-        Item item = ctx.peekItem(params.item()).unstored();
+        Item item = ctx.peekItem(params.item()).withPutDown(false).unstored();
         ctx.destroyItem(params.item());
         ctx.result(new Result(from.get()));
         stow.into(ctx, params.by(), item);

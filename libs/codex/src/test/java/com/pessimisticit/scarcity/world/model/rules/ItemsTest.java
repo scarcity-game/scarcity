@@ -170,7 +170,7 @@ class ItemsTest {
         assertThat(ctx.itemsIn(GOBLIN)).isEmpty();
         assertThat(ctx.result).isEqualTo(new Drop.Result(GOBLIN));
         assertThat(ctx.triggered.getFirst().params())
-                .isEqualTo(new Settle.Params(new Position(5.6, 4.0), item("dagger")));
+                .isEqualTo(new Settle.Params(new Position(5.6, 4.0), item("dagger").withPutDown(true)));
     }
 
     @Test

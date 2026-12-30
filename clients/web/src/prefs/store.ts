@@ -36,6 +36,20 @@ export function choicePreference<T extends string | number>(
   };
 }
 
+/** Any of a fixed set of values, in that order; anything stored that isn't a list of them reads as the fallback. */
+export function subsetPreference<T extends string>(
+  storageKey: string,
+  fallback: readonly T[],
+  options: readonly T[],
+): Preference<readonly T[]> {
+  return {
+    storageKey,
+    fallback,
+    parse: (stored) =>
+      Array.isArray(stored) ? options.filter((option) => stored.includes(option)) : undefined,
+  };
+}
+
 const listeners = new Listeners();
 // The last value read per key, with the stored text it came from: a snapshot stays the same
 // object until the stored text changes (`useSyncExternalStore` needs that for object values).

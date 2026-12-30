@@ -1,7 +1,8 @@
+import { PICK_UP_KINDS, type PickUpKind } from '../api/way.ts';
 import { DEFAULT_ANIMATION_MS, SKIP_ANIMATION } from '../game/animation.ts';
 import { STOP_DISTANCES, type CreatureClick } from '../game/control/creatureClick.ts';
 import { CHILD_ORDERS, type ChildOrder } from '../inspector/childOrder.ts';
-import { booleanPreference, choicePreference, type Preference } from './store.ts';
+import { booleanPreference, choicePreference, subsetPreference, type Preference } from './store.ts';
 
 /** Every preference the client has. Code reads one with `readPreference` or `usePreference`. */
 export const ANIMATION_DURATIONS = [
@@ -35,6 +36,12 @@ export const PREFS = {
     'throw',
     ...STOP_DISTANCES,
   ]),
+  /** What a walk picks up in passing, and Collect goes for. */
+  pickUp: subsetPreference<PickUpKind>(
+    'scarcity.pickUp.v1',
+    ['throwable', 'potion', 'jewellery'],
+    PICK_UP_KINDS,
+  ),
   /** What the inspector's list of an area is sorted by; chosen there, not in the dialog. */
   childOrder: choicePreference<ChildOrder>(
     'scarcity.childOrder.v1',
@@ -62,7 +69,16 @@ export interface ChoiceItem {
   options: readonly { value: number; label: string }[];
 }
 
-export type PreferenceItem = SwitchItem | ChoiceItem;
+/** Any of a few things. */
+export interface SubsetItem {
+  kind: 'subset';
+  preference: Preference<readonly PickUpKind[]>;
+  label: string;
+  hint: string;
+  options: readonly { value: PickUpKind; label: string }[];
+}
+
+export type PreferenceItem = SwitchItem | ChoiceItem | SubsetItem;
 
 export interface PreferenceSection {
   title: string;
@@ -86,6 +102,25 @@ export const PREFERENCE_SECTIONS: PreferenceSection[] = [
         preference: PREFS.skipBacklog,
         label: 'Skip animations when behind',
         hint: 'When actions arrive faster than they animate, jump the older ones to their end (no effect while animation is off).',
+      },
+    ],
+  },
+  {
+    title: 'Walking',
+    items: [
+      {
+        kind: 'subset',
+        preference: PREFS.pickUp,
+        label: 'Pick up in passing',
+        hint: 'A walk stops for these where they lie on its way, a second each, while no creature is in sight. Collect walks to them. What you dropped yourself stays there.',
+        options: [
+          { value: 'throwable', label: 'What is made to be thrown' },
+          { value: 'potion', label: 'Potions' },
+          { value: 'jewellery', label: 'Jewellery' },
+          { value: 'weapon', label: 'Other weapons' },
+          { value: 'armour', label: 'Armour and shields' },
+          { value: 'other', label: 'Everything else' },
+        ],
       },
     ],
   },

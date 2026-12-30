@@ -64,6 +64,31 @@ describe('going somewhere', () => {
     expect(world.goes()[2]).toEqual({ to: GOBLIN, ...near });
   });
 
+  it('says what to pick up on the way, as the preferences have it', async () => {
+    localStorage.setItem('scarcity.pickUp.v1', JSON.stringify(['potion', 'nonsense']));
+    const world = walkWorld();
+    const { svg } = await openMap();
+    goTo(svg, 1, 0);
+    await waitFor(() => expect(world.picks()).toEqual([['potion']]));
+  });
+
+  it('collects by its key until there is nothing left, and says so', async () => {
+    const stash = {
+      ...{ id: 'entity:stash', resourceKind: 'entity', version: 1, children: [], name: 'stash' },
+      ...{ entityKind: 'fixed', prototype: 'stash', position: { x: 22, y: 20 }, radius: 0.25 },
+    };
+    const world = walkWorld({
+      me: { actions: ['step', 'pick-up'] },
+      others: [stash],
+      onStep: (index) => (index === 1 ? { ended: 'nothing-left' } : {}),
+    });
+    await openMap();
+    fireEvent.keyDown(document.body, { key: 'o' });
+    await screen.findByText('Stopped: nothing left to collect');
+    expect(world.goes()).toEqual([{ to: 'loot' }, { to: 'loot' }]);
+    expect(world.picks()[0]).toEqual(['throwable', 'potion', 'jewellery']);
+  });
+
   it('draws what is left of the way while it walks', async () => {
     const { world, release } = await walkHeld();
     expect(screen.getByText('7 m, 7 s to go; Esc to stop')).toBeInTheDocument();

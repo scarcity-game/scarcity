@@ -97,6 +97,8 @@ const MINE = { kind: 'user', sub: ALICE.id };
 /** Where the creature named, or the point, is. */
 function placeOf(to: Point | string, others: State[]): Point {
   if (typeof to !== 'string') return to;
+  if (to === 'loot')
+    return others.find(({ prototype }) => prototype === 'stash')!.position as Point;
   return others.find(({ id }) => id === to)!.position as Point;
 }
 
@@ -218,11 +220,19 @@ export function walkWorld({
   return {
     /** Where each step was to go, those of walks included. */
     steps,
-    /** Each request to go, without the entity and its version. */
+    /** Each request to go, without the entity, its version and what it picks up. */
     goes: () =>
       api.requests
         .filter(({ path }) => path === '/api/world/go')
-        .map(({ body }) => ({ ...(body as Change), entity: undefined, ifVersion: undefined })),
+        .map(({ body }) => ({
+          ...(body as Change),
+          ...{ entity: undefined, ifVersion: undefined, pickUp: undefined },
+        })),
+    /** What each request to go says to pick up on the way. */
+    picks: () =>
+      api.requests
+        .filter(({ path }) => path === '/api/world/go')
+        .map(({ body }) => (body as Destination).pickUp),
     /** The posted actions that were no steps. */
     otherActions,
     /** Each request to rest to full. */

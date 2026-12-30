@@ -68,6 +68,17 @@ record Walker(AreaView shown, String id) {
                 .map(legs -> legs.stream().dropWhile(position()::equals).toList());
     }
 
+    /** How long the way along {@code legs} is, in metres. */
+    double length(List<Position> legs) {
+        double length = 0.0;
+        Position at = position();
+        for (Position end : legs) {
+            length += at.distanceTo(end);
+            at = end;
+        }
+        return length;
+    }
+
     /** Where it stands for {@code place}; empty when that is no floor the player knows. */
     Optional<Position> footing(Position place) {
         return new Footing(shown, id).at(place);

@@ -7,6 +7,7 @@ import com.pessimisticit.scarcity.world.model.InvalidAction;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Timing;
 import com.pessimisticit.scarcity.world.model.rules.UpTo;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 
@@ -42,6 +43,45 @@ sealed interface Goal {
         }
 
         /** With a mob in sight, whatever it does next matters more than the point. */
+        @Override
+        public boolean isOneStep(Walker walker) {
+            return !walker.mobsInSight().isEmpty();
+        }
+
+        @Override
+        public boolean isUpTo(String creature) {
+            return false;
+        }
+    }
+
+    /** To whatever of {@code loot} the player knows of, the shortest way first, until there is no more. */
+    record Collect(Loot loot) implements Goal {
+
+        /** How many of the nearest stashes, as the crow flies, a way is looked for to. */
+        private static final int TRIED = 8;
+
+        public Collect {
+            if (loot.kinds().isEmpty()) {
+                throw new IllegalArgumentException("pickUp: what is to be collected?");
+            }
+        }
+
+        @Override
+        public Course course(Walker walker) {
+            List<Entity> stashes = loot.stashes(walker);
+            if (stashes.isEmpty()) {
+                return Course.over(WalkEnd.NOTHING_LEFT);
+            }
+            return stashes.stream().limit(TRIED).map(Entity::position).map(walker::way).flatMap(Optional::stream)
+                    .filter(legs -> !legs.isEmpty()).min(Comparator.comparingDouble(walker::length))
+                    .map(Course::along).orElseGet(() -> Course.over(WalkEnd.NO_WAY));
+        }
+
+        @Override
+        public Optional<WalkEnd> reached(Walker walker) {
+            return Optional.empty();
+        }
+
         @Override
         public boolean isOneStep(Walker walker) {
             return !walker.mobsInSight().isEmpty();

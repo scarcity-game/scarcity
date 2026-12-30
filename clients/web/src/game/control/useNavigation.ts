@@ -134,7 +134,11 @@ function stepKeys({ entity, myTurn }: OwnEntity, { step, walking }: Moves): Step
 /** What the server is asked for `goal`, by what a right click on a creature is to do. */
 function useDestination(goal: Goal | null, missile: string | undefined) {
   const [click] = usePreference(PREFS.creatureClick);
-  return useMemo(() => goal && destinationOf(goal, click, missile), [goal, click, missile]);
+  const [pickUp] = usePreference(PREFS.pickUp);
+  return useMemo(
+    () => goal && { ...destinationOf(goal, click, missile), pickUp },
+    [goal, click, missile, pickUp],
+  );
 }
 
 /** `legs`, or while they are asked again after a step to the same `goal`, those known last. */

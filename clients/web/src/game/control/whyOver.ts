@@ -19,6 +19,7 @@ export const WALK_OVER: Words<WalkEnd> = {
   gone: 'it is gone',
   'out-of-sight': 'it is out of sight',
   'cut-short': 'the step was cut short',
+  'nothing-left': 'nothing left to collect',
 };
 
 const REST_OVER: Words<RestEnd> = {

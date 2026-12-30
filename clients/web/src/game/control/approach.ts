@@ -12,8 +12,8 @@ const AIM_RADIUS = 0.3;
 
 type View = ReadonlyMap<string, Resource>;
 
-/** Where a walk leads to: a point, or up to a creature, wherever it is by then. */
-export type Goal = { point: Point } | { creature: string };
+/** Where a walk leads to: a point, up to a creature, wherever it is by then, or to all there is to pick up. */
+export type Goal = { point: Point } | { creature: string } | { loot: true };
 
 /** The nearest of the entities `wanted` whose circle (or `AIM_RADIUS`) holds the point. */
 function nearestAt(
@@ -67,6 +67,7 @@ export function destinationOf(
   missile: string | undefined,
 ): Destination {
   if ('point' in goal) return { to: goal.point };
+  if ('loot' in goal) return { to: 'loot' };
   if (click !== 'throw') return { to: goal.creature, distance: click };
   if (missile === undefined) return { to: goal.creature, distance: 'strike' };
   return { to: goal.creature, distance: 'throw', item: missile };

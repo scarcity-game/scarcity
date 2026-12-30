@@ -21,5 +21,8 @@ enum WalkEnd {
     /** The step ended before it was to: something came in the way. */
     @JsonProperty("cut-short") CUT_SHORT,
     /** To a point with a mob in sight, one step is all. */
-    @JsonProperty("one-step") ONE_STEP
+    @JsonProperty("one-step") ONE_STEP,
+
+    /** Everything it was to collect is, as far as the player knows. */
+    @JsonProperty("nothing-left") NOTHING_LEFT
 }

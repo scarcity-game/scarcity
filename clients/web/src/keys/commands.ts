@@ -10,6 +10,7 @@ export const COMMANDS = [
   { id: 'pick-up', label: 'Pick up', group: 'Actions', key: 'p' },
   { id: 'stairs', label: 'Take stairs', group: 'Actions', key: '>' },
   { id: 'yell', label: 'Yell', group: 'Actions', key: 'y' },
+  { id: 'collect', label: 'Collect', group: 'Actions', key: 'o' },
   { id: 'character', label: 'Character', group: 'View', key: '1' },
   { id: 'inventory', label: 'Inventory', group: 'View', key: '2' },
   { id: 'equipment', label: 'Equipment', group: 'View', key: '3' },

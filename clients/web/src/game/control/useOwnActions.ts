@@ -93,6 +93,7 @@ export function useOwnActions(own: OwnEntity | null, scene: ActionScene) {
   const navigation = useNavigation(own, { ...scene, missile: missile?.id });
   const action = useActionPost(own?.entity, own?.myTurn === true && !navigation.walking);
   const resting = useRestToFull(action, view);
+  const [wanted] = usePreference(PREFS.pickUp);
   const target = own ? targetOf(targetsOf(own.entity, view), selectedId) : undefined;
   const odds: Situation['odds'] = useTargetOdds({ own, target, missile }, options);
   const orders = useOrders(own, scene, missile);
@@ -104,7 +105,7 @@ export function useOwnActions(own: OwnEntity | null, scene: ActionScene) {
     if ('stash' in order) onStash(order.stash);
     else if (action.ready && !resting.resting) action.post(order.spec);
   }
-  return { ...means, ...orders, navigation, action, resting, target, odds, give };
+  return { ...means, ...orders, navigation, action, resting, wanted, target, odds, give };
 }
 
 export type OwnActions = ReturnType<typeof useOwnActions>;

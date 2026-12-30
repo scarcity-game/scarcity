@@ -1,6 +1,7 @@
 // What each action's button would do now, or why it can't. What can be done is the server's to say (`choices.ts`).
 import type { ActionSpec } from '../../api/intents.ts';
 import type { Odds } from '../../api/odds.ts';
+import type { PickUpKind } from '../../api/way.ts';
 import type { Option } from '../../api/options.ts';
 import { oddsExact, oddsShort } from '../../format/oddsWords.ts';
 import { formatNumber, formatQuantity } from '../../format/units.ts';
@@ -42,8 +43,20 @@ export interface Situation {
   draughts: { item: Resource | undefined };
   rest: { duration: number };
   resting: RestToFull;
+  /** What a walk picks up in passing. */
+  wanted: readonly PickUpKind[];
   navigation: { walking: boolean; go: (goal: Goal | null) => void };
 }
+
+/** The kinds in a word each: a button has no room for more. */
+const WANTED: Readonly<Record<PickUpKind, string>> = {
+  throwable: 'darts',
+  potion: 'potions',
+  jewellery: 'rings',
+  weapon: 'weapons',
+  armour: 'armour',
+  other: 'the rest',
+};
 
 const REFUSALS = { 'too-far': 'out of reach', 'in-the-way': 'a wall is between' } as const;
 
@@ -185,6 +198,16 @@ function yell(): Deed {
   };
 }
 
+/** Walks to all it knows of that the user wants picked up. */
+function collect({ navigation, wanted }: Situation): Deed {
+  const deed: Deed = {
+    command: 'collect',
+    hint: wanted.length > 0 ? wanted.map((kind) => WANTED[kind]).join(', ') : 'nothing wanted',
+    title: 'Walks to what you know of and picks it up. Preferences say which kinds',
+  };
+  return wanted.length > 0 ? { ...deed, run: () => navigation.go({ loot: true }) } : deed;
+}
+
 /** Each action's place among the buttons, for good, and the action type that gives an entity the button. */
 const PLACES: readonly { type: string; deed: (now: Situation) => Deed }[] = [
   { type: 'strike', deed: strike },
@@ -197,6 +220,7 @@ const PLACES: readonly { type: string; deed: (now: Situation) => Deed }[] = [
   { type: 'pick-up', deed: pickUp },
   { type: 'traverse', deed: stairs },
   { type: 'yell', deed: yell },
+  { type: 'pick-up', deed: collect },
 ];
 
 /** Lent by what is carried, so they come and go: who can strike keeps a place for them. */
