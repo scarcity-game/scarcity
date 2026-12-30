@@ -17,7 +17,7 @@
 }
 
 .field input[aria-invalid='true'] {
-  outline: 2px solid #c62828;
+  outline: 2px solid var(--flame);
 }
 
 .field-hint,
@@ -28,14 +28,7 @@
 
 .field-error,
 .form-error {
-  color: #c62828;
-}
-
-@media (prefers-color-scheme: dark) {
-  .field-error,
-  .form-error {
-    color: #ff8a80;
-  }
+  color: var(--flame);
 }
 
 .form-error:not(:empty) {
@@ -48,7 +41,7 @@
   flex: none;
   margin: 0.5rem;
   padding: 0.5rem 0.75rem;
-  border: 2px solid #c62828;
+  border: 2px solid var(--flame);
   border-radius: 0.25rem;
 }
 
@@ -132,7 +125,7 @@
 .abandon-confirm {
   max-width: 32rem;
   padding: 0.5rem 0.75rem;
-  border: 1px solid #c62828;
+  border: 1px solid var(--flame);
   border-radius: 0.25rem;
 }
 
@@ -141,16 +134,10 @@
 }
 
 .game-status button.danger {
-  color: #fff;
-  background: #c62828;
-  border: 1px solid #c62828;
+  color: var(--paper);
+  background: var(--flame);
+  border: 1px solid var(--flame);
   border-radius: 0.25rem;
-}
-
-@media (prefers-color-scheme: dark) {
-  .abandon-confirm {
-    border-color: #ff8a80;
-  }
 }
 
 .game-status-tag {

@@ -19,7 +19,7 @@
 }
 
 .map-controls .command {
-  background: Canvas;
+  background: var(--paper);
 }
 
 /* Their keys say enough. */
@@ -92,8 +92,8 @@
   max-width: 18rem;
   padding: 0.5rem;
   border: 1px solid currentColor;
-  background: Canvas;
-  color: CanvasText;
+  background: var(--paper);
+  color: var(--ink);
   font-size: 0.85rem;
   pointer-events: none; /* the map keeps every pointer event */
   max-height: 100%;
@@ -138,14 +138,14 @@
 .way polyline,
 .way circle {
   fill: none;
-  stroke: Highlight;
+  stroke: var(--mark);
   stroke-width: 2;
   stroke-dasharray: 5 3;
 }
 
 .way-aim {
   fill: none;
-  stroke: Highlight;
+  stroke: var(--mark);
   stroke-width: 2;
 }
 
@@ -191,6 +191,7 @@
 }
 
 .health-meter {
+  outline: 1px solid color-mix(in srgb, currentColor 35%, transparent);
   position: relative;
   min-width: 11rem;
   height: 1.25rem;
@@ -238,7 +239,7 @@
 }
 
 .unit-frame[data-turn='yours'] {
-  border-color: Highlight;
+  border-color: var(--mark);
 }
 
 .unit-frame[data-turn='yours'] [role='status'] {
@@ -261,7 +262,7 @@
 }
 
 .unit-frame-picture:focus-visible {
-  outline: 2px solid Highlight;
+  outline: 2px solid var(--mark);
   outline-offset: 1px;
 }
 
@@ -373,16 +374,16 @@
   padding: 0;
   border: 1px solid currentColor;
   border-radius: 50%;
-  background: Canvas;
-  color: CanvasText;
+  background: var(--paper);
+  color: var(--ink);
   font: italic 600 0.75rem / 1 serif;
   cursor: pointer;
 }
 
 .command-explain:hover,
 .command-explain:focus-visible {
-  border-color: LinkText;
-  color: LinkText;
+  border-color: var(--mark);
+  color: var(--mark);
 }
 
 .command-explained kbd {
@@ -394,7 +395,7 @@
 }
 
 .command:focus-visible {
-  outline: 2px solid Highlight;
+  outline: 2px solid var(--mark);
   outline-offset: 1px;
 }
 
@@ -410,8 +411,8 @@
 
 .command[aria-pressed='true'],
 .command[aria-expanded='true'] {
-  border-color: Highlight;
-  box-shadow: inset 0 0 0 1px Highlight;
+  border-color: var(--mark);
+  box-shadow: inset 0 0 0 1px var(--mark);
 }
 
 .command-name {

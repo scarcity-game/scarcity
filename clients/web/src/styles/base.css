@@ -1,7 +1,6 @@
 :root {
   font-family: system-ui, sans-serif;
   line-height: 1.5;
-  color-scheme: light dark;
 }
 
 body {
@@ -10,11 +9,15 @@ body {
 
 .app-header {
   flex: none;
-  padding: 0.25rem 1rem;
+  padding: 0.1rem 1rem;
   border-bottom: 1px solid currentColor;
 }
 
+/* The logo and the name. */
 .brand {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
   font-weight: bold;
   color: inherit;
   text-decoration: none;

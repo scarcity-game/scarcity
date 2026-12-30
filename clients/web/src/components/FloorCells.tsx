@@ -147,7 +147,7 @@ function FloorTile({
   const { metres } = manifest.patterns[pattern]!;
   return (
     <pattern id={id} patternUnits="userSpaceOnUse" width={metres} height={metres}>
-      <rect width={metres} height={metres} style={{ fill: 'Canvas' }} />
+      <rect width={metres} height={metres} style={{ fill: 'var(--paper)' }} />
       <use
         href={`#pattern.${pattern}`}
         width={metres}

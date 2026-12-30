@@ -25,7 +25,7 @@
 }
 
 .scores .own-score {
-  background: color-mix(in srgb, Highlight 25%, transparent);
+  background: color-mix(in srgb, var(--mark) 25%, transparent);
   font-weight: bold;
 }
 
