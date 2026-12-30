@@ -16,8 +16,8 @@ import com.pessimisticit.scarcity.world.seed.IdBlock;
 import java.util.List;
 
 /**
- * The hand-built room most tests play in: 10 m x 8 m inside four granite walls, with a statue in the middle and a hermit
- * who carries pebbles and is up from time 0. It has no cells and draws nothing, so it is always the same.
+ * The hand-built room most tests play in: 10 m x 8 m inside four granite walls, with a statue in the middle and a
+ * hermit who carries pebbles and is up from time 0. It has no cells and draws nothing, so it is always the same.
  */
 public final class TestRoom {
 

@@ -41,7 +41,7 @@ class ItemsEngineTest {
     /** A humanoid at (8, 4) played by hermit, a stash beside it with a dagger, and a rat at 1 hp holding a cap. */
     private static Store store() {
         Entity carrier = Room.state("""
-                {"resourceKind":"entity","entityKind":"npc","prototype":"hermit","name":"hermit",
+                {"resourceKind":"entity","entityKind":"npc","prototype":"human","name":"hermit",
                  "category":"humanoid",
                   "position":{"x":8.0,"y":4.0},"radius":0.3,"mass":70000.0,
                   "actions":["wait","strike","pick-up","drop","equip","unequip"],

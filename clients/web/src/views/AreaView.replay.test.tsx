@@ -70,7 +70,8 @@ function mockWorld(snapshots: unknown[] = [throwSnapshot]) {
       }),
     [`GET /api/world/resources/${enc(GAME)}/children?type=area`]: () => page([areaRes]),
     [`GET /api/world/resources/${enc(AREA)}`]: () => json(200, areaRes),
-    [`GET /api/world/resources/${enc(AREA)}/children?size=200&page=0`]: () => page([pillar, hermit]),
+    [`GET /api/world/resources/${enc(AREA)}/children?size=200&page=0`]: () =>
+      page([pillar, hermit]),
     // The live log store: an empty log.
     [`${LOG}&after=0&limit=1`]: () => logPage([], null, null),
     // The replay loader: the latest snapshot, then everything after it.
