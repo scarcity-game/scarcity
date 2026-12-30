@@ -189,8 +189,8 @@ integer `version`, +1 per change in the writing transaction. Never "zone",
 
 ## Randomness
 All randomness goes through one seeded source: never change the order or number
-of draws without saying so in the PR. Only the `hit` and `damage` draws of a
-strike or throw are logged; generation, spawn and choice
+of draws without saying so in the PR. Only a strike's or throw's `hit`, `damage` and
+proc (`crit`) draws are logged; generation, spawn and choice
 draws are not. When the game makes an entity or item from a prototype, its
 physical values are drawn around the prototype's (`vary` of a `Draws` over the
 source), not copied.

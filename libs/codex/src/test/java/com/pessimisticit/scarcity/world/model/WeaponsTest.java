@@ -10,8 +10,15 @@ import com.pessimisticit.scarcity.world.model.mob.Mobs;
 import com.pessimisticit.scarcity.world.model.rules.Kit;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.SplittableRandom;
+import java.util.stream.DoubleStream;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import tools.jackson.databind.node.ObjectNode;
 
 /** Weapons: their stats, damage types, and where they come from (docs/items.md, "Weapons"). */
 class WeaponsTest {
@@ -25,11 +32,11 @@ class WeaponsTest {
 
     @Test
     void aWeaponsNumbersArePositive() {
-        assertThatThrownBy(() -> new WeaponStats("swords", 0.0, DamageTypes.SLASHING, 1.0, 0.5, 1.0, 0.0))
+        assertThatThrownBy(() -> new WeaponStats("swords", 0.0, DamageTypes.SLASHING, 1.0, 0.5, 1.0, 0.0, null))
                 .hasMessageContaining("damage");
-        assertThatThrownBy(() -> new WeaponStats("swords", 1.0, DamageTypes.SLASHING, 1.0, 0.5, -1.0, 0.0))
+        assertThatThrownBy(() -> new WeaponStats("swords", 1.0, DamageTypes.SLASHING, 1.0, 0.5, -1.0, 0.0, null))
                 .hasMessageContaining("strikeTime");
-        assertThatThrownBy(() -> new WeaponStats(" ", 1.0, DamageTypes.SLASHING, 1.0, 0.5, 1.0, 0.0))
+        assertThatThrownBy(() -> new WeaponStats(" ", 1.0, DamageTypes.SLASHING, 1.0, 0.5, 1.0, 0.0, null))
                 .hasMessageContaining("skill");
     }
 
@@ -54,6 +61,37 @@ class WeaponsTest {
         assertThat(varied.weapon().damage()).isBetween(sword.weapon().damage() * 0.7, sword.weapon().damage() * 1.3);
         Item collar = ItemPrototypes.standard().get("spiked-collar");
         assertThat(collar.varied(new SplittableRandom(7))).isSameAs(collar);
+    }
+
+    @ParameterizedTest
+    @CsvSource({"crude, 0.02", ", 0.03", "fine, 0.05", "masterwork, 0.07"})
+    void aWeaponIsMadeWithAChanceToCritAboutItsQualitysAndNeverOverATenth(String label, double usual) {
+        Quality quality = Stream.of(Quality.values()).filter(each -> each.label().equals(label)).findAny()
+                .orElse(null);
+        SplittableRandom rng = new SplittableRandom(1484);
+        ItemTemplate template = new ItemTemplate("dagger", quality);
+        double[] chances = IntStream.range(0, 5_000)
+                .mapToDouble(_ -> ((Weapon) template.make(rng)).weapon().procs().get(Weapon.CRIT)).toArray();
+        assertThat(DoubleStream.of(chances).average().orElseThrow()).isCloseTo(usual, within(0.02 * usual));
+        assertThat(DoubleStream.of(chances).max().orElseThrow()).isLessThanOrEqualTo(Weapon.MOST_CRIT);
+        assertThat(DoubleStream.of(chances).min().orElseThrow()).isPositive();
+        assertThat(DoubleStream.of(chances).distinct().count()).isGreaterThan(4_000);
+    }
+
+    @Test
+    void aWeaponMadeBeforeProcsIsReadWithNone() {
+        Item made = new ItemTemplate("dagger").make(new SplittableRandom(7))
+                .withId("item:00000000-0000-4000-8000-000000000001");
+        ObjectNode old = WorldJson.MODEL.toObject(made);
+        assertThat(((ObjectNode) old.get("weapon")).remove("procs")).isNotNull();
+        Weapon read = (Weapon) WorldJson.MODEL.fromJson(old.toString(), Resource.class);
+        assertThat(read.weapon().procs()).isEmpty();
+        assertThat(WorldJson.MODEL.toTree(read).get("weapon").has("procs")).isFalse();
+    }
+
+    @Test
+    void aProcsChanceIsAProbability() {
+        assertThatThrownBy(() -> weapon("dagger").withProcs(Map.of("crit", 1.5))).hasMessageContaining("procs.crit");
     }
 
     @Test

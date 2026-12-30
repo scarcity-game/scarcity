@@ -230,3 +230,12 @@ export function draughtWords(item: Resource): Worded | null {
   if (typeof effect !== 'string') return null;
   return worded((write) => DRAUGHTS[effect]?.(draught, write) ?? plain(effect));
 }
+
+/** "3.1% of hits crit": what a weapon does on some of its hits; null for one that has nothing of the kind. */
+export function procWords(item: Resource): Worded | null {
+  const procs = Object.entries(field<Record<string, number>>(item.weapon, 'procs') ?? {});
+  if (procs.length === 0) return null;
+  return worded((write) =>
+    joined(procs.map(([name, chance]) => `${write.shareOf(chance)} hits ${plain(name)}`)),
+  );
+}

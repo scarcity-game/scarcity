@@ -4,7 +4,7 @@ import { plainNumber, quantityOf } from './facts.ts';
 import { percentOf, Row, ShownText } from './sheetParts.tsx';
 import { SheetLink, SheetOf } from './SheetLink.tsx';
 import { numberOf, shownIn } from './sheetNumbers.ts';
-import { actionEffectWords, actionFactWords, needWords } from './sheetWords.ts';
+import { actionEffectWords, actionFactWords, needWords, plain } from './sheetWords.ts';
 
 /** "50% slashing, 50% piercing"; a type with no share is left out. */
 function sharesText(shares: DamageShares): string {
@@ -16,7 +16,7 @@ function sharesText(shares: DamageShares): string {
 
 /** What a blow of `action` does, before the other's evasion and armour. */
 export function BlowRows({ action, blow }: { action: string; blow: Blow }) {
-  const { accuracy, crushing, damageDraw, damageTypes } = blow;
+  const { accuracy, crushing, damageDraw, damageTypes, procs } = blow;
   return (
     <>
       <Row label={<SheetLink part={`damage:${action}`}>damage</SheetLink>}>
@@ -29,6 +29,12 @@ export function BlowRows({ action, blow }: { action: string; blow: Blow }) {
       <Row label="crushing blow">
         <ShownText shown={percentOf(crushing)} /> against an evasion of 1
       </Row>
+      {procs.map(({ name, chance, damage }) => (
+        <Row key={name} label={plain(name)}>
+          <ShownText shown={percentOf(chance)} /> of hits, for{' '}
+          <ShownText shown={plainNumber(damage)} /> times the damage
+        </Row>
+      ))}
     </>
   );
 }

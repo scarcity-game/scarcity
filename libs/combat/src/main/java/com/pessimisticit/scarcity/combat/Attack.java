@@ -7,27 +7,43 @@ import com.pessimisticit.scarcity.world.model.WeaponStats;
 import com.pessimisticit.scarcity.world.model.rules.DiscoverSkill;
 import com.pessimisticit.scarcity.world.model.rules.Effect;
 import com.pessimisticit.scarcity.world.model.rules.EffectContext;
+import com.pessimisticit.scarcity.world.model.rules.Proc;
 import java.util.ArrayList;
 import java.util.List;
 
 /**
  * What a blow and a throw share ({@link MeleeAttack}, {@link LineAttack}): the target counts the attacker among its
  * {@code foes}, hit or miss; the logged {@code hit} draw decides, and says whether a hit is crushing
- * ({@link MeleeAttack#crushingAbove}); both discover the skills they used; and a hit triggers {@code damage}, unless
- * the target dodges it.
+ * ({@link MeleeAttack#crushingAbove}); both discover the skills they used; and a hit draws the
+ * weapon's {@link Procs} and triggers {@code damage}, then what they set off, unless the target dodges it.
  */
 final class Attack {
 
     private final Effect<Damage.Params> damage;
     private final Effect<DiscoverSkill.Params> discoverSkill;
+    private final Procs procs;
 
-    Attack(Effect<Damage.Params> damage, Effect<DiscoverSkill.Params> discoverSkill) {
+    Attack(Effect<Damage.Params> damage, Effect<DiscoverSkill.Params> discoverSkill, Procs procs) {
         this.damage = damage;
         this.discoverSkill = discoverSkill;
+        this.procs = procs;
     }
 
-    /** What came of it; {@code dodged} and {@code crushing} are true or, for one that wasn't, null. */
-    record Outcome(MeleeAttack.Blow blow, boolean hit, Boolean dodged, Boolean crushing) {
+    /**
+     * What came of it; {@code dodged} and {@code crushing} are true or, for one that wasn't, null, and {@code procs}
+     * the names of those it set off, null for none.
+     */
+    record Outcome(MeleeAttack.Blow blow, boolean hit, Boolean dodged, Boolean crushing, List<String> procs) {
+    }
+
+    /** What came of a hit: the target {@code dodged} it, or it set off these {@code procs}, by name; null for none. */
+    record Landing(boolean dodged, List<String> procs) {
+
+        private static final Landing DODGED = new Landing(true, null);
+
+        private static Landing of(List<Proc> setOff) {
+            return new Landing(false, setOff.isEmpty() ? null : setOff.stream().map(Proc::name).toList());
+        }
     }
 
     /**
@@ -38,19 +54,24 @@ final class Attack {
      */
     record Aimed(String target, MeleeAttack.Blow blow, boolean onTarget, boolean crushing) {
 
-        /** The draw of the damage it does. */
-        DamageRoll damageRoll() {
-            return DamageRoll.of(blow.force(), crushing ? MeleeAttack.CRUSHING_DAMAGE : 1.0);
+        /** The draw of the damage it does, {@code factor} being what its procs multiply it by. */
+        DamageRoll damageRoll(double factor) {
+            return DamageRoll.of(blow.force(), crushing ? MeleeAttack.CRUSHING_DAMAGE * factor : factor);
         }
     }
 
     /** {@code source} attacks {@code target}, which has hp, with {@code weapon}. */
     Outcome run(String source, String target, WeaponStats weapon, EffectContext ctx) {
         Aimed aimed = aim(source, target, weapon, ctx);
-        boolean dodged = aimed.onTarget() && !lands(source, aimed, weapon, ctx);
-        boolean hit = aimed.onTarget() && !dodged;
+        if (!aimed.onTarget()) {
+            fought(source, false, List.of(target), ctx);
+            return new Outcome(aimed.blow(), false, null, null, null);
+        }
+        Landing landing = land(source, aimed, weapon, ctx);
+        boolean hit = !landing.dodged();
         fought(source, hit, List.of(target), ctx);
-        return new Outcome(aimed.blow(), hit, dodged ? true : null, hit && aimed.crushing() ? true : null);
+        return new Outcome(aimed.blow(), hit, hit ? null : true, hit && aimed.crushing() ? true : null,
+                landing.procs());
     }
 
     /** Draws whether {@code source} hits {@code target}; both learn from it. */
@@ -64,17 +85,20 @@ final class Attack {
                 roll.value() > MeleeAttack.crushingAbove(blow.hitMean()));
     }
 
-    /** Hurts the target of {@code aimed}, unless it has a dodge left, which this spends; whether it hurt it. */
-    boolean lands(String source, Aimed aimed, WeaponStats weapon, EffectContext ctx) {
+    /** Hurts the target of {@code aimed}, unless it has a dodge left, which this spends. */
+    Landing land(String source, Aimed aimed, WeaponStats weapon, EffectContext ctx) {
         String target = aimed.target();
         Entity struck = ctx.peek(target);
         if (struck.left(Uses.Use.DODGE, ctx.time()) > 0.0) {
             change(target, struck.spent(Uses.Use.DODGE, 1.0, ctx.time()), ctx);
-            return false;
+            return Landing.DODGED;
         }
-        ctx.trigger(damage.call(Damage.Params.of(target, ctx.peek(source).position(), aimed.damageRoll(),
+        Entity striker = ctx.peek(source);
+        List<Proc> setOff = procs.draw(striker, weapon, ctx);
+        ctx.trigger(damage.call(Damage.Params.of(target, striker.position(), aimed.damageRoll(Procs.damage(setOff)),
                 weapon.damageTypes())));
-        return true;
+        setOff.forEach(proc -> proc.effects(source, target).forEach(ctx::trigger));
+        return Landing.of(setOff);
     }
 
     /** What a blow does to the effects on both sides: one that {@code hit} is counted, and any is a fight. */

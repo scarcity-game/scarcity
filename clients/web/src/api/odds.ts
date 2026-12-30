@@ -11,6 +11,15 @@ export interface DamageCurve {
   mean: number;
 }
 
+/** What a weapon does on some of its hits (`docs/action-types.md`, "Procs"). */
+export interface ProcOdds {
+  name: string;
+  /** The probability that a hit sets it off, whatever else it sets off. */
+  chance: number;
+  /** What it multiplies the damage of that hit by. */
+  damage: number;
+}
+
 /** What a strike would draw. */
 export interface Odds {
   /**
@@ -26,8 +35,11 @@ export interface Odds {
     /** What the draw of a crushing hit is above, and the probability of one. */
     crushing: { above: number; chance: number };
   };
-  /** The hp a hit takes, after armour: the average of all hits, and the draw of a plain and of a crushing one. */
-  damage: { mean: number; plain: DamageCurve; crushing: DamageCurve };
+  /**
+   * The hp a hit takes, after armour: the average of all hits, and the draw of a plain and of a crushing one that sets
+   * off none of the `procs`. Those are empty for a striker or a weapon without any.
+   */
+  damage: { mean: number; plain: DamageCurve; crushing: DamageCurve; procs: ProcOdds[] };
   /** Seconds. */
   duration: number;
 }

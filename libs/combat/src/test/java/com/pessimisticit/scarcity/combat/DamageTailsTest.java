@@ -21,7 +21,7 @@ class DamageTailsTest {
 
     /** The draw of one with {@code strength} and {@code dexterity} and a weapon of {@code finesse}. */
     private static DamageRoll roll(double strength, double dexterity, double finesse) {
-        WeaponStats weapon = new WeaponStats("swords", 3.0, DamageTypes.SLASHING, 1.0, 0.5, 1.0, finesse);
+        WeaponStats weapon = new WeaponStats("swords", 3.0, DamageTypes.SLASHING, 1.0, 0.5, 1.0, finesse, null);
         Attributes attributes = new Attributes(1.0, strength, dexterity, 1.0);
         return DamageRoll.of(new Handling(attributes, weapon).force(1.0), 1.0);
     }

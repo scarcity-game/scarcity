@@ -89,10 +89,24 @@ function dodge(cast: Cast, target: unknown, source: unknown): Part[] {
   return say`${cast.the(target)} ${dodges} ${whose(cast, source)} blow!`;
 }
 
-const CRUSHING = ', a crushing blow';
+/** "a crushing blow", "a crit" or "a crushing crit"; null for a plain hit. */
+function luckOf(result: unknown): string | null {
+  const crushing = field(result, 'crushing') === true;
+  if (listField(result, 'procs').includes('crit')) return crushing ? 'a crushing crit' : 'a crit';
+  return crushing ? 'a crushing blow' : null;
+}
 
-function isCrushing(result: unknown): boolean {
-  return field(result, 'crushing') === true;
+/** ", a crit" at the end of a hit's sentence. */
+function withLuck(result: unknown): string {
+  const luck = luckOf(result);
+  return luck === null ? '' : `, ${luck}`;
+}
+
+/** " the goblin takes a crit!" for one of those a cleave struck. */
+function tookLuck(cast: Cast, each: unknown): Part[] {
+  const luck = luckOf(each);
+  const id = field<unknown>(each, 'target');
+  return luck === null ? [] : say` ${cast.the(id)} ${verb(cast, id, 'take', 'takes')} ${luck}!`;
 }
 
 /** A strike at everyone in reach. */
@@ -102,9 +116,6 @@ function cleave(entry: LogEntry, cast: Cast): Part[] | null {
   const targets = struck.map((each) => field<unknown>(each, 'target'));
   const dodged = struck.filter((each) => field(each, 'dodged') === true);
   const dodgers = dodged.map((each) => field<unknown>(each, 'target'));
-  const crushed = struck
-    .filter((each) => isCrushing(each))
-    .map((each) => field<unknown>(each, 'target'));
   const hits = field(entry.result, 'hit') === true;
   const does = hits ? verb(cast, source, 'hit', 'hits') : verb(cast, source, 'miss', 'misses');
   const whom = hits ? targets.filter((id) => !dodgers.includes(id)) : targets;
@@ -113,9 +124,7 @@ function cleave(entry: LogEntry, cast: Cast): Part[] | null {
     [source, ...targets],
     [
       ...say`${cast.the(source)} ${does} ${list(cast, whom)}!`,
-      ...crushed.flatMap(
-        (id) => say` ${cast.the(id)} ${verb(cast, id, 'take', 'takes')} a crushing blow!`,
-      ),
+      ...struck.flatMap((each) => tookLuck(cast, each)),
       ...dodgers.flatMap((id) => say` ${dodge(cast, id, source)}`),
     ],
   );
@@ -131,11 +140,10 @@ function blow(entry: LogEntry, cast: Cast): Part[] | null {
   const does = hits ? verb(cast, source, 'hit', 'hits') : verb(cast, source, 'miss', 'misses');
   // "the goblin misses!": whom, when it isn't you, matters.
   const whom = !hits && cast.isYou(target) ? [] : say` ${cast.the(target)}`;
-  const crushing = isCrushing(entry.result) ? CRUSHING : '';
   return ifSeen(
     cast,
     [source, target],
-    say`${cast.the(source)} ${does}${whom}${shield}${crushing}!`,
+    say`${cast.the(source)} ${does}${whom}${shield}${withLuck(entry.result)}!`,
   );
 }
 
@@ -155,11 +163,10 @@ function shot(entry: LogEntry, cast: Cast): Part[] | null {
   const what = typeof thrown === 'string' ? `a ${thrown}` : 'something';
   const throws = verb(cast, source, 'throw', 'throws');
   const dodged = field(entry.result, 'dodged') === true;
-  const crushing = isCrushing(entry.result) ? CRUSHING : '';
   return ifSeen(
     cast,
     [source, target],
-    say`${cast.the(source)} ${throws} ${what}${at} and ${shotDoes(cast, source, hit)}${crushing}!${dodged ? say` ${dodge(cast, target, source)}` : []}`,
+    say`${cast.the(source)} ${throws} ${what}${at} and ${shotDoes(cast, source, hit)}${withLuck(entry.result)}!${dodged ? say` ${dodge(cast, target, source)}` : []}`,
   );
 }
 

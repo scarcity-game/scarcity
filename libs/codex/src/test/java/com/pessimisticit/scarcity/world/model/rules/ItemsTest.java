@@ -192,17 +192,18 @@ class ItemsTest {
     @Test
     void aMobIsMadeWithItsKitWornWhereItFits() {
         Creature goblin = (Creature) Prototypes.standard().get("goblin");
-        // dagger: drawn (u 0.1 < 0.5), mass z 0, then its weapon's four z of 0; leather cap: not (0.9); leather
-        // armour: drawn (0.05 < 0.15), z 1, then its protection's three z of 0.
+        // dagger: drawn (u 0.1 < 0.5), mass z 0, then its weapon's four z of 0 and its crit's; leather cap: not (0.9);
+        // leather armour: drawn (0.05 < 0.15), z 1, then its protection's three z of 0.
         ScriptedRandom rng = new ScriptedRandom().uniform(0.1, 0.9, 0.05)
-                .normal(0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0);
+                .normal(0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0);
         List<Item> gear = Kit.draw(rng, goblin);
         assertThat(gear).extracting(Item::prototype).containsExactly("dagger", "leather-armour");
         assertThat(gear).allMatch(Item::equipped);
         assertThat(gear.get(0).mass()).isEqualTo(450.0);
         assertThat(gear.get(1).mass()).isCloseTo(6825.0, within(1e-9));
-        assertThat(((Weapon) gear.get(0)).weapon()).as("z 0: the prototype's")
-                .isEqualTo(((Weapon) ItemPrototypes.standard().get("dagger")).weapon());
+        assertThat(((Weapon) gear.get(0)).weapon()).as("z 0: the prototype's, and the usual crit")
+                .isEqualTo(((Weapon) ItemPrototypes.standard().get("dagger")).weapon()
+                        .withProcs(Map.of(Weapon.CRIT, 0.03)));
 
         FakeContext ctx = ctx();
         Create.INSTANCE.run(

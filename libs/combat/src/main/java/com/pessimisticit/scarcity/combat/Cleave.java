@@ -34,7 +34,7 @@ public final class Cleave implements Effect<Cleave.Params> {
 
     public Cleave(Effect<Damage.Params> damage, Effect<DiscoverSkill.Params> discoverSkill,
             Effect<Noise.Params> noise) {
-        this.attack = new Attack(damage, discoverSkill);
+        this.attack = new Attack(damage, discoverSkill, Procs.STANDARD);
         this.noise = noise;
     }
 
@@ -51,14 +51,21 @@ public final class Cleave implements Effect<Cleave.Params> {
      * @param onTarget whether its own draw hit
      * @param dodged true when it was to be hit and dodged; absent otherwise
      * @param crushing true when it was hit and its own draw was crushing; absent otherwise
+     * @param procs the names of the procs that its hit set off; absent for none
      */
     public record Struck(String target, MeleeAttack.Evasion evasion, boolean onTarget,
             @JsonInclude(JsonInclude.Include.NON_NULL) Boolean dodged,
-            @JsonInclude(JsonInclude.Include.NON_NULL) Boolean crushing) {
+            @JsonInclude(JsonInclude.Include.NON_NULL) Boolean crushing,
+            @JsonInclude(JsonInclude.Include.NON_NULL) List<String> procs) {
 
-        private static Struck of(Attack.Aimed aimed, boolean dodged) {
-            return new Struck(aimed.target(), aimed.blow().evasion(), aimed.onTarget(), dodged ? true : null,
-                    aimed.crushing() && !dodged ? true : null);
+        private static Struck missed(Attack.Aimed aimed) {
+            return new Struck(aimed.target(), aimed.blow().evasion(), false, null, null, null);
+        }
+
+        private static Struck hit(Attack.Aimed aimed, Attack.Landing landing) {
+            return new Struck(aimed.target(), aimed.blow().evasion(), aimed.onTarget(),
+                    landing.dodged() ? true : null, aimed.crushing() && !landing.dodged() ? true : null,
+                    landing.procs());
         }
     }
 
@@ -94,8 +101,7 @@ public final class Cleave implements Effect<Cleave.Params> {
         boolean hit = aimed.stream().anyMatch(Attack.Aimed::onTarget);
         List<Struck> struck = new ArrayList<>();
         for (Attack.Aimed each : aimed) {
-            boolean dodged = hit && !attack.lands(source, each, weapon, ctx);
-            struck.add(Struck.of(each, dodged));
+            struck.add(hit ? Struck.hit(each, attack.land(source, each, weapon, ctx)) : Struck.missed(each));
         }
         boolean landed = hit && struck.stream().anyMatch(each -> each.dodged() == null);
         attack.fought(source, landed, targets, ctx);

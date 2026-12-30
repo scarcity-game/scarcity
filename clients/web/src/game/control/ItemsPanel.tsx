@@ -1,5 +1,10 @@
 import { exactNumber, exactQuantity, formatNumber, formatQuantity } from '../../format/units.ts';
-import { draughtWords, enchantmentWords } from '../../format/effectWords.ts';
+import {
+  draughtWords,
+  enchantmentWords,
+  procWords,
+  type Worded,
+} from '../../format/effectWords.ts';
 import type { Resource } from '../../resources/cache.ts';
 import { resourceName } from '../../resources/resourceName.ts';
 import type { ItemActionType } from '../../api/intents.ts';
@@ -76,20 +81,26 @@ const ITEM_ACTIONS: readonly { type: ItemActionType; label: string }[] = [
   { type: 'drop', label: 'Drop' },
 ];
 
+/** What an item does: when drunk, worn or struck with. */
+function Does({ words }: { words: Worded | null }) {
+  if (!words) return null;
+  return (
+    <span className="item-draught" title={words.title}>
+      {words.value}
+    </span>
+  );
+}
+
 function ItemRow({ item, doing }: { item: Resource; doing: Doing }) {
   const slots = textList(item, 'slots')
     .map((slot) => slotLabel(slot))
     .join(', ');
-  const does = draughtWords(item) ?? enchantmentWords(item);
   return (
     <li>
       <Amount item={item} /> {resourceName(item)}
       {isEquipped(item) && <span className="item-equipped"> equipped: {slots}</span>}
-      {does && (
-        <span className="item-draught" title={does.title}>
-          {does.value}
-        </span>
-      )}
+      <Does words={draughtWords(item) ?? enchantmentWords(item)} />
+      <Does words={procWords(item)} />
       <span className="item-buttons">
         {ITEM_ACTIONS.map((action) => (
           <ActionButton key={action.type} {...{ ...action, doing, item }} />

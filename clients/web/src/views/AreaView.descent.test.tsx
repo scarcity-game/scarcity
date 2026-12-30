@@ -86,6 +86,7 @@ function chanceOf(chance: number) {
       ...{
         plain: { mode: 3.5, left: 0.2, right: 0.4, mean: 3.6596 },
         crushing: { mode: 5.25, left: 0.3, right: 0.6, mean: 5.4894 },
+        procs: [],
       },
     },
     duration: 1.1,

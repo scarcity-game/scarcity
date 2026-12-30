@@ -276,13 +276,22 @@ function thrownDamage(mode: number) {
   return { mode, left, right, mean: mode + Math.sqrt(2 / Math.PI) * (right - left) };
 }
 
-/** The odds of a throw that hits by `mean`, with `chance`, and takes about `damage`. */
-function thrownOdds(mean: number, [chance = 0, crushes = 0]: number[], damage: number) {
+/** The odds of a throw that hits by `mean`, with `chance`, and takes about `damage`, or as a `crit` twice that. */
+function thrownOdds(
+  mean: number,
+  [chance = 0, crushes = 0]: number[],
+  damage: number,
+  crit?: number,
+) {
   const [plain, crushing] = [thrownDamage(damage), thrownDamage(1.5 * damage)];
   const above = mean + ((Math.LN2 - mean) * 0.7) / 0.33;
   return {
     hit: { mean, sd: 0.7, chance, crushing: { above, chance: crushes } },
-    damage: { mean: plain.mean * (1 + (0.5 * crushes) / chance), plain, crushing },
+    damage: {
+      mean: plain.mean * (1 + (0.5 * crushes) / chance) * (1 + (crit ?? 0)),
+      ...{ plain, crushing },
+      procs: crit === undefined ? [] : [{ name: 'crit', chance: crit, damage: 2 }],
+    },
   };
 }
 
@@ -291,7 +300,7 @@ function throwOdds(params: URLSearchParams): Reply {
   const distance = params.get('target') === DESCENT_GIANT ? 4.18 : 0.72;
   const drawn = params.get('item')?.endsWith('80a')
     ? { ...thrownOdds(0.4417, [0.736, 0.223], 1.482), range: 13.42 }
-    : { ...thrownOdds(0.5371, [0.7785, 0.3182], 5.873), range: 4 };
+    : { ...thrownOdds(0.5371, [0.7785, 0.3182], 5.873, 0.0527), range: 4 };
   return ok({ ...drawn, duration: 2, distance });
 }
 

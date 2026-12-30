@@ -7,6 +7,8 @@ import com.pessimisticit.scarcity.world.model.Protection;
 import com.pessimisticit.scarcity.world.model.WeaponStats;
 import com.pessimisticit.scarcity.world.model.rules.Actor;
 import com.pessimisticit.scarcity.world.model.rules.AreaView;
+import com.pessimisticit.scarcity.world.model.rules.Proc;
+import java.util.List;
 
 /**
  * What a {@code strike} would draw, worked out by the rules that would draw it ({@link MeleeAttack},
@@ -49,11 +51,12 @@ public record StrikeOdds(Hit hit, Wound damage, double duration) {
     /**
      * The hp a hit takes, after the target's armour.
      *
-     * @param mean the average of all hits, the crushing ones too
-     * @param plain the {@code damage} draw of a hit that isn't crushing
-     * @param crushing that of one that is
+     * @param mean the average of all hits, the crushing ones and what procs do to them too
+     * @param plain the {@code damage} draw of a hit that isn't crushing and sets off no proc
+     * @param crushing that of one that is crushing
+     * @param procs those the weapon has for this striker: each multiplies either draw, by itself
      */
-    public record Wound(double mean, Drawn plain, Drawn crushing) {
+    public record Wound(double mean, Drawn plain, Drawn crushing, List<Proc.Odds> procs) {
 
         /** A split gaussian ({@link DamageRoll}) truncated at 0, and its mean. */
         public record Drawn(double mode, double left, double right, double mean) {
@@ -63,8 +66,8 @@ public record StrikeOdds(Hit hit, Wound damage, double duration) {
             }
         }
 
-        /** What a hit by {@code blow} with {@code weapon} takes from {@code struck} at {@code time}. */
-        static Wound of(MeleeAttack.Blow blow, WeaponStats weapon, Entity struck, double time) {
+        /** What {@code striker}'s hit by {@code blow} with {@code weapon} takes from {@code struck} at {@code time}. */
+        static Wound of(MeleeAttack.Blow blow, Entity striker, WeaponStats weapon, Entity struck, double time) {
             Protection armour = struck instanceof Creature creature ? creature.protection(time)
                     : Protection.NONE;
             DamageRoll roll = DamageRoll.of(blow.force(), 1.0);
@@ -73,7 +76,9 @@ public record StrikeOdds(Hit hit, Wound damage, double duration) {
             Drawn crushing = plain.times(MeleeAttack.CRUSHING_DAMAGE);
             Hit hit = Hit.of(blow);
             double crushes = hit.crushing().chance() / hit.chance();
-            return new Wound(plain.mean() * (1 - crushes) + crushing.mean() * crushes, plain, crushing);
+            double mean = plain.mean() * (1 - crushes) + crushing.mean() * crushes;
+            List<Proc.Odds> procs = Procs.STANDARD.odds(striker, weapon);
+            return new Wound(mean * Procs.averageDamage(procs), plain, crushing, procs);
         }
     }
 
@@ -91,7 +96,7 @@ public record StrikeOdds(Hit hit, Wound damage, double duration) {
         Arms arms = new Arms(source.affected(areaView.time()));
         WeaponStats weapon = arms.weapon();
         MeleeAttack.Blow blow = MeleeAttack.Blow.of(areaView, striker, target, weapon);
-        return new StrikeOdds(Hit.of(blow), Wound.of(blow, weapon, struck, areaView.time()),
+        return new StrikeOdds(Hit.of(blow), Wound.of(blow, source, weapon, struck, areaView.time()),
                 arms.seconds() / new Actor(striker, source, areaView).quickness());
     }
 
