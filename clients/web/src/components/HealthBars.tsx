@@ -1,4 +1,6 @@
 import { memo } from 'react';
+import { THREAT_GRADES } from '../api/threats.ts';
+import { useThreat } from '../game/threats.ts';
 import { healthBand, healthOf, healthShare } from '../game/health.ts';
 import { isRemembered, type Resource } from '../resources/cache.ts';
 import { drawnRadius } from '../sprites/choice.ts';
@@ -10,6 +12,23 @@ const HEIGHT = 0.15;
 const GAP = 0.06;
 
 const CREATURES: readonly unknown[] = ['mob', 'npc', 'player'];
+
+const PIP = 0.14;
+
+/** How dangerous it is to the user's entity: one pip for easy to four for deadly, over its bar. */
+function ThreatPips({ id, x, top }: { id: string; x: number; top: number }) {
+  const grade = useThreat(id)?.threat;
+  if (grade === undefined) return null;
+  const count = THREAT_GRADES.indexOf(grade) + 1;
+  const left = x - ((1.5 * count - 0.5) * PIP) / 2;
+  return (
+    <g className="threat-pips" data-threat={grade}>
+      {THREAT_GRADES.slice(0, count).map((each, i) => (
+        <rect key={each} x={left + 1.5 * i * PIP} y={top - 1.5 * PIP} width={PIP} height={PIP} />
+      ))}
+    </g>
+  );
+}
 
 const HealthBar = memo(function HealthBar({ entity }: { entity: Resource }) {
   const health = healthOf(entity);
@@ -24,6 +43,7 @@ const HealthBar = memo(function HealthBar({ entity }: { entity: Resource }) {
     <g data-health-of={entity.id} data-band={healthBand(share)}>
       <rect className="health-track" {...box} width={width} vectorEffect="non-scaling-stroke" />
       <rect className="health-fill" {...box} width={width * share} />
+      <ThreatPips id={entity.id} x={x} top={box.y} />
     </g>
   );
 });

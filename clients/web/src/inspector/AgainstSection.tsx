@@ -1,6 +1,7 @@
 import { strikeOddsPath, type Odds } from '../api/odds.ts';
 import { textList } from '../game/control/itemRules.ts';
 import { OddsText } from '../game/control/OddsText.tsx';
+import { ThreatLine } from '../game/ThreatText.tsx';
 import { useOdds } from '../game/control/useOdds.ts';
 import type { Resource } from '../resources/cache.ts';
 import { useShowWindow } from '../windows/ShowWindow.ts';
@@ -44,6 +45,7 @@ export function AgainstSection({ own, other }: { own: Resource; other: Resource 
   if (mine === null && its === null) return null;
   return (
     <Section title="Against each other">
+      <ThreatLine id={other.id} />
       <OddsRow label="your strike" odds={mine} striker={own} target={other} />
       <OddsRow label="its strike" odds={its} striker={other} target={own} />
     </Section>

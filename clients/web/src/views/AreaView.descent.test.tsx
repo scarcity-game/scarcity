@@ -225,6 +225,35 @@ describe('striking', () => {
     expect(command('Next foe')).toBeDisabled();
   });
 
+  it('says how dangerous each creature is, in every list and on the map', async () => {
+    fate.world = world.map((each) => ({ ...each, maxHp: 9 }));
+    fate.odds = {
+      'GET /api/world/odds/threats': () =>
+        json(200, {
+          time: 10,
+          threats: [
+            { entity: GOBLIN, threat: 'deadly', lasts: 4.2, foeLasts: 60 },
+            { entity: RAT, threat: 'easy', foeLasts: 3 },
+          ],
+        }),
+    };
+    await openArea();
+    await waitFor(() => expect(target()).toHaveTextContent('deadly'));
+    const row = document.querySelector(`.nearby [data-resource-id="${RAT}"]`);
+    expect(row).toHaveTextContent('easy');
+    function pips(id: string) {
+      return document.querySelectorAll(`[data-health-of="${id}"] .threat-pips rect`).length;
+    }
+    expect([pips(GOBLIN), pips(RAT)]).toEqual([4, 1]);
+    expect(within(target()).getByText('deadly')).toHaveAttribute(
+      'title',
+      'you last 4.2 s, it 60 s',
+    );
+    expect(within(row as HTMLElement).getByText('easy').title).toBe(
+      "it can't hurt you and lasts 3 s",
+    );
+  });
+
   it('reads the odds again when the target changes', async () => {
     const api = await openArea();
     await waitFor(() => expect(command('Strike')).toHaveAccessibleDescription(/^63%/));

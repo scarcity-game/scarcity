@@ -6,7 +6,7 @@ import { useAuth } from '../../auth/AuthProvider.tsx';
  * The odds at `path` (none for null), read again when `versions`, those of what they depend on, changes. The last
  * ones stay until the new ones come; null while there are none (a failed read is in the Client messages).
  */
-export function useOdds<T extends Odds>(path: string | null, versions: string): T | null {
+export function useOdds<T = Odds>(path: string | null, versions: string): T | null {
   const { authRequest } = useAuth();
   const [known, setKnown] = useState<{ path: string; odds: T } | null>(null);
   useEffect(() => {

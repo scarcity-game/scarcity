@@ -1,5 +1,6 @@
 import { isRemembered, type Resource } from '../resources/cache.ts';
-import { resourceName } from '../resources/resourceName.ts';
+import { ThreatLine } from '../game/ThreatText.tsx';
+import { nameWithLevel } from '../resources/creatureLevel.ts';
 import { ItemIcon } from '../sprites/ItemPicture.tsx';
 import { SpriteIcon } from '../sprites/Sprite.tsx';
 import { itemLookOf, stashLookOf } from '../sprites/stashLook.ts';
@@ -34,7 +35,7 @@ function EntityHead({ resource, resources }: { resource: Resource; resources?: C
   return (
     <div className="entity-panel-head">
       <ResourceIcon {...{ resource, resources }} />
-      <h3 className="entity-panel-title">{resourceName(resource)}</h3>
+      <h3 className="entity-panel-title">{nameWithLevel(resource)}</h3>
     </div>
   );
 }
@@ -63,9 +64,10 @@ function shownFromMemory(resource: Resource, resources: CellLookup | undefined):
 
 /** A cell's facts are for inspecting it: hovered, it only says that it is floor. */
 function shownFacts(resource: Resource, brief: boolean, around: Surroundings) {
-  return brief && resource.resourceKind === 'cell'
-    ? { main: [], more: [] }
-    : factsOf(resource, around);
+  if (brief && resource.resourceKind === 'cell') return { main: [], more: [] };
+  const { main, more } = factsOf(resource, around);
+  // The card's title has the level.
+  return { main: brief ? main.filter(({ label }) => label !== 'level') : main, more };
 }
 
 /**
@@ -78,6 +80,7 @@ export function EntityPanel(props: EntityPanelProps) {
   return (
     <div className="entity-panel" data-resource-id={resource.id}>
       {brief && <EntityHead resource={resource} resources={around.resources} />}
+      {brief && <ThreatLine id={resource.id} />}
       <StaleNote stale={stale} />
       {shownFromMemory(resource, around.resources) && (
         <p className="entity-remembered">Last seen here; out of sight now</p>

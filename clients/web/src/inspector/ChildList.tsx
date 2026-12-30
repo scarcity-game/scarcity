@@ -1,8 +1,9 @@
-import { exactQuantity, formatRoughQuantity, wholeLevel } from '../format/units.ts';
+import { exactQuantity, formatRoughQuantity } from '../format/units.ts';
 import { PREFS } from '../prefs/catalogue.ts';
 import { usePreference } from '../prefs/store.ts';
 import { isRemembered, type Resource } from '../resources/cache.ts';
-import { finiteNumber } from '../resources/fields.ts';
+import { levelText } from '../resources/creatureLevel.ts';
+import { ThreatGradeText } from '../game/ThreatText.tsx';
 import {
   CHILD_ORDERS,
   isFixture,
@@ -45,12 +46,6 @@ interface RowsProps {
   onSelect: (id: string) => void;
 }
 
-/** "level 5", for a creature that says so. */
-function levelOf(child: Resource): string {
-  const level = finiteNumber(child.level);
-  return level === undefined ? '' : `level ${wholeLevel(level)}`;
-}
-
 function Row({
   child,
   resources,
@@ -59,13 +54,14 @@ function Row({
   onSelect,
 }: Omit<RowsProps, 'rows'> & { child: Resource }) {
   const metres = from && from.id !== child.id ? metresBetween(from, child) : null;
-  const notes = [contentsOf(child, resources), levelOf(child)].filter((note) => note !== '');
+  const notes = [contentsOf(child, resources), levelText(child)].filter((note) => note !== '');
   return (
     <li data-resource-id={child.id} data-selected={child.id === selectedId || undefined}>
       <button type="button" onClick={() => onSelect(child.id)}>
         {resourceName(child)}
       </button>
       {notes.length > 0 && <span className="inspector-child-notes">{notes.join(' · ')}</span>}
+      <ThreatGradeText id={child.id} />
       {metres !== null && (
         <span className="inspector-child-metres" title={exactQuantity(metres, 'length')}>
           {formatRoughQuantity(metres, 'length')}

@@ -172,6 +172,49 @@
   fill: var(--health);
 }
 
+/* How dangerous a creature is: loud only when it is. */
+[data-threat] {
+  --threat: color-mix(in srgb, var(--ink) 65%, var(--paper));
+}
+
+[data-threat='fair'] {
+  --threat: var(--ink);
+}
+
+[data-threat='hard'] {
+  --threat: var(--mark);
+}
+
+[data-threat='deadly'] {
+  --threat: var(--flame);
+}
+
+.threat {
+  color: var(--threat);
+}
+
+.threat:is([data-threat='hard'], [data-threat='deadly']) {
+  font-weight: bold;
+}
+
+.inspector-children .threat {
+  margin-left: 0.6rem;
+}
+
+.threat-line {
+  margin: 0.2rem 0;
+}
+
+.threat-pips {
+  fill: var(--threat);
+  stroke: #1f2125;
+  stroke-width: 1;
+}
+
+.threat-pips rect {
+  vector-effect: non-scaling-stroke;
+}
+
 /* Who sleeps: light on dark, so it reads on any floor. */
 .sleep-outline,
 .sleep-zs {

@@ -9,6 +9,7 @@ import { useOptions } from '../game/control/useOptions.ts';
 import { useOwnActions } from '../game/control/useOwnActions.ts';
 import { useOwnEntity } from '../game/control/useOwnEntity.ts';
 import { StuckTurnNotice } from '../game/StuckTurnNotice.tsx';
+import { ThreatsContext, useThreats } from '../game/threats.ts';
 import type { AreaAnimation } from '../game/useAreaAnimation.ts';
 import { HoverCard } from '../inspector/HoverCard.tsx';
 import { useSelection, type Selection } from '../inspector/useSelection.ts';
@@ -349,11 +350,23 @@ function useAreaPage(props: AreaPageProps) {
   const windows = useWindows();
   const own = { gameId, scene, following, replaying, animation, selection, windows };
   const control = useAreaControl(own);
+  const threats = useThreats(scene.live ? control.own?.entity : undefined, scene.view);
   useEscape(control, selection, windows);
   const isStale = staleCheck(store, replaying);
   const log = { ...useLogProps(props, selection), onHighlight: setHighlightId };
   const logPlace = useLogPlace(windows);
-  return { replaying, highlightId, mapRef, selection, windows, control, isStale, log, logPlace };
+  return {
+    threats,
+    replaying,
+    highlightId,
+    mapRef,
+    selection,
+    windows,
+    control,
+    isStale,
+    log,
+    logPlace,
+  };
 }
 
 type Page = ReturnType<typeof useAreaPage>;
@@ -391,17 +404,19 @@ export function AreaPage(props: AreaPageProps) {
   const page = useAreaPage(props);
   return (
     <ShowWindow.Provider value={page.windows.show}>
-      <AreaBar {...props} />
-      <AreaScreen
-        left={<LeftColumn {...props} page={page} />}
-        map={
-          <AreaRoom
-            {...{ ...page, gameId, scene, following, animation }}
-            loadError={connection.loadError}
-          />
-        }
-        right={<RightColumn {...props} page={page} />}
-      />
+      <ThreatsContext.Provider value={page.threats}>
+        <AreaBar {...props} />
+        <AreaScreen
+          left={<LeftColumn {...props} page={page} />}
+          map={
+            <AreaRoom
+              {...{ ...page, gameId, scene, following, animation }}
+              loadError={connection.loadError}
+            />
+          }
+          right={<RightColumn {...props} page={page} />}
+        />
+      </ThreatsContext.Provider>
     </ShowWindow.Provider>
   );
 }

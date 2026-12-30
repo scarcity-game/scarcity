@@ -1,5 +1,6 @@
 // The log as the player lives it: `narrate` walks the entries, keeping where everything is, and tells what the user's
 // own entity does, suffers and sees.
+import { levelText } from '../resources/creatureLevel.ts';
 import { userEntityIds } from '../game/turn.ts';
 import { isRemembered, type Resource } from '../resources/cache.ts';
 import { say, tell, type Cast, type Part } from './narrativeText.ts';
@@ -166,8 +167,16 @@ class Narrator {
     const arrived =
       entry.loggedEffect?.type === 'appear' && !entry.changes.some((each) => this.you.has(each.id));
     if (arrived) return [];
-    return seen.map((entity) => say`you see ${withArticle(entity, indefinite(entity))}`);
+    return seen.map(
+      (entity) => say`you see ${withArticle(entity, indefinite(entity))}${levelNote(entity)}`,
+    );
   }
+}
+
+/** " (level 2)", of a mob: a player's own level is no news. */
+function levelNote(entity: Resource): string {
+  const level = entity.entityKind === 'mob' ? levelText(entity) : '';
+  return level && ` (${level})`;
 }
 
 /** The lines of `entries` (in seq order): what happens to the user's entity and in its sight; everything for a spectator. */
