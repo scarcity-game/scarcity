@@ -6,15 +6,24 @@ import { ownEntity, type OwnEntity } from '../game/turn.ts';
 import { ChildList } from '../inspector/ChildList.tsx';
 import { ResourceIcon } from '../inspector/EntityPanel.tsx';
 import { Inspector } from '../inspector/Inspector.tsx';
+import { OddsWindow } from '../inspector/OddsWindow.tsx';
+import { partTitle, PartWindow } from '../inspector/PartWindow.tsx';
 import type { Selection } from '../inspector/useSelection.ts';
 import type { LogPlace } from '../log/LogDock.tsx';
 import { LogPanel, type LogPanelProps } from '../log/LogPanel.tsx';
 import { PREFS } from '../prefs/catalogue.ts';
 import { usePreference } from '../prefs/store.ts';
-import type { Resource } from '../resources/cache.ts';
+import { isRemembered, type Resource } from '../resources/cache.ts';
 import { resourceName } from '../resources/resourceName.ts';
-import { keyOfWindow, type Windows, type WindowSpec } from '../windows/useWindows.ts';
-import { WindowFrame } from '../windows/WindowFrame.tsx';
+import {
+  keyOfWindow,
+  type OddsSpec,
+  type OwnSpec,
+  type PartSpec,
+  type Windows,
+  type WindowSpec,
+} from '../windows/useWindows.ts';
+import { WindowFrame, type WindowFrameProps } from '../windows/WindowFrame.tsx';
 import type { AreaScene } from './areaScene.ts';
 import type { Following } from './useFollowing.ts';
 
@@ -63,7 +72,7 @@ const TITLES = {
 } as const;
 
 /** The windows about the user's own entity: they need one that is played. */
-function OwnBody({ spec, own, ...props }: AreaWindowsProps & { spec: WindowSpec; own: OwnEntity }) {
+function OwnBody({ spec, own, ...props }: AreaWindowsProps & { spec: OwnSpec; own: OwnEntity }) {
   const { scene, options } = props;
   const { entity, myTurn } = own;
   const acting = { entity, myTurn, options, view: scene.view };
@@ -77,9 +86,6 @@ function OwnBody({ spec, own, ...props }: AreaWindowsProps & { spec: WindowSpec;
       return <ItemsPanel {...acting} kind={spec.kind} />;
     case 'stash':
       return <ItemsPanel {...acting} kind="stash" stash={scene.view.get(spec.id)} />;
-    case 'log':
-    case 'thing':
-      return null;
   }
 }
 
@@ -96,30 +102,95 @@ function LogFrame({ windows, log, logPlace }: AreaWindowsProps) {
   );
 }
 
-/** A window that was opened; it follows the game, and says so when what it shows is gone. */
-function OpenWindow({ spec, ...props }: AreaWindowsProps & { spec: WindowSpec }) {
-  const { windows, scene, own } = props;
-  const name = keyOfWindow(spec);
-  const frame = { name, windows, onClose: () => windows.close(name) };
-  if (spec.kind === 'log') return <LogFrame {...props} />;
-  if (spec.kind !== 'thing')
-    return (
-      own && (
-        <WindowFrame {...frame} title={TITLES[spec.kind]}>
-          <OwnBody {...props} own={own} spec={spec} />
-        </WindowFrame>
-      )
-    );
-  const shown = scene.view.get(spec.id);
+interface SheetWindowProps extends AreaWindowsProps {
+  spec: PartSpec | OddsSpec;
+  frame: FrameProps;
+}
+
+/** A creature there are numbers of: in sight, and as it is now. */
+function inSight({ scene }: AreaWindowsProps, id: string): Resource | undefined {
+  const found = scene.view.get(id);
+  return found && scene.live && !isRemembered(found) ? found : undefined;
+}
+
+/** One part of a creature's sheet. */
+function PartFrame({ spec, frame, ...props }: SheetWindowProps & { spec: PartSpec }) {
+  const entity = inSight(props, spec.id);
+  const known = props.scene.view.get(spec.id);
+  const title = `${known ? resourceName(known) : 'Gone'}: ${partTitle(spec.part, spec.source)}`;
+  return (
+    <WindowFrame {...frame} title={title}>
+      {entity ? <PartWindow {...{ entity, ...spec }} /> : <OutOfSight />}
+    </WindowFrame>
+  );
+}
+
+/** What one creature would do to another. */
+function OddsFrame({ spec, frame, ...props }: SheetWindowProps & { spec: OddsSpec }) {
+  const { view } = props.scene;
+  const striker = inSight(props, spec.id);
+  const target = inSight(props, spec.target);
+  const item = view.get(spec.item ?? '');
+  const [who, whom] = [spec.id, spec.target].map((id) => {
+    const known = view.get(id);
+    return known ? resourceName(known) : 'someone';
+  });
+  const deed =
+    spec.item === undefined ? 'strikes' : `throws ${item ? resourceName(item) : 'it'} at`;
+  const there = striker && target && (spec.item === undefined || item);
+  return (
+    <WindowFrame {...frame} title={`${who} ${deed} ${whom}`}>
+      {there ? <OddsWindow {...{ striker, target, item }} /> : <OutOfSight />}
+    </WindowFrame>
+  );
+}
+
+function OutOfSight() {
+  return <p>It is not in sight any more.</p>;
+}
+
+type FrameProps = Pick<WindowFrameProps, 'name' | 'windows' | 'onClose'>;
+
+/** What was selected and kept open. */
+function ThingFrame({ id, frame, ...props }: AreaWindowsProps & { id: string; frame: FrameProps }) {
+  const { view } = props.scene;
+  const shown = view.get(id);
   return (
     <WindowFrame
       {...frame}
       title={shown ? resourceName(shown) : 'Gone'}
-      icon={shown && <ResourceIcon resource={shown} resources={scene.view} size={24} />}
+      icon={shown && <ResourceIcon resource={shown} resources={view} size={24} />}
     >
-      {shown ? <ThingBody {...props} shown={shown} /> : <p>It is not in sight any more.</p>}
+      {shown ? <ThingBody {...props} shown={shown} /> : <OutOfSight />}
     </WindowFrame>
   );
+}
+
+/** One of the user's own things; none while they play nobody here. */
+function OwnFrame({ spec, frame, own, ...props }: AreaWindowsProps & OwnFrameProps) {
+  if (own === null) return null;
+  return (
+    <WindowFrame {...frame} title={TITLES[spec.kind]}>
+      <OwnBody {...props} own={own} spec={spec} />
+    </WindowFrame>
+  );
+}
+
+interface OwnFrameProps {
+  spec: OwnSpec;
+  frame: FrameProps;
+}
+
+/** A window that was opened; it follows the game, and says so when what it shows is gone. */
+function OpenWindow({ spec, ...props }: AreaWindowsProps & { spec: WindowSpec }) {
+  const { windows } = props;
+  const name = keyOfWindow(spec);
+  const frame = { name, windows, onClose: () => windows.close(name) };
+  if (spec.kind === 'log') return <LogFrame {...props} />;
+  if (spec.kind === 'thing') return <ThingFrame {...props} id={spec.id} frame={frame} />;
+  if (spec.kind === 'part') return <PartFrame {...props} {...{ spec, frame }} />;
+  if (spec.kind === 'odds') return <OddsFrame {...props} {...{ spec, frame }} />;
+  return <OwnFrame {...props} {...{ spec, frame }} />;
 }
 
 /** What is selected: it changes with the selection, until it is kept open as a window of its own. */

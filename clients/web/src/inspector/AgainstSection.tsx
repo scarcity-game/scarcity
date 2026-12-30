@@ -3,7 +3,9 @@ import { textList } from '../game/control/itemRules.ts';
 import { OddsText } from '../game/control/OddsText.tsx';
 import { useOdds } from '../game/control/useOdds.ts';
 import type { Resource } from '../resources/cache.ts';
-import { Section } from './sheetParts.tsx';
+import { useShowWindow } from '../windows/ShowWindow.ts';
+import { Row, Section } from './sheetParts.tsx';
+import { LinkButton } from './SheetLink.tsx';
 
 /** The odds of `striker` striking `target`; none if it can't strike it at all, for which the server has none. */
 function useStrikeOdds(striker: Resource, target: Resource): Odds | null {
@@ -12,12 +14,26 @@ function useStrikeOdds(striker: Resource, target: Resource): Odds | null {
   return useOdds(path, `${striker.version} ${target.version}`);
 }
 
-function OddsRow({ label, odds }: { label: string; odds: Odds | null }) {
+interface OddsRowProps {
+  label: string;
+  odds: Odds | null;
+  striker: Resource;
+  target: Resource;
+}
+
+function OddsRow({ label, odds, striker, target }: OddsRowProps) {
+  const show = useShowWindow();
   if (odds === null) return null;
   return (
-    <p className="sheet-draw">
-      <span className="sheet-label">{label}</span> <OddsText odds={odds} />
-    </p>
+    <Row
+      label={
+        <LinkButton onOpen={() => show({ kind: 'odds', id: striker.id, target: target.id })}>
+          {label}
+        </LinkButton>
+      }
+    >
+      <OddsText odds={odds} />
+    </Row>
   );
 }
 
@@ -28,9 +44,8 @@ export function AgainstSection({ own, other }: { own: Resource; other: Resource 
   if (mine === null && its === null) return null;
   return (
     <Section title="Against each other">
-      <OddsRow label="Your strike" odds={mine} />
-      <OddsRow label="Its strike" odds={its} />
-      <p className="sheet-note">After armour, whether or not it is in reach.</p>
+      <OddsRow label="your strike" odds={mine} striker={own} target={other} />
+      <OddsRow label="its strike" odds={its} striker={other} target={own} />
     </Section>
   );
 }

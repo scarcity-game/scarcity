@@ -12,12 +12,38 @@ interface CommandButtonProps {
   /** What it would do now, or why it can't: a second line. */
   hint?: ReactNode;
   title?: string;
+  /** Opens the numbers behind it: a button of its own in the corner, there while it can't be done too. */
+  onExplain?: () => void;
   pressed?: boolean;
   expanded?: boolean;
 }
 
+function ExplainButton({ label, onExplain }: { label: string; onExplain: () => void }) {
+  return (
+    <button
+      type="button"
+      className="command-explain"
+      aria-label={`Odds: ${label}`}
+      title="Where the odds come from"
+      onClick={onExplain}
+    >
+      i
+    </button>
+  );
+}
+
 /** The one kind of button on the area page: a name, its key, and what it would do now. The key does the same. */
-export function CommandButton(props: CommandButtonProps) {
+export function CommandButton({ onExplain, ...props }: CommandButtonProps) {
+  if (!onExplain) return <PlainButton {...props} />;
+  return (
+    <div className="command-explained">
+      <PlainButton {...props} />
+      <ExplainButton label={props.label ?? labelOf(props.command)} onExplain={onExplain} />
+    </div>
+  );
+}
+
+function PlainButton(props: Omit<CommandButtonProps, 'onExplain'>) {
   const { command, onAct, label = labelOf(command), hint, title, pressed, expanded } = props;
   const key = useKeyOf(command);
   const hintId = useId();

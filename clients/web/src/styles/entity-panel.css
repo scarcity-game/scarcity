@@ -121,28 +121,125 @@ span.inspector-go[aria-disabled='true'] {
   opacity: 0.7;
 }
 
-/* A creature's sheet: rows of a label and a number, a derived one opening to its steps. */
+/* A creature's sheet: a line for each number, what it is on the left and the number on the right. */
 .sheet-section {
-  margin-top: 0.75rem;
-}
-
-.sheet-section h4,
-.sheet-section h5 {
-  margin: 0 0 0.15rem;
-  font-size: 1em;
+  margin-top: 0.6rem;
 }
 
 .sheet-section h4 {
+  margin: 0 0 0.15rem;
   border-bottom: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+  font-size: 1em;
 }
 
-.sheet-group {
-  margin-top: 0.4rem;
-}
-
-.sheet-line,
-.sheet-draw {
+.sheet-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
   margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.sheet-row > :last-child {
+  text-align: right;
+}
+
+/* A word that opens its window: a link in the text. */
+.sheet-link {
+  display: inline;
+  padding: 0;
+  border: none;
+  background: none;
+  color: LinkText;
+  font: inherit;
+  text-align: inherit;
+  text-decoration: underline dotted;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.sheet-link:hover {
+  text-decoration-style: solid;
+}
+
+.sheet-link:focus-visible {
+  outline: 2px solid Highlight;
+}
+
+.sheet-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A number as a sum: what each thing adds, and the total under a line. */
+.sum {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.sum caption {
+  padding-top: 0.5rem;
+  text-align: left;
+  opacity: 0.7;
+}
+
+.sum th {
+  padding: 0.05rem 0.75rem 0.05rem 0;
+  font-weight: inherit;
+  text-align: left;
+}
+
+.sum td {
+  text-align: right;
+  vertical-align: top;
+  white-space: nowrap;
+}
+
+.sum th[scope='rowgroup'] {
+  padding-top: 0.3rem;
+  opacity: 0.7;
+}
+
+.sum-group tr:not(:first-child) > th {
+  padding-left: 0.75rem;
+}
+
+.sum-detail {
+  opacity: 0.7;
+}
+
+/* Its share stays beside it. */
+.sum details {
+  display: inline-block;
+  vertical-align: top;
+}
+
+.sum summary {
+  cursor: pointer;
+}
+
+.sum-total {
+  border-top: 1px solid color-mix(in srgb, currentColor 45%, transparent);
+}
+
+.sum .sum-total > * {
+  font-weight: 600;
+}
+
+.sheet-formula {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin: 0.25rem 0 0;
+}
+
+/* The steps of a number that no sum says. */
+.sheet-line {
   font-variant-numeric: tabular-nums;
 }
 
@@ -163,9 +260,7 @@ summary.sheet-line {
   cursor: pointer;
 }
 
-.sheet-steps > .sheet-line,
-.sheet-section > p.sheet-line,
-.sheet-group > p.sheet-line {
+.sheet-steps > .sheet-line {
   padding-left: 1.1rem;
 }
 
@@ -176,14 +271,6 @@ summary.sheet-line {
   list-style: none;
 }
 
-.sheet-action > summary {
-  cursor: pointer;
-}
-
-.sheet-breakdown > .sheet-steps {
-  font-size: 0.9em;
-}
-
 .sheet-line > span:not(.sheet-label) {
   white-space: nowrap;
 }
@@ -192,4 +279,67 @@ summary.sheet-line {
   margin: 0.15rem 0;
   opacity: 0.7;
   font-size: 0.9em;
+}
+
+/* The curve or the draw behind a number. */
+.chart {
+  display: block;
+  width: 100%;
+  min-width: 17rem;
+  margin-top: 0.4rem;
+}
+
+.chart text {
+  fill: currentColor;
+  font-size: 12px;
+}
+
+.chart-grid,
+.chart-deviation {
+  stroke: color-mix(in srgb, currentColor 25%, transparent);
+}
+
+.chart-deviation {
+  stroke-dasharray: 3 3;
+}
+
+.chart-axis,
+.chart-tick,
+.chart-mean {
+  stroke: color-mix(in srgb, currentColor 60%, transparent);
+}
+
+.chart-line,
+.chart-straight,
+.chart-mark {
+  fill: none;
+  stroke-width: 2;
+}
+
+.chart-line {
+  stroke: LinkText;
+}
+
+.chart-straight {
+  stroke: color-mix(in srgb, currentColor 40%, transparent);
+  stroke-width: 1;
+  stroke-dasharray: 5 4;
+}
+
+.chart-mark {
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+}
+
+.chart-point {
+  fill: currentColor;
+}
+
+.chart-mark-text {
+  font-weight: 600;
+}
+
+.chart-above {
+  fill: color-mix(in srgb, LinkText 30%, transparent);
 }

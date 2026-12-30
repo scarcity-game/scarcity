@@ -90,8 +90,15 @@
   overflow: auto;
 }
 
+/* A sum or a curve is seen whole: the column scrolls. */
+.window[data-window='part'] .window-body,
+.window[data-window='odds'] .window-body,
 .window.floating .window-body {
   max-height: none;
+}
+
+.window-body > p {
+  margin: 0 0 0.3rem;
 }
 
 /* The buttons and what is near stay in their places; only this scrolls. */

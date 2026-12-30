@@ -358,6 +358,37 @@
   cursor: pointer;
 }
 
+/* With the numbers behind it a click away, in its corner. */
+.command-explained {
+  position: relative;
+  display: grid;
+}
+
+.command-explain {
+  position: absolute;
+  top: 0.35rem;
+  right: 0.35rem;
+  width: 1.1rem;
+  height: 1.1rem;
+  padding: 0;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  background: Canvas;
+  color: CanvasText;
+  font: italic 600 0.75rem / 1 serif;
+  cursor: pointer;
+}
+
+.command-explain:hover,
+.command-explain:focus-visible {
+  border-color: LinkText;
+  color: LinkText;
+}
+
+.command-explained kbd {
+  margin-right: 1.35rem;
+}
+
 .command:hover:enabled {
   background: color-mix(in srgb, currentColor 16%, transparent);
 }

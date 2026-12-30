@@ -16,10 +16,22 @@ export interface Step {
   steps?: Step[];
 }
 
-/** A number and what it is made of. */
+/** What one thing adds to a number, in the number's own unit; below 0 when it lessens it. */
+export interface Source {
+  label: string;
+  name?: string;
+  /** For one that multiplies or divides: 0.42 is +42%. */
+  share?: number;
+  adds: number;
+  /** Where the share, or what it adds, comes from; absent when it is a given. */
+  steps?: Step[];
+}
+
+/** A number and what it is made of: as steps, each from the result of the last, and as a sum. */
 export interface Breakdown {
   value: number;
   steps: Step[];
+  sources: Source[];
 }
 
 export interface DamageShares {

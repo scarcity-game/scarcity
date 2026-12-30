@@ -3,8 +3,11 @@ import type { Request } from '../resources/worldApi.ts';
 
 /** What a strike would draw. */
 export interface Odds {
-  /** The hit draw, a gaussian that hits above 0, and the probability that it does. */
-  hit: { mean: number; sd: number; chance: number };
+  /**
+   * The hit draw, a gaussian that hits above 0, and the probability that it does. Its mean is `ln(accuracy / evasion)`:
+   * the one's accuracy, and the other's evasion.
+   */
+  hit: { mean: number; sd: number; chance: number; accuracy: number; evasion: number };
   /** The hp a hit takes, after armour: a gaussian truncated at 0. */
   damage: { mean: number; sd: number };
   /** Seconds. */

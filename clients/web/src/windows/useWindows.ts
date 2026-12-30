@@ -4,8 +4,27 @@ import { type Preference, readPreference, writePreference } from '../prefs/store
 
 /** What a window shows: one of the user's own things, the log, or a `stash` or any other `thing` by its id. */
 export type WindowSpec =
-  | { kind: 'character' | 'inventory' | 'equipment' | 'skills' | 'log' }
-  | { kind: 'stash' | 'thing'; id: string };
+  OwnSpec | { kind: 'log' } | { kind: 'thing'; id: string } | PartSpec | OddsSpec;
+
+/** What the user has and is, or a stash they are at. */
+export type OwnSpec =
+  { kind: 'character' | 'inventory' | 'equipment' | 'skills' } | { kind: 'stash'; id: string };
+
+/** One part of a creature's sheet (`sheetParts.ts`), or the curve behind the share one `source` has of it. */
+export interface PartSpec {
+  kind: 'part';
+  id: string;
+  part: string;
+  source?: string;
+}
+
+/** What a strike of the creature at `target` would draw, or a throw of `item` at it. */
+export interface OddsSpec {
+  kind: 'odds';
+  id: string;
+  target: string;
+  item?: string;
+}
 
 /** Pixels from the top left of the area screen. */
 export interface Place {
@@ -35,7 +54,10 @@ const UNDOCKED: Places = { log: { x: 8, y: 330 } };
 
 /** A window's key: there is one for each thing it can show. */
 export function keyOfWindow(spec: WindowSpec): string {
-  return 'id' in spec ? `${spec.kind} ${spec.id}` : spec.kind;
+  const { kind } = spec;
+  if (kind === 'part') return [kind, spec.id, spec.part, spec.source ?? ''].join(' ');
+  if (kind === 'odds') return [kind, spec.id, spec.target, spec.item ?? ''].join(' ');
+  return 'id' in spec ? `${kind} ${spec.id}` : kind;
 }
 
 export interface Windows extends Pick<Popups, 'popupOf' | 'popOut' | 'focus'> {

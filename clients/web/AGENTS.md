@@ -132,6 +132,9 @@ view. Contracts: `docs/resources.md`, `docs/websocket.md`, `docs/actions.md`.
   from the server's profiles, never hard-coded.
 - The entity panel shows the server's values. A missing value is a dash, never
   estimated. It never shows the prototype, version, controller or an entity id.
+- **A creature's number is one line, and what it is made of is a window** (`PartWindow.tsx`), by the
+  part's name (`sheetNumbers.ts`). Its sum is the server's `sources`. A graph works out only
+  the curves of `docs/actions.md`, with the server's constants.
 - A new action type gets its words in `src/format/actionWords.ts` and
   `src/inspector/sheetWords.ts`, and no branch; a new effect
   type gets its line in `src/log/narrativeText.ts`, or tells nothing.

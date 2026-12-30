@@ -588,17 +588,29 @@ async function windowExpanded(page: Page): Promise<void> {
   await page.getByRole('button', { name: 'Put Equipment back' }).hover();
 }
 
-// The character's sheet, from its picture in the unit frame; `open` are the numbers opened, outermost first.
-async function characterSheet(page: Page, open: string[] = []): Promise<void> {
+// The character's sheet, from its picture in the unit frame.
+async function characterSheet(page: Page): Promise<void> {
   await page.getByRole('button', { name: 'Character sheet of alice' }).click();
   await page.getByRole('region', { name: 'Health' }).waitFor();
-  let within = page.getByRole('region', { name: 'Character' });
-  for (const label of open) {
-    within = within
-      .locator('details', { has: page.locator('> summary', { hasText: label }) })
-      .first();
-    await within.locator('> summary').click();
+  await page.mouse.move(4, 700);
+}
+
+// The sheet, and a window opened from it by its link; then from that one, and so on.
+async function openParts(page: Page, ...links: [link: string, title: string][]): Promise<void> {
+  await characterSheet(page);
+  let from = page.getByRole('region', { name: 'Character', exact: true });
+  for (const [link, title] of links) {
+    await from.getByRole('button', { name: link, exact: true }).first().click();
+    from = page.getByRole('region', { name: title, exact: true });
+    await from.locator('.window-body > *').first().waitFor();
   }
+  await page.mouse.move(4, 700);
+}
+
+// What a strike at the target would draw, from the button's corner.
+async function strikeOdds(page: Page): Promise<void> {
+  await page.getByRole('button', { name: 'Odds: Strike' }).click();
+  await page.getByRole('img', { name: 'The hit draw' }).waitFor();
   await page.mouse.move(4, 700);
 }
 
@@ -619,13 +631,6 @@ async function goblinSheet(page: Page, section?: string): Promise<void> {
   await selectGoblin(page);
   await page.getByRole('region', { name: 'Against each other' }).waitFor();
   if (section !== undefined) await scrollTo(page, section);
-}
-
-// The actions, some of them opened.
-async function openActions(page: Page, ...open: string[]): Promise<void> {
-  await sheetSection(page, 'Actions');
-  for (const action of open) await page.locator(`[data-action="${action}"] > summary`).click();
-  await scrollTo(page, 'Actions');
 }
 
 // The jackal it saw before and doesn't see now: only what is remembered.
@@ -662,12 +667,7 @@ async function potionsDrunk(page: Page): Promise<void> {
 
 async function busySheetShown(page: Page): Promise<void> {
   await potionsDrunk(page);
-  await sheetSection(page, 'Offence');
-  await page
-    .locator('details', { has: page.locator('> summary', { hasText: 'Accuracy' }) })
-    .first()
-    .locator('> summary')
-    .click();
+  await openParts(page, ['accuracy', 'alice: accuracy, strike'], ['dexterity', 'alice: dexterity']);
 }
 
 // The goblin selected: what it is doing, and its numbers.
@@ -822,38 +822,53 @@ export const scenes: Scene[] = [
     show: (page) => characterSheet(page),
   },
   {
-    name: 'sheet-offence',
-    path: `${DESCENT_BASE}1${DESCENT_AREA}`,
-    title: 'Dungeon 2',
-    show: (page) => sheetSection(page, 'Offence'),
-  },
-  {
-    name: 'sheet-defence',
-    path: `${DESCENT_BASE}1${DESCENT_AREA}`,
-    title: 'Dungeon 2',
-    show: (page) => sheetSection(page, 'Defence'),
-  },
-  {
-    name: 'sheet-stats',
-    path: `${DESCENT_BASE}1${DESCENT_AREA}`,
-    title: 'Dungeon 2',
-    show: (page) => sheetSection(page, 'What the stats do'),
-  },
-  {
-    name: 'sheet-drilldown',
+    name: 'number-hp',
     path: `${DESCENT_BASE}1${DESCENT_AREA}`,
     title: 'Dungeon 2',
     show: (page) =>
-      characterSheet(page, ['Evasion', 'the weight it wears', 'weight for its strength']),
+      openParts(
+        page,
+        ['hp', 'alice: max hp'],
+        ['dexterity', 'alice: dexterity'],
+        ['+32.93%', 'alice: diminishing returns'],
+      ),
   },
   {
-    name: 'sheet-level',
+    name: 'number-regeneration',
     path: `${DESCENT_BASE}1${DESCENT_AREA}`,
     title: 'Dungeon 2',
-    show: async (page) => {
-      await characterSheet(page, ['Experience to the next', 'the whole level takes']);
-      await scrollTo(page, 'Level 2');
-    },
+    show: (page) => openParts(page, ['regen', 'alice: regeneration']),
+  },
+  {
+    name: 'number-armour',
+    path: `${DESCENT_BASE}1${DESCENT_AREA}`,
+    title: 'Dungeon 2',
+    show: (page) => openParts(page, ['armour against slashing', 'alice: armour against slashing']),
+  },
+  {
+    name: 'number-evasion',
+    path: `${DESCENT_BASE}1${DESCENT_AREA}`,
+    title: 'Dungeon 2',
+    show: (page) => openParts(page, ['evasion', 'alice: evasion']),
+  },
+  {
+    name: 'number-damage',
+    path: `${DESCENT_BASE}1${DESCENT_AREA}`,
+    title: 'Dungeon 2',
+    show: (page) => openParts(page, ['damage', 'alice: damage, strike']),
+  },
+  {
+    name: 'number-level',
+    path: `${DESCENT_BASE}1${DESCENT_AREA}`,
+    title: 'Dungeon 2',
+    show: (page) =>
+      openParts(page, ['4.664 experience to the next', 'alice: experience to the next level']),
+  },
+  {
+    name: 'strike-odds',
+    path: `${DESCENT_BASE}1${DESCENT_AREA}`,
+    title: 'Dungeon 2',
+    show: strikeOdds,
   },
   {
     name: 'sheet-highest',
@@ -864,20 +879,20 @@ export const scenes: Scene[] = [
         route.fulfill({ json: { ...(busySheet as object), level: { level: 64 } } }),
       );
       await characterSheet(page);
-      await scrollTo(page, 'Level 64');
+      await scrollTo(page, 'Health');
     },
   },
   {
     name: 'sheet-actions',
     path: `${DESCENT_BASE}1${DESCENT_AREA}`,
     title: 'Dungeon 2',
-    show: (page) => openActions(page),
+    show: (page) => sheetSection(page, 'Actions'),
   },
   {
-    name: 'sheet-action-open',
+    name: 'action-step',
     path: `${DESCENT_BASE}1${DESCENT_AREA}`,
     title: 'Dungeon 2',
-    show: (page) => openActions(page, 'step', 'yell'),
+    show: (page) => openParts(page, ['Step', 'alice: step']),
   },
   {
     name: 'sheet-mob',
