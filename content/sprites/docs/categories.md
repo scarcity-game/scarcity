@@ -95,9 +95,10 @@ Flat, with no outline, seen from above, three shapes each.
 - **`pebbles`**: a scatter of dull little stones. Apart from `stone` (one, outlined).
 
 ## On a wall's face
-- **`gargoyle`**: a grey horned face, winged or on a roundel, its top to the wall. Apart
-  from `demon` (only a head, one colour of stone).
-- **`wall-altar`**: an arched niche with a ledge, a candle, an idol or two candles in it.
+- **`gargoyle`**, **`wall-altar`**: worn reliefs, carved into the wall and in its own tone,
+  only darker and lighter: a horned, winged or maned face; a shallow niche with a slab
+  and a bowl, an idol or a standing stone. No outline, no colour, nothing on the floor, no
+  louder than `wall-crack`: they are not to look like something to use or fight.
 - **`wall-crack`**: a crack that opens at the wall's face, crumbs at its foot.
 - **`damp`**: a dark patch on the wall that runs down onto the floor, specks of mould.
 - **`ivy`**: a stem along the wall with three-pointed leaves.

@@ -298,7 +298,7 @@ const pebbles = shapes([7, 13, 29], (rng, { body, accent, detail, outline }, i) 
     + flat(some((n) => n % 3 === 0, 0.5, -0.4), accent, 0.5);
 });
 
-// On a wall's face. The face is at about x = -1: what is left of it lies on the wall, what is right of it on the floor.
+// On a wall's face. The face is at about x = -1.8: what is left of it lies on the wall, what is right of it on the floor.
 
 /** A crack that opens at the wall's face and runs back into the wall, with crumbs at its foot. */
 const wallCrack = (fills) => [
@@ -343,37 +343,37 @@ const ivy = shapes([10, 22, 35], (rng, { body, accent, detail, outline }, i) => 
   return flat(shade, outline, 0.4) + flat(stem, detail, 0.9) + flat(some(leaves.filter(([, , , tone]) => tone)), body, 0.95) + flat(some(leaves.filter(([, , , tone]) => !tone)), accent, 0.85);
 });
 
-/** `points` of a front view, [across, down], as they lie folded down from the wall: its top to the left. */
-const folded = (points, fill) => poly(points.map(([across, down]) => `${down},${across}`).join(' '), fill);
-/** The same on both sides of the middle. */
-const pair = (points, fill) => folded(points, fill) + folded(points.map(([across, down]) => [-across, down]), fill);
-const whole = (half) => [...half, ...half.map(([across, down]) => [-across, down]).reverse()];
+// Reliefs: carved into the wall, so all of it lies left of the face, in no colour but the wall's own, darker where it
+// is sunk and lighter where it stands out. Each is the same on both sides of the x axis, as it is seen from any side.
 
-/** A stone grotesque on the wall, folded down like the altar: a winged horned head, or a big-eared one on a roundel. */
-const gargoyle = ({ body, accent, detail }) => {
-  const eyes = `<g stroke="none">${pair([[1.3, -0.4], [6, -3.2], [5, 0.6]], OUTLINE)}</g>`;
-  const fangs = `<g stroke="none">${pair([[1.2, 3], [3.8, 3], [2.5, 5.6]], accent)}</g>`;
-  const mouth = folded(whole([[4.4, 3], [2.8, 6.8]]), OUTLINE);
-  const face = folded(whole([[5, -6.4], [8, -2], [6, 4.4], [3, 9.4]]), body);
-  const wings = pair([[3, -3], [7.6, -11.4], [14.8, -10], [12.4, -5], [14.4, -0.6], [10, 0.2], [9, 4], [4, 4]], detail);
-  const horns = pair([[1.8, -5.6], [3.2, -14], [7, -6]], accent);
-  const ears = pair([[5, -3.4], [14.6, -7.6], [7, 3]], body);
-  const roundel = circle(-2, 0, 11.4, detail);
-  const brow = `<path d="M -4.4 -4.6 L -2.6 0 L -4.4 4.6" fill="none" stroke="${accent}"/>`;
-  return [wings + horns + face + eyes + mouth + fangs, roundel + ears + face + brow + eyes + `<ellipse cx="4.8" cy="0" rx="2.4" ry="3" fill="${OUTLINE}"/>`];
-};
+/** The outline of a shape, given its half [across, down], as it lies folded down from the wall, its top to the left. */
+const middlePiece = (half) => straight([...half, ...half.map(([across, down]) => [-across, down]).reverse()].map(([across, down]) => [down, across]));
+/** A shape beside the middle and its mirror image, both drawn the way round `middlePiece` is, so that overlaps don't cancel. */
+const sidePieces = (points) => straight(points.map(([across, down]) => [down, across])) + straight(points.map(([across, down]) => [down, -across]).reverse());
+/** What is sunk, then what stands out in it, then what is cut into that. */
+const relief = ({ body, accent }, sunk, raised, cuts) => flat(sunk, body, 0.32) + flat(raised, accent, 0.2) + flat(cuts, body, 0.45);
 
-/** A niche in the wall with a ledge before it, its top to the left as if folded down onto the floor. */
-const wallAltar = ({ body, accent, detail }) => {
-  const niche = `<path d="M 4 -9.5 L -4 -9.5 C -15 -9.5 -15 9.5 -4 9.5 L 4 9.5 Z" fill="${body}"/><path d="M 3 -6 L -4 -6 C -10.6 -6 -10.6 6 -4 6 L 3 6 Z" fill="${OUTLINE}"/>`;
-  const ledge = rect(3, -12, 5.4, 24, body) + `<path d="M 5 -10 L 5 10" fill="none" stroke="${detail}"/>`;
-  const glow = (x, y, r) => circle(x, y, r, accent, ' fill-opacity="0.3" stroke="none"');
-  const candle = (x, y, long) => rect(x, y - 1.3, long, 2.6, detail) + `<path d="M ${x} ${y - 1.7} Q ${x - 2.6} ${y - 1.6} ${x - 4.6} ${y} Q ${x - 2.6} ${y + 1.6} ${x} ${y + 1.7} Z" fill="${accent}" stroke="none"/>`;
-  const idol = poly('3,-4.6 -1.6,-3.8 -1.6,3.8 3,4.6', detail) + poly('-7.6,-2.6 -3.4,-3.4 -1.2,-1.8 -1.2,1.8 -3.4,3.4 -7.6,2.6', detail) + `<g stroke="none">${rect(-5, -2, 1.5, 1.5, OUTLINE)}${rect(-5, 0.5, 1.5, 1.5, OUTLINE)}</g>`;
+/** A worn grotesque: a horned face, one with wings, and one with a mane and an open mouth. */
+const gargoyle = (fills) => [
+  relief(fills, middlePiece([[3.4, -13.6], [8, -13.6], [8.8, -8], [6.4, -3], [3, -1.8]]),
+    middlePiece([[3.6, -9.4], [5, -6.4], [3.8, -3.2], [1.8, -2]]) + sidePieces([[1.6, -9.6], [4.4, -12.6], [6.8, -12.6], [6.2, -9.6], [4.4, -7.6]]),
+    sidePieces([[1, -6.4], [3.8, -7.8], [3.4, -5.6]]) + middlePiece([[2.2, -4.2], [1.2, -2.6]])),
+  relief(fills, middlePiece([[3, -11.6], [8, -14.4], [13.4, -12], [12.8, -5], [7, -3], [3, -1.8]]),
+    middlePiece([[3, -10], [4, -6.6], [2.8, -3], [1.4, -2.2]]) + sidePieces([[4.8, -8.6], [8, -12.8], [12, -10.8], [11.6, -6.4], [9.6, -7.8], [8, -5], [6.4, -6.6], [4.6, -4.8]]),
+    sidePieces([[0.8, -6.6], [3, -7.8], [2.8, -5.8]]) + middlePiece([[1.7, -4.2], [1, -2.8]])),
+  relief(fills, middlePiece([[3, -14.4], [5, -12], [8, -12], [8, -9], [9.8, -7], [8, -4.6], [7, -1.6], [3, -1.8]]),
+    middlePiece([[3, -11.6], [5.4, -9], [5.4, -5.4], [3, -2.4]]),
+    sidePieces([[1.2, -8.4], [3.8, -9.4], [3.6, -7.4]]) + middlePiece([[1.4, -6.4], [2.6, -4.8], [1.4, -3.2]])),
+];
+
+/** A shallow niche: arched with a slab and a bowl, arched with an idol, and square with a standing stone. */
+const wallAltar = (fills) => {
+  const arch = (wide, top) => middlePiece([[wide * 0.4, top], [wide * 0.8, top + 1.8], [wide, top + 5], [wide, -1.8]]);
+  const slab = middlePiece([[8.4, -3.8], [8.4, -1.8]]);
   return [
-    niche + glow(-3, 0, 6) + ledge + candle(-1.4, 0, 4.4),
-    niche + ledge + idol,
-    niche + glow(-1, 0, 6.6) + ledge + candle(-2, -2.4, 5) + candle(0.4, 2.8, 2.6),
+    relief(fills, arch(7, -13.6), slab + middlePiece([[3.4, -7], [2.2, -4]]), middlePiece([[2.2, -6.4], [1.4, -5.2]])),
+    relief(fills, arch(6.6, -14.4), slab + middlePiece([[1.4, -12], [2.4, -10.6], [1.6, -8.8], [3.6, -7.6], [3, -4]]), sidePieces([[2.2, -6.6], [1.4, -4], [0.6, -4]])),
+    relief(fills, middlePiece([[7.4, -12.4], [6.6, -1.8]]), slab + middlePiece([[1.6, -11], [2.8, -9.4], [2.8, -4]]), middlePiece([[1.4, -8.2], [1.4, -6.8]])),
   ];
 };
 
@@ -408,8 +408,8 @@ const SCENERY = {
   fern: { draw: fern, fallbackColor: '#56694a', mark: true },
   puddle: { draw: puddle, fallbackColor: '#2c3337', mark: true },
   pebbles: { draw: pebbles, fallbackColor: '#6a6056', mark: true },
-  gargoyle: { draw: gargoyle, fallbackColor: '#8c8880' },
-  'wall-altar': { draw: wallAltar, fallbackColor: '#8a8276' },
+  gargoyle: { draw: gargoyle, fallbackColor: '#0d0a08', mark: true },
+  'wall-altar': { draw: wallAltar, fallbackColor: '#0d0a08', mark: true },
   'wall-crack': { draw: wallCrack, fallbackColor: '#15110e', mark: true },
   damp: { draw: damp, fallbackColor: '#2c322c', mark: true },
   ivy: { draw: ivy, fallbackColor: '#4e6238', mark: true },

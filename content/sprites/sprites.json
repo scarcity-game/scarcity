@@ -8430,7 +8430,7 @@
     "gargoyle": {
       "kind": "static",
       "file": "categories/gargoyle.svg",
-      "fallbackColor": "#8c8880",
+      "fallbackColor": "#0d0a08",
       "slots": {
         "body": {
           "paints": "the main mass",
@@ -8450,7 +8450,8 @@
         "static": {
           "frames": [
             "gargoyle.static.0",
-            "gargoyle.static.1"
+            "gargoyle.static.1",
+            "gargoyle.static.2"
           ],
           "frameMs": 0
         }
@@ -8459,7 +8460,7 @@
     "wall-altar": {
       "kind": "static",
       "file": "categories/wall-altar.svg",
-      "fallbackColor": "#8a8276",
+      "fallbackColor": "#0d0a08",
       "slots": {
         "body": {
           "paints": "the main mass",

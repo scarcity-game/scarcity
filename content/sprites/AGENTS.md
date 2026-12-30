@@ -58,10 +58,10 @@ the client draws from it.
 ## Scenery and marks
 - A `static` category has one frame, or up to 4 **shapes** (`frameMs` 0) so that a floor
   doesn't repeat one stamp. The client picks one by the entity's id; it is never animated.
-- **What hangs on a wall points right.** The wall's face is at about x = -1: what is left
+- **What hangs on a wall points right.** The wall's face is at about x = -1.8: what is left
   of it lies on the wall, what is right of it on the floor. A front view is folded down,
-  its top to the left.
-- **A mark** (a stain, mould, a crack, weeds) lies flat and must stay quieter than anything
+  its top to the left, and the same on both sides of the x axis.
+- **A mark** (a stain, mould, a crack, weeds, a relief) lies flat and must stay quieter than anything
   on it: see-through fills close to the floor's tone and **no outline**, with a paler rim
   or a soft shade under it instead, so it reads on the dark floors too. It must never look
   like an item, a creature or fresh blood, nor have an up side: the client turns those on
