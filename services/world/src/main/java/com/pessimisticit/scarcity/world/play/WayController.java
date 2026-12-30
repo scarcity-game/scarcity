@@ -5,6 +5,8 @@ import com.pessimisticit.scarcity.world.model.InvalidAction;
 import com.pessimisticit.scarcity.world.model.Position;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -22,6 +24,9 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
  */
 @RestController
 public class WayController {
+
+    /** Why there is no way at all. */
+    private static final Set<WalkEnd> NOWHERE = Set.of(WalkEnd.NO_WAY, WalkEnd.GONE, WalkEnd.NOTHING_LEFT);
 
     private final AreaReader areaReader;
 
@@ -57,16 +62,22 @@ public class WayController {
         return plan(entity, new Goal.Point(new Position(x, y)));
     }
 
-    @GetMapping(path = "/api/world/way", params = "to", produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(path = "/api/world/way", params = {"to", "to!=loot"}, produces = MediaType.APPLICATION_JSON_VALUE)
     public Answer toCreature(@RequestParam String entity, @RequestParam String to, @RequestParam String distance,
             @RequestParam(required = false) String item) {
         return plan(entity, new Goal.Creature(to, Distance.named(distance, item)));
     }
 
+    @GetMapping(path = "/api/world/way", params = "to=loot", produces = MediaType.APPLICATION_JSON_VALUE)
+    public Answer toLoot(@RequestParam String entity, @RequestParam Set<String> pickUp) {
+        return plan(entity, new Goal.Collect(
+                new Loot(pickUp.stream().map(Loot.Kind::named).collect(Collectors.toSet()))));
+    }
+
     private Answer plan(String entity, Goal goal) {
         Walker walker = Walker.of(areaReader.shownWith(entity), entity);
         Course course = goal.course(walker);
-        if (course.end() == WalkEnd.NO_WAY || course.end() == WalkEnd.GONE) {
+        if (course.end() != null && NOWHERE.contains(course.end())) {
             return new Answer(null);
         }
         boolean oneStep = goal.isOneStep(walker);

@@ -1,10 +1,17 @@
 import { useCallback, useMemo, useState } from 'react';
+import type { ConfiguredCommand } from '../keys/commands.ts';
 import { usePopups, type Popups } from './usePopups.ts';
 import { type Preference, readPreference, writePreference } from '../prefs/store.ts';
 
 /** What a window shows: one of the user's own things, the log, or a `stash` or any other `thing` by its id. */
 export type WindowSpec =
-  OwnSpec | { kind: 'log' } | { kind: 'thing'; id: string } | PartSpec | OddsSpec;
+  OwnSpec | SettingsSpec | { kind: 'log' } | { kind: 'thing'; id: string } | PartSpec | OddsSpec;
+
+/** What the button of a command goes by. */
+export interface SettingsSpec {
+  kind: 'settings';
+  of: ConfiguredCommand;
+}
 
 /** What the user has and is, or a stash they are at. */
 export type OwnSpec =
@@ -57,6 +64,7 @@ export function keyOfWindow(spec: WindowSpec): string {
   const { kind } = spec;
   if (kind === 'part') return [kind, spec.id, spec.part, spec.source ?? ''].join(' ');
   if (kind === 'odds') return [kind, spec.id, spec.target, spec.item ?? ''].join(' ');
+  if (kind === 'settings') return `${kind} ${spec.of}`;
   return 'id' in spec ? `${kind} ${spec.id}` : kind;
 }
 

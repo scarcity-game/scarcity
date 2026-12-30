@@ -10,6 +10,7 @@ export const COMMANDS = [
   { id: 'pick-up', label: 'Pick up', group: 'Actions', key: 'p' },
   { id: 'stairs', label: 'Take stairs', group: 'Actions', key: '>' },
   { id: 'yell', label: 'Yell', group: 'Actions', key: 'y' },
+  { id: 'collect', label: 'Collect', group: 'Actions', key: 'o' },
   { id: 'character', label: 'Character', group: 'View', key: '1' },
   { id: 'inventory', label: 'Inventory', group: 'View', key: '2' },
   { id: 'equipment', label: 'Equipment', group: 'View', key: '3' },
@@ -24,6 +25,20 @@ export const COMMANDS = [
 ] as const;
 
 export type Command = (typeof COMMANDS)[number]['id'];
+
+/** Those whose button has settings of its own. */
+const CONFIGURED = [
+  'throw',
+  'go',
+  'rest',
+  'drink',
+  'collect',
+] as const satisfies readonly Command[];
+export type ConfiguredCommand = (typeof CONFIGURED)[number];
+
+export function isConfigured(command: Command): command is ConfiguredCommand {
+  return CONFIGURED.some((each) => each === command);
+}
 
 export const COMMAND_GROUPS = ['Actions', 'View', 'Map'] as const;
 

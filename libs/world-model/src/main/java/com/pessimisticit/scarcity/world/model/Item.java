@@ -18,7 +18,7 @@ import java.util.random.RandomGenerator;
  * ({@link #thrown}).
  */
 @JsonPropertyOrder({"resourceKind", "id", "version", "children", "prototype", "name", "quality", "measure", "count",
-    "mass", "slots", "weapon", "armour", "shield", "throwable", "equipped", "look"})
+    "mass", "slots", "weapon", "armour", "shield", "throwable", "equipped", "putDown", "look"})
 public abstract class Item extends Resource {
 
     /** The action that a {@link #throwable} item offers (libs/combat's {@code Throw}). */
@@ -37,6 +37,7 @@ public abstract class Item extends Resource {
     private Double count;
     private Double mass;
     private Boolean throwable;
+    private Boolean putDown;
 
     /** An item class's blank, not validated yet: one of a {@code count} item, else that many grams. */
     protected Item(String prototype, String name, Measure measure, double mass) {
@@ -127,6 +128,19 @@ public abstract class Item extends Resource {
         return this;
     }
 
+    /** Whether somebody put it down where it lies: a walk doesn't pick it up (docs/actions.md, "Going somewhere"). */
+    public final boolean putDown() {
+        return putDown != null;
+    }
+
+    /** The same item, put down on purpose or not. */
+    public final Item withPutDown(boolean newPutDown) {
+        Item copy = copy();
+        copy.putDown = newPutDown ? Boolean.TRUE : null;
+        copy.validate();
+        return copy;
+    }
+
     /** Whether it is made to be thrown (docs/items.md, "Weapons"), as its class says. */
     public final boolean throwable() {
         return throwable != null;
@@ -180,6 +194,7 @@ public abstract class Item extends Resource {
         Item copy = copy();
         copy.mass = mass + other.mass;
         copy.count = count == null ? null : count + other.count;
+        copy.putDown = putDown == null ? other.putDown : putDown;
         copy.validate();
         return copy;
     }
@@ -233,6 +248,7 @@ public abstract class Item extends Resource {
             throw new IllegalArgumentException("count: only a count item has one");
         }
         throwable = Boolean.FALSE.equals(throwable) ? null : throwable;
+        putDown = Boolean.FALSE.equals(putDown) ? null : putDown;
         if (throwable != null) {
             Check.of("throwable").required(thrown());
         }

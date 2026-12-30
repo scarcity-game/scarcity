@@ -1,7 +1,9 @@
 import { useAuth } from '../auth/AuthProvider.tsx';
 import type { Option } from '../api/options.ts';
 import { ItemsPanel } from '../game/control/ItemsPanel.tsx';
+import { SettingsWindow, type Means } from '../game/control/SettingsWindow.tsx';
 import { SkillsPanel } from '../game/control/SkillsPanel.tsx';
+import { labelOf } from '../keys/commands.ts';
 import { ownEntity, type OwnEntity } from '../game/turn.ts';
 import { ChildList } from '../inspector/ChildList.tsx';
 import { ResourceIcon } from '../inspector/EntityPanel.tsx';
@@ -38,6 +40,8 @@ export interface AreaWindowsProps {
   own: OwnEntity | null;
   options: readonly Option[];
   isStale: (id: string) => boolean;
+  /** What the user chose for the buttons. */
+  means: Means;
   log: LogPanelProps;
   logPlace: LogPlace;
 }
@@ -189,6 +193,12 @@ function OpenWindow({ spec, ...props }: AreaWindowsProps & { spec: WindowSpec })
   const name = keyOfWindow(spec);
   const frame = { name, windows, onClose: () => windows.close(name) };
   if (spec.kind === 'log') return <LogFrame {...props} />;
+  if (spec.kind === 'settings')
+    return (
+      <WindowFrame {...frame} title={`${labelOf(spec.of)}: settings`}>
+        <SettingsWindow of={spec.of} means={props.means} />
+      </WindowFrame>
+    );
   if (spec.kind === 'thing') return <ThingFrame {...props} id={spec.id} frame={frame} />;
   if (spec.kind === 'part') return <PartFrame {...props} {...{ spec, frame }} />;
   if (spec.kind === 'odds') return <OddsFrame {...props} {...{ spec, frame }} />;

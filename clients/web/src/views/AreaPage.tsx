@@ -393,7 +393,11 @@ function RightColumn({ page, ...props }: AreaPageProps & { page: Page }) {
   return (
     <>
       <AreaViews {...shared} control={control} log={logPlace} />
-      <AreaWindows {...shared} {...{ gameId, own, options, isStale, log, logPlace }} />
+      <AreaWindows
+        {...shared}
+        {...{ gameId, own, options, isStale, log, logPlace }}
+        means={control.actions.means}
+      />
     </>
   );
 }

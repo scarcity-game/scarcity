@@ -1,7 +1,8 @@
+import { PICK_UP_KINDS, type PickUpKind } from '../api/way.ts';
 import { DEFAULT_ANIMATION_MS, SKIP_ANIMATION } from '../game/animation.ts';
 import { STOP_DISTANCES, type CreatureClick } from '../game/control/creatureClick.ts';
 import { CHILD_ORDERS, type ChildOrder } from '../inspector/childOrder.ts';
-import { booleanPreference, choicePreference, type Preference } from './store.ts';
+import { booleanPreference, choicePreference, subsetPreference, type Preference } from './store.ts';
 
 /** Every preference the client has. Code reads one with `readPreference` or `usePreference`. */
 export const ANIMATION_DURATIONS = [
@@ -29,12 +30,18 @@ export const PREFS = {
   nearbyHidden: booleanPreference('scarcity.nearbyHidden.v1'),
   /** The log under the actions is hidden; chosen there, or by its button. */
   logHidden: booleanPreference('scarcity.logHidden.v1'),
-  /** What a right click on a creature does; chosen among the action settings. */
+  /** What a right click on a creature does; chosen in the settings of Go to. */
   creatureClick: choicePreference<CreatureClick>('scarcity.creatureClick.v1', 'strike', [
     'strike',
     'throw',
     ...STOP_DISTANCES,
   ]),
+  /** What a walk picks up in passing, and Collect goes for; chosen in the settings of Collect. */
+  pickUp: subsetPreference<PickUpKind>(
+    'scarcity.pickUp.v1',
+    ['throwable', 'potion', 'jewellery'],
+    PICK_UP_KINDS,
+  ),
   /** What the inspector's list of an area is sorted by; chosen there, not in the dialog. */
   childOrder: choicePreference<ChildOrder>(
     'scarcity.childOrder.v1',

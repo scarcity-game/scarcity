@@ -51,6 +51,9 @@ body's.
 
 - **An item gets a new id when it changes holder** (`take`, `drop`, a death),
   or stacks onto a like item there. Don't track an item by id across holders.
+- **`putDown: true`** is on an item that lies where somebody dropped it on purpose, until it is
+  taken: a walk doesn't pick it up again (`actions.md`, "Going somewhere"). A pile with such a
+  piece in it has it too.
 - What a creature carries crosses stairs with it, keeping ids, versions and
   `equipped`.
 - A creature that dies drops what it carried, and each item settles where it

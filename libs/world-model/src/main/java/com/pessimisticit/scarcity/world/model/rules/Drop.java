@@ -6,7 +6,8 @@ import java.util.List;
 
 /**
  * {@code drop}: {@code item} leaves the creature that carries it, no longer equipped, and {@code settle}s at its
- * position (docs/items.md, "Items and stashes"), where it joins a stash with a new id or stacks.
+ * position, as {@link Item#putDown} (docs/items.md, "Items and stashes"), where it joins a stash with a new id or
+ * stacks.
  */
 public final class Drop extends HeldItemEffect {
 
@@ -24,7 +25,7 @@ public final class Drop extends HeldItemEffect {
     @Override
     void apply(String item, String holder, EffectContext ctx) {
         ctx.result(new Result(holder));
-        dropAll(ctx, holder, List.of(item));
+        settle(ctx, ctx.peek(holder).position(), item, true);
     }
 
     /**
@@ -34,9 +35,13 @@ public final class Drop extends HeldItemEffect {
     void dropAll(EffectContext ctx, String holder, List<String> items) {
         Position at = ctx.peek(holder).position();
         for (String id : items) {
-            Item item = ctx.peekItem(id).withEquipped(false).unstored();
-            ctx.destroyItem(id);
-            ctx.trigger(settle.call(new Settle.Params(at, item)));
+            settle(ctx, at, id, false);
         }
+    }
+
+    private void settle(EffectContext ctx, Position at, String id, boolean putDown) {
+        Item item = ctx.peekItem(id).withEquipped(false).withPutDown(putDown).unstored();
+        ctx.destroyItem(id);
+        ctx.trigger(settle.call(new Settle.Params(at, item)));
     }
 }

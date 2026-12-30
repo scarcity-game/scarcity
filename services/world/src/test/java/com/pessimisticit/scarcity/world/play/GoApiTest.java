@@ -9,9 +9,11 @@ import com.pessimisticit.scarcity.world.model.Attributes;
 import com.pessimisticit.scarcity.world.model.Controller;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Item;
+import com.pessimisticit.scarcity.world.model.ItemPrototypes;
 import com.pessimisticit.scarcity.world.model.Materials;
 import com.pessimisticit.scarcity.world.model.Player;
 import com.pessimisticit.scarcity.world.model.Position;
+import com.pessimisticit.scarcity.world.model.Stash;
 import com.pessimisticit.scarcity.world.model.WorldJson;
 import com.pessimisticit.scarcity.world.seed.WorldIds;
 import java.net.URI;
@@ -51,7 +53,8 @@ class GoApiTest extends WorldTest {
     private void hero(double x, double y, double vision) {
         Entity hero = new Player("human", "hero").withPosition(new Position(x, y)).withMass(70_000.0).withRadius(0.3)
                 .withSpeed(1.0).withVision(vision).withDamageable(true).withHp(10.0).withMaxHp(10.0)
-                .withAttributes(new Attributes(0.1, 0.1, 0.1, 0.1)).withActions(List.of("step", "wait"))
+                .withAttributes(new Attributes(0.1, 0.1, 0.1, 0.1))
+                .withActions(List.of("step", "wait", "pick-up", "drop"))
                 .withController(new Controller.User(SUB)).withId(HERO);
         tx.executeWithoutResult(_ -> store.create(hero, WorldIds.AREA));
     }
@@ -228,6 +231,69 @@ class GoApiTest extends WorldTest {
         assertThat(gap(GOBLIN)).as("no nearer than it goes on to, and in range").isBetween(0.9 * range - 1e-6, range);
         assertThat(post("{\"entity\":\"" + HERO + "\"," + goal.replace("f1\"", "f2\"") + "}", TOKEN).statusCode())
                 .as("not one it carries").isEqualTo(422);
+    }
+
+    private static final String STASH = "entity:00000000-0000-4000-8000-0000000000b";
+    private static final String LOOT = "item:00000000-0000-4000-8000-0000000000b";
+
+    /** {@code prototype}, the {@code number}th thing on the ground. */
+    private void lying(int number, String prototype, double x, double y) {
+        Entity stash = Stash.at(new Position(x, y)).withId(STASH + number);
+        Item item = ItemPrototypes.standard().get(prototype).withId(LOOT + number);
+        tx.executeWithoutResult(_ -> {
+            store.create(stash, WorldIds.AREA);
+            store.create(item, STASH + number);
+        });
+    }
+
+    /** The prototypes of what the hero carries. */
+    private List<String> carried() {
+        return jdbc.queryForList("SELECT state->>'prototype' FROM resources WHERE parent_id = ? ORDER BY 1",
+                String.class, HERO);
+    }
+
+    @Test
+    void onItsWayItPicksUpWhatIsWantedAndGoesOn() throws Exception {
+        hero(2.0, 2.0, 10.0);
+        lying(1, "dart", 4.0, 2.5);
+        lying(2, "longsword", 4.2, 1.6);
+        lying(3, "potion-of-healing", 6.0, 2.0);
+        JsonNode last = walk(to(6.0, 2.0) + ",\"pickUp\":[\"throwable\",\"potion\"]");
+        assertEnded(walk(to(6.0, 2.0)), "arrived");
+        assertThat(carried()).containsExactly("dart", "potion-of-healing");
+        assertThat(last.path("time").asDouble()).as("four seconds' walk, and each takes its second").isEqualTo(6.0);
+    }
+
+    @Test
+    void itPicksNothingUpUnaskedOrWithAMobInSight() throws Exception {
+        hero(2.0, 2.0, 10.0);
+        lying(1, "dart", 2.5, 2.0);
+        walk(to(3.0, 2.0));
+        assertThat(carried()).isEmpty();
+        goblin(GOBLIN, 7.0, 7.0);
+        go(to(2.8, 2.0));
+        go(to(2.5, 2.0) + ",\"pickUp\":[\"throwable\"]");
+        assertThat(carried()).isEmpty();
+    }
+
+    @Test
+    void itCollectsAllThereIsButWhatWasPutDown() throws Exception {
+        hero(2.0, 2.0, 10.0);
+        lying(1, "dart", 4.0, 2.0);
+        lying(2, "potion-of-healing", 6.0, 5.0);
+        lying(3, "longsword", 3.0, 4.0);
+        String collect = "\"to\":\"loot\",\"pickUp\":[\"throwable\",\"potion\"]";
+        assertThat(way("&to=loot&pickUp=throwable,potion").path("length").asDouble()).isEqualTo(2.0);
+        assertEnded(walk(collect), "nothing-left");
+        assertThat(carried()).containsExactly("dart", "potion-of-healing");
+
+        String dart = jdbc.queryForObject(
+                "SELECT id FROM resources WHERE parent_id = ? AND state->>'prototype' = 'dart'", String.class, HERO);
+        postIntent("{\"entity\":\"" + HERO + "\",\"actionSpec\":{\"type\":\"drop\",\"params\":{\"item\":\"" + dart
+                + "\"}}}", TOKEN);
+        assertEnded(walk(collect), "nothing-left");
+        assertThat(carried()).containsExactly("potion-of-healing");
+        assertRefused(400, "{\"entity\":\"" + HERO + "\",\"to\":\"loot\"}", TOKEN);
     }
 
     @Test
