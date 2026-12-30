@@ -7,12 +7,12 @@ const LEFT = 46;
 const RIGHT = 10;
 const TOP = 16;
 const BOTTOM = 22;
-const POINTS = 96;
+const POINTS = 192;
 
 type Range = readonly [from: number, to: number];
 
 /** Where a chart's values are in the picture. */
-interface Axes {
+export interface Axes {
   x: Range;
   y: Range;
 }
@@ -48,7 +48,7 @@ function percentText(share: number): string {
   return `${formatNumber(share * 100)}%`;
 }
 
-function XTicks({ axes }: { axes: Axes }) {
+export function XTicks({ axes }: { axes: Axes }) {
   return ticksOver(axes.x).map((tick) => (
     <g key={tick}>
       <line
@@ -77,11 +77,53 @@ function YLines({ axes }: { axes: Axes }) {
   ));
 }
 
-function Picture({ label, children }: { label: string; children: ReactNode }) {
+export function Picture({ label, children }: { label: string; children: ReactNode }) {
   return (
     <svg className="chart" viewBox={`0 0 ${WIDTH} ${HEIGHT}`} role="img" aria-label={label}>
       {children}
     </svg>
+  );
+}
+
+/** The line along the bottom. */
+export function AxisLine() {
+  const y = HEIGHT - BOTTOM;
+  return <line className="chart-axis" {...{ x1: LEFT, x2: WIDTH - RIGHT, y1: y, y2: y }} />;
+}
+
+export function LineOf({ axes, curve }: { axes: Axes; curve: (x: number) => number }) {
+  return <path className="chart-line" d={pathOf(axes, curve)} />;
+}
+
+/** A value on the way along by its name, above the picture; a `low` one is dashed, and named at the bottom. */
+export function Mark({
+  axes,
+  at,
+  name,
+  low,
+}: {
+  axes: Axes;
+  at: number;
+  name: string;
+  low?: true;
+}) {
+  const x = xAt(axes, at);
+  return (
+    <>
+      <path
+        className={low ? 'chart-mark' : 'chart-deviation'}
+        d={`M${x},${TOP}V${HEIGHT - BOTTOM}`}
+      />
+      {low ? (
+        <text className="chart-mark-text" x={x + 6} y={HEIGHT - BOTTOM - 8}>
+          {name}
+        </text>
+      ) : (
+        <text x={x} y={TOP - 5} textAnchor="middle">
+          {name}
+        </text>
+      )}
+    </>
   );
 }
 
@@ -130,9 +172,9 @@ interface BellChartProps {
   mean: number;
   sd: number;
   /** What is above it, a hit, is filled. */
-  threshold?: number;
+  threshold: number;
   /** What is above it, a crushing hit, is filled more. */
-  crushing?: number;
+  crushing: number;
 }
 
 /** The mean, and one and two standard deviations from it. */
@@ -196,10 +238,10 @@ function Threshold({ x, base }: { x: number; base: number }) {
   );
 }
 
-/** A gaussian: its mean, one and two standard deviations, and, with a threshold, what is above it. */
+/** A gaussian: its mean, one and two standard deviations, and what is above the thresholds. */
 export function BellChart({ label, mean, sd, threshold, crushing }: BellChartProps) {
-  const from = Math.min(mean - 3.2 * sd, threshold ?? Infinity);
-  const to = Math.max(mean + 3.2 * sd, threshold ?? -Infinity);
+  const from = Math.min(mean - 3.2 * sd, threshold);
+  const to = Math.max(mean + 3.2 * sd, threshold);
   const axes: Axes = { x: [from, to], y: [0, 1.04] };
   function density(x: number) {
     return Math.exp(-(((x - mean) / sd) ** 2) / 2);
@@ -207,14 +249,14 @@ export function BellChart({ label, mean, sd, threshold, crushing }: BellChartPro
   const base = yAt(axes, 0);
   return (
     <Picture label={label}>
-      {threshold !== undefined && <Above axes={axes} curve={density} from={threshold} />}
-      {crushing !== undefined && <Above axes={axes} curve={density} from={crushing} />}
-      <line className="chart-axis" {...{ x1: LEFT, x2: WIDTH - RIGHT, y1: base, y2: base }} />
+      <Above axes={axes} curve={density} from={threshold} />
+      <Above axes={axes} curve={density} from={crushing} />
+      <AxisLine />
       <XTicks axes={axes} />
       <Deviations {...{ axes, mean, sd }} />
       <path className="chart-line" d={pathOf(axes, density)} />
-      {threshold !== undefined && <Threshold x={xAt(axes, threshold)} base={base} />}
-      {crushing !== undefined && <Crushing x={xAt(axes, crushing)} base={base} />}
+      <Threshold x={xAt(axes, threshold)} base={base} />
+      <Crushing x={xAt(axes, crushing)} base={base} />
     </Picture>
   );
 }

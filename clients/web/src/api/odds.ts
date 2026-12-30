@@ -1,10 +1,14 @@
 // Odds (`docs/actions.md` "Odds"): what an action would draw, worked out by the server's own rules.
 import type { Request } from '../resources/worldApi.ts';
 
-/** A gaussian truncated at 0. */
+/**
+ * A split gaussian truncated at 0: about the `mode`, the likeliest value, it has the sd `left` below and `right` above.
+ */
 export interface DamageCurve {
+  mode: number;
+  left: number;
+  right: number;
   mean: number;
-  sd: number;
 }
 
 /** What a strike would draw. */

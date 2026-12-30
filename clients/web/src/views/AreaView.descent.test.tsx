@@ -83,7 +83,10 @@ function chanceOf(chance: number) {
     hit: { mean: 0.2, sd: 0.7, chance, crushing: { above: 0.6931, chance: chance / 3 } },
     damage: {
       mean: 4.213,
-      ...{ plain: { mean: 3.611, sd: 0.3611 }, crushing: { mean: 5.4165, sd: 0.54165 } },
+      ...{
+        plain: { mode: 3.5, left: 0.2, right: 0.4, mean: 3.6596 },
+        crushing: { mode: 5.25, left: 0.3, right: 0.6, mean: 5.4894 },
+      },
     },
     duration: 1.1,
   };

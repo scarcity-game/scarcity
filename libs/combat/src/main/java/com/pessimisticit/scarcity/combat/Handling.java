@@ -29,6 +29,21 @@ record Handling(Attributes attributes, WeaponStats weaponStats) {
     /** How hard a hit by one with the skill factor {@code skill} lands. */
     MeleeAttack.Force force(double skill) {
         double factor = attributeFactor();
-        return new MeleeAttack.Force(weaponStats.damage(), factor, skill, weaponStats.damage() * factor * skill);
+        return new MeleeAttack.Force(weaponStats.damage(), factor, skill, weaponStats.damage() * factor * skill,
+                MeleeAttack.DAMAGE_SD / shortening(), MeleeAttack.DAMAGE_SD * lengthening());
+    }
+
+    /** What strength, as much of it as the weapon takes, divides the spread of the damage below its mode by. */
+    double shortening() {
+        return attributes == null ? 1.0 : tail(weaponStats.strengthOf(attributes));
+    }
+
+    /** What dexterity, as much of it as the weapon takes, multiplies the spread of the damage above its mode by. */
+    double lengthening() {
+        return attributes == null ? 1.0 : tail(weaponStats.dexterityOf(attributes));
+    }
+
+    private static double tail(double attribute) {
+        return 1 + new Soft(MeleeAttack.TAIL_K).of(attribute);
     }
 }

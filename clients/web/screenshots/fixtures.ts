@@ -861,6 +861,13 @@ const FIGHT_TAGS: Record<string, [type: string, level: number]> = {
 function gaussian(what: string, mean: number, sd: number, value: number) {
   return { for: what, dist: 'gaussian', mean, sd, value };
 }
+/** The draw of a blow of alice's that came out as `value`. */
+function damageDraw(mode: number, value: number) {
+  return {
+    ...{ for: 'damage', dist: 'split-gaussian', mode },
+    ...{ left: 0.071 * mode, right: 0.141 * mode, value },
+  };
+}
 /** Where everything stood when the log began, the rat alive. */
 const descentStart = [
   ...descentEntities.filter((each) => each.id !== RAT_CORPSE),
@@ -903,7 +910,7 @@ export const descentLog: LogEntry[] = [
     time: 3719,
     loggedEffect: { type: 'damage', params: { target: DEAD_RAT } },
     result: { hpBefore: 2.1, hpAfter: 0, taken: 2.1 },
-    draws: [gaussian('damage', 4.2, 0.42, 4.37)],
+    draws: [damageDraw(4.2, 4.37)],
     changes: [],
   },
   {
@@ -966,7 +973,7 @@ export const descentLog: LogEntry[] = [
     time: 3722.3,
     loggedEffect: { type: 'damage', params: { target: DESCENT_GOBLIN } },
     result: { hpBefore: 7, hpAfter: 2.8, taken: 4.2 },
-    draws: [gaussian('damage', 6.15, 0.615, 6.3)],
+    draws: [damageDraw(6.15, 6.3)],
   },
   {
     time: 3722.3,

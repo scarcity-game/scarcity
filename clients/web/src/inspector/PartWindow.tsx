@@ -3,7 +3,8 @@ import type { CreatureSheet, Mitigation, Stat, StatEffect } from '../api/sheet.t
 import { formatNumber } from '../format/units.ts';
 import type { Resource } from '../resources/cache.ts';
 import { ActionBody } from './ActionBody.tsx';
-import { BellChart, CurveChart } from './Chart.tsx';
+import { CurveChart } from './Chart.tsx';
+import { DamageChart, SpreadRows } from './DamageChart.tsx';
 import { quantityOf } from './facts.ts';
 import { percentOf, ShownText, signedPercent } from './sheetParts.tsx';
 import { SheetLink, SheetOf } from './SheetLink.tsx';
@@ -87,13 +88,22 @@ function ArmourExtra({ sheet, type }: { sheet: CreatureSheet; type?: string }) {
 function DamageExtra({ sheet, action = '' }: { sheet: CreatureSheet; action?: string }) {
   const draw = actionOf(sheet, action)?.description.blow?.damageDraw;
   if (!draw) return null;
-  const [mean, sd] = [draw.mean.value, draw.sd.value];
-  const spread = quantityOf(sd, 'hp');
+  const curve = { ...draw, mean: draw.mean.value };
   return (
     <>
-      <BellChart label="The damage draw" {...{ mean, sd }} />
-      <p className="sheet-note" title={spread.title}>
-        Drawn with a standard deviation (sd) of {spread.value}, before armour.
+      <DamageChart
+        label="The damage draw"
+        mean={curve.mean}
+        curves={[{ name: 'likeliest', curve, share: 1 }]}
+      />
+      <table className="sum">
+        <tbody>
+          <SpreadRows curve={curve} />
+        </tbody>
+      </table>
+      <p className="sheet-note">
+        Before armour. Strength shortens the spread below the likeliest, and dexterity lengthens the
+        spread above it, each by the weapon’s share of it.
       </p>
     </>
   );

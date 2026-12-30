@@ -54,10 +54,10 @@ class DamageTest {
     @Test
     void aBlowFindsTheHpRegainedSinceTheLast() {
         Creature struck = ((Creature) goblin().withHp(20.0).withMaxHp(20.0)).withBloodColor(null).struck(10.0, -50.0);
-        FakeContext ctx = ctx(Map.of(GOBLIN, struck), new ScriptedRandom().normal(0.0));
+        FakeContext ctx = ctx(Map.of(GOBLIN, struck), new ScriptedRandom().uniform(0.9).normal(0.0));
         double regained = struck.asOf(ctx.time()).hp();
         assertThat(regained).isGreaterThan(10.0).isLessThan(20.0);
-        Damage.INSTANCE.run(new Damage.Params(GOBLIN, FROM, 2.0, 0.5, 0.5, 4.0, DamageTypes.BLUDGEONING), ctx);
+        Damage.INSTANCE.run(new Damage.Params(GOBLIN, FROM, 2.0, 0.5, 0.5, 0.5, 4.0, DamageTypes.BLUDGEONING), ctx);
         Damage.Result result = (Damage.Result) ctx.result;
         assertThat(result.hpBefore()).isEqualTo(regained);
         Creature after = (Creature) ctx.entities.get(GOBLIN);
@@ -68,8 +68,8 @@ class DamageTest {
     @Test
     void damageDrawsTruncatedAndLowersHp() {
         // gaussian 1.0 -> 2.0 + 0.5 * 1.0 = 2.5
-        FakeContext ctx = ctx(TestArea.seed(), new ScriptedRandom().normal(1.0));
-        Damage.INSTANCE.run(new Damage.Params(PILLAR, FROM, 2.0, 0.5, 0.5, 4.0, DamageTypes.BLUDGEONING), ctx);
+        FakeContext ctx = ctx(TestArea.seed(), new ScriptedRandom().uniform(0.9).normal(1.0));
+        Damage.INSTANCE.run(new Damage.Params(PILLAR, FROM, 2.0, 0.5, 0.5, 0.5, 4.0, DamageTypes.BLUDGEONING), ctx);
         assertThat(ctx.entities.get(PILLAR).hp()).isEqualTo(97.5);
         Damage.Result result = (Damage.Result) ctx.result;
         assertThat(result.hpBefore()).isEqualTo(100.0);
@@ -78,13 +78,15 @@ class DamageTest {
         assertThat(result.types().get("bludgeoning")).isEqualTo(new Damage.Part(2.5, 0.0, 1.0, 2.5));
         assertThat(result.types().get("slashing")).isEqualTo(new Damage.Part(0.0, 0.0, 1.0, 0.0));
         assertThat(WorldJson.MODEL.toTree(ctx.draws.get(0).draw())).isEqualTo(TestArea.tree("""
-                {"dist":"gaussian","mean":2.0,"sd":0.5,"truncate":{"min":0.5,"max":4.0},"value":2.5}"""));
+                {"dist":"split-gaussian","mode":2.0,"left":0.5,"right":0.5,
+                 "truncate":{"min":0.5,"max":4.0},"value":2.5}"""));
     }
 
     @Test
     void damageNeverTakesHpBelowZero() {
-        FakeContext ctx = ctx(Map.of(PILLAR, TestArea.pillar().withHp(1.0)), new ScriptedRandom().normal(3.0));
-        Damage.INSTANCE.run(new Damage.Params(PILLAR, FROM, 2.0, 0.5, 0.5, 4.0, DamageTypes.BLUDGEONING), ctx);
+        FakeContext ctx = ctx(Map.of(PILLAR, TestArea.pillar().withHp(1.0)),
+                new ScriptedRandom().uniform(0.9).normal(3.0));
+        Damage.INSTANCE.run(new Damage.Params(PILLAR, FROM, 2.0, 0.5, 0.5, 0.5, 4.0, DamageTypes.BLUDGEONING), ctx);
         Damage.Result result = (Damage.Result) ctx.result;
         assertThat(result.hpAfter()).isEqualTo(0.0);
         assertThat(result.taken()).isEqualTo(2.0 + 0.5 * 3.0);
@@ -92,8 +94,9 @@ class DamageTest {
 
     @Test
     void damageThatLeavesHpAt0KillsTheTarget() {
-        FakeContext ctx = ctx(Map.of(PILLAR, TestArea.pillar().withHp(1.0)), new ScriptedRandom().normal(3.0));
-        Damage.INSTANCE.run(new Damage.Params(PILLAR, FROM, 2.0, 0.5, 0.5, 4.0, DamageTypes.BLUDGEONING), ctx);
+        FakeContext ctx = ctx(Map.of(PILLAR, TestArea.pillar().withHp(1.0)),
+                new ScriptedRandom().uniform(0.9).normal(3.0));
+        Damage.INSTANCE.run(new Damage.Params(PILLAR, FROM, 2.0, 0.5, 0.5, 0.5, 4.0, DamageTypes.BLUDGEONING), ctx);
         assertThat(ctx.entities.get(PILLAR).hp()).isEqualTo(0.0);
         assertThat(ctx.triggered).extracting(EffectCall::type).containsExactly("die");
         assertThat(ctx.triggered.get(0).params()).isEqualTo(new Die.Params(PILLAR));
@@ -102,8 +105,9 @@ class DamageTest {
     @Test
     void damageThatLeavesSomeHpDestroysNothing() {
         // gaussian -1.0 -> 2.0 - 0.5 = 1.5, from 1.6
-        FakeContext ctx = ctx(Map.of(PILLAR, TestArea.pillar().withHp(1.6)), new ScriptedRandom().normal(-1.0));
-        Damage.INSTANCE.run(new Damage.Params(PILLAR, FROM, 2.0, 0.5, 0.5, 4.0, DamageTypes.BLUDGEONING), ctx);
+        FakeContext ctx = ctx(Map.of(PILLAR, TestArea.pillar().withHp(1.6)),
+                new ScriptedRandom().uniform(0.1).normal(-1.0));
+        Damage.INSTANCE.run(new Damage.Params(PILLAR, FROM, 2.0, 0.5, 0.5, 0.5, 4.0, DamageTypes.BLUDGEONING), ctx);
         assertThat(ctx.entities.get(PILLAR).hp()).isCloseTo(0.1, within(1e-12));
         assertThat(ctx.triggered).isEmpty();
     }
@@ -113,9 +117,9 @@ class DamageTest {
         // z 0 -> 8.0, split 0.5 slashing / 0.5 bludgeoning; 10 slashing armour: divisor 1 + ln(1 + 10 / ARMOUR_K)
         double divisor = 1.0 + Math.log1p(10.0 / Damage.ARMOUR_K);
         Entity armoured = ((Creature) goblin().withHp(20.0)).withNaturalProtection(new Protection(10.0, 0.0, 0.0));
-        FakeContext ctx = ctx(Map.of(GOBLIN, armoured), new ScriptedRandom().normal(0.0));
+        FakeContext ctx = ctx(Map.of(GOBLIN, armoured), new ScriptedRandom().uniform(0.9).normal(0.0));
         DamageTypes half = new DamageTypes(0.5, 0.0, 0.5);
-        Damage.INSTANCE.run(new Damage.Params(GOBLIN, FROM, 8.0, 0.5, 0.0, 100.0, half), ctx);
+        Damage.INSTANCE.run(new Damage.Params(GOBLIN, FROM, 8.0, 0.5, 0.5, 0.0, 100.0, half), ctx);
         Damage.Result result = (Damage.Result) ctx.result;
         assertThat(result.types().get("slashing").divisor()).isCloseTo(divisor, within(1e-9));
         assertThat(result.types().get("slashing").taken()).isCloseTo(4.0 / divisor, within(1e-9));
@@ -129,8 +133,8 @@ class DamageTest {
     void naturalAndWornArmourAddAndNeverStopTheDamage() {
         Entity armoured = ((Creature) goblin().withHp(20.0)).withNaturalProtection(new Protection(0.0, 400.0, 0.0))
                 .withWornProtection(new Protection(0.0, 600.0, 0.0));
-        FakeContext ctx = ctx(Map.of(GOBLIN, armoured), new ScriptedRandom().normal(0.0));
-        Damage.INSTANCE.run(new Damage.Params(GOBLIN, FROM, 8.0, 0.5, 0.0, 100.0, DamageTypes.PIERCING), ctx);
+        FakeContext ctx = ctx(Map.of(GOBLIN, armoured), new ScriptedRandom().uniform(0.9).normal(0.0));
+        Damage.INSTANCE.run(new Damage.Params(GOBLIN, FROM, 8.0, 0.5, 0.5, 0.0, 100.0, DamageTypes.PIERCING), ctx);
         Damage.Part piercing = ((Damage.Result) ctx.result).types().get("piercing");
         assertThat(piercing.armour()).isEqualTo(1000.0);
         assertThat(piercing.taken()).isBetween(0.0, 8.0 / 4.0);
@@ -140,9 +144,10 @@ class DamageTest {
     @Test
     void damageSkipsATargetWithoutHpOrAGoneOneWithoutADraw() {
         FakeContext ctx = ctx(TestArea.seed(), new ScriptedRandom());
-        Damage.INSTANCE.run(new Damage.Params(HERMIT, FROM, 2.0, 0.5, 0.5, 4.0, DamageTypes.BLUDGEONING), ctx);
+        Damage.INSTANCE.run(new Damage.Params(HERMIT, FROM, 2.0, 0.5, 0.5, 0.5, 4.0, DamageTypes.BLUDGEONING), ctx);
         assertThat(ctx.result).isEqualTo(new Damage.Skipped("no hp"));
-        Damage.INSTANCE.run(new Damage.Params("entity:gone", FROM, 2.0, 0.5, 0.5, 4.0, DamageTypes.BLUDGEONING), ctx);
+        Damage.INSTANCE.run(new Damage.Params("entity:gone", FROM, 2.0, 0.5, 0.5, 0.5, 4.0,
+                DamageTypes.BLUDGEONING), ctx);
         assertThat(ctx.result).isEqualTo(new Damage.Skipped("no hp"));
         assertThat(ctx.draws).isEmpty();
     }
@@ -150,9 +155,9 @@ class DamageTest {
     @Test
     void damageToACreatureWithBloodTriggersBleedWithTheFractionLostBeforeDie() {
         // goblin hp 8; damage mean 8, sd 0.5, z 0 -> 8: all of it
-        FakeContext ctx = ctx(Map.of(GOBLIN, goblin()), new ScriptedRandom().normal(0.0));
+        FakeContext ctx = ctx(Map.of(GOBLIN, goblin()), new ScriptedRandom().uniform(0.9).normal(0.0));
         Position from = new Position(4.0, 4.0);
-        Damage.INSTANCE.run(new Damage.Params(GOBLIN, from, 8.0, 0.5, 0.0, 100.0, DamageTypes.BLUDGEONING), ctx);
+        Damage.INSTANCE.run(new Damage.Params(GOBLIN, from, 8.0, 0.5, 0.5, 0.0, 100.0, DamageTypes.BLUDGEONING), ctx);
         assertThat(ctx.triggered).extracting(EffectCall::type).containsExactly("bleed", "die");
         assertThat(ctx.triggered.get(0).params()).isEqualTo(new Bleed.Params(GOBLIN, from, 1.0));
     }
@@ -160,9 +165,9 @@ class DamageTest {
     @Test
     void aCreatureHurtForTheFirstTimeDiscoversToughnessAndOneWithNoBloodDoesNotBleed() {
         Entity ooze = ((Creature) goblin()).withBloodColor(null);
-        FakeContext ctx = ctx(Map.of(GOBLIN, ooze), new ScriptedRandom().normal(0.0));
+        FakeContext ctx = ctx(Map.of(GOBLIN, ooze), new ScriptedRandom().uniform(0.9).normal(0.0));
         Damage.INSTANCE.run(new Damage.Params(
-                GOBLIN, new Position(4.0, 4.0), 2.0, 0.5, 0.0, 100.0, DamageTypes.BLUDGEONING), ctx);
+                GOBLIN, new Position(4.0, 4.0), 2.0, 0.5, 0.5, 0.0, 100.0, DamageTypes.BLUDGEONING), ctx);
         assertThat(ctx.triggered).extracting(EffectCall::type).containsExactly("discover-skill");
         assertThat(ctx.triggered.getFirst().params())
                 .isEqualTo(new DiscoverSkill.Params(GOBLIN, Progression.TOUGHNESS));
@@ -171,15 +176,15 @@ class DamageTest {
     @Test
     void aCreatureThatHasFoundToughnessDoesNotDiscoverItAgain() {
         Entity tough = ((Creature) goblin()).withBloodColor(null).withSkills(Map.of(Progression.TOUGHNESS, 0.0));
-        FakeContext ctx = ctx(Map.of(GOBLIN, tough), new ScriptedRandom().normal(0.0));
+        FakeContext ctx = ctx(Map.of(GOBLIN, tough), new ScriptedRandom().uniform(0.9).normal(0.0));
         Damage.INSTANCE.run(new Damage.Params(
-                GOBLIN, new Position(4.0, 4.0), 2.0, 0.5, 0.0, 100.0, DamageTypes.BLUDGEONING), ctx);
+                GOBLIN, new Position(4.0, 4.0), 2.0, 0.5, 0.5, 0.0, 100.0, DamageTypes.BLUDGEONING), ctx);
         assertThat(ctx.triggered).isEmpty();
     }
 
     @Test
     void damageIsLevel5BetweenMobsAnd7WhenAUsersEntityIsHitOrHits() {
-        Damage.Params hitPillar = new Damage.Params(PILLAR, FROM, 2.0, 0.5, 0.5, 4.0, DamageTypes.BLUDGEONING);
+        Damage.Params hitPillar = new Damage.Params(PILLAR, FROM, 2.0, 0.5, 0.5, 0.5, 4.0, DamageTypes.BLUDGEONING);
         assertThat(Damage.INSTANCE.logTag(hitPillar, controlled(HERMIT, new Controller.Service("hermit")), HERMIT))
                 .isEqualTo(new LogTag(MessageType.DAMAGE, 5));
         assertThat(Damage.INSTANCE.logTag(hitPillar, controlled(PILLAR, new Controller.User("user-1")), HERMIT))

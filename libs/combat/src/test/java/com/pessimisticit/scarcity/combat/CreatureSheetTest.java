@@ -98,7 +98,7 @@ class CreatureSheetTest {
 
     private static FakeContext context(Entity entity, double time) {
         return new FakeContext(new Area("Test room", time), Map.of(SELF, entity, OTHER, goblin()),
-                new ScriptedRandom().normal(3.0, 0.0));
+                new ScriptedRandom().uniform(0.9).normal(3.0, 0.0));
     }
 
     private static CreatureSheet sheet(FakeContext ctx) {
@@ -227,10 +227,18 @@ class CreatureSheetTest {
         assertThat(effect(sheet, "dexterity", "accuracy")).isEqualTo(result.accuracy().dexterity());
         Damage.Params drawn = ctx.triggered.stream().map(call -> call.params()).filter(Damage.Params.class::isInstance)
                 .map(Damage.Params.class::cast).findFirst().orElseThrow();
-        assertThat(strike.blow().damageDraw().mean().value()).isEqualTo(result.force().mean());
+        assertThat(strike.blow().damageDraw().mode()).isEqualTo(result.force().mode());
+        assertThat(strike.blow().damageDraw().mean().value()).as("dexterity adds more than strength keeps")
+                .isGreaterThan(result.force().mode());
         assertThat(result.crushing()).isTrue();
-        assertThat(strike.blow().damageDraw().sd().value())
-                .isCloseTo(drawn.sd() / MeleeAttack.CRUSHING_DAMAGE, within(1e-12));
+        assertThat(strike.blow().damageDraw().left())
+                .isCloseTo(drawn.left() / MeleeAttack.CRUSHING_DAMAGE, within(1e-12));
+        assertThat(strike.blow().damageDraw().right())
+                .isCloseTo(drawn.right() / MeleeAttack.CRUSHING_DAMAGE, within(1e-12));
+        assertThat(MeleeAttack.DAMAGE_SD / effect(sheet, "strength", "blow-damage-below"))
+                .isEqualTo(result.force().left());
+        assertThat(MeleeAttack.DAMAGE_SD * effect(sheet, "dexterity", "blow-damage-above"))
+                .isEqualTo(result.force().right());
         assertThat(strike.blow().damageDraw().min()).isEqualTo(drawn.min());
         assertThat(strike.blow().damageDraw().max()).isEqualTo(drawn.max());
         assertThat(strike.blow().damageTypes()).isEqualTo(drawn.damageTypes());
@@ -265,7 +273,7 @@ class CreatureSheetTest {
         LineAttack.Result result = (LineAttack.Result) ctx.result;
         assertThat(thrown.blow().weapon()).isEqualTo("pebble");
         assertThat(thrown.blow().accuracy().value()).isEqualTo(result.accuracy().value());
-        assertThat(thrown.blow().damageDraw().mean().value()).isEqualTo(result.force().mean());
+        assertThat(thrown.blow().damageDraw().mode()).isEqualTo(result.force().mode());
         assertThat(fact(thrown, "loudness")).isEqualTo(loudness(ctx.triggered));
         assertThat(fact(thrown, "reach")).isEqualTo(odds.range());
         assertThat(fact(thrown, "duration")).isEqualTo(odds.duration());
@@ -284,7 +292,7 @@ class CreatureSheetTest {
         Description bash = action(sheet(ctx), "bash");
         MeleeAttack.Result result = blow(ctx, SELF, OTHER, Bash.shieldOf(SELF, ctx).orElseThrow());
         assertThat(bash.blow().accuracy().value()).isEqualTo(result.accuracy().value());
-        assertThat(bash.blow().damageDraw().mean().value()).isEqualTo(result.force().mean());
+        assertThat(bash.blow().damageDraw().mode()).isEqualTo(result.force().mode());
         assertThat(fact(bash, "duration"))
                 .isEqualTo(new Bash(null).duration(new Bash.Params(OTHER), new Actor(SELF, ctx.peek(SELF), ctx)));
     }
@@ -322,8 +330,8 @@ class CreatureSheetTest {
         MeleeAttack.Result taken = blow(armed(affected(16.0), 15.0), OTHER, SELF, null);
         assertThat(given.accuracy().effects()).isEqualTo(2.0);
         assertThat(given.accuracy().value()).isEqualTo(action(sheet, "strike").blow().accuracy().value());
-        assertThat(given.force().mean()).isEqualTo(action(sheet, "strike").blow().damageDraw().mean().value())
-                .isGreaterThan(blow(plain, SELF, OTHER, null).force().mean());
+        assertThat(given.force().mode()).isEqualTo(action(sheet, "strike").blow().damageDraw().mode())
+                .isGreaterThan(blow(plain, SELF, OTHER, null).force().mode());
         assertThat(taken.evasion().value()).isEqualTo(sheet.defence().evasion().value());
         assertThat(taken.evasion().encumbrance()).as("the strong are less encumbered")
                 .isLessThan(blow(armed(skilled(), 15.0), OTHER, SELF, null).evasion().encumbrance());
@@ -364,8 +372,8 @@ class CreatureSheetTest {
                     mitigation.damageType().equals("bludgeoning") ? 1 : 0);
             FakeContext struck = armed((Creature) creature.withMaxHp(1000.0).withHp(1000.0), 15.0);
             // The draw is 3 sd above its mean: 9 + 3 x 1/3.
-            Damage.INSTANCE.run(new Damage.Params(SELF, new Position(1.0, 1.0), mitigation.blow() - 1.0, 1.0 / 3, 0.0,
-                    Double.MAX_VALUE, types), struck);
+            Damage.INSTANCE.run(new Damage.Params(SELF, new Position(1.0, 1.0), mitigation.blow() - 1.0, 1.0 / 3,
+                    1.0 / 3, 0.0, Double.MAX_VALUE, types), struck);
             double taken = ((Damage.Result) struck.result).taken();
             assertThat(mitigation.stopped().value()).isCloseTo(mitigation.blow() - taken, within(1e-9)).isPositive();
         }

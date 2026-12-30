@@ -54,7 +54,7 @@ class ThrowTreeTest {
     @Test
     void aThrowThatHitsAndBreaksIsOneTreeAndTheRatStillActs() {
         Store store = example();
-        ScriptedRandom rng = new ScriptedRandom().normal(0.0, 0.4).uniform(0.1);
+        ScriptedRandom rng = new ScriptedRandom().normal(0.0, 0.4).uniform(0.9, 0.1);
         AdvanceResult result = store.advance(Room.intent(Room.throwPebble()), rng);
 
         assertThat(tree(result.log())).containsExactly(
@@ -82,7 +82,7 @@ class ThrowTreeTest {
         assertThat(result.log()).flatExtracting(LogEntry::draws).containsExactly(
                 new LoggedDraw("hit", new Draw.Gaussian(HIT, MeleeAttack.HIT_SD, null, HIT)),
                 new LoggedDraw("damage",
-                        new Draw.Gaussian(MEAN, SD, new Draw.Truncate(0.0, Double.MAX_VALUE), DAMAGE)));
+                        new Draw.SplitGaussian(MEAN, SD, SD, new Draw.Truncate(0.0, Double.MAX_VALUE), DAMAGE)));
         assertThat(result.area().time()).isEqualTo(12.0);
         assertThat(store.state(PILLAR).hp()).isCloseTo(100.0 - DAMAGE, within(1e-12));
     }
@@ -91,7 +91,7 @@ class ThrowTreeTest {
     void thePebblesRubbleLiesInANewStashWhereItLanded() {
         Store store = example();
         AdvanceResult result = store.advance(Room.intent(Room.throwPebble()),
-                new ScriptedRandom().normal(0.0, 0.4).uniform(0.1));
+                new ScriptedRandom().normal(0.0, 0.4).uniform(0.9, 0.1));
 
         EffectEntry settle = Entries.as(result.log().get(6), EffectEntry.class);
         String stash = settle.changes().getFirst().id();
@@ -126,12 +126,12 @@ class ThrowTreeTest {
     @Test
     void rubbleLandingInTheSameStashStacksOntoTheRubbleThere() {
         Store store = example();
-        store.advance(Room.intent(Room.throwPebble()), new ScriptedRandom().normal(0.0, 0.4).uniform(0.1));
+        store.advance(Room.intent(Room.throwPebble()), new ScriptedRandom().normal(0.0, 0.4).uniform(0.9, 0.1));
         String stash = Entries.effects(store.log(), "settle").getFirst().changes().getFirst().id();
         String rubble = store.itemsIn(stash).firstKey();
 
         AdvanceResult result = store.advance(Room.intent(Room.throwPebble()),
-                new ScriptedRandom().normal(0.0, 0.4).uniform(0.1));
+                new ScriptedRandom().normal(0.0, 0.4).uniform(0.9, 0.1));
         EffectEntry settle = Entries.effects(result.log(), "settle").getFirst();
         assertThat(settle.result().get("newStash").asBoolean()).isFalse();
         EffectEntry stack = Entries.as(result.log().get(result.log().indexOf(settle) + 1), EffectEntry.class);

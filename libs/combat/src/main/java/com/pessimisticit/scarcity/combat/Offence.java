@@ -2,6 +2,7 @@ package com.pessimisticit.scarcity.combat;
 
 import com.pessimisticit.scarcity.world.model.Attributes;
 import com.pessimisticit.scarcity.world.model.Capacity;
+import com.pessimisticit.scarcity.world.model.Draw;
 import com.pessimisticit.scarcity.world.model.Slot;
 import com.pessimisticit.scarcity.world.model.WeaponStats;
 import com.pessimisticit.scarcity.world.model.item.Equippable;
@@ -102,14 +103,15 @@ final class Offence {
         double effects = factors.own().changed(Capacity.ACCURACY, 1.0, factors.time());
         Breakdown accuracy = factors.affected(factors.withSkill(aim, Operation.MULTIPLY, weapon.skill()),
                 Operation.MULTIPLY, Capacity.ACCURACY).totalling(handling.accuracy(skill, effects).value());
-        Breakdown mean = factors.withSkill(force, Operation.MULTIPLY, weapon.skill())
-                .totalling(handling.force(skill).mean());
-        DamageRoll roll = DamageRoll.around(mean.value());
-        Breakdown sd = Breakdown.of("mean", mean).with(Operation.MULTIPLY, "spread", MeleeAttack.DAMAGE_SD)
-                .totalling(roll.sd());
+        DamageRoll roll = DamageRoll.of(handling.force(skill), 1.0);
+        Breakdown mean = factors.withSkill(force, Operation.MULTIPLY, weapon.skill()).totalling(roll.mode())
+                .with(Operation.ADD, "damage-above", Draw.SplitGaussian.HALF_MEAN * roll.right())
+                .with(Operation.SUBTRACT, "damage-below", Draw.SplitGaussian.HALF_MEAN * roll.left())
+                .totalling(roll.mean());
         return new Description.Blow(name, weapon.skill(), weapon.damageTypes(), accuracy,
                 StrikeOdds.Hit.Crushing.of(Math.log(accuracy.value())).chance(),
-                new Description.DamageDraw("gaussian", mean, sd, roll.min(), roll.max()));
+                new Description.DamageDraw("split-gaussian", roll.mode(), roll.left(), roll.right(), mean, roll.min(),
+                        roll.max()));
     }
 
     /** The name of the item in its main hand; null when the view doesn't hold it. */

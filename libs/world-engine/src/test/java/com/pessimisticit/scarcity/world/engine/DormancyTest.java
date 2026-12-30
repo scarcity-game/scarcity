@@ -154,7 +154,7 @@ class DormancyTest {
             return turn.since() == 10.0 ? Strike.specFor(RAT) : Room.waitFor(3.0);
         });
         AdvanceResult result = store.advance(Room.intent(Room.waitFor(20.0)),
-                new ScriptedRandom().normal(3.0, 0.0, 0.0), asked);
+                new ScriptedRandom().uniform(0.9).normal(3.0, 0.0, 0.0), asked);
 
         assertThat(store.has(RAT)).isFalse();
         assertThat(asked.of(RAT)).containsExactly(10.0);

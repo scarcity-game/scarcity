@@ -4,6 +4,7 @@ import type { Resource } from '../resources/cache.ts';
 import { resourceName } from '../resources/resourceName.ts';
 import { useShowWindow } from '../windows/ShowWindow.ts';
 import { BellChart } from './Chart.tsx';
+import { DamageChart, SpreadRows } from './DamageChart.tsx';
 import { plainNumber, quantityOf } from './facts.ts';
 import { percentOf, signed } from './sheetParts.tsx';
 import { LinkButton } from './SheetLink.tsx';
@@ -64,8 +65,8 @@ function HitTable({ striker, target, item, odds }: OddsWindowProps & { odds: Odd
 function CurveRows({ of, curve }: { of: string; curve: DamageCurve }) {
   return (
     <>
-      <SumRow shown={quantityOf(curve.mean, 'hp')}>mean of {of}</SumRow>
-      <SumRow shown={quantityOf(curve.sd, 'hp')}>its standard deviation (sd)</SumRow>
+      <SumRow shown={quantityOf(curve.mean, 'hp')}>{of} on average</SumRow>
+      <SpreadRows curve={curve} />
     </>
   );
 }
@@ -99,6 +100,7 @@ export function OddsWindow(props: OddsWindowProps) {
     : strikeOddsPath(striker.id, target.id);
   const odds = useOdds(path, `${striker.version} ${target.version}`);
   if (odds === null) return <p>There are no odds of it now.</p>;
+  const crushingShare = odds.hit.crushing.chance / odds.hit.chance;
   return (
     <>
       <BellChart
@@ -108,6 +110,14 @@ export function OddsWindow(props: OddsWindowProps) {
         crushing={odds.hit.crushing.above}
       />
       <HitTable {...props} odds={odds} />
+      <DamageChart
+        label="The damage of a hit"
+        mean={odds.damage.mean}
+        curves={[
+          { name: 'plain', curve: odds.damage.plain, share: 1 - crushingShare },
+          { name: 'crushing', curve: odds.damage.crushing, share: crushingShare },
+        ]}
+      />
       <DamageTable {...props} odds={odds} />
     </>
   );

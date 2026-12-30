@@ -876,6 +876,16 @@ export const scenes: Scene[] = [
     show: (page) => openParts(page, ['damage', 'alice: damage, strike']),
   },
   {
+    name: 'number-damage-curve',
+    path: `${DESCENT_BASE}1${DESCENT_AREA}`,
+    title: 'Dungeon 2',
+    show: async (page) => {
+      await openParts(page, ['damage', 'alice: damage, strike']);
+      const chart = page.getByRole('img', { name: 'The damage draw' });
+      await chart.evaluate((picture) => picture.scrollIntoView());
+    },
+  },
+  {
     name: 'number-level',
     path: `${DESCENT_BASE}1${DESCENT_AREA}`,
     title: 'Dungeon 2',
@@ -887,6 +897,16 @@ export const scenes: Scene[] = [
     path: `${DESCENT_BASE}1${DESCENT_AREA}`,
     title: 'Dungeon 2',
     show: strikeOdds,
+  },
+  {
+    name: 'strike-odds-damage',
+    path: `${DESCENT_BASE}1${DESCENT_AREA}`,
+    title: 'Dungeon 2',
+    show: async (page) => {
+      await strikeOdds(page);
+      const chart = page.getByRole('img', { name: 'The damage of a hit' });
+      await chart.evaluate((picture) => picture.scrollIntoView());
+    },
   },
   {
     name: 'sheet-highest',

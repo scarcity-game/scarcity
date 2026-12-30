@@ -18,6 +18,7 @@ import com.pessimisticit.scarcity.world.model.character.Characters;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.SplittableRandom;
+import java.util.stream.DoubleStream;
 import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.JsonNode;
@@ -59,6 +60,13 @@ class EffectUsesTest {
         return goblin.withBloodColor(null).withBody(null);
     }
 
+    /** These draws, and a side of the mode for each of a damage. */
+    private static ScriptedRandom drawing(double... draws) {
+        ScriptedRandom random = new ScriptedRandom().normal(draws);
+        DoubleStream.of(draws).filter(draw -> draw == MEAN).forEach(_ -> random.uniform(0.9));
+        return random;
+    }
+
     /** {@code hero} after a goblin strikes at it at {@code time}, with these draws and no others. */
     private static Creature struck(Creature hero, double time, double... draws) {
         return (Creature) struckIn(hero, time, draws).state(HERO);
@@ -66,7 +74,7 @@ class EffectUsesTest {
 
     private static Store struckIn(Creature hero, double time, double... draws) {
         Store store = Room.walled(time).put(HERO, hero).put(STRIKER, goblin(0.0).withController(FOE));
-        ScriptedRandom random = new ScriptedRandom().normal(draws);
+        ScriptedRandom random = drawing(draws);
         log = store.advance(Intent.of(STRIKER, Strike.specFor(HERO), FOE), random).log();
         assertThat(random.exhausted()).as("every scripted draw is drawn").isTrue();
         return store;
@@ -88,7 +96,7 @@ class EffectUsesTest {
     private static Store strikes(Creature hero, List<? extends Entity> foes, double... draws) {
         Store store = Room.walled(START).put(HERO, hero);
         IntStream.range(0, foes.size()).forEach(place -> store.put(foe(place), foes.get(place)));
-        ScriptedRandom random = new ScriptedRandom().normal(draws);
+        ScriptedRandom random = drawing(draws);
         log = store.advance(Intent.of(HERO, Strike.specFor(foe(0)), USER), random).log();
         assertThat(random.exhausted()).as("every scripted draw is drawn").isTrue();
         return store;
@@ -144,7 +152,7 @@ class EffectUsesTest {
     /** {@code hero} after it lands a strike 30 s in. */
     private static Creature struckLate(Creature hero) {
         Store store = Room.walled(START + 30).put(HERO, hero).put(foe(0), goblin(0.0));
-        store.advance(Intent.of(HERO, Strike.specFor(foe(0)), USER), new ScriptedRandom().normal(HIT, MEAN));
+        store.advance(Intent.of(HERO, Strike.specFor(foe(0)), USER), drawing(HIT, MEAN));
         return (Creature) store.state(HERO);
     }
 

@@ -40,7 +40,7 @@ final class Attack {
 
         /** The draw of the damage it does. */
         DamageRoll damageRoll() {
-            return DamageRoll.around(blow.force().mean() * (crushing ? MeleeAttack.CRUSHING_DAMAGE : 1.0));
+            return DamageRoll.of(blow.force(), crushing ? MeleeAttack.CRUSHING_DAMAGE : 1.0);
         }
     }
 

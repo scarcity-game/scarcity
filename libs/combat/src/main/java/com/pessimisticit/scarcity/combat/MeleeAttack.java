@@ -28,11 +28,12 @@ import java.util.List;
  * hits when the value is above 0. So equal accuracy and evasion hit half the time, twice the evasion's accuracy 84%,
  * half of it 16%, and no odds ever reach 0 or 1. The blow is struck with the source's weapon ({@link Arms}), or
  * with the {@code shield} it names ({@link Bash#blowOf}); skipped when that shield is gone. A hit
- * triggers {@code damage}: a gaussian with mean the weapon's {@code damage} × {@code 1 + soft(strength,
- * STRENGTH_K)} × the weapon skill's factor and sd {@link #DAMAGE_SD} of it, truncated to [0, largest double), so never
- * negative and with no real upper bound, from the source's position and with the weapon's damage types; a crushing one
- * ({@link #crushingAbove}) has {@link #CRUSHING_DAMAGE} times the mean and sd. Hit or miss,
- * the source joins the target's {@code foes} (docs/creatures.md, "Factions"), before the draws.
+ * triggers {@code damage}: a split gaussian with mode the weapon's {@code damage} × {@code 1 + soft(power,
+ * STRENGTH_K)} × the weapon skill's factor, truncated to [0, largest double), so never negative and with no real upper
+ * bound, from the source's position and with the weapon's damage types. Its sds are {@link #DAMAGE_SD} of the mode,
+ * the one below shortened by strength and the one above lengthened by dexterity ({@link Handling}). A crushing hit
+ * ({@link #crushingAbove}) has {@link #CRUSHING_DAMAGE} times the mode and sds. Hit or miss, the source joins the
+ * target's {@code foes} (docs/creatures.md, "Factions"), before the draws.
  *
  * <p>Skills (docs/creatures.md, "Skills"): each is a factor {@code 1 + soft(skill, SKILL_K)}, 1 for one not
  * discovered ({@link #skillFactor}), and no draw changes. The weapon's skill multiplies accuracy and damage;
@@ -75,8 +76,11 @@ public final class MeleeAttack implements Effect<MeleeAttack.Params> {
     /** The evasion factor of a target that can't move (no {@code speed}). */
     public static final double IMMOBILE = 0.25;
 
-    /** The damage draw's sd, as a fraction of its mean. */
+    /** The damage draw's sds, as a fraction of its mode, before strength and dexterity. */
     public static final double DAMAGE_SD = 0.1;
+
+    /** The strength that divides the damage draw's lower sd by 1.69, and dexterity that multiplies its upper so. */
+    public static final double TAIL_K = 4.0;
 
     /** The strength, or dexterity by a weapon's finesse, that adds ln 2 (×1.69) to its damage ({@link Soft}). */
     public static final double STRENGTH_K = 4.0;
@@ -158,9 +162,11 @@ public final class MeleeAttack implements Effect<MeleeAttack.Params> {
      * @param weapon the blow weapon's damage
      * @param attributes {@link Handling#attributeFactor}: strength and dexterity, as the weapon splits them
      * @param skill the {@link #skillFactor} of the source's level in the blow weapon's skill
-     * @param mean the mean of the damage draw, the product of the three
+     * @param mode the likeliest damage, the product of the three: what the damage draw is about
+     * @param left the draw's sd below the mode, as a fraction of it: {@link #DAMAGE_SD} ÷ what strength shortens it by
+     * @param right the sd above the mode, likewise: {@link #DAMAGE_SD} × what dexterity lengthens it by
      */
-    public record Force(double weapon, double attributes, double skill, double mean) {
+    public record Force(double weapon, double attributes, double skill, double mode, double left, double right) {
     }
 
     /**

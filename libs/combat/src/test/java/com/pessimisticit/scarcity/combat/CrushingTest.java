@@ -65,7 +65,7 @@ class CrushingTest {
         MeleeAttack.Result result = (MeleeAttack.Result) ctx.result;
         assertThat(result.hit()).isTrue();
         assertThat(result.crushing()).isNull();
-        assertThat(damage(ctx).orElseThrow().mean()).isEqualTo(result.force().mean());
+        assertThat(damage(ctx).orElseThrow().mode()).isEqualTo(result.force().mode());
     }
 
     @ParameterizedTest
@@ -74,8 +74,9 @@ class CrushingTest {
         FakeContext ctx = struck(accuracy, drawn);
         MeleeAttack.Result result = (MeleeAttack.Result) ctx.result;
         assertThat(result.crushing()).isTrue();
-        assertThat(damage(ctx).orElseThrow().mean()).isEqualTo(1.5 * result.force().mean());
-        assertThat(damage(ctx).orElseThrow().sd()).isCloseTo(0.15 * result.force().mean(), within(1e-12));
+        assertThat(damage(ctx).orElseThrow().mode()).isEqualTo(1.5 * result.force().mode());
+        assertThat(damage(ctx).orElseThrow().left())
+                .isCloseTo(1.5 * result.force().left() * result.force().mode(), within(1e-12));
     }
 
     @Test

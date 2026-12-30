@@ -55,11 +55,11 @@ public record StrikeOdds(Hit hit, Wound damage, double duration) {
      */
     public record Wound(double mean, Drawn plain, Drawn crushing) {
 
-        /** A gaussian truncated at 0. */
-        public record Drawn(double mean, double sd) {
+        /** A split gaussian ({@link DamageRoll}) truncated at 0, and its mean. */
+        public record Drawn(double mode, double left, double right, double mean) {
 
             private Drawn times(double factor) {
-                return new Drawn(mean * factor, sd * factor);
+                return new Drawn(mode * factor, left * factor, right * factor, mean * factor);
             }
         }
 
@@ -67,9 +67,9 @@ public record StrikeOdds(Hit hit, Wound damage, double duration) {
         static Wound of(MeleeAttack.Blow blow, WeaponStats weapon, Entity struck, double time) {
             Protection armour = struck instanceof Creature creature ? creature.protection(time)
                     : Protection.NONE;
-            DamageRoll roll = DamageRoll.around(blow.force().mean());
+            DamageRoll roll = DamageRoll.of(blow.force(), 1.0);
             double share = Damage.taken(1.0, weapon.damageTypes(), armour);
-            Drawn plain = new Drawn(roll.mean(), roll.sd()).times(share);
+            Drawn plain = new Drawn(roll.mode(), roll.left(), roll.right(), roll.mean()).times(share);
             Drawn crushing = plain.times(MeleeAttack.CRUSHING_DAMAGE);
             Hit hit = Hit.of(blow);
             double crushes = hit.crushing().chance() / hit.chance();

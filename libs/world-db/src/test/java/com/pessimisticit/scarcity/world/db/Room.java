@@ -76,6 +76,6 @@ final class Room {
 
     /** The draws of {@link #throwAtPillar()}: a hit, its damage, the pebble breaks. */
     static ScriptedRandom hitAndBreak() {
-        return new ScriptedRandom().normal(0.0, 0.4).uniform(0.1);
+        return new ScriptedRandom().normal(0.0, 0.4).uniform(0.9, 0.1);
     }
 }

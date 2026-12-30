@@ -127,6 +127,21 @@ record Factors(Entity own, Entity entity, List<Equippable> equipped, Item missil
                 .totalling(weapon.power(attributes()));
     }
 
+    /** What strength, as {@code weapon} takes it, divides the spread of a blow's damage below its mode by. */
+    Breakdown shortening(WeaponStats weapon) {
+        Breakdown strength = weapon.finesse() == null ? strength()
+                : strength().with(Operation.MULTIPLY, "strength-share", 1 - weapon.finesse());
+        return factor(StatEffects.STRENGTH, strength, MeleeAttack.TAIL_K)
+                .totalling(new Handling(attributes(), weapon).shortening());
+    }
+
+    /** What dexterity, likewise, multiplies the spread above it by; null for a weapon that takes none. */
+    Breakdown lengthening(WeaponStats weapon) {
+        return weapon.finesse() == null ? null
+                : factor(StatEffects.DEXTERITY, dexterityNow().with(Operation.MULTIPLY, "finesse", weapon.finesse()),
+                        MeleeAttack.TAIL_K).totalling(new Handling(attributes(), weapon).lengthening());
+    }
+
     /** What dexterity multiplies accuracy and evasion by. */
     Breakdown dexterity() {
         double dexterity = attributes().dexterity();
