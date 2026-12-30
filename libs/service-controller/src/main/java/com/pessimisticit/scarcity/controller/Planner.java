@@ -5,6 +5,7 @@ import com.pessimisticit.scarcity.world.model.ActionSpec;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.TurnAnswer;
 import com.pessimisticit.scarcity.world.model.WorldJson;
+import com.pessimisticit.scarcity.world.model.rules.Actor;
 import com.pessimisticit.scarcity.world.model.rules.Wait;
 import io.micrometer.observation.Observation;
 import io.micrometer.observation.ObservationRegistry;
@@ -72,11 +73,10 @@ public final class Planner {
     public Decision decide(Choice.Situation situation) {
         Entity self = situation.entity();
         Map<Choice, Choice.Plan> plans = new LinkedHashMap<>();
-        for (Choice choice : chooser.eligible(self.actions())) {
+        for (Choice choice : chooser.eligible(new Actor(self.id(), self, situation.areaView()).availableActions())) {
             plans.put(choice, plan(choice, situation));
         }
-        Optional<Pick> pick = chooser.pick(
-                plans.keySet().stream().filter(choice -> plans.get(choice).feasible()).toList());
+        Optional<Pick> pick = chooser.pick(plans);
         if (pick.isEmpty()) {
             LOG.debug("{} has no feasible choice among its actions {}", self.id(), self.actions());
             return fallback(self, "no feasible choice", considered(plans));

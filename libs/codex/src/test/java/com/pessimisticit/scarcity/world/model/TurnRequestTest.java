@@ -54,6 +54,20 @@ class TurnRequestTest {
     }
 
     @Test
+    void whatTheMobCarriesComesWithTheTurnInOrderAndAbsentIsNothing() {
+        Entity goblin = Prototypes.standard().get("goblin").withPosition(new Position(0.5, 0.5)).withId(MOUSE);
+        Item dagger = ItemPrototypes.standard().get("dagger").withEquipped(true)
+                .withId("item:00000000-0000-4000-8000-000000000007").withVersion(1);
+        Item potion = ItemPrototypes.standard().get("potion-of-healing")
+                .withId("item:00000000-0000-4000-8000-000000000006").withVersion(1);
+        String json = WorldJson.MODEL.toJson(request(goblin).items(List.of(dagger, potion)).build());
+        assertThat(WorldJson.MODEL.fromJson(json, TurnRequest.class).items()).isEqualTo(List.of(dagger, potion));
+        String without = WorldJson.MODEL.toJson(request(goblin).build());
+        assertThat(without).doesNotContain("items");
+        assertThat(WorldJson.MODEL.fromJson(without, TurnRequest.class).items()).isEmpty();
+    }
+
+    @Test
     void whatTheMobRemembersComesWithTheTurnAndAbsentIsNothing() {
         Entity mouse = Prototypes.standard().get("mouse").withPosition(new Position(0.5, 0.5)).withId(MOUSE);
         Memory memory = new Memory(List.of(new LastSeen(WALL, new Position(1.0, 2.0), 3.5)), null);

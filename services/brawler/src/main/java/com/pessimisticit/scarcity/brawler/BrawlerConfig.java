@@ -1,5 +1,7 @@
 package com.pessimisticit.scarcity.brawler;
 
+import com.pessimisticit.scarcity.combat.Strike;
+import com.pessimisticit.scarcity.combat.Throw;
 import com.pessimisticit.scarcity.controller.Choice;
 import com.pessimisticit.scarcity.controller.CommonProperties;
 import com.pessimisticit.scarcity.controller.Slumber;
@@ -9,6 +11,8 @@ import com.pessimisticit.scarcity.hunting.Paths;
 import com.pessimisticit.scarcity.hunting.Quarry;
 import com.pessimisticit.scarcity.hunting.Roaming;
 import com.pessimisticit.scarcity.hunting.Trail;
+import com.pessimisticit.scarcity.world.model.rules.DrinkAction;
+import com.pessimisticit.scarcity.world.model.rules.EquipAction;
 import com.pessimisticit.scarcity.world.model.rules.Sleep;
 import com.pessimisticit.scarcity.world.model.rules.Yell;
 import io.micrometer.observation.ObservationRegistry;
@@ -28,6 +32,11 @@ class BrawlerConfig {
     @Bean
     Quarry quarry(Paths paths) {
         return new Quarry(paths);
+    }
+
+    @Bean
+    Fight fight(Quarry quarry, BrawlerProperties brawlerProperties, CommonProperties commonProperties) {
+        return new Fight(quarry, brawlerProperties.stepSettings().maxDistance(), commonProperties);
     }
 
     @Bean
@@ -77,8 +86,23 @@ class BrawlerConfig {
     }
 
     @Bean
-    Choice strikeChoice(Quarry quarry, Rest rest) {
-        return rest.unless(new StrikeChoice(quarry));
+    Choice strikeChoice(Fight fight, Rest rest) {
+        return rest.unless(new FightChoice(Strike.NAME, fight));
+    }
+
+    @Bean
+    Choice throwChoice(Fight fight, Rest rest) {
+        return rest.unless(new FightChoice(Throw.NAME, fight));
+    }
+
+    @Bean
+    Choice equipChoice(Fight fight, Rest rest) {
+        return rest.unless(new FightChoice(EquipAction.NAME, fight));
+    }
+
+    @Bean
+    Choice drinkChoice(Fight fight, Rest rest) {
+        return rest.unless(new FightChoice(DrinkAction.NAME, fight));
     }
 
     @Bean
@@ -87,13 +111,14 @@ class BrawlerConfig {
     }
 
     @Bean
-    Choice stepChoice(Quarry quarry, Trail trail, Roaming roaming, Rest rest, BrawlerProperties brawlerProperties) {
-        return rest.unless(new StepChoice(quarry, trail, roaming, brawlerProperties));
+    Choice stepChoice(Fight fight, Quarry quarry, Trail trail, Roaming roaming, Rest rest) {
+        return rest.unless(new StepChoice(fight, quarry, trail, roaming));
     }
 
     @Bean
-    Choice waitChoice(Quarry quarry, Trail trail, Roaming roaming, Rest rest, BrawlerProperties brawlerProperties) {
-        return rest.unless(new WaitChoice(quarry, trail, roaming, brawlerProperties));
+    Choice waitChoice(Fight fight, Trail trail, Roaming roaming, Rest rest, BrawlerProperties brawlerProperties) {
+        return rest.unless(new WaitChoice(fight, trail, roaming, brawlerProperties.waitSettings().duration(),
+                brawlerProperties.contemplateSettings()));
     }
 
     /** What comes before every other choice: a prize in sight, then falling asleep, then yelling. */

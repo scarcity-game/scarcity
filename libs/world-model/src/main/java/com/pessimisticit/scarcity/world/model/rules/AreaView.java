@@ -90,6 +90,11 @@ public interface AreaView {
         return state;
     }
 
+    /** The same, but {@code holder}, one of its entities, is as given here and holds {@code held}, in that order. */
+    default AreaView holding(Entity holder, List<Item> held) {
+        return new Holding(this, holder, held);
+    }
+
     static AreaView of(String areaId, Area area, Map<String, Entity> entities) {
         return new Snapshot(areaId, area, entities);
     }

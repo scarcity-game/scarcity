@@ -2,18 +2,14 @@ package com.pessimisticit.scarcity.world.model.rules;
 
 import com.pessimisticit.scarcity.world.model.ActionInProgress;
 import com.pessimisticit.scarcity.world.model.ActionSpec;
-import com.pessimisticit.scarcity.world.model.Creature;
 import com.pessimisticit.scarcity.world.model.InvalidAction;
-import com.pessimisticit.scarcity.world.model.Item;
 import com.pessimisticit.scarcity.world.model.WorldJson;
 import com.pessimisticit.scarcity.world.model.WorldJsonException;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Optional;
-import java.util.Set;
 import java.util.SortedMap;
 import java.util.SortedSet;
 import java.util.TreeMap;
@@ -151,32 +147,23 @@ public final class Catalogue {
 
     /**
      * The first two start rules: the type is known and one the entity can
-     * take: its {@code actions}, for a creature those its worn items
-     * offer ({@link Creature#availableActions}), and those of what it
-     * carries ({@link Item#offered}). A behaviour checks every
+     * take ({@link Actor#availableActions}). A behaviour checks every
      * choice with this before it draws (docs/action-types.md, "Behaviours").
      *
      * @throws InvalidAction if either fails
      */
     public Action<?> listed(ActionSpec spec, Actor self) {
         Action<?> action = known(spec.type());
-        List<String> available = available(self);
+        List<String> available = self.availableActions();
         if (!available.contains(spec.type())) {
             throw new InvalidAction(spec.type() + ": not in the entity's actions " + available);
         }
         return action;
     }
 
-    private static List<String> available(Actor self) {
-        Set<String> available = new LinkedHashSet<>(self.entity() instanceof Creature creature
-                ? creature.availableActions() : self.entity().actions());
-        self.areaView().itemsIn(self.id()).forEach(item -> available.addAll(self.areaView().peekItem(item).offered()));
-        return List.copyOf(available);
-    }
-
     /** The actions {@code self} can take ({@link #listed}), in the order it lists them. */
     public List<Action<?>> actionsOf(Actor self) {
-        return available(self).stream().<Action<?>>map(this::known).toList();
+        return self.availableActions().stream().<Action<?>>map(this::known).toList();
     }
 
     /**

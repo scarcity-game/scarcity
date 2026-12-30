@@ -9,6 +9,8 @@ import com.pessimisticit.scarcity.world.model.Cell;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Faction;
 import com.pessimisticit.scarcity.world.model.Factions;
+import com.pessimisticit.scarcity.world.model.Item;
+import com.pessimisticit.scarcity.world.model.ItemPrototypes;
 import com.pessimisticit.scarcity.world.model.LastSeen;
 import com.pessimisticit.scarcity.world.model.Materials;
 import com.pessimisticit.scarcity.world.model.Memory;
@@ -87,6 +89,22 @@ class TurnContextsTest {
         assertThat(own.self().id()).isEqualTo(made);
         assertThat(own.version()).isEqualTo(TurnContexts.FIRST_VERSION);
         assertThat(own.entities()).extracting(Entity::id).containsExactlyInAnyOrder(MOUSE, NEAR);
+    }
+
+    @Test
+    void whatItCarriesIsSentAndNothingOfWhatOthersDo() {
+        Item own = ItemPrototypes.standard().get("rock").withId("item:00000000-0000-4000-8000-0000000000d1")
+                .withVersion(1);
+        Item others = ItemPrototypes.standard().get("dart").withId("item:00000000-0000-4000-8000-0000000000d2")
+                .withVersion(1);
+        AreaSnapshot carrying = new AreaSnapshot(snapshot.area(), snapshot.entities(),
+                new TreeMap<>(Map.of(MOUSE, List.of(own), NEAR, List.of(others))), Map.of(),
+                new TreeMap<>(snapshot.cells()), ARENA);
+        TurnContexts turnContexts = new TurnContexts(service(8.0), AreaMemories.none());
+        assertThat(turnContexts.of(carrying, MOUSE, 3.0).orElseThrow().items()).containsExactly(own);
+        assertThat(turnContexts.of(carrying.view(), MOUSE, 3.0).orElseThrow().items()).as("in an advance")
+                .containsExactly(own);
+        assertThat(turnContexts.of(snapshot, MOUSE, 3.0).orElseThrow().items()).isEmpty();
     }
 
     @Test

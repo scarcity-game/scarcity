@@ -174,8 +174,8 @@ can still be acted upon.
 `Catalogue.start` is the only home of these rules, for intents, behaviours and
 effects alike. The type is known. It is in the resource's `actions`, or offered
 by an item it wears (a shield offers `bash`: `Creature.availableActions`) or
-carries (a potion offers `drink`: `Item.offered`). The
-params decode and pass the type's own checks. The duration is positive and
+carries (`Item.offered`: a potion offers `drink`, gear `equip`, a throwable item
+`throw`). The params decode and pass the type's own checks. The duration is positive and
 finite, or 0 for an instant type.
 
 ### Events
@@ -265,6 +265,7 @@ the context it needs, and the response carries the chosen action.
     "area": "area:…", "entity": "entity:…", "version": 812, "since": 12.0,
     "range": 8.0,
     "self": { …the entity… },
+    "items": [ …what it carries, in the order it holds it… ],
     "entities": [ …the walls in range, and the other entities it perceives… ],
     "cells": [ …the cells in range that it perceives or has seen… ],
     "factions": { "goblin": {"hostileTo": ["player"]}, "…": "…" },
@@ -276,7 +277,8 @@ the context it needs, and the response carries the chosen action.
   ```
 
   - Resources are in their full JSON, as the resource API returns them. Walls
-    name their cell, unresolved. Items aren't sent.
+    name their cell, unresolved. `items` is absent for a mob that carries nothing.
+    What others carry isn't sent, only what shows on them (`wearing`, `wielding`).
   - `factions` is the relations of the area's game (`creatures.md`,
     "Factions"). `passage` is the area's (`areas.md`, "Too big for an area"),
     absent when it has none.
@@ -382,7 +384,7 @@ An action or effect that makes a noise says how loud it is, by triggering the
 - **A key a pod doesn't know in the memory, the mind, the turn request or the
   response is ignored**, so an older pod reads what a newer one wrote, and drops the
   key if it saves the memory. So a mob has to do without any new key: never keep in
-  its memory what must not be lost. The entities, cells and actions inside stay
+  its memory what must not be lost. The entities, items, cells and actions inside stay
   strict, as do new values of a known key, such as a `mode`.
 - Memory is saved in the transaction that commits the action, apart from the
   resources. **No read, subscription or log shows it to a player.** It goes with
@@ -422,7 +424,8 @@ Errors have the `{"error": "…"}` body of the resource API.
 ### Odds
 `GET /api/world/odds/strike?striker=<entity>&target=<entity>` (a user's or a
 service's JWT) says what a `strike` would draw, worked out by the combat rules
-themselves (`StrikeOdds`, `libs/combat`). **Clients never copy the formulas.** It
+themselves (`StrikeOdds`, `libs/combat`). **Clients never copy the formulas**, nor does an
+intelligence service: it works the odds out with `libs/combat` from its turn request. It
 draws and changes nothing, and answers whether or not the target is in reach.
 
 ```json

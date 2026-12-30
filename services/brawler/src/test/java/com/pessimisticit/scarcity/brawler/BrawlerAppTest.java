@@ -72,7 +72,7 @@ class BrawlerAppTest {
         JsonNode answer = WorldJson.MODEL.readTree(response.body());
         assertThat(answer.path("actionSpec").path("type").asString()).isEqualTo("strike");
         assertThat(answer.path("actionSpec").path("params").path("target").asString()).isEqualTo(ChoicesTest.DOG);
-        assertThat(answer.path("reported").path("choices").toString()).isEqualTo("[\"strike\"]");
+        assertThat(answer.path("reported").path("choices").toString()).isEqualTo("[\"strike\",\"wait\"]");
         assertThat(get("/actuator/prometheus"))
                 .contains("brawler_intents_total{application=\"brawler\",outcome=\"ok\"} 1.0");
     }

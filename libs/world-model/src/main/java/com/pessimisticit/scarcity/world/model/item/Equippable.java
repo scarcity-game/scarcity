@@ -8,8 +8,10 @@ import com.pessimisticit.scarcity.world.model.Protection;
 import com.pessimisticit.scarcity.world.model.Quality;
 import com.pessimisticit.scarcity.world.model.Slot;
 import com.pessimisticit.scarcity.world.model.StoredResource;
+import com.pessimisticit.scarcity.world.model.rules.EquipAction;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.stream.Stream;
 
 /**
  * An item a creature can wear or wield (docs/items.md, "Equipment"): {@code slots}, from its class, are those
@@ -68,6 +70,12 @@ public abstract class Equippable extends Item {
         copy.remake(name() + " of " + newEnchantment.title(), 1.0);
         copy.validate();
         return copy;
+    }
+
+    /** {@code equip}, beside what any item offers. */
+    @Override
+    public final List<String> offered() {
+        return Stream.concat(Stream.of(EquipAction.NAME), super.offered().stream()).toList();
     }
 
     /** The actions it lets its wearer take while equipped, beside the wearer's own; none by default. */

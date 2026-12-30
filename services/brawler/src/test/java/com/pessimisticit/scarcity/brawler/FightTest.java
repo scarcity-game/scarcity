@@ -1,0 +1,153 @@
+package com.pessimisticit.scarcity.brawler;
+
+import static com.pessimisticit.scarcity.brawler.ChoicesTest.AREA;
+import static com.pessimisticit.scarcity.brawler.ChoicesTest.DOG;
+import static com.pessimisticit.scarcity.brawler.ChoicesTest.HERO;
+import static com.pessimisticit.scarcity.brawler.ChoicesTest.KIN;
+import static com.pessimisticit.scarcity.brawler.ChoicesTest.SELF;
+import static org.assertj.core.api.Assertions.assertThat;
+
+import com.pessimisticit.scarcity.combat.Strike;
+import com.pessimisticit.scarcity.combat.Throw;
+import com.pessimisticit.scarcity.controller.Choice.Plan;
+import com.pessimisticit.scarcity.controller.Choice.Situation;
+import com.pessimisticit.scarcity.controller.CommonProperties;
+import com.pessimisticit.scarcity.controller.TurnFrame;
+import com.pessimisticit.scarcity.hunting.Paths;
+import com.pessimisticit.scarcity.hunting.Quarry;
+import com.pessimisticit.scarcity.world.model.Area;
+import com.pessimisticit.scarcity.world.model.Attributes;
+import com.pessimisticit.scarcity.world.model.Creature;
+import com.pessimisticit.scarcity.world.model.Entity;
+import com.pessimisticit.scarcity.world.model.Equipment;
+import com.pessimisticit.scarcity.world.model.Factions;
+import com.pessimisticit.scarcity.world.model.Item;
+import com.pessimisticit.scarcity.world.model.ItemPrototypes;
+import com.pessimisticit.scarcity.world.model.Position;
+import com.pessimisticit.scarcity.world.model.item.Potion;
+import com.pessimisticit.scarcity.world.model.rules.AreaView;
+import com.pessimisticit.scarcity.world.model.rules.Draught;
+import com.pessimisticit.scarcity.world.model.rules.DrinkAction;
+import com.pessimisticit.scarcity.world.model.rules.EquipAction;
+import io.micrometer.observation.ObservationRegistry;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import org.junit.jupiter.api.Test;
+
+/** What a brawler weighs in a fight, with a hero who strikes back as a goblin does. */
+class FightTest {
+
+    private static final String FIRST = "item:00000000-0000-4000-8000-000000000031";
+    private static final String SECOND = "item:00000000-0000-4000-8000-000000000032";
+
+    private final Fight fight =
+            new Fight(new Quarry(new Paths(ObservationRegistry.NOOP, "brawler")), 1.0, ChoicesTest.ALL_ALLOWED);
+
+    private static Item item(String prototype, String id) {
+        return ItemPrototypes.standard().get(prototype).withId(id).withVersion(1);
+    }
+
+    private static Entity hero(double x) {
+        return ChoicesTest.hero(x, 0.0).withHp(20.0).withMaxHp(20.0).withSpeed(1.0)
+                .withAttributes(new Attributes(1.0, 4.0, 4.0, 4.0));
+    }
+
+    /** A goblin at the origin, dressed in what it has equipped. */
+    private static Creature goblin(List<Item> items) {
+        return new Equipment((Creature) ChoicesTest.goblin(SELF, 0.0, 0.0), items).refreshed(0.0);
+    }
+
+    private static Situation turn(Creature self, List<Item> items, Entity... others) {
+        Map<String, Entity> entities = new LinkedHashMap<>();
+        entities.put(self.id(), self);
+        for (Entity other : others) {
+            entities.put(other.id(), other);
+        }
+        return new Situation(new TurnFrame(AREA, SELF, 1, 0.0), self,
+                AreaView.of(AREA, new Area(AREA, 0.0), entities).holding(self, items), Factions.standard());
+    }
+
+    private Map<String, Plan> plans(List<Item> items, Entity... others) {
+        return fight.plans(turn(goblin(items), items, others));
+    }
+
+    @Test
+    void badlyHurtItDrinksAPotionOfHealing() {
+        List<Item> items = List.of(item("potion-of-healing", FIRST));
+        Creature hurt = (Creature) goblin(items).withHp(2.0);
+        Map<String, Plan> plans = fight.plans(turn(hurt, items, hero(0.6)));
+        assertThat(plans).containsOnlyKeys(DrinkAction.NAME);
+        assertThat(plans.get(DrinkAction.NAME).actionSpec()).isEqualTo(DrinkAction.specFor(FIRST));
+        assertThat(plans(items, hero(0.6))).as("unhurt").containsOnlyKeys(Strike.NAME);
+        assertThat(fight.plans(turn(hurt, List.of(), hero(0.6)))).as("with none left").containsOnlyKeys(Strike.NAME);
+    }
+
+    @Test
+    void itDrinksAFightingPotionOnceAndNoneThatIsNoHelpInAFight() {
+        List<Item> rage = List.of(item("potion-of-berserk-rage", FIRST));
+        assertThat(plans(rage, hero(4.0))).containsOnlyKeys(DrinkAction.NAME);
+        Draught.Lasts draught = (Draught.Lasts) ((Potion) rage.getFirst()).draught();
+        Creature raging = goblin(rage).withEffect(draught.effectTemplate().on(8.0, 0.0), 0.0);
+        assertThat(fight.plans(turn(raging, rage, hero(4.0)))).containsOnlyKeys("step");
+        List<Item> others = List.of(item("potion-of-stealth", FIRST), item("potion-of-experience", SECOND));
+        assertThat(plans(others, hero(4.0))).containsOnlyKeys("step");
+    }
+
+    @Test
+    void itEquipsABetterWeaponItCarriesOnceAndNeverChangesBack() {
+        Item knife = item("knife", FIRST).withEquipped(true);
+        Item dagger = item("dagger", SECOND);
+        Entity tough = hero(4.0).withHp(60.0).withMaxHp(60.0);
+        Map<String, Plan> plans = plans(List.of(knife, dagger), tough);
+        assertThat(plans).as("nor does it throw it").containsOnlyKeys(EquipAction.NAME, "step");
+        assertThat(plans.get(EquipAction.NAME).actionSpec()).isEqualTo(EquipAction.specFor(SECOND));
+        assertThat(plans(List.of(knife.withEquipped(false), dagger.withEquipped(true)), tough))
+                .doesNotContainKey(EquipAction.NAME);
+    }
+
+    @Test
+    void itPutsOnArmourItCarriesAgainstOneThatStrikesBack() {
+        List<Item> items = List.of(item("leather-armour", FIRST));
+        assertThat(plans(items, hero(4.0))).containsKey(EquipAction.NAME);
+        assertThat(plans(items, ChoicesTest.hero(4.0, 0.0))).as("one that can't").containsOnlyKeys("step");
+    }
+
+    @Test
+    void itThrowsWhatItCarriesAtOneFarOffButNotWhatItWields() {
+        assertThat(plans(List.of(item("dart", FIRST)), hero(6.0)).get(Throw.NAME).actionSpec())
+                .isEqualTo(Throw.specFor(FIRST, HERO));
+        assertThat(plans(List.of(item("dagger", FIRST).withEquipped(true)), hero(6.0))).containsOnlyKeys("step");
+    }
+
+    @Test
+    void itDoesNotThrowWithAFriendFirstOnTheLine() {
+        List<Item> darts = List.of(item("dart", FIRST));
+        Entity friend = ChoicesTest.goblin(KIN, 3.0, 0.0);
+        assertThat(plans(darts, hero(6.0), friend)).doesNotContainKey(Throw.NAME);
+        assertThat(plans(darts, hero(6.0), friend.withPosition(new Position(3.0, 1.0)))).containsKey(Throw.NAME);
+        assertThat(plans(darts, hero(6.0), ChoicesTest.dog(DOG, 3.0, 0.0).withFaction("goblin")))
+                .as("another on its side").doesNotContainKey(Throw.NAME);
+    }
+
+    @Test
+    void itRunsOutOfDartsAndThenWalks() {
+        List<Item> held = new ArrayList<>(List.of(
+                item("dart", FIRST).combine(item("dart", SECOND))));
+        for (int thrown = 0; thrown < 2; thrown++) {
+            assertThat(plans(held, hero(7.0))).containsKey(Throw.NAME);
+            held = new ArrayList<>(held.getFirst().withoutSingle().stream().toList());
+        }
+        assertThat(plans(held, hero(7.0))).containsOnlyKeys("step");
+    }
+
+    @Test
+    void whatIsSwitchedOffIsNotWeighed() {
+        Fight walking = new Fight(new Quarry(new Paths(ObservationRegistry.NOOP, "brawler")), 1.0,
+                new CommonProperties("brawler", null, 1L,
+                        Map.of("strike", 1.0, "step", 1.0), null));
+        List<Item> darts = List.of(item("dart", FIRST));
+        assertThat(walking.plans(turn(goblin(darts), darts, hero(6.0)))).containsOnlyKeys("step");
+    }
+}

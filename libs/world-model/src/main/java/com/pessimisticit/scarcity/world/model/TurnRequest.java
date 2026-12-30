@@ -8,7 +8,7 @@ import java.util.List;
 /**
  * The body world POSTs to an intelligence service's {@code /turn} (docs/actions.md, "Intelligence
  * services"): the turn, and everything the service may know to decide it. Keys it doesn't
- * know are ignored, as in {@link Memory}; not those of the entities, cells and factions in it.
+ * know are ignored, as in {@link Memory}; not those of the entities, items, cells and factions in it.
  *
  * @param area the area the entity is in
  * @param entity the entity whose turn it is
@@ -16,6 +16,7 @@ import java.util.List;
  * @param since the game time the entity became idle
  * @param range how far the context reaches from {@code self}'s position, in metres
  * @param self the entity as world holds it
+ * @param items what {@code self} carries, in the order it holds it; absent reads as nothing
  * @param entities the other entities in range that {@code self} perceives ({@code rules.Sight}), and
  *     the walls of the cells in range, unresolved
  * @param cells the cells whose polygon comes within {@code range} of {@code self}'s position
@@ -32,6 +33,7 @@ public record TurnRequest(
         @JsonProperty(required = true) double since,
         @JsonProperty(required = true) double range,
         @JsonProperty(required = true) Entity self,
+        @JsonInclude(JsonInclude.Include.NON_EMPTY) List<Item> items,
         @JsonProperty(required = true) List<Entity> entities,
         @JsonProperty(required = true) List<Cell> cells,
         @JsonInclude(JsonInclude.Include.NON_EMPTY) Factions factions,
@@ -47,6 +49,7 @@ public record TurnRequest(
         if (!self.id().equals(entity)) {
             throw new IllegalArgumentException("self: is " + self.id() + ", not the turn's entity " + entity);
         }
+        items = items == null ? List.of() : List.copyOf(items);
         entities = List.copyOf(Check.of("entities").required(entities));
         cells = List.copyOf(Check.of("cells").required(cells));
         factions = factions == null ? Factions.NONE : factions.checked();
@@ -67,6 +70,7 @@ public record TurnRequest(
         private double since;
         private double range;
         private Entity self;
+        private List<Item> items;
         private List<Entity> entities;
         private List<Cell> cells;
         private Factions factions;
@@ -74,6 +78,7 @@ public record TurnRequest(
         private Double passage;
 
         private Builder() {
+            this.items = List.of();
             this.entities = List.of();
             this.cells = List.of();
             this.factions = Factions.NONE;
@@ -116,6 +121,12 @@ public record TurnRequest(
             return this;
         }
 
+        /** What the entity carries, in the order it holds it; unset, nothing. */
+        public Builder items(List<Item> carried) {
+            this.items = carried;
+            return this;
+        }
+
         /** The other entities it is told of; unset, none. */
         public Builder entities(List<Entity> others) {
             this.entities = others;
@@ -153,7 +164,7 @@ public record TurnRequest(
          */
         public TurnRequest build() {
             return new TurnRequest(
-                    area, entity, version, since, range, self, entities, cells, factions, memory, passage);
+                    area, entity, version, since, range, self, items, entities, cells, factions, memory, passage);
         }
     }
 }

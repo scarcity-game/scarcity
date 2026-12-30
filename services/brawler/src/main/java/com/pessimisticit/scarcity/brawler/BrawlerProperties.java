@@ -1,6 +1,7 @@
 package com.pessimisticit.scarcity.brawler;
 
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.PositiveOrZero;
@@ -19,6 +20,7 @@ public record BrawlerProperties(
         @NotNull @Valid @Name("search") SearchSettings searchSettings,
         @NotNull @Valid @Name("alarm") AlarmSettings alarmSettings,
         @NotNull @Valid @Name("sleep") SleepSettings sleepSettings,
+        @NotNull @Valid @Name("contemplate") ContemplateSettings contemplateSettings,
         @NotNull @Valid @Name("wait") WaitSettings waitSettings) {
 
     /** {@code step} toward the quarry: at most this far in one step. */
@@ -38,6 +40,10 @@ public record BrawlerProperties(
 
     /** It falls asleep after {@code quiet} game seconds in which nothing stirred it. */
     public record SleepSettings(@PositiveOrZero double quiet) {
+    }
+
+    /** It pauses for {@code duration} game seconds on {@code share} of its turns in a fight or roaming; 0: never. */
+    public record ContemplateSettings(@PositiveOrZero @DecimalMax("0.5") double share, @Positive double duration) {
     }
 
     /** {@code wait}'s duration (game time), with nobody to fight or no way to them. */
