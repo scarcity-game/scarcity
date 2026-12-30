@@ -19,7 +19,6 @@ import com.pessimisticit.scarcity.world.model.WorldJson;
 import com.pessimisticit.scarcity.world.model.rules.AreaView;
 import com.pessimisticit.scarcity.world.model.rules.Noise;
 import com.pessimisticit.scarcity.world.model.rules.Step;
-import io.micrometer.observation.ObservationRegistry;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -47,10 +46,11 @@ class RoamingTest {
     }
 
     private static Position goes(Memory memory, Map<String, Entity> walls) {
-        Roaming roaming = new Roaming(1.0, 60.0, 20.0, new SplittableRandom(7),
-                new Paths(ObservationRegistry.NOOP, "test"));
-        return WorldJson.MODEL.fromJson(roaming.plan(turn(memory, walls)).actionSpec().params(), Step.Params.class)
-                .to();
+        Behaviours can = new TestBehaviours("behaviours.step.max-distance=1", "behaviours.search.max-age=60",
+                "behaviours.listen.max-age=20", "controller.principal=test", "controller.weights.step=1")
+                .drawing(new SplittableRandom(7));
+        return WorldJson.MODEL.fromJson(new Intelligence(can.search(), can.listen(), can.roam())
+                .options(turn(memory, walls)).getFirst().actionSpec().params(), Step.Params.class).to();
     }
 
     private static Heard noise(double loudness, Compass direction, double time) {

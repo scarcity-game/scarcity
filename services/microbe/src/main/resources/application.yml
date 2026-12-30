@@ -44,14 +44,17 @@ controller:
     step: 3.0
     wait: 1.0
 
-microbe:
-  # step: at most `distance` (less for a creature too slow for it), wandering on a uniformly drawn heading, or
-  # drifting toward prey on one drawn around the straight line to it (gaussian, sd `drift-sd` radians).
+# The numbers of its behaviours, each under its name in Microbe.java (libs/hunting, BehaviourSettings). Times are game
+# seconds, distances metres.
+behaviours:
+  # Any step: at most this far (less for a creature too slow for it).
   step:
-    distance: 1.0
-    drift-sd: 0.4
-  # sleep: once awake for this many game seconds in which it saw no foe and heard nothing.
+    max-distance: 1.0
+  # The spread, in radians, of the headings it drifts on around the straight line to its prey (a gaussian's sd).
+  drift:
+    sd: 0.4
+  # It falls asleep once awake for this long in which it saw no foe and heard nothing.
   sleep:
     quiet: 30.0
-  wait:
+  pause:
     duration: 1.0

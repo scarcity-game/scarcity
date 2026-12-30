@@ -131,7 +131,7 @@ class WithdrawalTest {
     private static void play(Consumer<Stand> play) {
         new ApplicationContextRunner().withInitializer(new ConfigDataApplicationContextInitializer())
                 .withUserConfiguration(YellWeightTest.Beans.class)
-                .withPropertyValues("brawler.contemplate.share=0")
+                .withPropertyValues("behaviours.contemplate.share=0")
                 .run(context -> play.accept(new Stand(context.getBean(Chooser.class))));
     }
 

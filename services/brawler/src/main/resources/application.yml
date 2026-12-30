@@ -36,10 +36,8 @@ controller:
   jwk-set-uri: ${AUTH_JWKS_URI:http://localhost:8080/api/auth/.well-known/jwks.json}
   # Seed of the draws. Blank: a random seed, logged at startup. Replicas should not share one.
   seed: ${BRAWLER_SEED:}
-  # In order: go for a prize in sight, pick-up in reach of it; sleep when nothing has stirred it for long; yell at a new
-  # foe; fight the quarry; with none in range, traverse the stairs one left by, step toward them, or roam; wait with
-  # nothing to do, and now and then with something to do (contemplate). In a fight strike, throw, equip, drink and step are weighed by the odds (Fight), and a weight here
-  # multiplies what an action is worth. Else one choice is feasible. A weight of 0 switches one off.
+  # Which actions are options on a turn is Brawler.java's. In a fight a weight here multiplies what the action is worth by
+  # the odds, and pausing (wait) is worth a share of the rest. Else one action is the only option. 0 switches one off.
   weights:
     pick-up: 1.0
     sleep: 1.0
@@ -52,28 +50,30 @@ controller:
     step: 1.0
     wait: 1.0
 
-brawler:
-  # step: toward the quarry (or, with none in range, a drawn point to roam to) along the way round walls, at most this far in one step.
+# The numbers of its behaviours, each under its name in Brawler.java (libs/hunting, BehaviourSettings). Times are game
+# seconds, distances metres.
+behaviours:
+  # Any step, toward a foe or to roam: at most this far.
   step:
     max-distance: 2.0
-  # search: with nobody in sight, go to where it last saw a foe, if that was at most this many game seconds ago.
-  search:
-    max-age: 60.0
-    # Else toward the loudest noise it heard at most this many game seconds ago. world forgets one after 60.
-    max-heard-age: 20.0
-  # alarm: it yells at a foe in sight after this many game seconds with none, so once per encounter.
-  alarm:
-    quiet: 60.0
-  # sleep: once awake for this many game seconds in which it saw no foe and heard nothing.
-  sleep:
-    quiet: 30.0
-  # withdraw: hurt by a foe it can't get at, it waits out of its sight for at most this many game seconds, and looks again.
-  # Less than sleep.quiet, or it sleeps there.
-  withdraw:
-    patience: 15.0
-  # contemplate: on this share of its turns in a fight, or with somewhere to roam to, it pauses for this many game seconds.
+  # On this share of its turns in a fight, or with somewhere to go, it pauses for this long.
   contemplate:
     share: 0.03
     duration: 1.5
-  wait:
+  # It falls asleep once awake for this long in which it saw no foe and heard nothing.
+  sleep:
+    quiet: 30.0
+  # It yells at a foe in sight after this long with none, so once per encounter.
+  yell:
+    quiet: 60.0
+  # Hurt by a foe it can't get at, it waits out of its sight for at most this long, and looks again.
+  withdraw:
+    patience: 15.0
+  # It goes to where it last saw a foe, if that was at most this long ago.
+  search:
+    max-age: 60.0
+  # Else toward the loudest noise it heard at most this long ago. world forgets one after 60.
+  listen:
+    max-age: 20.0
+  pause:
     duration: 1.0

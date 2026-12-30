@@ -24,11 +24,8 @@ Security.
 - **A choice sees only its `Situation`**: no calls out, and no state kept between
   turns. What it must remember goes with the plan (`Plan.withMind`, endpoint mode
   only) and comes back in `situation.memory()`.
-- Work shared by several choices may be kept for that one `Situation`, as
-  `libs/hunting` does.
-- **A mob's choices go through `Slumber`** (`unless`), and its `choice()` is one of
-  them, so that `sleep` is the only one feasible when it falls asleep. Every answer has
-  to carry `Slumber.awake`'s mind, or the mob never sleeps.
+- **An intelligence service writes no choices.** It declares an `Intelligence`
+  ([`libs/hunting`](../hunting/AGENTS.md)), which gives one for each action.
 - Movement choices check their step with `Situation.clearStep`; fighting ones find their foe
   with `Hostiles`. In socket mode the faction relations are the standard ones, not the
   game's.
@@ -68,11 +65,11 @@ gets 403. A wall whose cell wasn't sent is dropped, not an error.
 ## Adding an intelligence service
 1. A module `services/<name>`, as `services/microbe`: pom, Dockerfile, entries in
    `modules.yaml` and `config/docker/maven-deps.Dockerfile`, a k8s directory. Depend on
-   `service-controller`, `observability`, `spring-boot-starter-validation` and
-   `spring-security-oauth2-jose`; in test scope on this module's test jar.
-2. Its choices.
-3. `application.yml`: `controller.mode: endpoint`, `principal`, `jwk-set-uri` and
-   `weights`. Leave `seed` unset in the cluster, or replicas repeat each other's draws.
+   `service-controller`, `hunting`, `observability`, `spring-boot-starter-validation` and
+   `spring-security-oauth2-jose`; in test scope on the test jars of this module and of `hunting`.
+2. Its `Intelligence` bean: which behaviours it has, in what order.
+3. `application.yml`: `controller.mode: endpoint`, `principal`, `jwk-set-uri`, `weights`
+   and `behaviours`. Leave `seed` unset in the cluster, or replicas repeat each other's draws.
 4. k8s: at least 2 replicas, `maxUnavailable: 0`, a readiness probe, and a Service on
    8080.
 5. Tell world the principal's base URL (`docs/actions.md`, "Intelligence services").

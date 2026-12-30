@@ -252,6 +252,9 @@ A **controller** says who decides what a resource does next:
 An **intelligence service** plays mobs. It holds no socket, keeps no state and
 never calls `world`. `world` POSTs it each turn of an entity it controls, with
 the context it needs, and the response carries the chosen action.
+- **All are made of the same behaviours** (sleep, yell, flee, fight, search, roam,
+  pause, …; [`libs/hunting`](../libs/hunting/AGENTS.md)). What tells one from another
+  is which it has, in what order, and how it draws among them.
 - **The registry** (`world.intelligence.services`) maps each principal to
   `{base-url, range, overlapping}`. A service principal that isn't in it is an
   npc service and gets `turn` frames instead. Until `grazer` exists (#1512), k8s
@@ -294,7 +297,7 @@ the context it needs, and the response carries the chosen action.
 - **Falling asleep.** A service answers `sleep` for a mob with nothing to do: awake for
   30 s of game time (each service's `sleep.quiet`) in which it saw no foe and heard
   nothing, with nobody to follow, no player's or npc's character in sight, and not
-  fleeing (`Slumber`, `libs/service-controller`). `mind.awake` has since when it is
+  fleeing (`Slumber`, `libs/hunting`). `mind.awake` has since when it is
   awake: its first turn since it was made or last slept.
 - **The outbox.** If the advance commits with an active entity whose service
   couldn't answer, the same transaction writes a row to `world`'s turn outbox. A

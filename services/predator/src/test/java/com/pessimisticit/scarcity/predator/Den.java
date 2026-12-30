@@ -1,10 +1,13 @@
 package com.pessimisticit.scarcity.predator;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import com.pessimisticit.scarcity.controller.Choice.Plan;
 import com.pessimisticit.scarcity.controller.Choice.Situation;
 import com.pessimisticit.scarcity.controller.TurnFrame;
+import com.pessimisticit.scarcity.hunting.Intelligence;
 import com.pessimisticit.scarcity.hunting.Leg;
-import com.pessimisticit.scarcity.hunting.Paths;
+import com.pessimisticit.scarcity.hunting.TestBehaviours;
 import com.pessimisticit.scarcity.world.model.Area;
 import com.pessimisticit.scarcity.world.model.Cell;
 import com.pessimisticit.scarcity.world.model.Entity;
@@ -24,7 +27,6 @@ import com.pessimisticit.scarcity.world.model.rules.Contacts;
 import com.pessimisticit.scarcity.world.model.rules.Motion;
 import com.pessimisticit.scarcity.world.model.rules.Sight;
 import com.pessimisticit.scarcity.world.model.rules.Step;
-import io.micrometer.observation.ObservationRegistry;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -42,11 +44,6 @@ final class Den {
     static final String SELF = "entity:00000000-0000-4000-8000-0000000000e1";
     static final String MATE = "entity:00000000-0000-4000-8000-0000000000e2";
     static final String HERO = "entity:00000000-0000-4000-8000-0000000000e3";
-    static final PredatorProperties SETTINGS = new PredatorProperties(new PredatorProperties.StepSettings(2.0),
-            new PredatorProperties.SearchSettings(120.0, 20.0), new PredatorProperties.AlarmSettings(60.0),
-            new PredatorProperties.SleepSettings(30.0),
-            new PredatorProperties.PackSettings(4.0, 6.0),
-            new PredatorProperties.FleeSettings(0.8), new PredatorProperties.WaitSettings(1.0));
 
     private static final Map<String, Cell> CELLS = cells();
 
@@ -54,12 +51,17 @@ final class Den {
     }
 
     static Hunter hunter(long seed) {
-        return hunter(seed, true);
+        return new Hunter(new Predator().intelligence(new TestBehaviours().drawing(new SplittableRandom(seed))));
     }
 
-    static Hunter hunter(long seed, boolean yelling) {
-        return new Hunter(SETTINGS, new Paths(ObservationRegistry.NOOP, "predator"), new SplittableRandom(seed),
-                yelling, true);
+    /** What the predator does: it has one option on every turn. */
+    record Hunter(Intelligence intelligence) {
+
+        Plan plan(Situation turn) {
+            List<Plan> plans = intelligence.options(turn);
+            assertThat(plans).hasSize(1);
+            return plans.getFirst();
+        }
     }
 
     /** A beast as the service reads it, with {@code share} of its hp. */

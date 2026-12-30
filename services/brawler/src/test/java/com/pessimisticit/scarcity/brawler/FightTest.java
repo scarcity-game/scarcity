@@ -11,10 +11,8 @@ import com.pessimisticit.scarcity.combat.Strike;
 import com.pessimisticit.scarcity.combat.Throw;
 import com.pessimisticit.scarcity.controller.Choice.Plan;
 import com.pessimisticit.scarcity.controller.Choice.Situation;
-import com.pessimisticit.scarcity.controller.CommonProperties;
 import com.pessimisticit.scarcity.controller.TurnFrame;
-import com.pessimisticit.scarcity.hunting.Paths;
-import com.pessimisticit.scarcity.hunting.Quarry;
+import com.pessimisticit.scarcity.hunting.Behaviour;
 import com.pessimisticit.scarcity.world.model.ActionInProgress;
 import com.pessimisticit.scarcity.world.model.ActionSpec;
 import com.pessimisticit.scarcity.world.model.Area;
@@ -33,11 +31,11 @@ import com.pessimisticit.scarcity.world.model.rules.AreaView;
 import com.pessimisticit.scarcity.world.model.rules.Draught;
 import com.pessimisticit.scarcity.world.model.rules.DrinkAction;
 import com.pessimisticit.scarcity.world.model.rules.EquipAction;
-import io.micrometer.observation.ObservationRegistry;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
 
 /** What a brawler weighs in a fight, with a hero who strikes back as a goblin does. */
@@ -46,8 +44,7 @@ class FightTest {
     private static final String FIRST = "item:00000000-0000-4000-8000-000000000031";
     private static final String SECOND = "item:00000000-0000-4000-8000-000000000032";
 
-    private final Fight fight =
-            new Fight(new Quarry(new Paths(ObservationRegistry.NOOP, "brawler")), 1.0, ChoicesTest.ALL_ALLOWED);
+    private final Behaviour fight = ChoicesTest.behaviours().fight();
 
     private static Item item(String prototype, String id) {
         return ItemPrototypes.standard().get(prototype).withId(id).withVersion(1);
@@ -73,19 +70,25 @@ class FightTest {
                 AreaView.of(AREA, new Area(AREA, 0.0), entities).holding(self, items), Factions.standard());
     }
 
+    /** What it considers, by action name. */
+    private static Map<String, Plan> weighed(Behaviour fight, Situation turn) {
+        return fight.options(turn).plans().stream()
+                .collect(Collectors.toMap(plan -> plan.actionSpec().type(), plan -> plan));
+    }
+
     private Map<String, Plan> plans(List<Item> items, Entity... others) {
-        return fight.plans(turn(goblin(items), items, others));
+        return weighed(fight, turn(goblin(items), items, others));
     }
 
     @Test
     void badlyHurtItDrinksAPotionOfHealing() {
         List<Item> items = List.of(item("potion-of-healing", FIRST));
         Creature hurt = (Creature) goblin(items).withHp(2.0);
-        Map<String, Plan> plans = fight.plans(turn(hurt, items, hero(0.6)));
+        Map<String, Plan> plans = weighed(fight, turn(hurt, items, hero(0.6)));
         assertThat(plans).containsOnlyKeys(DrinkAction.NAME);
         assertThat(plans.get(DrinkAction.NAME).actionSpec()).isEqualTo(DrinkAction.specFor(FIRST));
         assertThat(plans(items, hero(0.6))).as("unhurt").containsOnlyKeys(Strike.NAME);
-        assertThat(fight.plans(turn(hurt, List.of(), hero(0.6)))).as("with none left").containsOnlyKeys(Strike.NAME);
+        assertThat(weighed(fight, turn(hurt, List.of(), hero(0.6)))).as("with none left").containsOnlyKeys(Strike.NAME);
     }
 
     @Test
@@ -94,7 +97,7 @@ class FightTest {
         assertThat(plans(rage, hero(4.0))).containsOnlyKeys(DrinkAction.NAME);
         Draught.Lasts draught = (Draught.Lasts) ((Potion) rage.getFirst()).draught();
         Creature raging = goblin(rage).withEffect(draught.effectTemplate().on(8.0, 0.0), 0.0);
-        assertThat(fight.plans(turn(raging, rage, hero(4.0)))).containsOnlyKeys("step");
+        assertThat(weighed(fight, turn(raging, rage, hero(4.0)))).containsOnlyKeys("step");
         List<Item> others = List.of(item("potion-of-stealth", FIRST), item("potion-of-experience", SECOND));
         assertThat(plans(others, hero(4.0))).containsOnlyKeys("step");
     }
@@ -162,7 +165,7 @@ class FightTest {
     private Map<String, Plan> giantsPlans(List<Item> items, Entity... others) {
         Creature giant = (Creature) Prototypes.standard().get("hill-giant").withPosition(new Position(0.0, 0.0))
                 .withId(SELF).withVersion(1);
-        return fight.plans(turn(giant, items, others));
+        return weighed(fight, turn(giant, items, others));
     }
 
     @Test
@@ -177,10 +180,8 @@ class FightTest {
 
     @Test
     void whatIsSwitchedOffIsNotWeighed() {
-        Fight walking = new Fight(new Quarry(new Paths(ObservationRegistry.NOOP, "brawler")), 1.0,
-                new CommonProperties("brawler", null, 1L,
-                        Map.of("strike", 1.0, "step", 1.0), null));
+        Behaviour walking = ChoicesTest.behaviours("controller.weights.throw=0").fight();
         List<Item> darts = List.of(item("dart", FIRST));
-        assertThat(walking.plans(turn(goblin(darts), darts, hero(6.0)))).containsOnlyKeys("step");
+        assertThat(weighed(walking, turn(goblin(darts), darts, hero(6.0)))).containsOnlyKeys("step");
     }
 }

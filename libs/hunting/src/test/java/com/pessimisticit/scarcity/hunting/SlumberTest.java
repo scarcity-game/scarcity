@@ -1,9 +1,10 @@
-package com.pessimisticit.scarcity.controller;
+package com.pessimisticit.scarcity.hunting;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.pessimisticit.scarcity.controller.Choice.Plan;
 import com.pessimisticit.scarcity.controller.Choice.Situation;
+import com.pessimisticit.scarcity.controller.TurnFrame;
 import com.pessimisticit.scarcity.world.model.Area;
 import com.pessimisticit.scarcity.world.model.Compass;
 import com.pessimisticit.scarcity.world.model.Entity;
@@ -49,18 +50,18 @@ class SlumberTest {
     }
 
     private static boolean falls(double time, Memory memory, Entity... others) {
-        return SLUMBER.falls(turn(goblin(), time, memory, others));
+        return SLUMBER.options(turn(goblin(), time, memory, others)).taken();
     }
 
     @Test
     void itCountsFromItsFirstTurnAndAnewEachTimeItHasSlept() {
         assertThat(falls(500.0, Memory.NONE)).as("its first turn").isFalse();
-        Mind first = SLUMBER.awake(turn(goblin(), 10.0, Memory.NONE), null);
+        Mind first = SLUMBER.options(turn(goblin(), 10.0, Memory.NONE)).mind();
         assertThat(first).isEqualTo(AWAKE);
-        assertThat(SLUMBER.awake(turn(goblin(), 25.0, Memory.NONE.withMind(first)), first)).isEqualTo(first);
+        assertThat(SLUMBER.options(turn(goblin(), 25.0, Memory.NONE.withMind(first))).mind()).isEqualTo(first);
         assertThat(falls(39.9, Memory.NONE.withMind(first))).isFalse();
         assertThat(falls(40.0, Memory.NONE.withMind(first))).isTrue();
-        Plan sleep = SLUMBER.sleep(first);
+        Plan sleep = SLUMBER.options(turn(goblin(), 40.0, Memory.NONE.withMind(first))).minded().getFirst();
         assertThat(sleep.actionSpec()).isEqualTo(Sleep.specFor());
         assertThat(falls(500.0, Memory.NONE.withMind(sleep.mind()))).as("it has just woken").isFalse();
     }
@@ -86,11 +87,16 @@ class SlumberTest {
     }
 
     @Test
+    void oneThatFleesStaysAwake() {
+        assertThat(falls(100.0, Memory.NONE.withMind(AWAKE.in(Mind.Mode.FLEE, 60.0)))).isFalse();
+    }
+
+    @Test
     void oneThatCannotSleepOrMayNotNeverDoesAndKeepsNothingInMindForIt() {
         Memory quiet = Memory.NONE.withMind(AWAKE);
         Situation old = turn(goblin().withActions(List.of("step", "wait")), 100.0, quiet);
-        assertThat(SLUMBER.falls(old)).as("made before mobs could").isFalse();
-        assertThat(SLUMBER.awake(old, null)).isNull();
-        assertThat(new Slumber(30.0, false).falls(turn(goblin(), 100.0, quiet))).isFalse();
+        assertThat(SLUMBER.options(old).taken()).as("made before mobs could").isFalse();
+        assertThat(SLUMBER.options(turn(old.entity(), 100.0, Memory.NONE)).mind()).isNull();
+        assertThat(new Slumber(30.0, false).options(turn(goblin(), 100.0, quiet)).taken()).isFalse();
     }
 }

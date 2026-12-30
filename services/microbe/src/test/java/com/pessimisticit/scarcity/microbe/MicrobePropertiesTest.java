@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.pessimisticit.scarcity.controller.CommonProperties;
 import com.pessimisticit.scarcity.controller.EndpointProperties;
+import com.pessimisticit.scarcity.hunting.BehaviourSettings;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
@@ -12,11 +13,11 @@ import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 import org.springframework.boot.validation.autoconfigure.ValidationAutoConfiguration;
 import org.springframework.context.annotation.Configuration;
 
-/** application.yml's {@code controller} and {@code microbe} blocks, bound and checked by Bean Validation. */
+/** application.yml's {@code controller} and {@code behaviours} blocks, bound and checked by Bean Validation. */
 class MicrobePropertiesTest {
 
     @Configuration(proxyBeanMethods = false)
-    @EnableConfigurationProperties({CommonProperties.class, EndpointProperties.class, MicrobeProperties.class})
+    @EnableConfigurationProperties({CommonProperties.class, EndpointProperties.class, BehaviourSettings.class})
     static class Props {
     }
 
@@ -38,17 +39,17 @@ class MicrobePropertiesTest {
             assertThat(props.mode()).isEqualTo(CommonProperties.Mode.ENDPOINT);
             assertThat(props.weights()).containsOnlyKeys("sleep", "strike", "step", "wait");
             assertThat(ctx.getBean(EndpointProperties.class).jwkSetUri().toString()).endsWith("/jwks.json");
-            MicrobeProperties microbe = ctx.getBean(MicrobeProperties.class);
-            assertThat(microbe.stepSettings().distance()).isEqualTo(1.0);
+            BehaviourSettings behaviours = ctx.getBean(BehaviourSettings.class);
+            assertThat(behaviours.stepSettings().maxDistance()).isEqualTo(1.0);
         });
     }
 
     @Test
     void badValuesFailStartupNamingTheirKey() {
         String[][] bad = {
-            {"microbe.step.distance=0", "stepSettings.distance"},
-            {"microbe.step.drift-sd=-1", "stepSettings.driftSd"},
-            {"microbe.wait.duration=-1", "waitSettings.duration"},
+            {"behaviours.step.max-distance=0", "stepSettings.maxDistance"},
+            {"behaviours.drift.sd=-1", "driftSettings.sd"},
+            {"behaviours.pause.duration=-1", "pauseSettings.duration"},
             {"controller.weights.step=-1", "weights[step]"},
             {"controller.fallback-wait=0", "fallbackWait"},
         };

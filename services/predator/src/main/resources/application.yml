@@ -36,7 +36,7 @@ controller:
   jwk-set-uri: ${AUTH_JWKS_URI:http://localhost:8080/api/auth/.well-known/jwks.json}
   # Seed of the draws. Blank: a random seed, logged at startup. Replicas should not share one.
   seed: ${PREDATOR_SEED:}
-  # One action is planned each turn (Hunter), so one of these is feasible; a weight of 0 switches an action off.
+  # One action is the option each turn (Predator.java); a weight of 0 switches an action off.
   weights:
     pick-up: 1.0
     sleep: 1.0
@@ -46,27 +46,30 @@ controller:
     step: 1.0
     wait: 1.0
 
-predator:
-  # The longest step it plans, in metres.
+# The numbers of its behaviours, each under its name in Predator.java (libs/hunting, BehaviourSettings). Times are game
+# seconds, distances metres.
+behaviours:
+  # Any step, whatever for: at most this far.
   step:
     max-distance: 2.0
-  # With nobody in sight, it goes to where it last saw a foe, if that was at most this many game seconds ago.
-  search:
-    max-age: 120.0
-    # Else toward the loudest noise it heard at most this many game seconds ago. world forgets one after 60.
-    max-heard-age: 20.0
-  # It yells at a foe in sight after this many game seconds with none, so once per encounter.
-  alarm:
-    quiet: 60.0
-  # It falls asleep once awake for this many game seconds in which it saw no foe and heard nothing.
+  # It falls asleep once awake for this long in which it saw no foe and heard nothing.
   sleep:
     quiet: 30.0
-  # A pack holds back within `distance` metres of its quarry until the rest are as near, for at most `patience` seconds.
-  pack:
-    distance: 4.0
-    patience: 6.0
+  # It yells at a foe in sight after this long with none, so once per encounter.
+  yell:
+    quiet: 60.0
   # Having fled, it hunts again once it has this share of its hp. When it flees is its species' (Species.fleesBelow).
   flee:
     until: 0.8
-  wait:
+  # A pack holds back within `distance` of its quarry until the rest are as near, for at most `patience`.
+  gather:
+    distance: 4.0
+    patience: 6.0
+  # It goes to where it last saw a foe, if that was at most this long ago.
+  search:
+    max-age: 120.0
+  # Else toward the loudest noise it heard at most this long ago. world forgets one after 60.
+  listen:
+    max-age: 20.0
+  pause:
     duration: 1.0

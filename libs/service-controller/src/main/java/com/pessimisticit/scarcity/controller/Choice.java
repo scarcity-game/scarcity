@@ -109,6 +109,17 @@ public interface Choice {
             return new Situation(frame, request.self(), view, request.factions(), request.memory());
         }
 
+        /** What the entity has in mind; with nothing yet, that it hunts from now on. */
+        public Mind mind() {
+            return memory.mind() == null ? new Mind(Mind.Mode.HUNT, turnFrame.since(), null, null) : memory.mind();
+        }
+
+        /** The same turn, with {@code mind} in mind; null: nothing. */
+        public Situation minding(Mind mind) {
+            return mind == memory.mind() ? this
+                    : new Situation(turnFrame, entity, areaView, factions, memory.withMind(mind));
+        }
+
         /** Whether a step of the entity from where it is to {@code to} meets nothing before it ends. */
         public boolean clearStep(Position to) {
             Position from = entity.position();

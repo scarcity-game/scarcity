@@ -8,6 +8,8 @@ import com.pessimisticit.scarcity.combat.Strike;
 import com.pessimisticit.scarcity.controller.Choice.Plan;
 import com.pessimisticit.scarcity.controller.Choice.Situation;
 import com.pessimisticit.scarcity.controller.TurnFrame;
+import com.pessimisticit.scarcity.hunting.Intelligence;
+import com.pessimisticit.scarcity.hunting.TestBehaviours;
 import com.pessimisticit.scarcity.world.model.Area;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Materials;
@@ -21,6 +23,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.SplittableRandom;
+import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -33,9 +36,15 @@ class ChoicesTest {
     private static final String HERO = "entity:00000000-0000-4000-8000-0000000000e2";
     private static final String KIN = "entity:00000000-0000-4000-8000-0000000000e3";
     private static final String WALL = "entity:00000000-0000-4000-8000-0000000000c1";
-    private static final MicrobeProperties PROPERTIES = new MicrobeProperties(
-            new MicrobeProperties.StepSettings(1.0, 0.4), new MicrobeProperties.SleepSettings(30.0),
-            new MicrobeProperties.WaitSettings(1.0));
+    private final Intelligence microbe;
+
+    ChoicesTest() {
+        this.microbe = microbe(1);
+    }
+
+    private static Intelligence microbe(long seed) {
+        return new Microbe().intelligence(new TestBehaviours().drawing(new SplittableRandom(seed)));
+    }
 
     /** The creature as microbe gets it: read from world's JSON. */
     private static Entity creature(String prototype, String id, double x, double y) {
@@ -64,8 +73,15 @@ class ChoicesTest {
         return new Situation(new TurnFrame(AREA, SELF, 1, 0.0), self, view);
     }
 
-    private static StepChoice step(long seed) {
-        return new StepChoice(PROPERTIES, new SplittableRandom(seed));
+    /** What {@code intelligence} may do, by action name. */
+    private static Map<String, Plan> options(Intelligence intelligence, Situation situation) {
+        return intelligence.options(situation).stream()
+                .collect(Collectors.toMap(plan -> plan.actionSpec().type(), plan -> plan));
+    }
+
+    /** The step one seeded with {@code seed} may take; null: none. */
+    private static Plan step(long seed, Situation situation) {
+        return options(microbe(seed), situation).get("step");
     }
 
     private static Position to(Plan plan) {
@@ -74,12 +90,12 @@ class ChoicesTest {
 
     /** How far {@code prototype}, starting at the origin, is from a hero 5 m away after 40 steps. */
     private static double distanceAfterSteps(String prototype, long seed) {
-        StepChoice choice = step(seed);
+        Intelligence microbe = microbe(seed);
         Entity hero = hero(5.0, 0.0);
         Entity self = creature(prototype, SELF, 0.0, 0.0);
         for (int i = 0; i < 40; i++) {
-            Plan plan = choice.plan(situation(self, Map.of(HERO, hero)));
-            if (!plan.feasible()) {
+            Plan plan = options(microbe, situation(self, Map.of(HERO, hero))).get("step");
+            if (plan == null) {
                 break;
             }
             self = self.withPosition(to(plan));
@@ -93,9 +109,7 @@ class ChoicesTest {
         Entity self = creature(prototype, SELF, 0.0, 0.0);
         double near = self.radius() + 0.3 + new Arms(self).reach() / 2;
         Situation situation = situation(self, Map.of(HERO, hero(near, 0.0)));
-        assertThat(new StrikeChoice().plan(situation).actionSpec()).isEqualTo(Strike.specFor(HERO));
-        assertThat(step(1).plan(situation).feasible()).isFalse();
-        assertThat(new WaitChoice(PROPERTIES).plan(situation).feasible()).isFalse();
+        assertThat(microbe.options(situation)).extracting(Plan::actionSpec).containsExactly(Strike.specFor(HERO));
     }
 
     @ParameterizedTest
@@ -106,9 +120,8 @@ class ChoicesTest {
         double near = self.radius() + 0.3 + new Arms(self).reach() / 4;
         Situation situation = situation(self, Map.of(HERO, hero(near, 0.0),
                 WALL, wall(WALL, edge, -2.0, edge + 0.01, 2.0)));
-        assertThat(new StrikeChoice().plan(situation).feasible()).isFalse();
         for (long seed = 0; seed < 20; seed++) {
-            assertThat(to(step(seed).plan(situation)).distanceTo(self.position())).as("seed " + seed)
+            assertThat(to(step(seed, situation)).distanceTo(self.position())).as("seed " + seed)
                     .isGreaterThan(0.1);
         }
     }
@@ -125,16 +138,16 @@ class ChoicesTest {
 
     @Test
     void anInsectWandersWhoeverIsNear() {
-        Plan alone = step(3).plan(situation(creature("fire-ant", SELF, 0.0, 0.0), Map.of()));
-        Plan sensing = step(3).plan(situation(creature("fire-ant", SELF, 0.0, 0.0), Map.of(HERO, hero(4.0, 0.0))));
+        Plan alone = step(3, situation(creature("fire-ant", SELF, 0.0, 0.0), Map.of()));
+        Plan sensing = step(3, situation(creature("fire-ant", SELF, 0.0, 0.0), Map.of(HERO, hero(4.0, 0.0))));
         assertThat(sensing).isEqualTo(alone);
     }
 
     @Test
     void preyBeyondItsVisionIsNotSensed() {
         // a slime sees 6 m
-        Plan alone = step(3).plan(situation(creature("green-slime", SELF, 0.0, 0.0), Map.of()));
-        Plan far = step(3).plan(situation(creature("green-slime", SELF, 0.0, 0.0), Map.of(HERO, hero(6.5, 0.0))));
+        Plan alone = step(3, situation(creature("green-slime", SELF, 0.0, 0.0), Map.of()));
+        Plan far = step(3, situation(creature("green-slime", SELF, 0.0, 0.0), Map.of(HERO, hero(6.5, 0.0))));
         assertThat(far).isEqualTo(alone);
     }
 
@@ -142,8 +155,7 @@ class ChoicesTest {
     void itsOwnKindIsNoPrey() {
         Situation situation = situation(creature("green-slime", SELF, 0.0, 0.0),
                 Map.of(KIN, creature("grey-ooze", KIN, 0.8, 0.0)));
-        assertThat(new StrikeChoice().plan(situation).feasible()).isFalse();
-        assertThat(new WaitChoice(PROPERTIES).plan(situation).feasible()).isTrue();
+        assertThat(options(microbe, situation)).containsOnlyKeys("step", "wait");
     }
 
     @Test
@@ -151,8 +163,8 @@ class ChoicesTest {
         Situation situation = situation(creature("zombie", SELF, 0.0, 0.0),
                 Map.of(HERO, hero(3.0, 0.0), WALL, wall(WALL, 0.3, -20.0, 0.8, 20.0)));
         for (long seed = 0; seed < 50; seed++) {
-            Plan plan = step(seed).plan(situation);
-            assertThat(plan.feasible()).as("seed " + seed).isTrue();
+            Plan plan = step(seed, situation);
+            assertThat(plan).as("seed " + seed).isNotNull();
             assertThat(situation.clearStep(to(plan))).isTrue();
         }
     }
@@ -161,7 +173,7 @@ class ChoicesTest {
     void aSlowCreaturesStepIsWithinItsReach() {
         Entity toadstool = creature("toadstool", SELF, 0.0, 0.0);
         assertThat(toadstool.stepLimit()).isLessThan(1.0);
-        Position to = to(step(1).plan(situation(toadstool, Map.of())));
+        Position to = to(step(1, situation(toadstool, Map.of())));
         assertThat(to.distanceTo(toadstool.position())).isCloseTo(toadstool.stepLimit(), offset(1e-9));
     }
 
@@ -169,13 +181,11 @@ class ChoicesTest {
     void aMouseNeverStrikes() {
         Entity mouse = creature("mouse", SELF, 0.0, 0.0).withFoe(HERO);
         Situation situation = situation(mouse, Map.of(HERO, hero(0.36, 0.0)));
-        assertThat(new StrikeChoice().plan(situation).feasible()).isFalse();
-        assertThat(new WaitChoice(PROPERTIES).plan(situation).feasible()).isTrue();
+        assertThat(options(microbe, situation)).containsOnlyKeys("step", "wait");
     }
 
     @Test
     void inAWalledRoomAlmostEveryTurnHasAClearStepAndEachOneIsClear() {
-        StepChoice choice = step(1);
         SplittableRandom where = new SplittableRandom(2);
         Map<String, Entity> walls = new HashMap<>();
         for (Entity side : List.of(wall(side(1), -0.5, -0.5, 10.5, 0.0), wall(side(2), 10.0, -0.5, 10.5, 8.5),
@@ -190,8 +200,8 @@ class ChoicesTest {
                     where.nextDouble(0.2, 7.8)),
                     Entity.class).withId(SELF);
             Situation situation = situation(mouse, walls);
-            Plan plan = choice.plan(situation);
-            if (plan.feasible()) {
+            Plan plan = options(microbe, situation).get("step");
+            if (plan != null) {
                 feasible++;
                 assertThat(situation.clearStep(to(plan))).isTrue();
             }

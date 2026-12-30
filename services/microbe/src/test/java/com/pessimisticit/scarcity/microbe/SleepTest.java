@@ -7,6 +7,7 @@ import com.pessimisticit.scarcity.controller.Chooser;
 import com.pessimisticit.scarcity.controller.CommonProperties;
 import com.pessimisticit.scarcity.controller.Planner;
 import com.pessimisticit.scarcity.controller.TurnFrame;
+import com.pessimisticit.scarcity.hunting.HuntingAutoConfiguration;
 import com.pessimisticit.scarcity.world.model.Area;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Factions;
@@ -15,6 +16,7 @@ import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Prototypes;
 import com.pessimisticit.scarcity.world.model.TurnAnswer;
 import com.pessimisticit.scarcity.world.model.rules.AreaView;
+import io.micrometer.observation.ObservationRegistry;
 import java.util.Map;
 import java.util.SplittableRandom;
 import java.util.random.RandomGenerator;
@@ -34,13 +36,18 @@ class SleepTest {
 
     /** Its beans and settings, with no server. */
     @Configuration(proxyBeanMethods = false)
-    @EnableConfigurationProperties({CommonProperties.class, MicrobeProperties.class})
-    @Import({MicrobeConfig.class, Chooser.class})
+    @EnableConfigurationProperties(CommonProperties.class)
+    @Import({Microbe.class, HuntingAutoConfiguration.class, Chooser.class})
     static class Beans {
 
         @Bean
         RandomGenerator rng() {
             return new SplittableRandom(1);
+        }
+
+        @Bean
+        ObservationRegistry observations() {
+            return ObservationRegistry.NOOP;
         }
     }
 
