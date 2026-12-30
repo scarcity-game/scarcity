@@ -25,6 +25,8 @@ import com.pessimisticit.scarcity.world.model.rules.Settle;
  */
 public final class LineAttack implements Effect<LineAttack.Params> {
 
+    public static final String NAME = "line-attack";
+
     /** The skill a throw discovers and uses. */
     public static final String THROWING = "throwing";
 
@@ -68,7 +70,7 @@ public final class LineAttack implements Effect<LineAttack.Params> {
 
     @Override
     public String name() {
-        return "line-attack";
+        return NAME;
     }
 
     @Override

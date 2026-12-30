@@ -33,8 +33,8 @@ import java.util.random.RandomGenerator;
 /**
  * A character that meets one group of mobs after another, each through the real engine, and goes on with the hp, level
  * and potions the last one left it. As in a {@link Duel} nobody moves: a whole group stands round it from the start,
- * and each strikes on every turn. The character strikes the first that is left. It drinks a potion that heals once it
- * is down to {@link #DESPERATE} of its hp, and any other before it meets the first group.
+ * and each fights by {@link Brawling} on every turn. The character strikes the first that is left. It drinks
+ * a potion that heals once it is down to {@link #DESPERATE} of its hp, and any other before it meets the first group.
  */
 final class Siege {
 
@@ -75,14 +75,18 @@ final class Siege {
 
     /** Drinks the potion {@code item}, alone. */
     private void drink(String item) {
-        after(advance(List.of(hero), new TreeMap<>(Map.of(HERO, carried)), HERO, DrinkAction.specFor(item)));
+        after(advance(snapshot(List.of(hero), new TreeMap<>(Map.of(HERO, carried)), HERO), HERO,
+                DrinkAction.specFor(item)));
     }
 
-    private AdvanceResult advance(List<Entity> entities, TreeMap<String, List<Item>> held, String first,
-            ActionSpec action) {
+    private AreaSnapshot snapshot(List<Entity> entities, TreeMap<String, List<Item>> held, String first) {
         Area area = new Area("siege", time, 0, new Turn(first, CONTROLLER, time), List.of()).withId(AREA);
-        AreaSnapshot snapshot = new AreaSnapshot(area.withVersion(1), entities, held, Map.of());
-        return new Engine(CATALOGUE, new Choosing()).advance(snapshot, Intent.of(first, action, CONTROLLER), rng, 1);
+        return new AreaSnapshot(area.withVersion(1), entities, held, Map.of());
+    }
+
+    private AdvanceResult advance(AreaSnapshot snapshot, String first, ActionSpec action) {
+        return new Engine(CATALOGUE, new Choosing(new Brawling(rng)))
+                .advance(snapshot, Intent.of(first, action, CONTROLLER), rng, 1);
     }
 
     /** Rests until it is whole, if it is not. */
@@ -106,14 +110,15 @@ final class Siege {
             String id = "entity:00000000-0000-4000-8000-%012d".formatted(place == firstMob ? 0 : place + 2);
             Combatant.Made made = group.get(place).make(id, HERO_ITEMS + ITEMS_EACH * (place + 1), CONTROLLER, rng);
             entities.add(((Creature) made.entity()).withBody(null)
-                    .withPosition(besideHero(made.entity(), place, group.size())));
+                    .withPosition(besideHero(made, place, group.size())));
             if (!made.gear().items().isEmpty()) {
                 held.put(id, made.gear().items());
             }
         }
         String first = entities.stream().map(Entity::id).sorted().findFirst().orElseThrow();
-        AdvanceResult result = advance(entities, held, first,
-                Strike.specFor(HERO.equals(first) ? entities.get(1).id() : HERO));
+        AreaSnapshot snapshot = snapshot(entities, held, first);
+        AdvanceResult result = advance(snapshot, first, HERO.equals(first) ? Strike.specFor(entities.get(1).id())
+                : new Brawling(rng).act(snapshot.view(), first, HERO));
         after(result);
         return (int) result.destroyed().stream().filter(id -> !HERO.equals(id)).count();
     }
@@ -123,8 +128,9 @@ final class Siege {
     }
 
     /** Round the hero, near enough for either to strike the other. */
-    private Position besideHero(Entity mob, int place, int places) {
-        double apart = hero.radius() + mob.radius() + Math.min(new Arms(hero).reach(), new Arms(mob).reach()) / 2;
+    private Position besideHero(Combatant.Made mob, int place, int places) {
+        double apart = hero.radius() + mob.entity().radius()
+                + Math.min(new Arms(hero).reach(), mob.leastReach()) / 2;
         double angle = 2 * Math.PI * place / places;
         return new Position(apart * Math.cos(angle), apart * Math.sin(angle));
     }
@@ -145,7 +151,7 @@ final class Siege {
     }
 
     /** What each does on its turn; nothing once one side is gone, which ends the fight. */
-    private static final class Choosing implements Decider {
+    private record Choosing(Brawling brawling) implements Decider {
 
         @Override
         public boolean decides(Controller controller) {
@@ -155,7 +161,9 @@ final class Siege {
         @Override
         public Optional<Decision> decide(AreaView areaView, Turn turn) {
             if (!HERO.equals(turn.entity())) {
-                return areaView.exists(HERO) ? Optional.of(new Decision(Strike.specFor(HERO), null)) : Optional.empty();
+                return areaView.exists(HERO)
+                        ? Optional.of(new Decision(brawling.act(areaView, turn.entity(), HERO), null))
+                        : Optional.empty();
             }
             return areaView.entities().values().stream()
                     .filter(entity -> !HERO.equals(entity.id()) && entity.damageable())

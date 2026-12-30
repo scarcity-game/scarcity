@@ -20,6 +20,12 @@ that need a whole advance (`StrikeTest`) live in the engine.
   character sheet doesn't tell of it.
 - Diminishing returns go through `Soft`. No caps.
 - `Arms` is the one place a blow's weapon is chosen.
+- `Tactics` says what a creature could do in a fight and what each is worth, for whoever plays it (the brawler
+  service) and for `libs/combat-sim`. It is advice: no rule may read it, and it makes no draws.
+  All worths are the same thing, the share of the foe's hp taken per second, or a draw between them means
+  nothing. Making ready counts only when it makes the fight better, the time it takes included: that
+  keeps a creature from swapping two weapons for ever. It changes gear only when the foe leaves it the time: a
+  blow, a miss too, interrupts `equip`, and it would try again for ever.
 
 ## Adding a rule
 1. One class per action or effect, wired through constructors in `Combat.withFighting`.

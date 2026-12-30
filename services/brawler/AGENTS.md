@@ -15,12 +15,8 @@ for, the way there, following, searching and roaming are
   when it last saw a foe (`alarmed`), since when it is awake (`awake`), how much hp it had when it
   lost the way to its foe (`stuck`), and its `mode`: `flee` while it withdraws, else `hunt`.
 - **In a fight it weighs what it can do** (`Fight`): strike, throw, step toward the quarry,
-  equip, drink. All are worth the same thing, the share of the foe's hp taken per second, or the
-  draw between them means nothing. The numbers come from the odds of `libs/combat`
-  (`Bout`), and what is possible from `Catalogue.options`: never copy a formula or a start
-  rule here. Making ready counts only when it makes the fight better, the time it takes
-  included: that keeps it from swapping two weapons for ever. It changes gear only when the foe leaves it
-  the time: a blow, a miss too, interrupts `equip`, and it would try again for ever.
+  equip, drink. The weighing is `Tactics` in `libs/combat`, which the fight simulator shares. Here is only
+  the way to the quarry, and what is switched off.
 - **Outside a fight exactly one choice is feasible.** In order: sleep; yell at a new foe; withdraw;
   the fight; with none in sight, follow one that left by stairs; go to where it last
   saw a foe; go toward a noise; roam; else wait. A new choice must keep to that, so it goes

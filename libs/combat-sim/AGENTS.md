@@ -10,15 +10,20 @@ and never edit them by hand.
 **Pure.** Depends on `libs/codex`, `libs/combat` and `libs/world-engine`
 (enforcer rule `pure-combat-sim`).
 
-- Nobody moves in a `Duel`: it measures blows, not reach, speed or pathing.
+- Nobody moves in a `Duel`: it measures blows, not reach, speed or pathing. Only against a mob with
+  something to throw they start apart and walk up to each other, or its throws would count for nothing.
+- **A mob weighs what it carries as the brawler service does**, by the same code (`Tactics`,
+  `libs/combat`); the character only strikes. A mob with nothing spare makes no draw to choose.
+- Brawler's pauses (`brawler.contemplate`) are left out: they are the service's setting, for looks, and
+  cost a brawler a few of each hundred blows.
 - Both sides are made as the game makes them: a creature like a den's mob with
   its drawn kit, the character by `Characters` and `Growth`. When spawning or
   levelling changes, change `Foe` and `FighterBuild` with it.
 - **A mob's `challenge` is measured here** (`Challenge`) and, when rebalancing, written into its class.
   It is the hp a fight costs the character of the mob's level, for each kill, with
   the loadout `roster.json` judges that level by.
-- **A duel must use everything a mob can do that decides a fight.** It only strikes
-  today. A mob with an action `Challenge.KNOWN` doesn't list fails the build: teach
+- **A duel must use everything a mob can do that decides a fight.** A mob with an action, its own or
+  one its kit offers (`Item.offered`), that `Challenge.KNOWN` doesn't list fails the build: teach
   `Duel` to use the action, then list it. Never list one it doesn't use, unless it
   hurts no one. The same goes for what a blow does besides damage.
 - The same roster, count and seed give the same report.

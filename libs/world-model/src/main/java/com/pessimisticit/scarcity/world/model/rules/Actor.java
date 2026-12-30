@@ -17,10 +17,15 @@ public record Actor(String id, Entity entity, AreaView areaView) {
         Objects.requireNonNull(areaView, "area");
     }
 
-    /** The other entities it sees: not those that the view only remembers. */
+    /**
+     * The other entities it sees, each with its id, which one made in an advance under way hasn't on it: not those that
+     * the view only remembers.
+     */
     public List<Entity> seen() {
-        return areaView.entities().values().stream()
-                .filter(other -> !other.remembered() && !other.id().equals(id)).toList();
+        return areaView.entities().entrySet().stream()
+                .filter(other -> !other.getValue().remembered() && !other.getKey().equals(id))
+                .map(other -> other.getValue().id() == null ? other.getValue().<Entity>withId(other.getKey())
+                        : other.getValue()).toList();
     }
 
     /**
