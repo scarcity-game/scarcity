@@ -112,9 +112,7 @@ describe('EntitySprite', () => {
     const step = entity({ ...drawnAs('mouse'), actionInProgress: { type: 'step' } });
     const moving = inSvg(<EntitySprite entity={step} x={0} y={0} />);
     expect(firstHref(moving.container)).toMatch(/^#rodent\.moving\./);
-    const hit = inSvg(
-      <EntitySprite entity={step} actedUpon={new Map([['entity:1', 'damage']])} x={0} y={0} />,
-    );
+    const hit = inSvg(<EntitySprite entity={step} effect="damage" x={0} y={0} />);
     expect(firstHref(hit.container)).toMatch(/^#rodent\.acted-upon\./);
     // The effect's icon, in its own colours, on the frame's impact anchor.
     const effect = hit.container.querySelector('.sprite-effect');

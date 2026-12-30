@@ -1,4 +1,4 @@
-import { useId, type KeyboardEvent, type MouseEvent, type PointerEvent } from 'react';
+import { memo, useId, type KeyboardEvent, type MouseEvent, type PointerEvent } from 'react';
 import type { NavigationOverlay } from '../game/control/useNavigation.ts';
 import { resourceName } from '../resources/resourceName.ts';
 import { isRemembered, type Resource } from '../resources/cache.ts';
@@ -67,8 +67,13 @@ interface RingFlags {
   selected: boolean;
 }
 
-function Rings({ x, y, r, flags }: { x: number; y: number; r: number; flags: RingFlags }) {
-  const { highlighted, selected } = flags;
+interface RingsProps extends RingFlags {
+  x: number;
+  y: number;
+  r: number;
+}
+
+function Rings({ x, y, r, highlighted, selected }: RingsProps) {
   return (
     <>
       <Ring x={x} y={y} r={r + 0.6} className="focus-ring" strokeWidth={2} />
@@ -119,38 +124,43 @@ function markHandlers(id: string, { onSelect, onHover }: RoomEvents) {
   };
 }
 
-interface EntityMarkProps {
+interface EntityMarkProps extends RingFlags, RoomEvents {
   entity: Resource;
   /** For a stash: what it shows of its items. */
-  stash?: StashLook;
-  pos: Point;
-  flags: RingFlags;
-  events: RoomEvents;
-  actedUpon?: ReadonlyMap<string, string>;
+  stashItem?: StashLook['item'];
+  stashMore?: boolean;
+  /** The type of the effect that acts upon it in the advance on screen. */
+  effect?: string;
   /** For a stain on a wall: the screen angle of the wall's face. */
   wallTurn?: number;
 }
 
-/** A mark: no label (#79); its name is its accessible name, and the entity panel shows the rest. */
-function EntityMark(props: EntityMarkProps) {
-  const { entity, stash, pos, flags, events, actedUpon, wallTurn } = props;
+/**
+ * A mark: no label (#79); its name is its accessible name, and the entity panel shows the rest. Memoised, as are the
+ * polygons: a level has hundreds and few change in a frame, so its props are the entity itself and plain values.
+ */
+const EntityMark = memo(function EntityMark(props: EntityMarkProps) {
+  const { entity, stashItem, stashMore, highlighted, selected, effect, wallTurn } = props;
+  const pos = entityPoint(entity);
+  if (!pos) return null;
   const { x, y } = toSvg(pos);
+  const stash = stashItem && { item: stashItem, more: stashMore === true };
   return (
     <g
       data-entity-id={entity.id}
       data-kind={String(entity.entityKind)}
-      className={flags.highlighted ? 'entity-mark highlighted' : 'entity-mark'}
+      className={highlighted ? 'entity-mark highlighted' : 'entity-mark'}
       role="button"
       tabIndex={0}
       aria-label={isAsleep(entity) ? `${resourceName(entity)}, asleep` : resourceName(entity)}
-      {...markState(entity, flags.selected)}
-      {...markHandlers(entity.id, events)}
+      {...markState(entity, selected)}
+      {...markHandlers(entity.id, props)}
     >
-      <EntitySprite {...{ entity, stash, actedUpon, x, y, wallTurn }} />
-      <Rings x={x} y={y} r={drawnRadius(entity)} flags={flags} />
+      <EntitySprite {...{ entity, stash, effect, x, y, wallTurn }} />
+      <Rings {...{ x, y, r: drawnRadius(entity), highlighted, selected }} />
     </g>
   );
-}
+});
 
 interface RoomSvgProps extends RoomEvents {
   entities: Resource[];
@@ -237,11 +247,26 @@ export function RoomSvg(props: RoomSvgProps) {
   );
 }
 
-/** What the map draws, bottom to top: the floor (its cells outlined by the "Show floor cells" preference), walls, moves, the way of Navigate, marks, health bars, who sleeps. */
-function RoomLayers(allProps: RoomSvgProps & { scope: string; cellsShown: boolean }) {
-  const { cellsShown, navigation } = allProps;
+type LayerProps = RoomSvgProps & { scope: string; cellsShown: boolean };
+
+/**
+ * What the map draws, bottom to top: the floor (its cells outlined by the "Show floor cells" preference), walls, moves,
+ * the way of Navigate, marks, health bars, who sleeps. A pan or zoom draws none of them anew, nor does the pointer
+ * while Navigate is on.
+ */
+function RoomLayers({ navigation, ...allProps }: LayerProps) {
   // With Navigate on nothing on the map is selectable or hoverable: a click anywhere is a place to go.
   const props = navigation ? { ...allProps, onSelect: undefined, onHover: undefined } : allProps;
+  return (
+    <>
+      <Ground {...props} />
+      {navigation && <WayOverlay overlay={navigation} />}
+      <Marks {...props} />
+    </>
+  );
+}
+
+const Ground = memo(function Ground(props: LayerProps) {
   return (
     <>
       <PatternDefs {...props} />
@@ -249,20 +274,26 @@ function RoomLayers(allProps: RoomSvgProps & { scope: string; cellsShown: boolea
         cells={props.cells}
         floor={props.floor}
         scope={props.scope}
-        outlined={cellsShown}
+        outlined={props.cellsShown}
         selectedId={props.selectedId}
         onSelect={props.onSelect}
         onHover={props.onHover}
       />
       <PolygonMarks {...props} />
       <MoveArrows entities={props.entities} />
-      {navigation && <WayOverlay overlay={navigation} />}
+    </>
+  );
+});
+
+const Marks = memo(function Marks(props: LayerProps) {
+  return (
+    <>
       <RoomMarks {...props} />
       <HealthBars entities={props.entities} ownId={props.ownId} />
       <SleepMarks entities={props.entities} />
     </>
   );
-}
+});
 
 /**
  * The map's own clicks and pointer moves: a click on the empty map clears the selection, or with
@@ -340,33 +371,36 @@ function PatternTile({ name, scope }: { name: string; scope: string }) {
 /** Entities with a polygon, drawn first so the circle entities are above them. Keyed on the shape, never on a kind. */
 function PolygonMarks(props: RoomSvgProps & { scope: string }) {
   const { entities, cells, onSelect, onHover, scope } = props;
-  const events: RoomEvents = { onSelect, onHover };
   return entities.map((entity) => {
     const polygon = polygonOf(entity, cells);
     if (!polygon) return null;
-    const flags = flagsOf(entity.id, props);
     return (
       <PolygonMark
         key={entity.id}
         entity={entity}
-        polygon={polygon}
+        points={pointsText(polygon)}
         fill={fillOf(materialLook(entity.material, props.materialPatterns), scope)}
-        flags={flags}
-        events={events}
+        {...flagsOf(entity.id, props)}
+        {...{ onSelect, onHover }}
       />
     );
   });
 }
 
-interface PolygonMarkProps {
-  entity: Resource;
-  polygon: Point[];
-  fill: string;
-  flags: RingFlags;
-  events: RoomEvents;
+function pointsText(polygon: readonly Point[]): string {
+  return polygon
+    .map((point) => toSvg(point))
+    .map(({ x, y }) => `${x},${y}`)
+    .join(' ');
 }
 
-function PolygonOutline({ points, flags }: { points: string; flags: RingFlags }) {
+interface PolygonMarkProps extends RingFlags, RoomEvents {
+  entity: Resource;
+  points: string;
+  fill: string;
+}
+
+function PolygonOutline({ points, ...flags }: { points: string } & RingFlags) {
   return (
     <>
       <polygon
@@ -377,41 +411,40 @@ function PolygonOutline({ points, flags }: { points: string; flags: RingFlags })
         strokeWidth={2}
         vectorEffect="non-scaling-stroke"
       />
-      {(flags.selected || flags.highlighted) && <PolygonRing points={points} flags={flags} />}
+      {(flags.selected || flags.highlighted) && (
+        <PolygonRing points={points} selected={flags.selected} />
+      )}
     </>
   );
 }
 
-function PolygonRing({ points, flags }: { points: string; flags: RingFlags }) {
+function PolygonRing({ points, selected }: { points: string; selected: boolean }) {
   return (
     <polygon
-      className={flags.selected ? 'selected-ring' : 'highlight-ring'}
+      className={selected ? 'selected-ring' : 'highlight-ring'}
       points={points}
       fill="none"
       stroke="currentColor"
       strokeWidth={3}
-      strokeDasharray={flags.selected ? undefined : '4 3'}
+      strokeDasharray={selected ? undefined : '4 3'}
       vectorEffect="non-scaling-stroke"
     />
   );
 }
 
-function PolygonMark({ entity, polygon, fill, flags, events }: PolygonMarkProps) {
-  const points = polygon
-    .map((point) => toSvg(point))
-    .map(({ x, y }) => `${x},${y}`)
-    .join(' ');
+const PolygonMark = memo(function PolygonMark(props: PolygonMarkProps) {
+  const { entity, points, fill, highlighted, selected } = props;
   return (
     <g
       data-entity-id={entity.id}
       data-kind={String(entity.entityKind)}
       data-shape="polygon"
-      className={flags.highlighted ? 'entity-mark highlighted' : 'entity-mark'}
+      className={highlighted ? 'entity-mark highlighted' : 'entity-mark'}
       role="button"
       tabIndex={0}
       aria-label={resourceName(entity)}
-      {...markState(entity, flags.selected)}
-      {...markHandlers(entity.id, events)}
+      {...markState(entity, selected)}
+      {...markHandlers(entity.id, props)}
     >
       <polygon
         className="polygon-shape"
@@ -421,10 +454,10 @@ function PolygonMark({ entity, polygon, fill, flags, events }: PolygonMarkProps)
         strokeWidth={1}
         vectorEffect="non-scaling-stroke"
       />
-      <PolygonOutline points={points} flags={flags} />
+      <PolygonOutline {...{ points, highlighted, selected }} />
     </g>
   );
-}
+});
 
 /**
  * Entities others may stand on or over (`overlap`: a corpse, a stain, stairs) first, so the marks of those
@@ -465,22 +498,22 @@ function wallTurnOf(
 
 function RoomMarks(props: RoomSvgProps) {
   const { entities, resources, cells, actedUpon, onSelect, onHover } = props;
-  const events: RoomEvents = { onSelect, onHover };
   const byId = new Map(entities.map((entity) => [entity.id, entity]));
   return underFirst(entities).map((entity) => {
     const pos = entityPoint(entity);
     // A wall is its cell's polygon: never a disc, even while its cell is not loaded.
     if (!pos || polygonOf(entity, cells) || typeof entity.cell === 'string') return null;
+    const stash = stashLookOf(entity, resources);
     return (
       <EntityMark
         key={entity.id}
         entity={entity}
-        stash={stashLookOf(entity, resources)}
-        pos={pos}
-        flags={flagsOf(entity.id, props)}
-        actedUpon={actedUpon}
-        events={events}
+        stashItem={stash?.item}
+        stashMore={stash?.more}
+        effect={actedUpon?.get(entity.id)}
         wallTurn={wallTurnOf(entity, pos, byId, cells)}
+        {...flagsOf(entity.id, props)}
+        {...{ onSelect, onHover }}
       />
     );
   });

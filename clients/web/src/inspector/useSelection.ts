@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, type RefObject } from 'react';
 import type { Anchor } from './HoverCard.tsx';
 
 /** The selected resource and the hovered mark: view state of one area page. */
@@ -36,16 +36,19 @@ function useEscapeClears(select: (id: string | null) => void) {
 
 /**
  * Selection (one at a time; Esc or the empty map clears it) and hover, for the
- * map and the panels. `map` returns the element the hover card is placed in.
+ * map and the panels. `map` is the element the hover card is placed in.
  */
-export function useSelection(map: () => Element | null): Selection {
+export function useSelection(map: RefObject<Element>): Selection {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [hover, setHover] = useState<Selection['hover']>(null);
   const select = useCallback((id: string | null) => setSelectedId(id), []);
   useEscapeClears(select);
-  function onHover(id: string | null, mark: Element | null) {
-    const container = map();
-    setHover(id !== null && mark && container ? { id, anchor: anchorOf(mark, container) } : null);
-  }
+  const onHover = useCallback(
+    (id: string | null, mark: Element | null) => {
+      const container = map.current;
+      setHover(id !== null && mark && container ? { id, anchor: anchorOf(mark, container) } : null);
+    },
+    [map],
+  );
   return { selectedId, select, hover, onHover };
 }

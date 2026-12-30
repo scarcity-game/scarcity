@@ -16,5 +16,5 @@
     "noUnusedLocals": true,
     "noUnusedParameters": true
   },
-  "include": ["vite.config.ts", "screenshots"]
+  "include": ["vite.config.ts", "screenshots", "perf"]
 }

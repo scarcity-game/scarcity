@@ -44,27 +44,27 @@ describe('stateOf: from actionInProgress', () => {
     ['sleep', 'idle'],
     ['decay', 'idle'],
   ])('%s is %s', (type, state) => {
-    expect(stateOf(entity(doing(type)), undefined, ALL)).toBe(state);
+    expect(stateOf(entity(doing(type)), false, ALL)).toBe(state);
   });
 
   it('is idle with no action in progress', () => {
-    expect(stateOf(entity(), undefined, ALL)).toBe('idle');
+    expect(stateOf(entity(), false, ALL)).toBe('idle');
   });
 });
 
 describe('stateOf: from the log', () => {
   it('shows acted-upon for the target of an effect, even while moving', () => {
     const mover = entity(doing('step'));
-    expect(stateOf(mover, new Map([['entity:1', 'damage']]), ALL)).toBe('acted-upon');
-    expect(stateOf(mover, new Map([['entity:2', 'damage']]), ALL)).toBe('moving');
+    expect(stateOf(mover, true, ALL)).toBe('acted-upon');
+    expect(stateOf(mover, false, ALL)).toBe('moving');
   });
 
   it('falls back to idle when the category lacks the state, then to static', () => {
     const stone = manifest.categories.stone!.states;
-    expect(stateOf(entity(doing('throw')), undefined, stone)).toBe('idle');
-    expect(stateOf(entity(), new Map([['entity:1', 'damage']]), stone)).toBe('idle');
+    expect(stateOf(entity(doing('throw')), false, stone)).toBe('idle');
+    expect(stateOf(entity(), true, stone)).toBe('idle');
     const pillar = manifest.categories.pillar!.states;
-    expect(stateOf(entity(doing('step')), undefined, pillar)).toBe('static');
+    expect(stateOf(entity(doing('step')), false, pillar)).toBe('static');
   });
 });
 

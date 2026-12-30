@@ -192,20 +192,18 @@ function Disc({ x, y, radius, color }: { x: number; y: number; radius: number; c
 interface PlayingSpriteProps {
   entity: Resource;
   look: Extract<Look, { kind: 'sprite' }>;
-  actedUpon: ReadonlyMap<string, string> | undefined;
+  effect: string | undefined;
   x: number;
   y: number;
 }
 
-function PlayingSprite({ entity, look, actedUpon, x, y }: PlayingSpriteProps) {
+function PlayingSprite({ entity, look, effect, x, y }: PlayingSpriteProps) {
   const { appearance } = look;
   const { states } = manifest.categories[appearance.category]!;
-  const state = stateOf(entity, actedUpon, states);
+  const state = stateOf(entity, effect !== undefined, states);
   const frames = states[state] ?? states.idle!;
   const frameNo = useFrameNo(frames, entity.id);
   const frame = frames.frames[frameNo];
-  // The effect's icon shows on anything an effect acts upon, even a pillar with no acted-upon frames.
-  const effect = actedUpon?.get(entity.id);
   const scale = spriteScale(entity, manifest.grid);
   // Scenery that points somewhere (docs/areas.md, "Scenery"): anticlockwise from the x axis, y up.
   const turn = typeof entity.direction === 'number' ? (-entity.direction * 180) / Math.PI : 0;
@@ -273,8 +271,8 @@ function StainSprite({ stain, x, y }: { stain: StainLook; x: number; y: number }
 
 interface EntitySpriteProps {
   entity: Resource;
-  /** Entities that are the target of an effect in the advance on screen, each to the effect's type. */
-  actedUpon?: ReadonlyMap<string, string>;
+  /** The type of the effect that acts upon it in the advance on screen; its icon shows whatever the entity's frames are. */
+  effect?: string;
   /** For a stash: what it shows of its items (`stashLookOf`). */
   stash?: StashLook;
   /** Where it is drawn: SVG coordinates of its centre (world units, y flipped). */
@@ -321,7 +319,7 @@ export function EntitySprite({ stash, ...props }: EntitySpriteProps) {
 }
 
 /** The sprite of what the entity itself is. */
-function OwnSprite({ entity, actedUpon, x, y, wallTurn }: EntitySpriteProps) {
+function OwnSprite({ entity, effect, x, y, wallTurn }: EntitySpriteProps) {
   const look = lookOf(entity, manifest, reportGap, wallTurn);
   const radius = drawnRadius(entity);
   return (
@@ -332,7 +330,7 @@ function OwnSprite({ entity, actedUpon, x, y, wallTurn }: EntitySpriteProps) {
       )}
       {look.kind === 'stain' && <StainSprite stain={look.stain} x={x} y={y} />}
       {look.kind === 'sprite' && (
-        <PlayingSprite entity={entity} look={look} actedUpon={actedUpon} x={x} y={y} />
+        <PlayingSprite entity={entity} look={look} effect={effect} x={x} y={y} />
       )}
     </>
   );

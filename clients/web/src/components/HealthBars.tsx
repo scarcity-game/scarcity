@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { healthBand, healthOf, healthShare } from '../game/health.ts';
 import { isRemembered, type Resource } from '../resources/cache.ts';
 import { drawnRadius } from '../sprites/choice.ts';
@@ -10,7 +11,7 @@ const GAP = 0.06;
 
 const CREATURES: readonly unknown[] = ['mob', 'npc', 'player'];
 
-function HealthBar({ entity }: { entity: Resource }) {
+const HealthBar = memo(function HealthBar({ entity }: { entity: Resource }) {
   const health = healthOf(entity);
   const share = health && healthShare(health);
   const position = entityPoint(entity);
@@ -25,7 +26,7 @@ function HealthBar({ entity }: { entity: Resource }) {
       <rect className="health-fill" {...box} width={width * share} />
     </g>
   );
-}
+});
 
 /** A bar over each creature in sight but the user's own, whose bar is in the controls. Over every mark, and see-through. */
 export function HealthBars({ entities, ownId }: { entities: Resource[]; ownId?: string }) {
