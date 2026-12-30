@@ -131,7 +131,10 @@ class LevelShapeTest {
                 Levels.Level level = new Levels(ranges, dungeon).make(seed % 17, new SplittableRandom(seed));
                 assertThat(level.mobs()).as("seed " + seed).isNotEmpty();
                 double biggest = level.mobs().stream().mapToDouble(mob -> mob.creature().radius()).max().orElseThrow();
-                assertThat(level.cellSide()).as("seed " + seed).isGreaterThanOrEqualTo(WorldGen.cellSize(biggest));
+                assertThat(level.cellSide()).as("seed " + seed)
+                        .isGreaterThanOrEqualTo(WorldGen.cellSize(level.passage()));
+                // One varied beyond what the ways are made for still has the room kept from the walls.
+                assertThat(biggest).as("seed " + seed).isLessThan(level.passage() + WorldGen.MARGIN);
                 widest = Math.max(widest, biggest);
             }
         }
