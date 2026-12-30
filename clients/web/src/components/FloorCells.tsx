@@ -1,5 +1,6 @@
 import {
   memo,
+  useMemo,
   type CSSProperties,
   type KeyboardEvent,
   type MouseEvent,
@@ -28,16 +29,14 @@ function pointsText(cell: Resource): string | null {
 interface FloorCellProps {
   cell: Resource;
   selected: boolean;
-  /** The texture: `url(#…)`. */
-  fill: string;
   /** Outlined, and a button that picks the cell (the "Show floor cells" preference). */
   outlined: boolean;
 }
 
 const BUTTON = { role: 'button', tabIndex: 0, 'aria-label': 'floor cell' };
 
-/** Memoised, with no handlers of its own: a level has over a thousand, and few change at a time. */
-const FloorCell = memo(function FloorCell({ cell, selected, fill, outlined }: FloorCellProps) {
+/** What is pointed at, see-through; `FloorFill` paints it. Memoised, with no handlers of its own: a level has over a thousand, and few change at a time. */
+const FloorCell = memo(function FloorCell({ cell, selected, outlined }: FloorCellProps) {
   const points = pointsText(cell);
   if (!points) return null;
   const { 'aria-pressed': pressed, ...state } = markState(cell, selected);
@@ -49,14 +48,7 @@ const FloorCell = memo(function FloorCell({ cell, selected, fill, outlined }: Fl
       {...button}
       {...state}
     >
-      <polygon
-        className="floor-cell-fill"
-        points={points}
-        fill={fill}
-        stroke={fill}
-        strokeWidth={1}
-        vectorEffect="non-scaling-stroke"
-      />
+      <polygon points={points} fill="transparent" />
       {outlined && <Outline points={points} />}
       {selected && <SelectedRing points={points} />}
     </g>
@@ -167,28 +159,63 @@ function FloorTile({
   );
 }
 
+/**
+ * The floor of `cells` in one shape. The browser paints a textured fill afresh for each shape that has it, so a shape
+ * for each cell makes a pan stutter (`perf/README.md`). The line round each cell hides the seams.
+ */
+const FloorFill = memo(function FloorFill({ outline, fill }: { outline: string; fill: string }) {
+  return (
+    <path
+      className="floor-fill"
+      pointerEvents="none"
+      d={outline}
+      fill={fill}
+      stroke={fill}
+      strokeWidth={1}
+      vectorEffect="non-scaling-stroke"
+    />
+  );
+});
+
+/** The cells' polygons as one path. */
+function pathOf(cells: readonly Resource[]): string {
+  return cells
+    .map((cell) => pointsText(cell))
+    .filter((points) => points !== null)
+    .map((points) => `M${points}z`)
+    .join('');
+}
+
+/** The floor cells, and the shapes of those in sight and of those only remembered. */
+function useFloor(cells: Cells | undefined) {
+  return useMemo(() => {
+    const floorCells = floorCellsOf(cells);
+    return {
+      floorCells,
+      seen: pathOf(floorCells.filter((cell) => !isRemembered(cell))),
+      remembered: pathOf(floorCells.filter((cell) => isRemembered(cell))),
+    };
+  }, [cells]);
+}
+
 /** The floor that has been seen, in the area's texture, grey where it is only remembered; under the walls and entities. */
 export function FloorCells(props: FloorCellsProps) {
   const { cells, floor, scope, outlined, selectedId } = props;
-  const floorCells = floorCellsOf(cells);
+  const { floorCells, seen, remembered } = useFloor(cells);
   if (floorCells.length === 0) return null;
   const pattern = floorPatternOf(floor);
-  const seen = patternId(scope, pattern);
-  const remembered = `${seen}-remembered`;
+  const tile = patternId(scope, pattern);
+  const greyTile = `${tile}-remembered`;
   return (
     <g className="floor-cells" {...floorHandlers(props)}>
       <defs>
-        <FloorTile id={seen} pattern={pattern} remembered={false} />
-        <FloorTile id={remembered} pattern={pattern} remembered />
+        <FloorTile id={tile} pattern={pattern} remembered={false} />
+        <FloorTile id={greyTile} pattern={pattern} remembered />
       </defs>
+      <FloorFill outline={remembered} fill={`url(#${greyTile})`} />
+      <FloorFill outline={seen} fill={`url(#${tile})`} />
       {floorCells.map((cell) => (
-        <FloorCell
-          key={cell.id}
-          cell={cell}
-          selected={cell.id === selectedId}
-          fill={`url(#${isRemembered(cell) ? remembered : seen})`}
-          outlined={outlined}
-        />
+        <FloorCell key={cell.id} {...{ cell, outlined }} selected={cell.id === selectedId} />
       ))}
     </g>
   );

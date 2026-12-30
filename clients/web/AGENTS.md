@@ -197,6 +197,11 @@ A PR that changes what the UI shows carries screenshots in its description (root
 `AGENTS.md`). How to take, check and publish them, and how to add a scene:
 [`screenshots/README.md`](screenshots/README.md).
 
+## Performance
+
+[`perf/README.md`](perf/README.md): the targets, how to measure them, and what makes the map slow. Read it
+before changing how the map draws.
+
 ## Tracing
 
 Read [`docs/tracing.md`](docs/tracing.md) before changing `src/tracing/` or an

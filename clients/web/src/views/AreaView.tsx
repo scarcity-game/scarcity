@@ -22,13 +22,13 @@ import { GameTimeReadout } from '../components/GameTimeReadout.tsx';
 import { SpriteClockContext, useOwnedSpriteClock } from '../sprites/clock.ts';
 import { SpriteSheets } from '../sprites/Sprite.tsx';
 import { useAreaAnimation, type AreaAnimation } from '../game/useAreaAnimation.ts';
-import { RoomSvg } from '../components/RoomSvg.tsx';
+import { AnimatedRoom } from './AnimatedRoom.tsx';
+import { areaScene, type AreaScene } from './areaScene.ts';
 import type { LogEntry } from '../log/types.ts';
 import { LogPanel } from '../log/LogPanel.tsx';
 import { fetchLogPage } from '../log/logApi.ts';
 import { LogStore, useLogEntries, useLogError } from '../log/logStore.ts';
 import { ResourceStore, useResources, type Resource } from '../resources/cache.ts';
-import { numberField } from '../resources/fields.ts';
 import { areaListPath, gamePath, segmentToId } from '../resources/routeIds.ts';
 import { AreaSync, type AreaApi } from '../resources/sync.ts';
 import {
@@ -263,82 +263,6 @@ function useAreaReplay(authRequest: Request, areaId: string): AreaReplay {
   return { session, player, state };
 }
 
-/** The area's children of one kind: the entities are drawn as marks, the cells give the walls their shape. */
-function childrenOf(
-  ids: readonly string[] | undefined,
-  from: ReadonlyMap<string, Resource>,
-  kind: string,
-) {
-  return (ids ?? [])
-    .map((id) => from.get(id))
-    .filter(
-      (resource): resource is Resource => resource !== undefined && resource.resourceKind === kind,
-    );
-}
-
-function shownEntities(
-  areaId: string,
-  area: Resource | undefined,
-  shown: ReadonlyMap<string, Resource>,
-) {
-  return childrenOf(shown.get(areaId)?.children ?? area?.children, shown, 'entity');
-}
-
-// In a replay, the target of the effect entry the replay stands on is being acted upon, by that effect's type.
-function replayActedUpon({ player, state }: AreaReplay): ReadonlyMap<string, string> | undefined {
-  const entry = player === null || state === null ? undefined : player.replay.entries[state.index];
-  return entry?.kind === 'effect' ? effectTargets(entry) : undefined;
-}
-
-function effectTargets(entry: LogEntry): ReadonlyMap<string, string> | undefined {
-  const ids = (entry.actedUpon ?? []).map((acted) => acted.resource);
-  if (entry.resource !== null) ids.push(entry.resource);
-  const type = entry.loggedEffect?.type ?? '';
-  return ids.length > 0 ? new Map(ids.map((id) => [id, type])) : undefined;
-}
-
-/**
- * The area's cells by id. They never move, so a replay that holds none (its log has no snapshot of
- * them) falls back to the live ones.
- */
-function cellsOf(
-  area: Resource | undefined,
-  view: ReadonlyMap<string, Resource>,
-  live: ReadonlyMap<string, Resource>,
-): ReadonlyMap<string, Resource> {
-  const found = childrenOf(area?.children, view, 'cell');
-  const cells =
-    found.length > 0 ? found : childrenOf(live.get(area?.id ?? '')?.children, live, 'cell');
-  return new Map(cells.map((cell) => [cell.id, cell]));
-}
-
-/** What is drawn: the room shows the animated `shown`; the panels and readout show `view`. */
-function areaScene(
-  areaId: string,
-  resources: ReadonlyMap<string, Resource>,
-  replay: AreaReplay,
-  animation: AreaAnimation,
-) {
-  // `view` is the truth (or the replay)
-  const view: ReadonlyMap<string, Resource> = replay.state ? replay.state.resources : resources;
-  const area = view.get(areaId);
-  const frame = replay.state
-    ? { resources: view, actedUpon: replayActedUpon(replay) }
-    : animation.frame(resources);
-  return {
-    view,
-    area,
-    /** Not a replay: what the server says of now holds. */
-    live: replay.state === null,
-    now: replay.state?.gameTime ?? numberField(area, 'time'),
-    actedUpon: frame.actedUpon,
-    entities: shownEntities(areaId, area, frame.resources),
-    cells: cellsOf(area, view, resources),
-    /** The room shows the area as it is now: no advance is being played. */
-    settled: frame.resources === view,
-  };
-}
-
 function AreaHeader({
   gameId,
   area,
@@ -414,21 +338,22 @@ function ReplaySection({ replay }: { replay: AreaReplay }) {
 
 interface AreaRoomProps {
   gameId: string;
-  scene: ReturnType<typeof areaScene>;
+  scene: AreaScene;
   highlightId: string | null;
   replaying: boolean;
   loadError: string | null;
   selection: Selection;
   following: Following;
+  animation: AreaAnimation;
   mapRef: RefObject<HTMLDivElement>;
 }
 
 /** The user's own entity here (live only: none in a replay), how it moves, what it waits on, and how the game went once it is over. */
-function useAreaControl({ gameId, scene, following, replaying }: AreaRoomProps) {
+function useAreaControl({ gameId, scene, following, replaying, animation }: AreaRoomProps) {
   const found = useOwnEntity(scene.area, scene.view, following);
   const own = replaying ? null : found;
   const options = useOptions(own?.entity, scene.now);
-  const navigation = useNavigation(own, { ...scene, options });
+  const navigation = useNavigation(own, { ...scene, options, settled: !animation.isBusy() });
   const result = useGameOver(gameId, found);
   const game = useGame(gameId);
   const materialPatterns = game?.materialPatterns as MaterialPatterns | undefined;
@@ -477,25 +402,22 @@ function AreaHoverCard({ scene, selection }: Pick<AreaRoomProps, 'scene' | 'sele
 }
 
 function AreaRoom(props: AreaRoomProps) {
-  const { scene, highlightId, replaying, loadError, selection, following, mapRef } = props;
+  const { scene, highlightId, replaying, loadError, selection, following, animation } = props;
   const { own, options, navigation, result, waiting, materialPatterns } = useAreaControl(props);
   return (
-    <div className="area-room" data-replay={replaying ? 'true' : undefined} ref={mapRef}>
+    <div className="area-room" data-replay={replaying ? 'true' : undefined} ref={props.mapRef}>
       {scene.area ? (
-        <RoomSvg
-          {...{ entities: scene.entities, resources: scene.view }}
-          {...{ cells: scene.cells, floor: scene.area.floor, materialPatterns }}
+        <AnimatedRoom
+          {...{ scene, animation, materialPatterns }}
           highlightId={highlightId}
           selectedId={selection.selectedId}
           followedId={following.followedId}
           followFraming={following.framing}
           onStopFollow={following.stop}
-          actedUpon={scene.actedUpon}
           onSelect={selection.select}
           onHover={selection.onHover}
           navigation={navigation.overlay}
           ownId={own?.entity.id}
-          now={scene.now}
         />
       ) : (
         !loadError && <p>Loading area…</p>
@@ -540,13 +462,14 @@ function LogSection(props: LogSectionProps) {
 
 interface AreaLayoutProps {
   gameId: string;
-  scene: ReturnType<typeof areaScene>;
+  scene: AreaScene;
   connection: AreaConnection;
   replay: AreaReplay;
   store: ResourceStore;
   logStore: LogStore;
   logEntries: readonly LogEntry[];
   following: Following;
+  animation: AreaAnimation;
 }
 
 function AreaInspector({
@@ -557,7 +480,7 @@ function AreaInspector({
   isStale,
 }: {
   gameId: string;
-  scene: ReturnType<typeof areaScene>;
+  scene: AreaScene;
   selection: Selection;
   following: Following;
   isStale: (id: string) => boolean;
@@ -586,7 +509,7 @@ function AreaBar({
   scene,
   connection,
   replay,
-}: Omit<AreaLayoutProps, 'store' | 'logStore' | 'logEntries' | 'following'>) {
+}: Omit<AreaLayoutProps, 'store' | 'logStore' | 'logEntries' | 'following' | 'animation'>) {
   return (
     <>
       <AreaHeader gameId={gameId} area={scene.area} connection={connection} />
@@ -603,11 +526,11 @@ function staleCheck(store: ResourceStore, replaying: boolean) {
 }
 
 function AreaLayout(props: AreaLayoutProps) {
-  const { scene, connection, replay, store, logStore, logEntries, following } = props;
+  const { scene, connection, replay, store, logStore, logEntries, following, animation } = props;
   const logProps = { logStore, logEntries, replay, view: scene.view };
   const [highlightId, setHighlightId] = useState<string | null>(null);
   const mapRef = useRef<HTMLDivElement>(null);
-  const selection = useSelection(() => mapRef.current);
+  const selection = useSelection(mapRef);
   const replaying = replay.state !== null;
   const isStale = staleCheck(store, replaying);
   return (
@@ -621,8 +544,7 @@ function AreaLayout(props: AreaLayoutProps) {
           replaying={replaying}
           loadError={connection.loadError}
           selection={selection}
-          following={following}
-          mapRef={mapRef}
+          {...{ following, animation, mapRef }}
         />
       }
       side={<AreaInspector {...{ gameId: props.gameId, scene, selection, following, isStale }} />}
@@ -653,8 +575,7 @@ function AreaLoaded({ gameId, areaId }: { gameId: string; areaId: string }) {
   const following = useFollowing({ resources, areaId, gameId });
   useAnimateNewEntries(logEntries, { store, logStore }, animation);
 
-  const scene = areaScene(areaId, resources, replay, animation);
-
+  const scene = areaScene(areaId, resources, replay);
   const clock = useAreaSpriteClock(replay.state);
 
   return (
@@ -667,9 +588,7 @@ function AreaLoaded({ gameId, areaId }: { gameId: string; areaId: string }) {
         connection={connection}
         replay={replay}
         store={store}
-        logStore={logStore}
-        logEntries={logEntries}
-        following={following}
+        {...{ logStore, logEntries, following, animation }}
       />
     </SpriteClockContext.Provider>
   );

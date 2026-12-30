@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { LogEntry } from '../log/types.ts';
 import type { Resource } from '../resources/cache.ts';
 import { AreaAnimator, type Frame } from './animator.ts';
@@ -17,6 +17,10 @@ export interface AreaAnimation {
   readTo(seq: number, entries: readonly LogEntry[], truth: Resources): void;
   /** The log now holds these entries (the whole log, newest last). Only entries after the log was first read play. */
   follow(entries: readonly LogEntry[], truth: Resources): void;
+  /** Whether something other than the truth is on the map: an advance plays, or is waited for. */
+  isBusy(): boolean;
+  /** Moves the running advance on to now. */
+  tick(): void;
   /** What to draw: the truth, or the truth's older state with the running advance on it. */
   frame(truth: Resources): Frame;
 }
@@ -48,8 +52,8 @@ interface Wiring {
 }
 
 /**
- * Wires an `AreaAnimator` to a view: redraws every `FRAME_MS` while it is busy,
- * and works out which log entries are new. The history read when the view
+ * Wires an `AreaAnimator` to a view, which is drawn anew when an animation begins and ends; the map draws
+ * the frames between (`useAnimationFrame`). Works out which log entries are new. The history read when the view
  * opens (and anything before the first change batch) is never animated.
  * `now` is the wall clock, injected so a test can drive it.
  */
@@ -58,14 +62,33 @@ export function useAreaAnimation(areaId: string, now: () => number = Date.now): 
   const cursorRef = useRef(newCursor());
   const nowRef = useRef(now);
   nowRef.current = now;
+  const [, setBusy] = useState(false);
+  useEffect(() => animator.subscribe(() => setBusy(animator.busy)), [animator]);
 
   useEffect(() => {
     cursorRef.current = newCursor();
     animator.reset();
   }, [animator, areaId]);
-  useFrameLoop(animator, nowRef);
 
-  return animationOf({ areaId, animator, cursor: cursorRef, now: nowRef });
+  return useMemo(
+    () => animationOf({ areaId, animator, cursor: cursorRef, now: nowRef }),
+    [areaId, animator],
+  );
+}
+
+/** What to draw now, redrawn every `FRAME_MS` while the animation is busy. */
+export function useAnimationFrame(animation: AreaAnimation, truth: Resources): Frame {
+  const busy = animation.isBusy();
+  const [, setFrameNo] = useState(0);
+  useEffect(() => {
+    if (!busy) return;
+    const id = setInterval(() => {
+      animation.tick();
+      setFrameNo((frame) => frame + 1);
+    }, FRAME_MS);
+    return () => clearInterval(id);
+  }, [animation, busy]);
+  return animation.frame(truth);
 }
 
 function animationOf({ areaId, animator, cursor, now }: Wiring): AreaAnimation {
@@ -87,25 +110,10 @@ function animationOf({ areaId, animator, cursor, now }: Wiring): AreaAnimation {
       follow(entries, truth);
       animator.letGo();
     },
+    isBusy: () => animator.busy,
+    tick: () => animator.tick(now.current()),
     frame: (truth) => animator.frame(truth, now.current()),
   };
-}
-
-// Redraws every `FRAME_MS` while the animator is busy.
-function useFrameLoop(animator: AreaAnimator, nowRef: { current: () => number }): void {
-  const [busy, setBusy] = useState(false);
-  const [, setFrameNo] = useState(0);
-
-  useEffect(() => animator.subscribe(() => setBusy(animator.busy)), [animator]);
-
-  useEffect(() => {
-    if (!busy) return;
-    const id = setInterval(() => {
-      animator.tick(nowRef.current());
-      setFrameNo((frame) => frame + 1);
-    }, FRAME_MS);
-    return () => clearInterval(id);
-  }, [animator, busy, nowRef]);
 }
 
 // The entries to play: those after the last seen one, only once a change batch armed it.

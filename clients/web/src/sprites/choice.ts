@@ -179,19 +179,16 @@ const IDLE_ACTIONS: ReadonlySet<string> = new Set(['wait', 'sleep', 'decay', 'ar
  */
 export function stateOf(
   entity: Resource,
-  actedUpon: ReadonlyMap<string, string> | undefined,
+  isActedUpon: boolean,
   states: Partial<Record<SpriteState, unknown>>,
 ): SpriteState {
-  const wanted = wantedState(entity, actedUpon);
+  const wanted = wantedState(entity, isActedUpon);
   if (wanted in states) return wanted;
   return 'idle' in states ? 'idle' : 'static';
 }
 
-function wantedState(
-  entity: Resource,
-  actedUpon: ReadonlyMap<string, string> | undefined,
-): SpriteState {
-  if (actedUpon?.has(entity.id)) return 'acted-upon';
+function wantedState(entity: Resource, isActedUpon: boolean): SpriteState {
+  if (isActedUpon) return 'acted-upon';
   const type = actionTypeOf(entity);
   if (type === null || IDLE_ACTIONS.has(type)) return 'idle';
   return MOVING_ACTIONS.has(type) ? 'moving' : 'acting';
