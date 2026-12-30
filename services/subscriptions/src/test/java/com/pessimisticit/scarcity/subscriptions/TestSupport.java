@@ -24,7 +24,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
-import java.util.TreeSet;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionStage;
@@ -132,8 +131,6 @@ final class TestSupport {
     static final class StubWorld {
         static final int UNAUTHORIZED_AREA = 998;
         static final int BROKEN_AREA = 999;
-        /** The game of every area not given one. */
-        static final String GAME = "game:00000000-0000-4000-8000-000000000001";
 
         final HttpServer server;
         final Map<String, Long> areaVersions;
@@ -143,10 +140,6 @@ final class TestSupport {
         final List<String> authHeaders;
         /** An area's log head for {@code /versions}; absent: left out of the answer. */
         final Map<String, Long> logSeqs;
-        /** An area's game; absent: {@link #GAME}. */
-        final Map<String, String> gameOf;
-        /** A game's status; absent: open. */
-        final Map<String, String> gameStatus;
 
         StubWorld() throws IOException {
             this.areaVersions = new ConcurrentHashMap<>();
@@ -155,11 +148,8 @@ final class TestSupport {
             this.calls = new ConcurrentHashMap<>();
             this.authHeaders = new CopyOnWriteArrayList<>();
             this.logSeqs = new ConcurrentHashMap<>();
-            this.gameOf = new ConcurrentHashMap<>();
-            this.gameStatus = new ConcurrentHashMap<>();
             server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
             server.createContext("/api/world/resources/", this::handle);
-            server.createContext("/api/world/resources", this::listResources);
             server.start();
         }
 
@@ -182,12 +172,6 @@ final class TestSupport {
             return count == null ? 0 : count.get();
         }
 
-        /** Calls for {@code id} made with {@code token}: other clients' reads of the same id do not count. */
-        int callsFor(String id, String token) {
-            AtomicInteger count = calls.get(id + "|Bearer " + token);
-            return count == null ? 0 : count.get();
-        }
-
         /** The id in a path, without the listing that may follow it. */
         private static String resourceId(String path) {
             for (String listing : List.of("/children", "/versions")) {
@@ -206,7 +190,6 @@ final class TestSupport {
             String id = resourceId(path);
             calls.computeIfAbsent(id, key -> new AtomicInteger()).incrementAndGet();
             String auth = ex.getRequestHeaders().getFirst("Authorization");
-            calls.computeIfAbsent(id + "|" + auth, key -> new AtomicInteger()).incrementAndGet();
             authHeaders.add(auth);
             if (auth == null || !auth.startsWith("Bearer ") || id.equals(areaId(UNAUTHORIZED_AREA))) {
                 reply(ex, 401, "");
@@ -260,64 +243,6 @@ final class TestSupport {
                 out.put("page", page).put("size", size).put("total", all.size());
             }
             reply(ex, 200, out.toString());
-        }
-
-        /**
-         * {@code GET /api/world/resources?type=game&status=} (the games of the registered areas) and
-         * {@code ?type=area[&game=][&has=activeEntity]} (the registered areas, with their state), paged.
-         */
-        private void listResources(HttpExchange ex) throws IOException {
-            String auth = ex.getRequestHeaders().getFirst("Authorization");
-            if (auth == null || !auth.startsWith("Bearer ")) {
-                reply(ex, 401, "");
-                return;
-            }
-            Map<String, String> queryParams = new LinkedHashMap<>();
-            String query = ex.getRequestURI().getQuery();
-            for (String queryParam : query == null ? new String[0] : query.split("&")) {
-                int eq = queryParam.indexOf('=');
-                queryParams.put(queryParam.substring(0, eq), queryParam.substring(eq + 1));
-            }
-            int size = Math.min(200, Integer.parseInt(queryParams.getOrDefault("size", "50")));
-            int page = Integer.parseInt(queryParams.getOrDefault("page", "0"));
-            boolean games = "game".equals(queryParams.get("type"));
-            calls.computeIfAbsent(games ? "?type=game" : "?type=area", key -> new AtomicInteger()).incrementAndGet();
-            List<String> ids = games
-                    ? games(queryParams.get("status"))
-                    : areas(queryParams.get("game"), "activeEntity".equals(queryParams.get("has")));
-            ObjectNode out = JSON.createObjectNode();
-            ArrayNode items = out.putArray("items");
-            for (int i = page * size; i < Math.min(ids.size(), (page + 1) * size); i++) {
-                String id = ids.get(i);
-                if (games) {
-                    items.addObject().put("resourceKind", "game").put("id", id).put("version", 1)
-                            .put("status", gameStatus.getOrDefault(id, "open"));
-                    continue;
-                }
-                ObjectNode item = items.addObject().put("resourceKind", "area").put("id", id)
-                        .put("version", areaVersions.get(id));
-                ObjectNode state = states.get(id);
-                if (state != null) {
-                    item.setAll(state.deepCopy());
-                }
-            }
-            out.put("page", page).put("size", size).put("total", ids.size());
-            reply(ex, 200, out.toString());
-        }
-
-        private List<String> games(String status) {
-            TreeSet<String> all = new TreeSet<>(gameStatus.keySet());
-            areaVersions.keySet().forEach(area -> all.add(gameOf.getOrDefault(area, GAME)));
-            return all.stream().filter(game -> status == null || status.equals(gameStatus.getOrDefault(game, "open")))
-                    .toList();
-        }
-
-        private List<String> areas(String game, boolean up) {
-            return new TreeSet<>(areaVersions.keySet()).stream()
-                    .filter(area -> game == null || game.equals(gameOf.getOrDefault(area, GAME)))
-                    .filter(area -> !up
-                            || (states.get(area) != null && states.get(area).path("activeEntity").isObject()))
-                    .toList();
         }
 
         private static void reply(HttpExchange ex, int status, String body) throws IOException {

@@ -29,16 +29,14 @@ public class SubscriptionsHandler extends TextWebSocketHandler {
     private final SubscriptionsProperties subscriptionsProperties;
     private final SocketAuth socketAuth;
     private final AreaRegistry areaRegistry;
-    private final TurnFeed turnFeed;
     private final ObjectMapper json;
 
     SubscriptionsHandler(SubscriptionsProperties subscriptionsProperties, SocketAuth socketAuth,
-            AreaRegistry areaRegistry, TurnFeed turnFeed, ObjectMapper json) {
+            AreaRegistry areaRegistry, ObjectMapper json) {
         this.clients = new ConcurrentHashMap<>();
         this.subscriptionsProperties = subscriptionsProperties;
         this.socketAuth = socketAuth;
         this.areaRegistry = areaRegistry;
-        this.turnFeed = turnFeed;
         this.json = json;
     }
 
@@ -103,14 +101,6 @@ public class SubscriptionsHandler extends TextWebSocketHandler {
     }
 
     private void subscribe(Client client, JsonNode frame) {
-        if (frame.path("turns").asBoolean(false)) {
-            if (client.isAreaSocket()) {
-                error(client, "the turn feed needs a socket with no area");
-                return;
-            }
-            turnFeed.subscribe(client);
-            return;
-        }
         String area = areaOf(client, frame);
         if (area == null) {
             return;
@@ -134,10 +124,6 @@ public class SubscriptionsHandler extends TextWebSocketHandler {
     }
 
     private void unsubscribe(Client client, JsonNode frame) {
-        if (frame.path("turns").asBoolean(false)) {
-            turnFeed.unsubscribe(client);
-            return;
-        }
         String area = areaOf(client, frame);
         if (area == null) {
             return;
@@ -165,7 +151,6 @@ public class SubscriptionsHandler extends TextWebSocketHandler {
         if (client != null) {
             client.markClosed();
             client.cancelTimers();
-            turnFeed.remove(client);
             areaRegistry.remove(client);
         }
     }

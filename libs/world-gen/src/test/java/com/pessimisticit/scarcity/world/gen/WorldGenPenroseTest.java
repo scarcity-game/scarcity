@@ -12,7 +12,7 @@ class WorldGenPenroseTest extends CaveLevelContract {
 
     @Override
     CellGraph graph(Chance chance) {
-        return new PenroseGraph(W, H, Tessellation.Penrose.DEFAULT.edge() * WorldGen.cellSize(DIVER), chance);
+        return new PenroseGraph(W, H, Tessellation.Penrose.DEFAULT.edge() * WorldGen.cellSize(MOVER), chance);
     }
 
     @Override
@@ -22,7 +22,7 @@ class WorldGenPenroseTest extends CaveLevelContract {
 
     @Override
     Layout layout(long seed) {
-        return new WorldGen(Tessellation.Penrose.DEFAULT, generator()).make(Frames.box(W, H, DIVER), DIVER,
+        return new WorldGen(Tessellation.Penrose.DEFAULT, generator()).make(Frames.box(W, H, MOVER), MOVER,
                 new SplittableRandom(seed));
     }
 

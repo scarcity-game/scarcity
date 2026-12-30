@@ -5,7 +5,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Prototypes;
-import com.pessimisticit.scarcity.world.seed.WorldIds;
 import java.net.http.HttpResponse;
 import java.util.ArrayList;
 import java.util.List;
@@ -45,7 +44,7 @@ class HttpGoldenTest extends WorldTest {
         get("/api/world/resources?type=game");
         get("/api/world/resources/" + TestRoom.GAME + "/children?type=area");
         get("/api/world/resources/" + TestRoom.AREA + "/children");
-        get("/api/world/resources/" + WorldIds.DIVE_AREA + "/children?size=2&page=1");
+        get("/api/world/resources/" + TestRoom.AREA + "/children?size=2&page=1");
         get("/api/world/resources/" + TestRoom.HERMIT);
         get("/api/world/resources/entity:00000000-0000-4000-8000-0000000000ff");
         get("/api/world/resources?type=nope");

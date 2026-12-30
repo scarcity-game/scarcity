@@ -31,12 +31,11 @@ class MicrobePropertiesTest {
     }
 
     @Test
-    void theDefaultsAreAnEndpoint() {
+    void theDefaultsAreRead() {
         runner.run(ctx -> {
             assertThat(ctx).hasNotFailed();
             CommonProperties props = ctx.getBean(CommonProperties.class);
             assertThat(props.principal()).isEqualTo("microbe");
-            assertThat(props.mode()).isEqualTo(CommonProperties.Mode.ENDPOINT);
             assertThat(props.weights()).containsOnlyKeys("sleep", "strike", "step", "wait");
             assertThat(ctx.getBean(EndpointProperties.class).jwkSetUri().toString()).endsWith("/jwks.json");
             BehaviourSettings behaviours = ctx.getBean(BehaviourSettings.class);

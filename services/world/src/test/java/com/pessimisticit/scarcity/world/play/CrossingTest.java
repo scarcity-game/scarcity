@@ -3,7 +3,6 @@ package com.pessimisticit.scarcity.world.play;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.pessimisticit.scarcity.resourcemodel.ChangeBatch;
-import com.pessimisticit.scarcity.resourcemodel.TurnNotice;
 import com.pessimisticit.scarcity.world.MiceOnly;
 import com.pessimisticit.scarcity.world.TestRoom;
 import com.pessimisticit.scarcity.world.TestSupport;
@@ -22,7 +21,6 @@ import com.pessimisticit.scarcity.world.seed.Levels;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -416,31 +414,19 @@ class CrossingTest extends WorldTest {
     }
 
     @Test
-    void theNewLevelIsPublishedAsAReloadThatItsNextBatchChainsFrom() throws Exception {
+    void theNewLevelsNextBatchChainsFromTheHeadOfItsLog() throws Exception {
         setUp();
-        ConcurrentLinkedQueue<TurnNotice> notices =
-                new ConcurrentLinkedQueue<>();
-        subscriber.addTurnListener(notices::add);
         traverse(HERO, STAIRS);
         var response = postIntent(waitIntent(TestRoom.HERMIT, 1.0), SERVICE);
         assertThat(response.statusCode()).as(response.body()).isEqualTo(200);
         String below = store.areaOf(((Stairs) entity(STAIRS)).to()).orElseThrow();
-        // The level's batches come on its own channel (#378), which nobody could LISTEN on before the level was
-        // made: its reload is seen by the notice every subscriber gets, and the chain by the level's log head.
-        long deadline = System.currentTimeMillis() + 10_000;
-        while (notices.stream().noneMatch(notice -> notice.area().equals(below))
-                && System.currentTimeMillis() < deadline) {
-            Thread.sleep(20);
-        }
-        assertThat(notices).filteredOn(notice -> notice.area().equals(below)).as("the reload's notice")
-                .singleElement().satisfies(notice -> assertThat(notice.mustRead()).isTrue());
         long reloadSeq = jdbc.queryForObject("SELECT last_seq FROM area_log_head WHERE area_id = ?", Long.class,
                 below);
         subscriber.listen(below).get(10, TimeUnit.SECONDS);
         mouseWaits(mouseIn(below));
 
         List<ChangeBatch> ofBelow = new ArrayList<>();
-        deadline = System.currentTimeMillis() + 10_000;
+        long deadline = System.currentTimeMillis() + 10_000;
         while (ofBelow.isEmpty() && System.currentTimeMillis() < deadline) {
             BATCHES.stream().filter(batch -> batch.area().equals(below)).forEach(ofBelow::add);
             Thread.sleep(20);

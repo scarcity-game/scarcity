@@ -15,7 +15,7 @@ A **user** is a login account (the `auth` service). A **character** is a
 | `statusAt` | the wall time (ISO 8601, UTC) the status was set, on an `archived` game when it was closed; absent: since the game was made |
 | `closedBecause` | exactly on a `closed` or `archived` game: `abandoned`, `died`, `idle`, or `won` |
 | `result` | only with `closedBecause` `died` or `won`: how it went (below). It stays when the game is archived |
-| `owner` | `{"sub", "username"}` of the user who made it, from their token then; absent on a seeded game |
+| `owner` | `{"sub", "username"}` of the user who made it, from their token then; absent on a game no user made |
 
 `result` is `{"character", "race", "characterClass", "background", "depth",
 "level", "kills", "killedBy": {"prototype", "name"}, "time"}`. `depth` is the
@@ -43,8 +43,8 @@ The periods are in `services/tasks/src/main/resources/application.yml`
   in `open` again, and either `closed` after `close-after`. A status lags by up
   to one run.
 - **The archiver** runs after the sweep. A closed game is archived after
-  `grace` if a user controls an entity in it then, else after the shorter
-  `unplayed-grace`. It keeps its `statusAt`, so when it ended is still known. Its areas go one at
+  `grace` if a user controls an entity in it then, else (the character died)
+  after the shorter `unplayed-grace`. It keeps its `statusAt`, so when it ended is still known. Its areas go one at
   a time, each adding one to the game's `version`, over several runs if need
   be, so an `archived` game can still list areas for a while. Reading a
   deleted area is a 404.
@@ -54,8 +54,7 @@ The periods are in `services/tasks/src/main/resources/application.yml`
   commits before the game closes.
 - **Its last character dies:** the advance that killed it closes the game in
   the same transaction (`died`, with its `result`). This holds for any game
-  with a `player` in it. One whose only traveller is an `npc` (a
-  dive) isn't closed by a death. Nothing is revived.
+  with a `player` in it. Nothing is revived.
 - **A player picks up the prize** at the bottom of the dungeon (`items.md`, "The
   prize"): the game closes in the same transaction (`won`, with its `result`).
 - **Its owner abandons it:** `POST /api/world/games/<game id>/abandon`, no
@@ -76,8 +75,8 @@ What is left of a game once its areas and their log are deleted. `GET
  "events": [{"kind": "depth", "body": {"depth": 1, "area": "Dungeon 2"}, "time": 812.5, "wallTime": "2026-12-30T…"}]}
 ```
 
-- **A game's own** are the players and npcs in it: a character, a dive's
-  diver. The totals are of them together.
+- **A game's own** are the players and npcs in it. The totals are of them
+  together.
 
 | total | what it sums |
 |---|---|
@@ -124,7 +123,7 @@ throughout. The caller becomes its `owner`.
 
 - **201** with `Location: /api/world/resources/<game id>` and
   `{"game": "game:…", "area": "area:…", "entity": "entity:…"}`. `entity` is the
-  caller's own character, or in a dive the diver.
+  caller's own character.
 - **400** `{"error"}`, with nothing written: an unknown profile, options that
   don't fit it, an unknown key, or a body that isn't JSON.
 - **401** with no token, **403** for a service principal: only users make
@@ -137,8 +136,7 @@ be. Clients build their form from it and don't hard-code them:
 {"profiles": [{"name": "descent", "options": {
   "character": {"races": ["human"], "characterClasses": ["fighter"], "backgrounds": ["adventurer"],
                 "defaultChoice": {"race": "human", "characterClass": "fighter", "background": "adventurer"},
-                "maxNameLength": 32}}},
-  {"name": "dive", "options": {}}]}
+                "maxNameLength": 32}}}]}
 ```
 
 **`options.character`** of a descent is `{"race", "characterClass",
@@ -148,16 +146,6 @@ caller's username. It has at most `maxNameLength` characters: letters of any
 script, digits, `'`, `’`, `.`, `_`, `-` and single spaces between words, with
 at least one letter or digit. Names aren't unique.
 
-The profiles (`libs/world-seed`):
-
-- **`descent`** is the default game: one character, permadeath. It starts on
-  the stairs up of a generated depth 0, wearing its kit, and goes down to areas
-  made as it reaches them until it dies.
-- **`dive`** is the same with the diver, played by the `diver` service. The
-  owner plays nothing. `options` must be `{}`. At `diver.max-depth` the diver
-  posts nothing more, and the level stands still until the owner abandons the
-  game or the sweep closes it.
-
-Production seeds no games (`WORLD_SEED_ENABLED` in
-`k8s-resources/world/deployment.yaml`): users make them all. A local world seeds one
-dive.
+**`descent`** (`libs/world-seed`) is the only profile: one character,
+permadeath. It starts on the stairs up of a generated depth 0, wearing its kit,
+and goes down to areas made as it reaches them until it dies.

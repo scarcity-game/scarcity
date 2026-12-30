@@ -78,7 +78,7 @@ class SlumberTest {
     @Test
     void aCharacterInSightOrOneToFollowKeepsItUp() {
         Memory quiet = Memory.NONE.withMind(AWAKE);
-        assertThat(falls(100.0, quiet, new Npc("diver", "diver").withPosition(THERE))).isFalse();
+        assertThat(falls(100.0, quiet, new Npc("hermit", "hermit").withPosition(THERE))).isFalse();
         assertThat(falls(100.0, quiet, Prototypes.standard().get("goblin").withPosition(THERE)))
                 .as("its own kind doesn't").isTrue();
         Stairs stairs = (Stairs) Stairs.down("stairs").withTo(SELF, AREA).withPosition(THERE);

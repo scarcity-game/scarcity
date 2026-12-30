@@ -6,8 +6,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.validation.annotation.Validated;
 
 /**
- * The settings of {@code controller.mode: endpoint} only (prefix {@code controller}): where to find
- * the keys that verify world's token.
+ * The settings of {@code /turn} (prefix {@code controller}): where to find the keys that verify world's token.
  *
  * @param jwkSetUri auth's JWKS ({@code …/api/auth/.well-known/jwks.json})
  */

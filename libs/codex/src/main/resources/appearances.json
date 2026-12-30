@@ -1,7 +1,6 @@
 {
   "appearances": {
     "player": {"category":"humanoid","colours":{"skin":"#e0b894","hair":"#4a3626","eyes":"#231b14","primary":"#7d8573","secondary":"#a8895a","limbs":"#646a5c","outline":"#231b14"},"overlays":[]},
-    "diver": {"category":"humanoid","colours":{"skin":"#e0b894","hair":"#3b2a1c","eyes":"#2a1a0c","primary":"#b8742a","secondary":"#f2b84a","limbs":"#935d22","outline":"#2a1a0c"},"overlays":["lantern"]},
     "human": {"category":"humanoid","colours":{"skin":"#e0b894","hair":"#5a3a22","eyes":"#2f4a5c","primary":"#4f6b3a","secondary":"#c9b27c","limbs":"#3e5530","outline":"#1e2418"},"overlays":[]},
     "rubble": {"category":"rubble","colours":{"body":"#7a7268","accent":"#968c7e","detail":"#55504a","outline":"#231d17"},"overlays":[]},
     "stairs-down": {"category":"stairs","colours":{"body":"#6d665b","accent":"#15120f","detail":"#5a5348","outline":"#0e0c0a"},"overlays":["chevron-down"]},

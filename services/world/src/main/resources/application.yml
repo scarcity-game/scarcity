@@ -63,12 +63,9 @@ scarcity:
     # Expected JWT issuer (auth's `iss`).
     jwt-issuer: scarcity-auth
 world:
-  # Seed the dive game at startup when it is missing (#581). Off in k8s.
-  seed:
-    enabled: true
   # Intelligence services (docs/actions.md, "Intelligence services"; #373). The registry maps a
   # service principal to its base URL and the range (metres) of the context its turns carry; a
-  # principal not in it gets `turn` frames. Empty here: k8s registers microbe through env
+  # principal not in it is asked nothing. Empty here: k8s registers microbe through env
   # (WORLD_INTELLIGENCE_SERVICES_MICROBE_BASEURL, ..._RANGE).
   intelligence:
     services: {}

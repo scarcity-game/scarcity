@@ -11,7 +11,7 @@ const SLOTS = {
   hair: { paints: 'the hair on the top and back of the head' },
   eyes: { paints: 'the eye' },
   primary: { paints: 'the tunic', large: true },
-  secondary: { paints: 'the belt, and the trim of worn gear (a hood, a lantern)' },
+  secondary: { paints: 'the belt, and the trim of worn gear (a hood)' },
   limbs: { paints: 'the sleeves and legs', large: true },
   outline: { paints: 'the dark edge' },
 };

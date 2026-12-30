@@ -15,7 +15,6 @@ import com.pessimisticit.scarcity.world.model.rules.Contacts;
 import com.pessimisticit.scarcity.world.model.rules.Motion;
 import com.pessimisticit.scarcity.world.model.rules.Step;
 import java.util.LinkedHashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.random.RandomGenerator;
@@ -23,7 +22,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * One thing a controller may decide to do. Every turn, {@link Player} asks each choice the entity
+ * One thing a controller may decide to do. Every turn, the {@link Planner} asks each choice the entity
  * may take for a plan first, and the {@link Chooser} draws by weight only among the choices whose
  * plan is feasible: one that world should accept now. A choice works out its params from the
  * game state, as a player would.
@@ -44,8 +43,7 @@ public interface Choice {
      * The turn as the entity sees it: the turn, the entity as world holds it now, every entity in
      * its area it is told of (read once per turn, the entity itself included as it is now), the faction
      * relations it plays by (docs/creatures.md, "Factions"), and what it remembers (docs/actions.md,
-     * "Memory"). There is nothing else: in endpoint mode
-     * a service never calls world, so a choice works from this alone.
+     * "Memory"). There is nothing else: a service never calls world, so a choice works from this alone.
      *
      * <p>Every movement choice finds its { step} here, one that world will let run to its end, before the
      * choice is drawn (#316). A step is clear when, as the area is this turn, the mover meets nothing before it
@@ -66,23 +64,9 @@ public interface Choice {
             this(turnFrame, entity, areaView, factions, Memory.NONE);
         }
 
-        /** A turn told over the socket, which carries no game: the standard relations. */
+        /** With the standard relations and nothing remembered. */
         public Situation(TurnFrame turnFrame, Entity entity, AreaView areaView) {
             this(turnFrame, entity, areaView, Factions.standard());
-        }
-
-        /**
-         * A turn told over the socket, from what world holds of its area now: the entity itself as just read, each wall
-         * resolved against its cell. Planning reads only the entities and cells, so the area's own state isn't there.
-         */
-        static Situation of(TurnFrame turnFrame, Entity self, List<Entity> others, List<Cell> areaCells) {
-            Map<String, Entity> entities = new LinkedHashMap<>();
-            others.forEach(entity -> entities.put(entity.id(), entity));
-            entities.put(self.id(), self);
-            Map<String, Cell> cells = new LinkedHashMap<>();
-            areaCells.forEach(cell -> cells.put(cell.id(), cell));
-            Area area = new Area(turnFrame.area(), turnFrame.since());
-            return new Situation(turnFrame, self, AreaView.of(turnFrame.area(), area, entities, cells));
         }
 
         /**
@@ -151,8 +135,8 @@ public interface Choice {
     /**
      * What a choice decided: the action ({@code null}: not feasible now, and {@code reason} says
      * why). The draws it made to plan it are not reported. {@code mind} is what to keep in mind for the entity if it
-     * is the one taken, sent back with its next turn (docs/actions.md, "Memory"); null leaves what there is. Only an
-     * intelligence service (endpoint mode) has one. {@code worth}, above 0, is how good it is this turn against the
+     * is the one taken, sent back with its next turn (docs/actions.md, "Memory"); null leaves what there is.
+     * {@code worth}, above 0, is how good it is this turn against the
      * other choices' plans: its choice's weight times that is what the draw goes by.
      */
     record Plan(ActionSpec actionSpec, String reason, Mind mind, double worth) {

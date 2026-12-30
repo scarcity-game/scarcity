@@ -12,7 +12,10 @@ import org.junit.jupiter.api.Test;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 
-/** V34: the arena and orbiter games go with every row that hangs on them, and no row of another game changes. */
+/**
+ * V34 and V35: the arena and orbiter games go, then the dives, with every row that hangs on them, and no row of another
+ * game changes.
+ */
 class DeletedGamesTest extends DbTest {
 
     private static final String SCHEMA = "before_v34";
@@ -28,22 +31,25 @@ class DeletedGamesTest extends DbTest {
     }
 
     @Test
-    void onlyTheDescentsAndDivesAreLeft() {
+    void onlyTheDescentsAreLeft() {
         migrations().target("33").load().migrate();
         game("Descent", 2);
-        game("Dive game", 1);
         game("Descent", 0);
-        Map<String, List<String>> kept = rows();
-        assertThat(kept).as("a row of each kind").allSatisfy((_, rows) -> assertThat(rows).isNotEmpty());
-
+        Map<String, List<String>> descents = rows();
+        assertThat(descents).as("a row of each kind").allSatisfy((_, rows) -> assertThat(rows).isNotEmpty());
+        game("Dive game", 1);
+        game("Dive game", 0);
+        Map<String, List<String>> withDives = rows();
         game("Arena", 1);
         game("Orbiter game", 1);
         game("Test area", 1);
         game("Arena", 0);
-        assertThat(rows()).isNotEqualTo(kept);
 
         migrations().target("34").load().migrate();
-        assertThat(rows()).isEqualTo(kept);
+        assertThat(rows()).isEqualTo(withDives).isNotEqualTo(descents);
+
+        migrations().target("35").load().migrate();
+        assertThat(rows()).isEqualTo(descents);
     }
 
     /** Every table's rows, whatever tables there are. */

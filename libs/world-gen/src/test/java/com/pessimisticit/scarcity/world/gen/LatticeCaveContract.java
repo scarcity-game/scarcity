@@ -17,7 +17,7 @@ abstract class LatticeCaveContract extends CaveLevelContract {
 
     @Override
     CellGraph graph(Chance chance) {
-        return tessellation.make(W, H, WorldGen.cellSize(DIVER), chance);
+        return tessellation.make(W, H, WorldGen.cellSize(MOVER), chance);
     }
 
     @Override
@@ -28,6 +28,6 @@ abstract class LatticeCaveContract extends CaveLevelContract {
     @Override
     Layout layout(long seed) {
         return new WorldGen(tessellation, new CaveGenerator(CaveGenerator.Settings.DEFAULT))
-                .make(Frames.box(W, H, DIVER), DIVER, new SplittableRandom(seed));
+                .make(Frames.box(W, H, MOVER), MOVER, new SplittableRandom(seed));
     }
 }

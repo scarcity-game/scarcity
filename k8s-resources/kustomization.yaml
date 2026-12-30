@@ -20,7 +20,6 @@ resources:
   - brawler
   - predator
   - grazer
-  - diver
   - tasks
 images:
   - name: auth-image
@@ -43,9 +42,6 @@ images:
     newTag: latest
   - name: grazer-image
     newName: ghcr.io/scarcity-game/scarcity-grazer
-    newTag: latest
-  - name: diver-image
-    newName: ghcr.io/scarcity-game/scarcity-diver
     newTag: latest
   - name: client-web-image
     newName: ghcr.io/scarcity-game/scarcity-client-web

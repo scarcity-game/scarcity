@@ -16,15 +16,15 @@ import org.junit.jupiter.params.provider.MethodSource;
 
 class WorldGenTest {
 
-    /** The diver's radius: the largest entity that must pass. */
-    private static final double DIVER = 0.3;
+    /** The mover's radius: the largest entity that must pass. */
+    private static final double MOVER = 0.3;
     private static final double STAIRS = 0.5;
     /** Less than a cell: every point this close to an open cell is in a cell that touches it. */
     private static final double NEAR = 0.75;
 
     private static Layout layout(long seed) {
         return new WorldGen(new Tessellation.Squares(), new RoomsAndCorridors(RoomsAndCorridors.Settings.DEFAULT))
-                .make(Frames.box(24.0, 18.0, DIVER), DIVER, new SplittableRandom(seed));
+                .make(Frames.box(24.0, 18.0, MOVER), MOVER, new SplittableRandom(seed));
     }
 
     static LongStream seeds() {
@@ -33,7 +33,7 @@ class WorldGenTest {
 
     @Test
     void theCellSizeComesFromTheLargestPasser() {
-        assertThat(WorldGen.cellSize(DIVER)).isEqualTo(0.8);
+        assertThat(WorldGen.cellSize(MOVER)).isEqualTo(0.8);
         assertThat(WorldGen.cellSize(0.45)).isCloseTo(1.2, within(1e-12));
         assertThat(WorldGen.cellSize(0.01)).isEqualTo(WorldGen.MIN_CELL);
     }
@@ -101,7 +101,7 @@ class WorldGenTest {
     @MethodSource("seeds")
     void everyWallIsOneCellThatTouchesTheOpenSpace(long seed) {
         Layout layout = layout(seed);
-        double cell = WorldGen.cellSize(DIVER);
+        double cell = WorldGen.cellSize(MOVER);
         for (Entity wall : layout.walls()) {
             // A wall is no bigger than a cell, so its shape doesn't tell how far the rock goes.
             assertThat(wall.polygon()).hasSize(4);

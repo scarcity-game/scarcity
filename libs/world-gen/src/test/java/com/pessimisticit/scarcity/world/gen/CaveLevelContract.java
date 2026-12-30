@@ -27,7 +27,7 @@ import org.junit.jupiter.params.provider.MethodSource;
  */
 abstract class CaveLevelContract {
 
-    static final double DIVER = 0.3;
+    static final double MOVER = 0.3;
     static final double W = 24.0;
     static final double H = 18.0;
     private static final double STAIRS = 0.5;
@@ -62,7 +62,7 @@ abstract class CaveLevelContract {
     Made made(long seed) {
         Chance chance = new Chance(new SplittableRandom(seed));
         CellGraph graph = graph(chance);
-        return new Made(graph, generator().generate(graph, chance, DIVER + WorldGen.MARGIN));
+        return new Made(graph, generator().generate(graph, chance, MOVER + WorldGen.MARGIN));
     }
 
     @Test
@@ -82,7 +82,7 @@ abstract class CaveLevelContract {
     }
 
     /**
-     * A disc of the diver's radius plus the margin can go from the stairs up to the stairs down:
+     * A disc of the mover's radius plus the margin can go from the stairs up to the stairs down:
      * over open cells whose centroid is that far from every wall, along lines between centroids
      * that stay that far (sampled every few centimetres), measured here against the walls
      * themselves and not with the generator's own {@link Navigation}.
@@ -91,7 +91,7 @@ abstract class CaveLevelContract {
     @MethodSource("seeds")
     void aDiscCanGoFromTheStairsUpToTheStairsDown(long seed) {
         Layout layout = layout(seed);
-        double need = DIVER + WorldGen.MARGIN - 1e-9;
+        double need = MOVER + WorldGen.MARGIN - 1e-9;
         List<List<Position>> cells = layout.openCells();
         int up = cellAt(cells, layout.up());
         int down = cellAt(cells, layout.down());
@@ -129,7 +129,7 @@ abstract class CaveLevelContract {
     void everySpawnIsWhereTheDiscCanGo() {
         for (long seed = 0; seed < 300; seed++) {
             Made made = made(seed);
-            BitSet reached = new Navigation(made.graph(), made.cave().open(), DIVER + WorldGen.MARGIN).regions()
+            BitSet reached = new Navigation(made.graph(), made.cave().open(), MOVER + WorldGen.MARGIN).regions()
                     .stream().filter(region -> region.get(made.cave().up())).findFirst().orElseThrow();
             assertThat(made.cave().spawns()).as("seed %d", seed).allMatch(reached::get);
         }
@@ -235,7 +235,7 @@ abstract class CaveLevelContract {
         if (tunnelled()) {
             Made made = made(seed);
             int[] steps = new OpenCells(made.graph(), made.cave().open()).steps(made.cave().up());
-            assertThat(steps[made.cave().down()] * WorldGen.cellSize(DIVER)).isGreaterThan(5.0);
+            assertThat(steps[made.cave().down()] * WorldGen.cellSize(MOVER)).isGreaterThan(5.0);
         } else {
             assertThat(layout.up().distanceTo(layout.down())).isGreaterThan(5.0);
         }

@@ -92,8 +92,8 @@ const stairsState = {
   radius: 0.4,
   overlap: true,
 };
-// The test room's stairs lead to the dive level's stairs (a level below); those lead nowhere yet (`to` null).
-export const DIVE_STAIRS = 'entity:00000000-0000-4000-8000-000000000316';
+// The test room's stairs lead to the dungeon level's stairs (a level below); those lead nowhere yet (`to` null).
+export const DUNGEON_STAIRS = 'entity:00000000-0000-4000-8000-000000000316';
 
 type Box = [number, number, number, number];
 
@@ -217,7 +217,7 @@ export const entities = [
   entity(HUMANOID, humanoidState),
   entity(MOUSE, mouseState),
   entity(RUBBLE, rubbleState),
-  entity(STAIRS, { ...stairsState, to: DIVE_STAIRS }),
+  entity(STAIRS, { ...stairsState, to: DUNGEON_STAIRS }),
 ];
 
 export const game = {
@@ -255,7 +255,7 @@ const snapshot: LogEntry = {
     snapshotChange(PILLAR, pillarState),
     snapshotChange(HUMANOID, humanoidState),
     snapshotChange(MOUSE, mouseState),
-    snapshotChange(STAIRS, { ...stairsState, to: DIVE_STAIRS }),
+    snapshotChange(STAIRS, { ...stairsState, to: DUNGEON_STAIRS }),
     ...roomWalls.map((wall) => snapshotChange(wall.id, wall.state)),
   ],
 };
@@ -393,10 +393,10 @@ export const bobsGame = {
   owner: { sub: '0d6f0c1e-2222-4c2e-9a77-000000000002', username: 'bob' },
 };
 
-// A dive level as world generates it (#311): libs/world-seed `Levels.make(1, new SplittableRandom(311))`, rounded to
-// mm. Squares of 0.8 m with rooms and corridors in a 24 x 18 m box; the diver on the stairs up, the stairs down, a mouse.
-export const DIVE = 'area:00000000-0000-4000-8000-000000000300';
-const diveWalls = wallsOf(
+// A dungeon level as world generates it (#311): libs/world-seed `Levels.make(1, new SplittableRandom(311))`, rounded to
+// mm. Squares of 0.8 m with rooms and corridors in a 24 x 18 m box; the hermit on the stairs up, the stairs down, a mouse.
+export const DUNGEON = 'area:00000000-0000-4000-8000-000000000300';
+const dungeonWalls = wallsOf(
   10,
   10,
   (
@@ -426,36 +426,36 @@ const diveWalls = wallsOf(
     ] as Box[]
   ).map((box): [string, Box] => ['stone wall', box]),
 );
-const diveEntities = [
-  ...diveWalls.map((wall) => entity(wall.id, wall.state)),
+const dungeonEntities = [
+  ...dungeonWalls.map((wall) => entity(wall.id, wall.state)),
   entity('entity:00000000-0000-4000-8000-000000000315', {
     ...humanoidState,
-    name: 'diver',
+    name: 'hermit',
     prototype: 'humanoid',
     position: { x: 6.8, y: 11.6 },
     radius: 0.3,
-    controller: { kind: 'service', principal: 'diver' },
+    controller: { kind: 'service', principal: 'hermit' },
   }),
-  entity(DIVE_STAIRS, { ...stairsState, position: { x: 18, y: 2.8 }, to: null }),
+  entity(DUNGEON_STAIRS, { ...stairsState, position: { x: 18, y: 2.8 }, to: null }),
   entity('entity:00000000-0000-4000-8000-000000000317', {
     ...mouseState,
     position: { x: 13.2, y: 7.6 },
   }),
 ];
-export const dive = {
+export const dungeon = {
   ...{
-    id: DIVE,
+    id: DUNGEON,
     resourceKind: 'area',
     version: 1,
     children: [
-      ...diveEntities.map((member) => member.id),
-      ...diveWalls.map((wall) => wall.cell.id),
+      ...dungeonEntities.map((member) => member.id),
+      ...dungeonWalls.map((wall) => wall.cell.id),
     ],
   },
-  ...{ name: 'Dive level 2', time: 310, depth: 2 },
+  ...{ name: 'Dungeon 3', time: 310, depth: 2 },
 };
-export const diveCells = diveWalls.map((wall) => wall.cell);
-export { diveEntities };
+export const dungeonCells = dungeonWalls.map((wall) => wall.cell);
+export { dungeonEntities };
 
 // A vault (#482, #518, #1487): the user's character, a human fighter adventurer as character generation makes it, is a `player` the signed-in user
 // controls, wearing its kit, and a mouse. In one area it is the player's turn, in the other the mouse's.

@@ -2,7 +2,7 @@
 import type { Resource } from '../resources/cache.ts';
 import type { Request } from '../resources/worldApi.ts';
 
-/** A profile as the server lists it; the form knows `descent` and `dive` and leaves out any other. */
+/** A profile as the server lists it; the form knows only `descent`. */
 export interface Profile {
   name: string;
   options: unknown;
@@ -26,24 +26,14 @@ export interface CharacterChoice {
   name?: string;
 }
 
-/** A descent (#1508), the default game: the user's character goes down floor by floor until it dies. */
+/** A descent (#1508): the user's character goes down floor by floor until it dies. */
 export interface DescentProfile extends Profile {
   name: 'descent';
   options: { character: CharacterOptions };
 }
 
-/** A dive (#504): the server plays the diver, who goes down level after level, and its owner watches; it has no options. */
-export interface DiveProfile extends Profile {
-  name: 'dive';
-  options: Record<string, never>;
-}
-
-export type KnownProfile = DescentProfile | DiveProfile;
-
-const KNOWN: ReadonlySet<string> = new Set<KnownProfile['name']>(['descent', 'dive']);
-
-export function isKnownProfile(profile: Profile): profile is KnownProfile {
-  return KNOWN.has(profile.name);
+export function isDescent(profile: Profile): profile is DescentProfile {
+  return profile.name === 'descent';
 }
 
 export interface NewGame {

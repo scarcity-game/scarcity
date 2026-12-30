@@ -21,7 +21,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 /** The cells a {@link Layout} emits, and the walls made from them (#352), for every tiling in {@link #TILINGS}. */
 class LayoutCellsTest {
 
-    private static final double DIVER = 0.3;
+    private static final double MOVER = 0.3;
     private static final double W = 24.0;
     private static final double H = 18.0;
     /** How far a border vertex may sit inside the bounds: none, a vertex on a side has that side's coordinate. */
@@ -50,7 +50,7 @@ class LayoutCellsTest {
     }
 
     private static Layout level(Tessellation tessellation, Generator generator, long seed) {
-        return new WorldGen(tessellation, generator).make(Frames.box(W, H, DIVER), DIVER, new SplittableRandom(seed));
+        return new WorldGen(tessellation, generator).make(Frames.box(W, H, MOVER), MOVER, new SplittableRandom(seed));
     }
 
     /**
@@ -144,10 +144,10 @@ class LayoutCellsTest {
     void cellIdsAreDrawnAfterEveryChoice() {
         // The plan is the generator's alone: ids come after its choices.
         Chance chance = new Chance(new SplittableRandom(3));
-        VoronoiGraph graph = new VoronoiGraph(W, H, Tessellation.Voronoi.sites(W, H, WorldGen.cellSize(DIVER)),
+        VoronoiGraph graph = new VoronoiGraph(W, H, Tessellation.Voronoi.sites(W, H, WorldGen.cellSize(MOVER)),
                 Tessellation.Voronoi.DEFAULT.relaxations(), chance);
         Plan plan = new CaveGenerator(CaveGenerator.Settings.DEFAULT)
-                .generate(graph, chance, DIVER + WorldGen.MARGIN);
+                .generate(graph, chance, MOVER + WorldGen.MARGIN);
         Layout voronoi = cavesOn(Tessellation.Voronoi.DEFAULT, 3);
         assertThat(voronoi.up()).isEqualTo(graph.centroid(plan.up()));
         assertThat(voronoi.down()).isEqualTo(graph.centroid(plan.down()));

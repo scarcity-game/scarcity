@@ -20,9 +20,8 @@ import tools.jackson.databind.node.ObjectNode;
 /**
  * Plans a turn, with no I/O: every choice the entity may take ({@link Chooser#eligible}) plans,
  * one of the feasible ones is drawn by weight, and the result is the intent's body
- * ({@link TurnAnswer}: the action and {@code reported}, the choices drawn from). With nothing feasible,
- * or when the caller says the answer was refused ({@link #fallback}), the entity waits instead.
- * Shared by both modes: the socket's {@link Player} posts the answer, the endpoint returns it.
+ * ({@link TurnAnswer}: the action and {@code reported}, the choices drawn from). With nothing feasible, the
+ * entity waits instead.
  * Given observations, each choice plans in a {@code <principal>.choice} observation (span
  * {@code <principal>.choice.<name>}, tag {@code choice}), so a trace shows what a turn's time went on.
  */
@@ -62,11 +61,6 @@ public final class Planner {
      * the intent's body (null if {@link Kind#UNAVAILABLE}).
      */
     public record Decision(Kind kind, Choice choice, TurnAnswer answer) {
-
-        /** Whether the answer is a {@code wait}. */
-        public boolean isWait() {
-            return answer != null && Wait.INSTANCE.name().equals(answer.actionSpec().type());
-        }
     }
 
     /** Plans {@code situation}'s turn for its entity. Draws from the seeded source; nothing is remembered. */
@@ -79,7 +73,7 @@ public final class Planner {
         Optional<Pick> pick = chooser.pick(plans);
         if (pick.isEmpty()) {
             LOG.debug("{} has no feasible choice among its actions {}", self.id(), self.actions());
-            return fallback(self, "no feasible choice", considered(plans));
+            return fallback(self, considered(plans));
         }
         Choice.Plan plan = plans.get(pick.get().choice());
         return new Decision(Kind.CHOSEN, pick.get().choice(),
@@ -97,14 +91,15 @@ public final class Planner {
      * A {@code wait} of {@code controller.fallback-wait}, so the turn passes to the next entity (turns
      * are strictly ordered, so an entity that does nothing stalls the whole area), and the entity
      * chooses afresh when it is up again; {@link Kind#UNAVAILABLE} when it can't wait. {@code considered}
-     * (null: none) is what the choices planned, reported with it.
+     * (null: none) is why no choice was feasible, reported with it.
      */
-    public Decision fallback(Entity self, String reason, ObjectNode considered) {
+    private Decision fallback(Entity self, ObjectNode considered) {
         if (!self.actions().contains(Wait.INSTANCE.name())) {
             return new Decision(Kind.UNAVAILABLE, null, null);
         }
         ActionSpec spec = Wait.INSTANCE.spec(new Wait.Params(fallbackWait));
-        ObjectNode reported = WorldJson.MODEL.toObject(new FallbackReported(new Fallback(reason, fallbackWait)));
+        ObjectNode reported = WorldJson.MODEL.toObject(
+                new FallbackReported(new Fallback("no feasible choice", fallbackWait)));
         if (considered != null) {
             reported.set("considered", considered);
         }

@@ -6,10 +6,7 @@ import { XMLParser } from 'fast-xml-parser';
 import { loadAppearances, loadItems, loadManifest, loadMobs, loadSheets, overlayAnchors, readJson, GAME_APPEARANCES, repo, root, contrast, slotsIn, symbolBodies, DARK_GROUND, ITEM_DUMP, MOB_DUMP, MIN_SAMPLE_CONTRAST } from './lib.mjs';
 import { elementProblems } from './svg-rules.mjs';
 
-const PROTOTYPE_DIRS = [
-  'libs/world-model/src/main/resources/prototypes',
-  'libs/world-seed/src/main/resources/seed',
-];
+const PROTOTYPE_DIR = 'libs/world-model/src/main/resources/prototypes';
 const NO_SPRITE = new Set(['placeholder']);
 /** The materials catalogue (docs/areas.md, "Materials"): each names the patterns a game may draw it with. */
 const MATERIALS = 'libs/world-model/src/main/resources/materials.json';
@@ -372,9 +369,11 @@ function checkItems() {
  * `libs/codex` from their dump (one prototype JSON per line, written by its `MobsTest`).
  */
 const prototypeFiles = [
-  ...PROTOTYPE_DIRS.flatMap((dir) => readdirSync(join(repo, dir))
+  ...readdirSync(join(repo, PROTOTYPE_DIR))
     .filter((f) => f.endsWith('.json'))
-    .map((file) => ({ dir, file, json: JSON.parse(readFileSync(join(repo, dir, file), 'utf8')) }))),
+    .map((file) => ({
+      dir: PROTOTYPE_DIR, file, json: JSON.parse(readFileSync(join(repo, PROTOTYPE_DIR, file), 'utf8')),
+    })),
   ...loadMobs().map((json) => ({ dir: MOB_DUMP, file: json.prototype, json })),
 ];
 

@@ -16,7 +16,7 @@
   <description>Plays the fighters: an intelligence service that world POSTs each turn to; it strikes the nearest creature its faction is hostile to, steps toward it, or waits.</description>
 
   <dependencies>
-    <!-- The draws, the choices and the /turn endpoint (libs/service-controller, controller.mode: endpoint). -->
+    <!-- The draws, the choices and the /turn endpoint (libs/service-controller). -->
     <dependency>
       <groupId>com.pessimistic-it.scarcity</groupId>
       <artifactId>service-controller</artifactId>
@@ -33,11 +33,6 @@
     <dependency>
       <groupId>org.springframework.boot</groupId>
       <artifactId>spring-boot-starter-validation</artifactId>
-    </dependency>
-    <!-- Verifies world's JWT against auth's keys (optional in service-controller). -->
-    <dependency>
-      <groupId>org.springframework.security</groupId>
-      <artifactId>spring-security-oauth2-jose</artifactId>
     </dependency>
     <!-- Tracing, metrics, semconv span attributes (libs/observability). -->
     <dependency>

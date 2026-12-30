@@ -12,7 +12,7 @@ import tools.jackson.databind.JsonNode;
 /**
  * Decides, inside an advance, the turns of entities whose controller is an intelligence service
  * (docs/actions.md, "Game time" and "Intelligence services"): the advance goes on past them, and
- * stops only for a turn no decider takes (a player's, an npc service's) or one it can't decide now.
+ * stops only for a turn no decider takes (a player's) or one it can't decide now.
  * The engine stays pure: the caller's decider may call out (world asks the service over HTTP).
  */
 public interface Decider {

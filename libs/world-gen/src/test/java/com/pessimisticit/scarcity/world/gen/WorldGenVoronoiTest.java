@@ -12,7 +12,7 @@ class WorldGenVoronoiTest extends CaveLevelContract {
 
     @Override
     CellGraph graph(Chance chance) {
-        return new VoronoiGraph(W, H, Tessellation.Voronoi.sites(W, H, WorldGen.cellSize(DIVER)),
+        return new VoronoiGraph(W, H, Tessellation.Voronoi.sites(W, H, WorldGen.cellSize(MOVER)),
                 Tessellation.Voronoi.DEFAULT.relaxations(),
                 chance);
     }
@@ -24,7 +24,7 @@ class WorldGenVoronoiTest extends CaveLevelContract {
 
     @Override
     Layout layout(long seed) {
-        return new WorldGen(Tessellation.Voronoi.DEFAULT, generator()).make(Frames.box(W, H, DIVER), DIVER,
+        return new WorldGen(Tessellation.Voronoi.DEFAULT, generator()).make(Frames.box(W, H, MOVER), MOVER,
                 new SplittableRandom(seed));
     }
 
@@ -36,7 +36,7 @@ class WorldGenVoronoiTest extends CaveLevelContract {
         // parallel, other builds) does not fail it (#553); making levels uses no other thread.
         ThreadMXBean threads = ManagementFactory.getThreadMXBean();
         long start = threads.getCurrentThreadCpuTime();
-        Layout big = new WorldGen(Tessellation.Voronoi.DEFAULT, generator()).make(Frames.box(96.0, 72.0, DIVER), DIVER,
+        Layout big = new WorldGen(Tessellation.Voronoi.DEFAULT, generator()).make(Frames.box(96.0, 72.0, MOVER), MOVER,
                 new SplittableRandom(11));
         assertThat(big.cells()).hasSizeGreaterThan(10_000);
         assertThat((threads.getCurrentThreadCpuTime() - start) / 1e9).as("CPU seconds").isLessThan(30.0);

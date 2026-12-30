@@ -762,62 +762,6 @@ class SubscriptionsIntegrationTest {
         assertThat(again.path("version").asLong()).isEqualTo(5);
     }
 
-    // ---- the turn feed (#170) ----
-
-    List<String> subscribedAreas(WsClient client) {
-        return client.seen.stream()
-                .filter(frame -> "subscribed".equals(frame.path("type").asText()) && frame.has("area"))
-                .map(frame -> frame.path("area").asText()).toList();
-    }
-
-    @Test
-    void theTurnFeedJoinsEveryAreaTheSocketIsUpInAndNoOther() throws Exception {
-        String mine = areaId(400);
-        String theirs = areaId(401);
-        String mouse = entityId(402);
-        String hermit = entityId(403);
-        WORLD.area(mine, 3, Map.of(mouse, 6L), queue(mouse, service("microbe-a"), 2.0));
-        WORLD.area(theirs, 1, Map.of(hermit, 1L), queue(hermit, service("hermit"), 0.0));
-        WsClient microbe = authedWith(TestSupport.serviceToken("microbe-a"));
-        microbe.send("{\"type\":\"subscribe\",\"turns\":true}");
-
-        JsonNode feed = microbe.awaitType("subscribed");
-        assertThat(feed.path("turns").asBoolean()).isTrue();
-        assertThat(feed.has("area")).isFalse();
-        JsonNode turn = microbe.awaitType("turn");
-        assertThat(turn.path("area").asText()).isEqualTo(mine);
-        assertThat(turn.path("entity").asText()).isEqualTo(mouse);
-        assertThat(turn.path("version").asLong()).isEqualTo(6);
-        Thread.sleep(300);
-        assertThat(subscribedAreas(microbe)).containsExactly(mine);
-        assertThat(turnFrames(microbe)).allMatch(frame -> frame.path("area").asText().equals(mine));
-    }
-
-    @Test
-    void theTurnFeedLeavesOutTheAreasOfAClosedGame() throws Exception {
-        String open = areaId(410);
-        String idle = areaId(411);
-        String closed = areaId(412);
-        String idleGame = "game:00000000-0000-4000-8000-000000000411";
-        String closedGame = "game:00000000-0000-4000-8000-000000000412";
-        WORLD.gameOf.put(idle, idleGame);
-        WORLD.gameStatus.put(idleGame, "idle");
-        WORLD.gameOf.put(closed, closedGame);
-        WORLD.gameStatus.put(closedGame, "closed");
-        for (String area : List.of(open, idle, closed)) {
-            String mouse = entityId(Integer.parseInt(area.substring(area.length() - 3)) + 10);
-            WORLD.area(area, 1, Map.of(mouse, 1L), queue(mouse, service("microbe-c"), 1.0));
-        }
-        WsClient microbe = authedWith(TestSupport.serviceToken("microbe-c"));
-        microbe.send("{\"type\":\"subscribe\",\"turns\":true}");
-
-        microbe.awaitType("turn");
-        microbe.awaitType("turn");
-        Thread.sleep(300);
-        assertThat(subscribedAreas(microbe)).containsExactlyInAnyOrder(open, idle);
-        assertThat(turnFrames(microbe)).noneMatch(frame -> frame.path("area").asText().equals(closed));
-    }
-
     // ---- wire format ----
 
     /** The first frame of {@code type} the socket received, as sent; waits for one if none came yet. */
@@ -846,7 +790,6 @@ class SubscriptionsIntegrationTest {
         WsClient player = WsClient.connect(port);
         player.auth(TestSupport.validToken());
         WsClient service = authedWith(TestSupport.serviceToken("hermit"));
-        WsClient feed = authedWith(TestSupport.serviceToken("hermit"));
         List<String> lines = new ArrayList<>();
         lines.add(first(player, "ready"));
         lines.add(first(service, "ready"));
@@ -855,8 +798,6 @@ class SubscriptionsIntegrationTest {
         lines.add(first(service, "subscribed"));
         lines.add(first(service, "checksum"));
         lines.add(first(service, "turn"));
-        feed.send("{\"type\":\"subscribe\",\"turns\":true}");
-        lines.add(first(feed, "subscribed"));
 
         tx.executeWithoutResult(status -> publisher.publish(ChangeBatch.of(area, List.of(
                 ChangeBatch.Change.update(new ResourceVersion(ResourceKind.AREA, area, 4),
@@ -881,66 +822,14 @@ class SubscriptionsIntegrationTest {
     }
 
     @Test
-    void anAreaMadeLaterIsJoinedFromTheBatchThatPutsTheSocketsEntityUp() throws Exception {
-        WsClient microbe = authedWith(TestSupport.serviceToken("microbe-b"));
-        microbe.send("{\"type\":\"subscribe\",\"turns\":true}");
-        microbe.awaitType("subscribed");
-        Thread.sleep(200);
-        assertThat(subscribedAreas(microbe)).isEmpty();
-
-        // A level is made and warmed up: its first batch has the mouse up.
-        String area = areaId(410);
-        String mouse = entityId(411);
-        ObjectNode up = queue(mouse, service("microbe-b"), 0.0);
-        WORLD.area(area, 1, Map.of(mouse, 1L), up);
-        publishChanges(area, change(area, ResourceKind.AREA, 1, up), change(mouse, ResourceKind.ENTITY, 1,
-                JSON.createObjectNode().put("x", 1.0)));
-
-        JsonNode turn = microbe.awaitType("turn");
-        assertThat(turn.path("area").asText()).isEqualTo(area);
-        assertThat(turn.path("entity").asText()).isEqualTo(mouse);
-        assertThat(subscribedAreas(microbe)).containsExactly(area);
-
-        // Someone else's turn in another area joins nothing.
-        String other = areaId(412);
-        String hermit = entityId(413);
-        WORLD.area(other, 1, Map.of(hermit, 1L), queue(hermit, service("hermit"), 0.0));
-        publishChanges(other, change(other, ResourceKind.AREA, 1, queue(hermit, service("hermit"), 0.0)));
-        Thread.sleep(300);
-        assertThat(subscribedAreas(microbe)).containsExactly(area);
-    }
-
-    @Test
-    void unsubscribingTheFeedLeavesTheAreasItJoined() throws Exception {
-        String area = areaId(420);
-        String mouse = entityId(421);
-        WORLD.area(area, 1, Map.of(mouse, 1L), queue(mouse, service("microbe-c"), 0.0));
-        WsClient microbe = authedWith(TestSupport.serviceToken("microbe-c"));
-        microbe.send("{\"type\":\"subscribe\",\"turns\":true}");
-        microbe.awaitType("turn");
-
-        microbe.send("{\"type\":\"unsubscribe\",\"turns\":true}");
-        JsonNode bye = microbe.awaitType("unsubscribed");
-        assertThat(bye.path("turns").asBoolean()).isTrue();
-        int before = microbe.seen.size();
-        publish(area, mouse, 2, 3.0);
-        Thread.sleep(300);
-        assertThat(microbe.seen.subList(before, microbe.seen.size()))
-                .noneMatch(frame -> "changes".equals(frame.path("type").asText()));
-    }
-
-    @Test
     void aReloadReadsTheAreaAgainAndSendsTheReloadThenTheTurn() throws Exception {
         String area = areaId(430);
         String hermit = entityId(431);
         WORLD.area(area, 1, Map.of(hermit, 1L), queue());
-        String token = TestSupport.serviceToken("hermit");
-        WsClient service = authedWith(token);
+        WsClient service = authedWith(TestSupport.serviceToken("hermit"));
         service.send("{\"type\":\"subscribe\",\"area\":\"" + area + "\"}");
         service.awaitType("checksum");
-        // Count only this subscriber's reads: open turn-feed clients of earlier tests join the reloaded
-        // area asynchronously, with their own tokens.
-        int calls = WORLD.callsFor(area, token);
+        int calls = WORLD.callsFor(area);
 
         // A crossing: world now has a new entity up in the area, and publishes a reload.
         String hero = entityId(432);
@@ -953,27 +842,9 @@ class SubscriptionsIntegrationTest {
         JsonNode turn = service.awaitType("turn");
         assertThat(turn.path("entity").asText()).isEqualTo(hero);
         assertThat(turn.path("version").asLong()).isEqualTo(5);
-        assertThat(WORLD.callsFor(area, token)).as("the versions and the area, read again").isEqualTo(calls + 2);
+        assertThat(WORLD.callsFor(area)).as("the versions and the area, read again").isEqualTo(calls + 2);
         assertThat(checksumOf(service, Map.of(area, 3L, hermit, 1L, hero, 5L)).path("logSeq").asLong())
                 .isEqualTo(21);
-    }
-
-    @Test
-    void theTurnFeedJoinsANewLevelFromItsReload() throws Exception {
-        WsClient microbe = authedWith(TestSupport.serviceToken("microbe-d"));
-        microbe.send("{\"type\":\"subscribe\",\"turns\":true}");
-        microbe.awaitType("subscribed");
-        Thread.sleep(200);
-
-        String area = areaId(440);
-        String mouse = entityId(441);
-        WORLD.area(area, 1, Map.of(mouse, 1L), queue(mouse, service("microbe-d"), 0.0));
-        tx.executeWithoutResult(status -> publisher.publish(ChangeBatch.reload(area, 3L, null)));
-
-        JsonNode turn = microbe.awaitType("turn");
-        assertThat(turn.path("area").asText()).isEqualTo(area);
-        assertThat(turn.path("entity").asText()).isEqualTo(mouse);
-        assertThat(subscribedAreas(microbe)).containsExactly(area);
     }
 
     @Test
@@ -1008,9 +879,6 @@ class SubscriptionsIntegrationTest {
         client.send("{\"type\":\"subscribe\",\"area\":\"" + areaId(610) + "\"}");
         assertThat(client.next().toString()).isEqualTo("{\"type\":\"error\",\"message\":\"not this socket's area\"}");
         assertThat(registry.hasArea(areaId(610))).isFalse();
-        client.send("{\"type\":\"subscribe\",\"turns\":true}");
-        assertThat(client.next().toString())
-                .isEqualTo("{\"type\":\"error\",\"message\":\"the turn feed needs a socket with no area\"}");
         client.send("{\"type\":\"subscribe\",\"area\":\"" + area + "\"}");
         assertThat(client.next().toString()).isEqualTo("{\"type\":\"subscribed\",\"area\":\"" + area + "\"}");
         assertThat(client.closed.isDone()).isFalse();

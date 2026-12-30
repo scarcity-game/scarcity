@@ -14,10 +14,10 @@ import org.junit.jupiter.params.provider.MethodSource;
 /** Every {@link Tessellation} with every {@link Generator} (#386): each pair makes levels a passer can cross. */
 class PairsTest {
 
-    private static final double DIVER = 0.3;
+    private static final double MOVER = 0.3;
     private static final double W = 24.0;
     private static final double H = 18.0;
-    private static final double NEED = DIVER + WorldGen.MARGIN;
+    private static final double NEED = MOVER + WorldGen.MARGIN;
 
     /**
      * A one-cell square corridor is {@code 2 NEED} wide, so its centroids are {@code NEED} from the walls to rounding.
@@ -46,7 +46,7 @@ class PairsTest {
     @MethodSource("pairs")
     void theStairsAreJoinedForThePasser(Tessellation tessellation, Generator generator, long seed) {
         Chance chance = new Chance(new SplittableRandom(seed));
-        CellGraph graph = tessellation.make(W, H, WorldGen.cellSize(DIVER), chance);
+        CellGraph graph = tessellation.make(W, H, WorldGen.cellSize(MOVER), chance);
         Plan plan = generator.generate(graph, chance, NEED);
         BitSet open = plan.open();
 
@@ -63,10 +63,10 @@ class PairsTest {
     @ParameterizedTest(name = "{0} with {1}, seed {2}")
     @MethodSource("pairs")
     void makeIsTheTessellationThenTheGenerator(Tessellation tessellation, Generator generator, long seed) {
-        Layout layout = new WorldGen(tessellation, generator).make(Frames.box(W, H, DIVER), DIVER,
+        Layout layout = new WorldGen(tessellation, generator).make(Frames.box(W, H, MOVER), MOVER,
                 new SplittableRandom(seed));
         Chance chance = new Chance(new SplittableRandom(seed));
-        CellGraph graph = tessellation.make(W, H, WorldGen.cellSize(DIVER), chance);
+        CellGraph graph = tessellation.make(W, H, WorldGen.cellSize(MOVER), chance);
         Plan plan = generator.generate(graph, chance, NEED);
 
         assertThat(layout.up()).isEqualTo(graph.centroid(plan.up()));

@@ -22,7 +22,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 /** {@link Outline}: areas that aren't a box (#387), convex or not, on every tessellation and generator. */
 class OutlineTest {
 
-    private static final double DIVER = 0.3;
+    private static final double MOVER = 0.3;
     private static final double W = 24.0;
     private static final double H = 18.0;
     private static final double ROUNDING = 1e-6;
@@ -162,8 +162,8 @@ class OutlineTest {
         for (long seed = 0; seed < 5; seed++) {
             WorldGen worldGen = new WorldGen(new Tessellation.Squares(),
                     new RoomsAndCorridors(RoomsAndCorridors.Settings.DEFAULT));
-            Layout before = worldGen.make(Frames.box(W, H, DIVER), DIVER, new SplittableRandom(seed));
-            Layout boxed = worldGen.make(new WorldGen.Frame(W, H, WorldGen.cellSize(DIVER), new Outline.Box()), DIVER,
+            Layout before = worldGen.make(Frames.box(W, H, MOVER), MOVER, new SplittableRandom(seed));
+            Layout boxed = worldGen.make(new WorldGen.Frame(W, H, WorldGen.cellSize(MOVER), new Outline.Box()), MOVER,
                     new SplittableRandom(seed));
             assertThat(boxed).isEqualTo(before);
         }
@@ -186,16 +186,16 @@ class OutlineTest {
     private static void crossableAndEndsInItsOuterCells(Outline outline, Tessellation tessellation,
             Generator generator, long seed) {
         Layout layout = new WorldGen(tessellation, generator).make(
-                new WorldGen.Frame(W, H, WorldGen.cellSize(DIVER), outline), DIVER, new SplittableRandom(seed));
+                new WorldGen.Frame(W, H, WorldGen.cellSize(MOVER), outline), MOVER, new SplittableRandom(seed));
         Chance chance = new Chance(new SplittableRandom(seed));
         List<Position> star = outline.draw(W, H, chance);
-        CellGraph graph = tessellation.make(W, H, WorldGen.cellSize(DIVER), chance).within(star);
-        Plan plan = generator.generate(graph, chance, DIVER + WorldGen.MARGIN);
+        CellGraph graph = tessellation.make(W, H, WorldGen.cellSize(MOVER), chance).within(star);
+        Plan plan = generator.generate(graph, chance, MOVER + WorldGen.MARGIN);
 
         assertThat(layout.cells()).hasSize(graph.size());
         assertThat(layout.cells()).allMatch(cell -> Outline.contains(star, VoronoiCells.centroid(cell.polygon())));
         BitSet open = plan.open();
-        assertThat(new Navigation(graph, open, DIVER + WorldGen.MARGIN - ROUNDING).regions())
+        assertThat(new Navigation(graph, open, MOVER + WorldGen.MARGIN - ROUNDING).regions())
                 .anyMatch(region -> region.get(plan.up()) && region.get(plan.down()));
 
         Set<String> outer = Set.copyOf(layout.outer());

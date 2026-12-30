@@ -3,8 +3,8 @@
 // belt, arms and legs in their own colour, the off arm behind the body and the
 // main arm in front. Each part has its own slot (`SLOTS`), so an appearance can
 // dress it. Anchors name where gear goes: `head` (headgear), `hand.main` and
-// `hand.off` (held things, with the forearm's angle), `hip.main` (a hung lantern
-// or sheath), `back` (a pack or quiver) and `impact` (the effect icon).
+// `hand.off` (held things, with the forearm's angle), `hip.main` (a
+// sheath), `back` (a pack or quiver) and `impact` (the effect icon).
 import { sheet, paints, f, bar, shin, deadEye, lying } from './kit.mjs';
 import { biped } from './bones.mjs';
 
@@ -13,7 +13,7 @@ const SLOTS = {
   hair: { paints: 'the hair on the top and back of the head' },
   eyes: { paints: 'the eye' },
   primary: { paints: 'the tunic', large: true },
-  secondary: { paints: 'the belt, and the trim of worn gear (a hood, a lantern)' },
+  secondary: { paints: 'the belt, and the trim of worn gear (a hood)' },
   limbs: { paints: 'the sleeves and legs', large: true },
   outline: { paints: 'the dark edge' },
 };

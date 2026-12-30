@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router';
 import { errorMessage, isApiError } from '../api/client.ts';
-import { createGame, type KnownProfile } from '../api/games.ts';
+import { createGame, type DescentProfile } from '../api/games.ts';
 import { useAuth } from '../auth/AuthProvider.tsx';
 import { gamePath } from '../resources/routeIds.ts';
 
@@ -11,7 +11,7 @@ function serverMessage(err: unknown): string | undefined {
 }
 
 /** Posts the game and opens it; `options` gives what to send. */
-export function useSubmit(profile: KnownProfile, options: () => object) {
+export function useSubmit(profile: DescentProfile, options: () => object) {
   const { authRequest } = useAuth();
   const navigate = useNavigate();
   const [message, setMessage] = useState<string | null>(null);

@@ -7,7 +7,7 @@ class WorldGenDrunkardsWalkTest extends CaveLevelContract {
 
     @Override
     CellGraph graph(Chance chance) {
-        return Tessellation.Voronoi.DEFAULT.make(W, H, WorldGen.cellSize(DIVER), chance);
+        return Tessellation.Voronoi.DEFAULT.make(W, H, WorldGen.cellSize(MOVER), chance);
     }
 
     @Override
@@ -17,7 +17,7 @@ class WorldGenDrunkardsWalkTest extends CaveLevelContract {
 
     @Override
     Layout layout(long seed) {
-        return new WorldGen(Tessellation.Voronoi.DEFAULT, generator()).make(Frames.box(W, H, DIVER), DIVER,
+        return new WorldGen(Tessellation.Voronoi.DEFAULT, generator()).make(Frames.box(W, H, MOVER), MOVER,
                 new SplittableRandom(seed));
     }
 

@@ -95,7 +95,7 @@ export function endedAt(game: ResourceBody): string | null {
   return !isPlayable(game) && typeof game.statusAt === 'string' ? game.statusAt : null;
 }
 
-/** The game's owner; null for a game a seeder or a service made. */
+/** The game's owner; null for a game no user made. */
 export function gameOwner(game: ResourceBody): Owner | null {
   return isOwner(game.owner) ? game.owner : null;
 }

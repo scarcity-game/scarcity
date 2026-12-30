@@ -36,7 +36,7 @@ The file must be PKCS#8 PEM (`BEGIN PRIVATE KEY`). Convert a PKCS#1 key
 openssl pkcs8 -topk8 -nocrypt -in old.pem -out private.pem
 ```
 
-To let services such as `diver` in, point `AUTH_SERVICE_KEYS_DIR` at a
+To let services such as `world` in, point `AUTH_SERVICE_KEYS_DIR` at a
 directory with one file per principal, holding its API key.
 
 Get a token:

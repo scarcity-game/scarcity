@@ -27,7 +27,7 @@ function area(areaNumber: number, extra: Record<string, unknown> = {}) {
   };
 }
 const active = area(1, {
-  activeEntity: { entity: 'entity:diver', controller: { kind: 'service', principal: 'diver' } },
+  activeEntity: { entity: 'entity:hermit', controller: { kind: 'service', principal: 'hermit' } },
 });
 function pageOf(items: unknown[], page: number, total: number) {
   return json(200, { items, page, size: 50, total });
@@ -48,7 +48,7 @@ describe('area list rows', () => {
     expect(row).toHaveTextContent('depth 1');
     expect(row).toHaveTextContent('time 12.5 s');
     expect(row).toHaveTextContent('2 entities');
-    expect(row).toHaveTextContent('Active: entity:diver (service diver)');
+    expect(row).toHaveTextContent('Active: entity:hermit (service hermit)');
     expect(screen.getByRole('radio', { name: 'Active' })).toBeChecked();
     expect(link).toHaveAttribute('href', `/games/${GAME_UUID}/areas/${uuid(1)}`);
   });

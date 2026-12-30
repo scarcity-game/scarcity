@@ -28,7 +28,7 @@ import java.util.random.RandomGenerator;
  */
 record Population(SpawnTable spawnTable, int depth, List<Variant> variants) {
 
-    /** The fewest cells a level sized for a mob bigger than the diver is across, so there is room to lay it out. */
+    /** The fewest cells a level sized for a mob bigger than a person is across, so there is room to lay it out. */
     static final double CELLS_ACROSS = 16.0;
 
     /** What the biggest species' least cell side is taken times, so the drawn side has room to vary above it. */

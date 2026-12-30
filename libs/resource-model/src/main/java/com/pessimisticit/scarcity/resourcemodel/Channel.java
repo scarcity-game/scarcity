@@ -8,21 +8,17 @@ import java.util.regex.Pattern;
 
 /**
  * A {@code LISTEN/NOTIFY} channel (docs/resources.md, "Change notifications"): one per area for its
- * batches, {@code area_<32 hex>}, and {@link #TURNS} for every area's turn notices. An area id of the form
+ * batches, {@code area_<32 hex>}. An area id of the form
  * {@code area:<uuid>} gives the UUID's hex digits; any other id (tests use {@code area:1}) gives the first
  * 32 hex digits of its SHA-256. Either way the name is a plain lowercase identifier, safe to put in a
  * {@code LISTEN} statement, and within Postgres's 63 bytes; no other name can be constructed.
  */
 public record Channel(String name) {
 
-    private static final String TURNS_NAME = "resource_turns";
     private static final String PREFIX = "area_";
     private static final Pattern UUID_ID =
             Pattern.compile("area:([0-9a-f]{8})-([0-9a-f]{4})-([0-9a-f]{4})-([0-9a-f]{4})-([0-9a-f]{12})");
-    private static final Pattern NAME = Pattern.compile("area_[0-9a-f]{32}|" + TURNS_NAME);
-
-    /** Every area's {@link TurnNotice}s. */
-    public static final Channel TURNS = new Channel(TURNS_NAME);
+    private static final Pattern NAME = Pattern.compile("area_[0-9a-f]{32}");
 
     public Channel {
         if (!NAME.matcher(name).matches()) {

@@ -6,18 +6,15 @@ import com.pessimisticit.scarcity.world.TestSupport;
 import com.pessimisticit.scarcity.world.WorldTest;
 import com.pessimisticit.scarcity.world.model.Area;
 import com.pessimisticit.scarcity.world.model.Controller;
-import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Game;
 import com.pessimisticit.scarcity.world.model.Item;
 import com.pessimisticit.scarcity.world.model.ItemTemplate;
 import com.pessimisticit.scarcity.world.model.Player;
 import com.pessimisticit.scarcity.world.model.Stash;
-import com.pessimisticit.scarcity.world.seed.WorldIds;
 import java.net.http.HttpResponse;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
-import java.util.stream.StreamSupport;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.JsonNode;
 
@@ -28,6 +25,7 @@ class GameApiTest extends WorldTest {
     void theProfilesListTheDescentWithWhatACharacterMayBe() throws Exception {
         HttpResponse<String> response = get(port, "/api/world/games/profiles", TestSupport.validToken());
         assertThat(response.statusCode()).as(response.body()).isEqualTo(200);
+        assertThat(json(response).path("profiles")).hasSize(1);
         JsonNode descent = json(response).path("profiles").path(0);
         assertThat(descent.path("name").asText()).isEqualTo("descent");
         JsonNode character = descent.path("options").path("character");
@@ -41,56 +39,11 @@ class GameApiTest extends WorldTest {
 
     /**
      * The area's turn queue, the active entity first. Everyone in a new game is idle since 0, so the queue takes them
-     * in id order (docs/actions.md, "Turns"), and the ids are new: the npc the game is about is not always first.
+     * in id order (docs/actions.md, "Turns"), and the ids are new: the character is not always first.
      */
     private static List<String> queued(Area area) {
         return Stream.concat(Stream.of(area.activeEntity()), area.pending().stream())
                 .map(turn -> turn.entity()).toList();
-    }
-
-    @Test
-    void theProfilesListTheDiveWithNoOptions() throws Exception {
-        JsonNode profiles = json(get(port, "/api/world/games/profiles", TestSupport.validToken())).path("profiles");
-        assertThat(StreamSupport.stream(profiles.spliterator(), false).map(profile -> profile.path("name").asText()))
-                .containsExactly("descent", "dive");
-        assertThat(profiles.path(1).path("options").isObject()).isTrue();
-        assertThat(profiles.path(1).path("options").isEmpty()).isTrue();
-    }
-
-    @Test
-    void aDiveIsMadeForItsOwnerWithTheDiverUp() throws Exception {
-        HttpResponse<String> response = postGame("{\"profile\":\"dive\",\"options\":{}}", TestSupport.userToken(SUB));
-        assertThat(response.statusCode()).as(response.body()).isEqualTo(201);
-        JsonNode made = json(response);
-        String gameId = made.path("game").asText();
-        String areaId = made.path("area").asText();
-        assertThat(gameId).isNotEqualTo(WorldIds.DIVE_GAME);
-
-        Game game = (Game) resource(gameId);
-        assertThat(game.ownedBy(SUB)).isTrue();
-        assertThat(game.seed()).isNotNull();
-        Area area = (Area) resource(areaId);
-        assertThat(area.depth()).isZero();
-        assertThat(queued(area)).contains(made.path("entity").asText());
-        Entity diver = entity(made.path("entity").asText());
-        assertThat(diver.prototype()).isEqualTo("diver");
-        assertThat(diver.controller()).isEqualTo(new Controller.Service("diver"));
-        assertThat(resource(areaId).children()).anyMatch(id -> id.startsWith("cell:"));
-
-        JsonNode first = json(get(port, "/api/world/log?area=" + areaId, TestSupport.validToken()))
-                .path("entries").path(0);
-        assertThat(first.path("kind").asText()).isEqualTo("snapshot");
-        assertThat(first.has("generation")).isTrue();
-    }
-
-    @Test
-    void aDiveTakesNoOptions() throws Exception {
-        for (String options : List.of("{\"depth\":3}", "[]")) {
-            HttpResponse<String> response = postGame("{\"profile\":\"dive\",\"options\":" + options + "}",
-                    TestSupport.userToken(SUB));
-            assertThat(response.statusCode()).as(response.body()).isEqualTo(400);
-            assertThat(json(response).path("error").asText()).contains("options");
-        }
     }
 
     @Test
@@ -172,7 +125,10 @@ class GameApiTest extends WorldTest {
         assertThat(first.path("generation").has("tessellation")).isTrue();
         assertThat(first.path("draws").isEmpty()).as("no generation draw is logged").isTrue();
         assertThat(((Area) resource(made.path("area").asText())).depth()).isZero();
-        assertThat(((Game) resource(made.path("game").asText())).result()).isNull();
+        Game game = (Game) resource(made.path("game").asText());
+        assertThat(game.result()).isNull();
+        assertThat(game.ownedBy(SUB)).isTrue();
+        assertThat(game.seed().build()).as("this build (world.build.sha)").isEqualTo("abc1234");
         assertThat(children(made.path("area").asText())).as("stairs down to take")
                 .anyMatch(entity -> "stairs-down".equals(entity.prototype()));
         assertThat(children(made.path("area").asText())).filteredOn(Stash.class::isInstance).as("a find on its floor")

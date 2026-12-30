@@ -31,7 +31,7 @@ class DrunkardsWalkGeneratorTest {
             Tessellation.Voronoi.DEFAULT, new Tessellation.Voronoi(0), Tessellation.Penrose.DEFAULT,
             new Tessellation.Hexagons(), new Tessellation.Rhombille(), new Tessellation.Fractalizing());
 
-    /** Every tessellation for the diver and for a creature twice as big, whose cells are twice as wide. */
+    /** Every tessellation for the mover and for a creature twice as big, whose cells are twice as wide. */
     static Stream<Arguments> tessellationsPassersAndSeeds() {
         return TESSELLATIONS.stream().flatMap(tessellation -> Stream.of(0.3, 0.6).flatMap(passer ->
                 LongStream.range(0, 10).mapToObj(seed -> Arguments.of(tessellation, passer, seed))));

@@ -22,7 +22,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 /** The archiver (docs/games.md, "Game status"; #505) against Postgres ({@link TasksDbTest}). */
 class GameArchiverTest extends TasksDbTest {
 
-    private static final String SERVICE = "{\"controller\": {\"kind\": \"service\", \"principal\": \"diver\"}}";
+    private static final String SERVICE = "{\"controller\": {\"kind\": \"service\", \"principal\": \"brawler\"}}";
     private static final String USER = "{\"controller\": {\"kind\": \"user\", \"sub\": \"u-1\"}}";
 
     @Autowired GameArchiver gameArchiver;
@@ -62,7 +62,7 @@ class GameArchiverTest extends TasksDbTest {
                     INSERT INTO area_log (area_id, seq, game_time, wall_time, kind, root, body)
                     VALUES (?, 1, 0, now(), 'snapshot', 1, '{}')
                     """, area);
-            jdbc.update("INSERT INTO turn_outbox (area_id, entity, since, principal) VALUES (?, ?, 0, 'diver')",
+            jdbc.update("INSERT INTO turn_outbox (area_id, entity, since, principal) VALUES (?, ?, 0, 'brawler')",
                     area, entity);
         }
         return new Made(game, areas);
@@ -99,24 +99,24 @@ class GameArchiverTest extends TasksDbTest {
 
     @Test
     void aGameOnlyServicesPlayedIsArchivedAfterTheUnplayedGraceAndItsAreasDeleted() {
-        Made dive = game(SERVICE);
+        Made unplayed = game(SERVICE);
         Made open = game(SERVICE);
-        jdbc.update("INSERT INTO game_totals (game_id, name, amount) VALUES (?, 'mobsKilled', 3)", dive.game());
-        closedFor(dive, gameArchiveProperties.unplayedGrace().plusMinutes(1));
-        long closedVersion = read(dive.game()).version();
+        jdbc.update("INSERT INTO game_totals (game_id, name, amount) VALUES (?, 'mobsKilled', 3)", unplayed.game());
+        closedFor(unplayed, gameArchiveProperties.unplayedGrace().plusMinutes(1));
+        long closedVersion = read(unplayed.game()).version();
 
         // The game archived, and each of its two areas deleted.
         assertThat(gameArchiver.run()).isEqualTo(new Task.Outcome(3, 0));
-        Game archived = read(dive.game());
+        Game archived = read(unplayed.game());
         assertThat(archived.status()).isEqualTo(GameStatus.ARCHIVED);
         assertThat(archived.closedBecause()).isEqualTo(ClosedBecause.WON);
         // Archived, then one per area deleted.
         assertThat(archived.version()).isEqualTo(closedVersion + 3);
-        assertGone(dive);
+        assertGone(unplayed);
         // An open game is left as it was: each area, its cell, entity and item.
         assertThat(rows("resources", open.areas())).isEqualTo(8);
         assertThat(rows("area_log", open.areas())).isEqualTo(2);
-        GameAggregates.Aggregates kept = new GameAggregates(jdbc).of(dive.game()).orElseThrow();
+        GameAggregates.Aggregates kept = new GameAggregates(jdbc).of(unplayed.game()).orElseThrow();
         assertThat(kept.totals()).as("what was counted is kept").containsExactly(entry("mobsKilled", 3.0));
         assertThat(kept.events()).extracting(event -> event.body().status()).containsExactly("archived");
 

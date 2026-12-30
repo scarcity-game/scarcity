@@ -13,7 +13,7 @@ import org.springframework.validation.annotation.Validated;
  *
  * @param grace a closed game that people played (a user controls an entity in it) is archived this long after
  *        it closed
- * @param unplayedGrace and one only services played (a dive), this long; no more than {@code grace}
+ * @param unplayedGrace and one with no user's character left in it (it died), this long; no more than {@code grace}
  * @param budget how long one run spends deleting areas; the rest waits for the next run. Less than the CronJob's
  *        {@code activeDeadlineSeconds}
  */

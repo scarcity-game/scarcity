@@ -95,7 +95,7 @@ class GameScoresTest extends DbTest {
         made("Descent", game -> game);
         made("Descent", game -> game.closed(ClosedBecause.ABANDONED, T0));
         made("Descent", game -> game.closed(ClosedBecause.IDLE, T0).archived());
-        made("Dive game", game -> game.died(result(5, 5.0, 5, 5.0), T0));
+        made("Test area", game -> game.died(result(5, 5.0, 5, 5.0), T0));
         Page<GameScores.Score> none = gameScores.best(0, 50);
         assertThat(none.items()).isEmpty();
         assertThat(none.total()).isZero();

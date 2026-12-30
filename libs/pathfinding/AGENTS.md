@@ -20,7 +20,7 @@ whatever order its entities came in.
   Never write a second one, or paths and steps disagree.
 - **The search and `Erosion` must use the same tolerance** (`Pathfinder.TIGHT`). If
   the search lets a mover through an opening `Erosion` can't cut a stretch from, a
-  diver can step back and forth for ever (`StuckDiverTest`).
+  mover can step back and forth for ever (`StuckMoverTest`).
 - The last leg is checked at the mover's own radius, without the margin: stairs may
   lie closer to a wall than that.
 - A mover too big for the area is narrowed for walls but not for creatures

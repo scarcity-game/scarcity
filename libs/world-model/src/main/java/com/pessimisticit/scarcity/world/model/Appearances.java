@@ -8,7 +8,7 @@ import java.util.Optional;
 
 /**
  * The appearances of the prototypes that are data, not a class ({@code /appearances.json}): the pebble, the stairs,
- * the player, the diver. A mob class gives its own ({@link com.pessimisticit.scarcity.world.model.mob.Species}).
+ * the player. A mob class gives its own ({@link com.pessimisticit.scarcity.world.model.mob.Species}).
  * The file also holds how each item looks ({@link Look}), by item prototype (whatever its quality): in
  * {@code equipment} one that is drawn on its wearer, in {@code otherItems} one that is not.
  */

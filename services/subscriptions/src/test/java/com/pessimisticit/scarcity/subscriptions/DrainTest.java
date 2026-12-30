@@ -28,7 +28,7 @@ class DrainTest {
     DrainTest() {
         this.subscriptionsProperties = TestProperties.with("drain-delay", "10ms", "drain-window", "30ms");
         this.subscriptionsHandler = new SubscriptionsHandler(subscriptionsProperties,
-                new SocketAuth(null, mock(TaskScheduler.class), subscriptionsProperties), null, null,
+                new SocketAuth(null, mock(TaskScheduler.class), subscriptionsProperties), null,
                 new ObjectMapper());
         this.events = new ArrayList<>();
         ApplicationEventPublisher publisher = events::add;
