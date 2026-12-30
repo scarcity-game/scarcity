@@ -4,7 +4,7 @@ import com.pessimisticit.scarcity.world.db.GameAggregates;
 import com.pessimisticit.scarcity.world.db.GameEvent;
 import com.pessimisticit.scarcity.world.db.GameProgress;
 import com.pessimisticit.scarcity.world.model.Area;
-import com.pessimisticit.scarcity.world.seed.Levels;
+import com.pessimisticit.scarcity.world.seed.GeneratedAreas.GeneratedArea;
 import java.time.Clock;
 import org.springframework.stereotype.Component;
 
@@ -22,13 +22,13 @@ class Milestones {
         this.clock = clock;
     }
 
-    /** {@code level} is reached, at the game time {@code time}: called before it is stored in {@code game}. */
-    void reached(String game, Levels.Level level, double time) {
-        Area area = level.area();
+    /** {@code generated} is reached, at the game time {@code time}: called before it is stored in {@code game}. */
+    void reached(String game, GeneratedArea generated, double time) {
+        Area area = generated.area();
         if (area.depth() > gameProgress.deepest(game)) {
             gameAggregates.record(game, GameEvent.depth(area, time, clock.instant()));
         }
-        if (level.stairsDown().isEmpty()) {
+        if (generated.stairsDown().isEmpty()) {
             gameAggregates.record(game, GameEvent.bottom(area, time, clock.instant()));
         }
     }

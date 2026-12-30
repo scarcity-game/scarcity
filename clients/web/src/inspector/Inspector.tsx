@@ -51,7 +51,7 @@ function isCreature({ entityKind }: Resource): boolean {
 
 interface InspectorProps {
   shown: Resource;
-  /** The game the area is in: where the stairs' link finds the level beyond. */
+  /** The game the area is in: where the stairs' link finds the area beyond. */
   gameId?: string;
   /** For a spectator: a player's map follows their own entity. */
   following?: FollowControl;
@@ -67,7 +67,7 @@ interface InspectorProps {
 }
 
 /**
- * The panel of the shown resource; stairs get the way to the level beyond too, and a creature in sight its sheet. One
+ * The panel of the shown resource; stairs get the way to the area beyond too, and a creature in sight its sheet. One
  * out of sight has only what is remembered of it.
  */
 function ShownPanel({ shown, gameId, resources, isStale, now, live, own }: InspectorProps) {

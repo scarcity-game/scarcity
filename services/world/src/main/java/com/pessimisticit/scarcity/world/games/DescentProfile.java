@@ -6,7 +6,7 @@ import com.pessimisticit.scarcity.world.seed.DescentGame;
 import org.springframework.stereotype.Component;
 import tools.jackson.databind.JsonNode;
 
-/** The {@code descent} profile (#1508): the user's character goes down generated levels until it dies. */
+/** The {@code descent} profile (#1508): the user's character goes down generated areas until it dies. */
 @Component
 class DescentProfile implements GameProfile {
 

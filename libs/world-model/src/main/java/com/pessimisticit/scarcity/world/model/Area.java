@@ -5,7 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * An {@code area}: a {@code name}, its {@code depth} (0 is the first level; a larger depth is
+ * An {@code area}: a {@code name}, its {@code depth} (0 is the first floor; a larger depth is
  * further down; absent in JSON reads as 0 and is always written), its game
  * {@code time}, and whose turn it is (docs/actions.md, "Turns"): the
  * controlled idle entities by {@code since}, then entity id. The first is
@@ -52,7 +52,7 @@ public final class Area extends Resource {
         // The walls are the area's edges now.
     }
 
-    /** An area with no active entity, on the first level. */
+    /** An area with no active entity, on the first floor. */
     public Area(String name, double time) {
         this(name, time, 0, null, List.of());
     }

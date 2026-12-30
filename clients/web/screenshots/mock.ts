@@ -179,7 +179,7 @@ function soloReply(id: string): Reply | null {
   return id === `${SOLO_GAME}/children` ? listedPage([area]) : null;
 }
 
-/** The dungeon level and its entities. */
+/** The dungeon area and its entities. */
 function dungeonReply(id: string): Reply | null {
   if (id === area.id) return ok(area);
   if (id === `${area.id}/children`) return page([...entities, ...roomCells]);
@@ -305,7 +305,7 @@ interface Point {
   y: number;
 }
 
-/** The point `share` of the way from the fog level's player to `end`. */
+/** The point `share` of the way from the fog area's player to `end`. */
 function onTheWay(end: Point, share: number): Point {
   const { x, y } = fogView.position;
   return { x: x + (end.x - x) * share, y: y + (end.y - y) * share };
@@ -315,7 +315,7 @@ function distanceTo(end: Point): number {
   return Math.hypot(end.x - fogView.position.x, end.y - fogView.position.y);
 }
 
-/** Straight up to the creature `id` of the fog level, to `gap` metres from it. */
+/** Straight up to the creature `id` of the fog area, to `gap` metres from it. */
 function wayUpTo(id: string, gap: number): Point[] {
   const creature = fogView.entities.find((each) => each.id === id)!;
   const centre = creature.position as Point;
@@ -328,7 +328,7 @@ function legsTo(to: Point): Point[] {
   return wayControl.oneStep ? [onTheWay(legs[0]!, 1 / distanceTo(legs[0]!))] : legs;
 }
 
-/** The way on the fog level: round the corners into the west, else straight. None on the others. */
+/** The way on the fog area: round the corners into the west, else straight. None on the others. */
 function wayReply(params: URLSearchParams): Reply {
   const creature = params.get('to');
   if (params.get('entity') !== FOG_PLAYER) return ok({ way: null });

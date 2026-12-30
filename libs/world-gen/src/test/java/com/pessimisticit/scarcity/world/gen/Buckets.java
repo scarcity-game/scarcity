@@ -12,7 +12,7 @@ import java.util.Set;
 
 /**
  * Polygons filed by the squares of a grid their bounding boxes cover, so a test asks about the few
- * near a point instead of every polygon of a level (#441). It only narrows the search: what is
+ * near a point instead of every polygon of an area (#441). It only narrows the search: what is
  * near is decided by the test, on the polygons this returns.
  */
 final class Buckets {

@@ -90,8 +90,8 @@ public interface DungeonBranch {
     }
 
     /**
-     * How likely each way to make its areas is, by name ({@code Levels}, libs/world-seed); those not named are never
-     * used. Empty: every way, as likely as they are by themselves.
+     * How likely each way to make its areas is, by name ({@code GeneratedAreas}, libs/world-seed); those not named are
+     * never used. Empty: every way, as likely as they are by themselves.
      */
     default Map<String, Double> ways() {
         return Map.of();

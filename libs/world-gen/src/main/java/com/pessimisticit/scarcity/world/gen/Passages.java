@@ -17,7 +17,7 @@ import java.util.Set;
  */
 final class Passages {
 
-    /** The fewest rounds tried; a level of more cells than that gets as many rounds as cells (#371). */
+    /** The fewest rounds tried; an area of more cells than that gets as many rounds as cells (#371). */
     private static final int ROUNDS = 100;
 
     private final CellGraph graph;

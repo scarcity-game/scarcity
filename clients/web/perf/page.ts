@@ -1,9 +1,9 @@
-// The production build, served, and the area page of the busy level in it.
+// The production build, served, and the area page of the busy area in it.
 import type { BrowserContext, Page, Route } from '@playwright/test';
 import { build, preview } from 'vite';
 import { mockBackend } from '../screenshots/mock.ts';
 import { AREA_PATH } from '../screenshots/scenes.ts';
-import { AREA, type Course } from './level.ts';
+import { AREA, type Course } from './area.ts';
 
 /** Builds the client in `app` into `outDir` and serves it. */
 export async function serve(
@@ -51,8 +51,8 @@ function straightWay(params: URLSearchParams): object {
   return { way: { legs: [end], length: 5, oneStep: false } };
 }
 
-/** The busy level's own answers, before the mock's. */
-async function serveLevel(context: BrowserContext, course: Course): Promise<void> {
+/** The busy area's own answers, before the mock's. */
+async function serveArea(context: BrowserContext, course: Course): Promise<void> {
   const area = `/api/world/resources/${AREA}`;
   await context.route(
     (url) => url.pathname.startsWith('/api/world/'),
@@ -72,14 +72,14 @@ async function serveLevel(context: BrowserContext, course: Course): Promise<void
   );
 }
 
-export async function openLevel(
+export async function openArea(
   context: BrowserContext,
   base: string,
   course: Course,
 ): Promise<Page> {
   const page = await context.newPage();
   await mockBackend(context, page);
-  await serveLevel(context, course);
+  await serveArea(context, course);
   page.on('pageerror', (error) => console.error(`page error: ${error.message}`));
   await page.goto(base + AREA_PATH.replace(/[^/]*$/, AREA.slice('area:'.length)));
   await page.locator('[data-entity-id]').first().waitFor();

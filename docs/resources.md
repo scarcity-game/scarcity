@@ -86,7 +86,7 @@ there is one character per area, so one view.
   something found gone is `deleted`; going out of sight sets `remembered`, coming back unsets it.
 - **Death.** When the character dies the game's areas are served whole, and each
   that wasn't is published as a reload. An abandoned game whose character lives stays as it was seen.
-- **Levels it left** stay as it last saw them.
+- **Areas it left** stay as it last saw them.
 
 The views are kept in `seen_resource`, written in the transaction of the advance
 (`libs/world-engine`, `Fog`; `libs/world-db`, `SeenAreas`).

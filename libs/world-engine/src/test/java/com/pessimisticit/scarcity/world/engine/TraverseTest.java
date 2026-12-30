@@ -50,7 +50,7 @@ class TraverseTest {
         assertThat(departure.fromStairs()).isEqualTo(STAIRS);
         assertThat(((Stairs) store.state(STAIRS)).to()).isEqualTo(departure.toStairs());
         assertThat(((Stairs) store.state(STAIRS)).toArea())
-                .as("the stairs name the level made")
+                .as("the stairs name the area made")
                 .isEqualTo(departure.toArea());
         assertThat(store.has(HERMIT)).as("it is out of the area").isFalse();
         assertThat(store.area().time()).as("a crossing takes 1.0").isEqualTo(11.0);
@@ -76,7 +76,7 @@ class TraverseTest {
     }
 
     @Test
-    void stairsThatAreLinkedMakeNoNewLevel() {
+    void stairsThatAreLinkedMakeNoNewArea() {
         Store store = store(Stairs.down("stairs").withTo(PAIR, PAIR_AREA), new Position(8.5, 4.0));
         AdvanceResult result = store.advance(Room.intent(traverse(STAIRS)), new ScriptedRandom());
 
@@ -100,7 +100,7 @@ class TraverseTest {
     void stairsUpThatLeadNowhereAreRejectedAndLinkedOnesAreTaken() {
         Store top = store(Stairs.up("stairs"), new Position(8.5, 4.0));
         assertThatThrownBy(() -> top.advance(Room.intent(traverse(STAIRS)), new ScriptedRandom()))
-                .isInstanceOf(IntentRejected.class).hasMessageContaining("no level above");
+                .isInstanceOf(IntentRejected.class).hasMessageContaining("no area above");
 
         Store below = store(Stairs.up("stairs").withTo(PAIR, PAIR_AREA), new Position(8.5, 4.0));
         Departure departure = below.advance(Room.intent(traverse(STAIRS)), new ScriptedRandom())

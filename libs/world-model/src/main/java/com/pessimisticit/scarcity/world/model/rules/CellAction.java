@@ -9,7 +9,7 @@ import java.util.List;
 
 /**
  * What {@code dig} and {@code fill} share: an action of {@link #DURATION} seconds on one cell that, at
- * its end, triggers the effect of the same name. A way to change the level, for tests and debugging; the
+ * its end, triggers the effect of the same name. A way to change the area, for tests and debugging; the
  * entity needs the type in its {@code actions}.
  */
 abstract class CellAction implements Action<CellAction.Params> {

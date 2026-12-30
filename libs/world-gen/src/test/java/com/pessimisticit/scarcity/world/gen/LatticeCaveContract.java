@@ -3,11 +3,11 @@ package com.pessimisticit.scarcity.world.gen;
 import java.util.SplittableRandom;
 
 /**
- * Cave levels on one {@link HexLattice} tiling, held to what every cave level is: the
+ * Cave areas on one {@link HexLattice} tiling, held to what every cave area is: the
  * tessellation is the subclass's, and {@link WorldGenHexagonsTest} and {@link WorldGenRhombilleTest}
  * are the two of them.
  */
-abstract class LatticeCaveContract extends CaveLevelContract {
+abstract class LatticeCaveContract extends CaveAreaContract {
 
     private final Tessellation tessellation;
 

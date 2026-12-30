@@ -158,7 +158,7 @@ class OutlineTest {
     }
 
     @Test
-    void theBoxLeavesEveryLevelAsItWas() {
+    void theBoxLeavesEveryAreaAsItWas() {
         for (long seed = 0; seed < 5; seed++) {
             WorldGen worldGen = new WorldGen(new Tessellation.Squares(),
                     new RoomsAndCorridors(RoomsAndCorridors.Settings.DEFAULT));
@@ -171,13 +171,13 @@ class OutlineTest {
 
     @ParameterizedTest(name = "{0} with {1}, seed {2}")
     @MethodSource("pairs")
-    void aStarShapedLevelIsCrossableAndEndsInItsOuterCells(Tessellation tessellation, Generator generator, long seed) {
+    void aStarShapedAreaIsCrossableAndEndsInItsOuterCells(Tessellation tessellation, Generator generator, long seed) {
         crossableAndEndsInItsOuterCells(Outline.Star.DEFAULT, tessellation, generator, seed);
     }
 
     @ParameterizedTest(name = "{0}-gon, {1} with {2}, seed {3}")
     @MethodSource("polygonPairs")
-    void aPolygonLevelIsCrossableAndEndsInItsOuterCells(int numberOfSides, Tessellation tessellation,
+    void aPolygonAreaIsCrossableAndEndsInItsOuterCells(int numberOfSides, Tessellation tessellation,
             Generator generator, long seed) {
         crossableAndEndsInItsOuterCells(
                 new Outline.Polygon(numberOfSides, numberOfSides), tessellation, generator, seed);

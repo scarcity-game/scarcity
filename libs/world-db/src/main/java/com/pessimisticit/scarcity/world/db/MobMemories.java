@@ -55,7 +55,7 @@ public final class MobMemories {
         saveSeen(areaMemories.newlySeen());
     }
 
-    /** One statement for all of them: a crossing's warm-up has every mob of a new level look round. */
+    /** One statement for all of them: a crossing's warm-up has every mob of a new area look round. */
     private void saveSeen(Map<String, Set<String>> newlySeen) {
         List<String> mobs = new ArrayList<>();
         List<String> cells = new ArrayList<>();

@@ -22,7 +22,7 @@ import org.springframework.stereotype.Component;
 /**
  * Closes a game when a player picks up its prize, or its last character dies (docs/games.md, "Game status"; #1508,
  * #1644), in the transaction of the advance in which it did: {@code closedBecause: won} or {@code died}, with how it
- * went, its turns deleted and its levels shown whole. Nothing reopens it.
+ * went, its turns deleted and its areas shown whole. Nothing reopens it.
  */
 @Component
 class GameEnd {

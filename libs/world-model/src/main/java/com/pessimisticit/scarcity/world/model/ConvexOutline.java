@@ -58,7 +58,7 @@ public record ConvexOutline(List<Position> vertices) {
 
     /** Whether {@code point} is inside the polygon or on its boundary. */
     public boolean covers(Position point) {
-        // The innermost loop of the mesh and of level generation: no Segment per edge.
+        // The innermost loop of the mesh and of area generation: no Segment per edge.
         Position from = vertices.getLast();
         for (Position to : vertices) {
             if (from.cross(to, point) < 0.0) {

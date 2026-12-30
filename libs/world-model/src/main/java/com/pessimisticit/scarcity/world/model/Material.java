@@ -6,10 +6,10 @@ import java.util.List;
 /**
  * What a wall or a statue is made of (docs/areas.md, "Materials"): its {@code name} (an
  * entity's {@code material}), its {@code density} in grams per cubic metre, the {@code weight}
- * level generation gives it when it draws a level's walls, and the wall {@code patterns}
+ * area generation gives it when it draws an area's walls, and the wall {@code patterns}
  * ({@code content/sprites}, {@code patterns}) a game may draw it with, the first the fallback. The
  * catalogue is {@link Materials}; no code compares a material's name. A {@code weight} of 0 marks a
- * material no level draws and no game draws patterns for (bedrock, {@link Materials#BEDROCK}); it
+ * material no area draws and no game draws patterns for (bedrock, {@link Materials#BEDROCK}); it
  * keeps its one pattern.
  */
 public record Material(
@@ -38,7 +38,7 @@ public record Material(
         patterns.forEach(pattern -> Check.of("patterns").text(pattern));
     }
 
-    /** Whether level generation may draw this material as a wall: its {@code weight} is above 0. */
+    /** Whether area generation may draw this material as a wall: its {@code weight} is above 0. */
     public boolean drawable() {
         return weight > 0;
     }

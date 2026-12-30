@@ -25,10 +25,10 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
- * The scenery of a level as it is made (docs/areas.md, "Scenery"), put where nothing else is. Every draw is unlogged.
+ * The scenery of an area as it is made (docs/areas.md, "Scenery"), put where nothing else is. Every draw is unlogged.
  *
  * @param spawnTable what it is drawn from
- * @param widest     the radius of the biggest creature the level was made for: a solid piece shuts no way to it
+ * @param widest     the radius of the biggest creature the area was made for: a solid piece shuts no way to it
  */
 record Furnishing(SpawnTable spawnTable, double widest) {
 
@@ -71,7 +71,7 @@ record Furnishing(SpawnTable spawnTable, double widest) {
         }
     }
 
-    /** A level being furnished: where there is room, and what is {@code taken}. */
+    /** An area being furnished: where there is room, and what is {@code taken}. */
     private final class Place {
 
         private final OpenFloor openFloor;
@@ -126,14 +126,14 @@ record Furnishing(SpawnTable spawnTable, double widest) {
     }
 
     /**
-     * The scenery of the level laid out as {@code layout} in {@code box}, without ids: first the pieces
+     * The scenery of the area laid out as {@code layout} in {@code box}, without ids: first the pieces
      * ({@link SpawnTable#scenery}), then the marks of wear ({@link SpawnTable#mark}). How many of each, as
      * {@link Population#count}, then for each which, its spot, anywhere there is room, and its size and turn. One
      * there is no room for is not made.
      *
-     * @param there what stands or lies on the level already
+     * @param there what stands or lies in the area already
      */
-    List<Entity> furnish(LevelShape.Box box, Layout layout, List<Entity> there, RandomGenerator rng) {
+    List<Entity> furnish(AreaShape.Box box, Layout layout, List<Entity> there, RandomGenerator rng) {
         DungeonBranch branch = spawnTable.dungeonBranch();
         Place place = new Place(layout, there, rng);
         List<Entity> made = new ArrayList<>();
@@ -149,7 +149,7 @@ record Furnishing(SpawnTable spawnTable, double widest) {
     }
 
     /**
-     * The ways through a level, which solid pieces must leave open: planning keeps a mover out of every cell it can't
+     * The ways through an area, which solid pieces must leave open: planning keeps a mover out of every cell it can't
      * stand anywhere in for what is in it, so those a piece shuts must not part the rest.
      */
     private final class Ways {
@@ -166,7 +166,7 @@ record Furnishing(SpawnTable spawnTable, double widest) {
             this.reach = new Reach(layout);
             this.used = taken.stream().map(at -> OpenFloor.at(open, at).id()).collect(Collectors.toSet());
             this.shut = new HashMap<>();
-            shut.put(Levels.PASSER_RADIUS, Set.of());
+            shut.put(GeneratedAreas.PASSER_RADIUS, Set.of());
             shut.put(widest, Set.of());
         }
 

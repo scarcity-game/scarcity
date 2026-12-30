@@ -7,7 +7,7 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 /**
- * The live mover of area:a974e9ea-65e6-4c67-aade-86363f6eaf91 (level 1669) that walked a loop of
+ * The live mover of area:a974e9ea-65e6-4c67-aade-86363f6eaf91 that walked a loop of
  * four points for ever. A floor cell between two walls had its centroid 0.311 m from them, so
  * {@link CellSearch} let the mover (r = 0.3) through it, but its diagonal, corner to corner, is
  * 0.654 m: less than the 0.65 m plus rounding a leg needs ({@link Probe}, r + MARGIN / 2 each

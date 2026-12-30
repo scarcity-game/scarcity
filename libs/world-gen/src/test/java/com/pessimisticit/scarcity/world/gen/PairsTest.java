@@ -11,7 +11,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
-/** Every {@link Tessellation} with every {@link Generator} (#386): each pair makes levels a passer can cross. */
+/** Every {@link Tessellation} with every {@link Generator} (#386): each pair makes areas a passer can cross. */
 class PairsTest {
 
     private static final double MOVER = 0.3;

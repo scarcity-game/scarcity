@@ -1,6 +1,6 @@
 # Performance
 
-How smooth the area view is on a busy level: the floor and walls of a generated level, 40
+How smooth the area view is on a busy area: the floor and walls of a generated area, 40
 creatures, 150 stains and 40 corpses. A real browser with the production build, against the
 mocked backend of `screenshots/`. Not part of `npm test` or CI: the numbers depend on the
 machine. Needs `npm run screenshots:install` once and a graphics card. Run from `clients/web`:

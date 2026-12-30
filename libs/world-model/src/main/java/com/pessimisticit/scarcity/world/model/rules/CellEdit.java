@@ -13,7 +13,7 @@ import java.util.Optional;
 /**
  * What {@code fill} and {@code dig} share: change one cell's kind through a {@link CellMesh} of the
  * view's cells, write every cell the mesh changed, and keep the walls in step: a cell that became a
- * {@code wall} gets a wall entity in the level's material, one that stopped being a wall loses its.
+ * {@code wall} gets a wall entity in the area's material, one that stopped being a wall loses its.
  */
 enum CellEdit {
 
@@ -37,7 +37,7 @@ enum CellEdit {
             List<String> wallsDestroyed) {
     }
 
-    /** The material of walls made when the level has none to copy. */
+    /** The material of walls made when the area has none to copy. */
     static final String DEFAULT_MATERIAL = "granite";
 
     /** The kind a cell must be of to be edited. */
@@ -67,7 +67,7 @@ enum CellEdit {
         MeshChange meshChange = change(CellMesh.of(before.values()), cellId);
         List<String> created = new ArrayList<>();
         List<String> destroyed = new ArrayList<>();
-        Material material = levelMaterial(ctx);
+        Material material = wallMaterial(ctx);
         for (Cell next : meshChange.changed()) {
             Cell old = before.get(next.id());
             ctx.updateCell(next);
@@ -96,7 +96,7 @@ enum CellEdit {
     }
 
     /** The material of the first wall (by id) that has one, else granite. */
-    private static Material levelMaterial(EffectContext ctx) {
+    private static Material wallMaterial(EffectContext ctx) {
         return ctx.entities().values().stream()
                 .filter(entity -> entity.cell() != null && entity.material() != null)
                 .map(entity -> Materials.standard().get(entity.material()))

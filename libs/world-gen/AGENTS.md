@@ -7,7 +7,7 @@ Contract: `docs/areas.md` ("Shapes", "Walls", "Cells").
 **Pure.** It depends on `libs/world-model` only (enforcer rule `pure-world-gen`).
 
 - **Every random choice goes through `Chance`, in a stable order**, so a seed
-  makes the same level. Never call the `RandomGenerator` directly. Cell ids are
+  makes the same area. Never call the `RandomGenerator` directly. Cell ids are
   drawn last, after every choice. Nothing is logged.
 - **One wall per cell, never merged**: a bigger wall would tell the player how far
   the rock goes. Rock that touches no open cell has no wall.
@@ -33,5 +33,5 @@ Contract: `docs/areas.md` ("Shapes", "Walls", "Cells").
 1. One `Tessellation`, its cells of mean area about `side²`, its polygons handed
    to a `PolygonGraph`.
 2. Add it to `PairsTest` and `LayoutCellsTest.TILINGS`, and give it a
-   `CaveLevelContract` subclass.
-3. Levels use it only once `Levels` in `libs/world-seed` has a strategy for it.
+   `CaveAreaContract` subclass.
+3. Areas use it only once `GeneratedAreas` in `libs/world-seed` has a strategy for it.

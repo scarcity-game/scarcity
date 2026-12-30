@@ -17,7 +17,8 @@ import com.pessimisticit.scarcity.world.model.Prototypes;
 import com.pessimisticit.scarcity.world.model.ResourceKind;
 import com.pessimisticit.scarcity.world.model.Stairs;
 import com.pessimisticit.scarcity.world.model.Stash;
-import com.pessimisticit.scarcity.world.seed.Levels;
+import com.pessimisticit.scarcity.world.seed.GeneratedAreas;
+import com.pessimisticit.scarcity.world.seed.GeneratedAreas.GeneratedArea;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -27,7 +28,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 import tools.jackson.databind.JsonNode;
 
-/** Taking stairs makes the level below, then carries the traveller there and back (#168). */
+/** Taking stairs makes the area below, then carries the traveller there and back (#168). */
 class CrossingTest extends WorldTest {
 
     private static final String STAIRS = "entity:00000000-0000-4000-8000-000000000020";
@@ -54,7 +55,7 @@ class CrossingTest extends WorldTest {
         return json(response);
     }
 
-    /** The level's mouse, played by microbe. */
+    /** The area's mouse, played by microbe. */
     private String mouseIn(String areaId) {
         return store.children(areaId, ResourceKind.ENTITY, 0, 50).items()
                 .stream()
@@ -71,7 +72,7 @@ class CrossingTest extends WorldTest {
 
     /**
      * The hero starts the stairs; the hermit's wait of one time unit lets them end. The warm-up of
-     * the level below stops for its idle mouse (#190); the mouse's wait lets the hero arrive.
+     * the area below stops for its idle mouse (#190); the mouse's wait lets the hero arrive.
      */
     private void crossFirst() throws Exception {
         traverse(HERO, STAIRS);
@@ -83,23 +84,23 @@ class CrossingTest extends WorldTest {
     }
 
     @Test
-    void theFirstCrossingMakesTheLevelAndTheTravellerArrivesInIt() throws Exception {
+    void theFirstCrossingMakesTheAreaAndTheTravellerArrivesInIt() throws Exception {
         setUp();
         crossFirst();
 
         assertThat(store.exists(HERO)).isTrue();
         String below = store.areaOf(HERO).orElseThrow();
         assertThat(below).isNotEqualTo(TestRoom.AREA);
-        Area level = (Area) resource(below);
-        assertThat(level.depth()).isEqualTo(1);
-        assertThat(level.time()).as("the area has caught up to the game").isEqualTo(area().time());
+        Area generated = (Area) resource(below);
+        assertThat(generated.depth()).isEqualTo(1);
+        assertThat(generated.time()).as("the area has caught up to the game").isEqualTo(area().time());
         Stairs down = (Stairs) entity(STAIRS);
         Entity pair = entity(down.to());
         assertThat(pair).isInstanceOf(Stairs.class);
         assertThat(((Stairs) pair).to()).isEqualTo(STAIRS);
         assertThat(store.areaOf(down.to())).contains(below);
-        assertThat(down.toArea()).as("the stairs name the level they lead to (#235)").isEqualTo(below);
-        assertThat(((Stairs) pair).toArea()).as("and the pair names the level above").isEqualTo(TestRoom.AREA);
+        assertThat(down.toArea()).as("the stairs name the area they lead to (#235)").isEqualTo(below);
+        assertThat(((Stairs) pair).toArea()).as("and the pair names the area above").isEqualTo(TestRoom.AREA);
         assertThat(entity(HERO).position()).isEqualTo(pair.position());
         assertThat(entity(HERO).controller()).isNotNull();
         var items = store.children(below, ResourceKind.ENTITY, 0, 50).items();
@@ -109,7 +110,7 @@ class CrossingTest extends WorldTest {
         assertThat(items).as("generated walls").filteredOn(resource -> ((Entity) resource).prototype().equals("wall"))
                 .hasSizeGreaterThan(4);
         assertThat(store.children(below, ResourceKind.CELL, 0, 50).total())
-                .as("the level's cells (#353)").isGreaterThan(4);
+                .as("the area's cells (#353)").isGreaterThan(4);
     }
 
     /** Where clients are told that {@code entity} is; null when they aren't. */
@@ -193,7 +194,7 @@ class CrossingTest extends WorldTest {
     }
 
     @Test
-    void theOtherStairsDownLeadToTheSameLevelAndBackToThemselves() throws Exception {
+    void theOtherStairsDownLeadToTheSameAreaAndBackToThemselves() throws Exception {
         setUp();
         String other = "entity:00000000-0000-4000-8000-0000000000d3";
         tx.executeWithoutResult(_ -> store.create(Stairs.down("stairs").withPosition(new Position(5.0, 5.0))
@@ -266,7 +267,7 @@ class CrossingTest extends WorldTest {
         assertThat(((Area) resource(below)).time()).isEqualTo(2.0);
         assertThat(entity(goblin).position()).as("beside the hero, who stands on the stairs")
                 .isNotEqualTo(entity(HERO).position());
-        assertThat(((Area) resource(below)).passage()).as("the level knows how wide its ways are").isNotNull();
+        assertThat(((Area) resource(below)).passage()).as("the area knows how wide its ways are").isNotNull();
     }
 
     @Test
@@ -283,7 +284,7 @@ class CrossingTest extends WorldTest {
         acts(waitIntent(TestRoom.HERMIT, 1.0), SERVICE);
 
         assertThat(store.areaOf(HERO)).contains(TestRoom.AREA);
-        assertThat(area().time()).as("not back at 2, when it left the level below").isGreaterThan(5.0).isLessThan(5.1);
+        assertThat(area().time()).as("not back at 2, when it left the area below").isGreaterThan(5.0).isLessThan(5.1);
         assertThat(((Stairs) entity(STAIRS)).taken()).as("it is back: no trail").isNull();
     }
 
@@ -301,7 +302,7 @@ class CrossingTest extends WorldTest {
     }
 
     @Test
-    void theTravellerPicksUpWhatLiesOnTheMadeLevel() throws Exception {
+    void theTravellerPicksUpWhatLiesOnTheMadeArea() throws Exception {
         setUp();
         crossFirst();
         String below = store.areaOf(HERO).orElseThrow();
@@ -324,14 +325,14 @@ class CrossingTest extends WorldTest {
     }
 
     static List<String> strategies() {
-        return Levels.STRATEGIES;
+        return GeneratedAreas.STRATEGIES;
     }
 
     @ParameterizedTest
     @MethodSource("strategies")
-    void theMadeLevelsLogBeginsWithHowItWasMade(String strategy) throws Exception {
+    void theMadeAreasLogBeginsWithHowItWasMade(String strategy) throws Exception {
         setUp();
-        Levels.Level level = chosenLevels.choose(strategy, 1);
+        GeneratedArea generated = chosenAreas.choose(strategy, 1);
         crossFirst();
 
         String below = store.areaOf(HERO).orElseThrow();
@@ -343,9 +344,9 @@ class CrossingTest extends WorldTest {
         assertThat(first.path("kind").asText()).isEqualTo("snapshot");
         // How it was made (#312, #387, #395, #422); the draws that made it are not logged (#515).
         JsonNode generation = first.path("generation");
-        assertThat(generation.path("tessellation")).isEqualTo(JSON.valueToTree(level.tessellation()));
-        assertThat(generation.path("generator")).isEqualTo(JSON.valueToTree(level.generator()));
-        assertThat(generation.path("outline")).isEqualTo(JSON.valueToTree(level.outline()));
+        assertThat(generation.path("tessellation")).isEqualTo(JSON.valueToTree(generated.tessellation()));
+        assertThat(generation.path("generator")).isEqualTo(JSON.valueToTree(generated.generator()));
+        assertThat(generation.path("outline")).isEqualTo(JSON.valueToTree(generated.outline()));
         assertThat(first.path("draws").isEmpty()).as("no generation draw is logged").isTrue();
         String stored = jdbc.queryForObject(
                 "SELECT body::text FROM area_log WHERE area_id = ? AND seq = 1", String.class, below);
@@ -379,7 +380,7 @@ class CrossingTest extends WorldTest {
                 .isEqualTo(entity(STAIRS).position());
         assertThat(entity(HERO).actionInProgress()).as("it arrives idle").isNull();
 
-        // The level below has only its mouse now: it stands still and gives no turns.
+        // The area below has only its mouse now: it stands still and gives no turns.
         Area left = (Area) resource(below);
         assertThat(left.activeEntity()).isNull();
         var refused = postIntent(waitIntent(mouse, 1.0), TestSupport.serviceToken("microbe"));
@@ -414,7 +415,7 @@ class CrossingTest extends WorldTest {
     }
 
     @Test
-    void theNewLevelsNextBatchChainsFromTheHeadOfItsLog() throws Exception {
+    void theNewAreasNextBatchChainsFromTheHeadOfItsLog() throws Exception {
         setUp();
         traverse(HERO, STAIRS);
         var response = postIntent(waitIntent(TestRoom.HERMIT, 1.0), SERVICE);

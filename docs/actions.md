@@ -35,7 +35,7 @@ Stairs lead to another area. An entity takes them by the `traverse` action.
 - The prototypes `stairs-down` and `stairs-up` say which way stairs lead. `to`
   is the paired stairs and `toArea` their area (`areas.md`, "Stairs").
   `traverse` rejects stairs up with a null `to`.
-- **Levels are made lazily.** Stairs down with a null `to` lead to an area not
+- **Areas are made lazily.** Stairs down with a null `to` lead to an area not
   made yet. The first `traverse` makes it, and links every stairs of the old area
   that leads there. Its log begins with a `snapshot` that says how (`log.md`).
 - **One transaction** takes the entity out of the old area, makes the new one
@@ -372,7 +372,7 @@ An action or effect that makes a noise says how loud it is, by triggering the
   so a later turn in the same advance has it, and it is saved even if the mob has
   no turn.
 - **Cells** a mob has been sent are sent again whenever they are in range. No
-  mob knows a level from the start. A new level's warm-up is its time to look
+  mob knows an area from the start. A new area's warm-up is its time to look
   round. A cell that gets a new id has to be seen again.
 - **`mind`** is what the mob is about. Its service decides it and `world` only
   stores it: no rule reads it. In the response it is optional: without it, the

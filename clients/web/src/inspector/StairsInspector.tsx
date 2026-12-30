@@ -7,10 +7,10 @@ import { resourceName } from '../resources/resourceName.ts';
 import { useStairsDestination, type Destination } from './useStairsDestination.ts';
 
 /**
- * The way to the level on the other side: a real link (it opens in a new tab too), styled as a
+ * The way to the area on the other side: a real link (it opens in a new tab too), styled as a
  * button. It only moves the viewer's view; nothing happens in the game.
  */
-function GoToLevel({ gameId, destination }: { gameId: string; destination: Destination }) {
+function GoToArea({ gameId, destination }: { gameId: string; destination: Destination }) {
   switch (destination.status) {
     case 'found':
       return (
@@ -21,7 +21,7 @@ function GoToLevel({ gameId, destination }: { gameId: string; destination: Desti
     case 'loading':
       return (
         <span className="inspector-go" aria-disabled="true" role="status">
-          Finding the level these stairs lead to…
+          Finding the area these stairs lead to…
         </span>
       );
     case 'error':
@@ -33,7 +33,7 @@ function GoToLevel({ gameId, destination }: { gameId: string; destination: Desti
     case 'none':
       return (
         <span className="inspector-go" aria-disabled="true">
-          No level there yet: these stairs lead nowhere until one is made.
+          No area there yet: these stairs lead nowhere until one is made.
         </span>
       );
   }
@@ -48,7 +48,7 @@ interface StairsInspectorProps {
   now?: number;
 }
 
-/** The entity panel of stairs, naming the level they lead to, and the link to it. */
+/** The entity panel of stairs, naming the area they lead to, and the link to it. */
 export function StairsInspector(props: StairsInspectorProps) {
   const { stairs, gameId, stale, resources, now } = props;
   const destination = useStairsDestination(stairs);
@@ -56,7 +56,7 @@ export function StairsInspector(props: StairsInspectorProps) {
   return (
     <>
       <EntityPanel resource={stairs} {...{ stale, resources, leadsTo, now }} />
-      <GoToLevel gameId={gameId} destination={destination} />
+      <GoToArea gameId={gameId} destination={destination} />
     </>
   );
 }

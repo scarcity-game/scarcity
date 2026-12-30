@@ -181,7 +181,7 @@ modules:
       mvn -B -ntp -q -f ../../pom.xml -pl libs/world-db verify
     deploy: false
 
-  # Makes new games and their levels.
+  # Makes new games and their areas.
   - name: world-seed
     kind: library
     path: libs/world-seed

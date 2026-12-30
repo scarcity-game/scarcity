@@ -18,7 +18,7 @@ import java.util.Set;
 import java.util.stream.IntStream;
 
 /**
- * The open cells of a {@link CellGraph}, the others rock: what a generator digs and a level is
+ * The open cells of a {@link CellGraph}, the others rock: what a generator digs and an area is
  * made of. It holds the set it is given, not a copy: {@link #connect} and {@link #widen} dig into
  * it, and what the caller changes in it is seen here.
  */

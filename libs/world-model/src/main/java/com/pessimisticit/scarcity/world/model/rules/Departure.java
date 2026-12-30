@@ -14,11 +14,11 @@ import java.util.Objects;
  * @param entity the traveller as it left, idle
  * @param items what it carries, with their ids, equipped as they were
  * @param fromStairs the stairs it took, in the area it left
- * @param toStairs the paired stairs it arrives at; for a level that doesn't
+ * @param toStairs the paired stairs it arrives at; for an area that doesn't
  *     exist yet, the id those stairs are made with
  * @param toArea the area it arrives in, the one that holds {@code toStairs};
- *     for a level that doesn't exist yet, the id it is made with
- * @param made whether the level below is made for this crossing
+ *     for an area that doesn't exist yet, the id it is made with
+ * @param made whether the area below is made for this crossing
  * @param time the game time it left at; the advance may have gone on after it ("Pursuit")
  */
 public record Departure(Entity entity, List<Item> items, String fromStairs, String toStairs, String toArea,

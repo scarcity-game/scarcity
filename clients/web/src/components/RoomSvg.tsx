@@ -145,7 +145,7 @@ interface EntityMarkProps extends RingFlags, RoomEvents {
 
 /**
  * A mark: no label (#79); its name is its accessible name, and the entity panel shows the rest. Memoised, as are the
- * polygons: a level has hundreds and few change in a frame, so its props are the entity itself and plain values.
+ * polygons: an area has hundreds and few change in a frame, so its props are the entity itself and plain values.
  */
 const EntityMark = memo(function EntityMark(props: EntityMarkProps) {
   const { entity, stashItem, stashMore, highlighted, selected, effect, wallTurn } = props;

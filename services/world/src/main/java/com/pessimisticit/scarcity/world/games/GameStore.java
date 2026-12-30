@@ -1,7 +1,7 @@
 package com.pessimisticit.scarcity.world.games;
 
 import com.pessimisticit.scarcity.resourcemodel.ResourceStore;
-import com.pessimisticit.scarcity.world.levels.LevelLog;
+import com.pessimisticit.scarcity.world.areas.GenerationLog;
 import com.pessimisticit.scarcity.world.model.Resource;
 import com.pessimisticit.scarcity.world.play.AreaAdvance;
 import com.pessimisticit.scarcity.world.seed.DungeonStart;
@@ -19,13 +19,14 @@ import org.springframework.transaction.support.TransactionTemplate;
 class GameStore {
 
     private final ResourceStore resourceStore;
-    private final LevelLog levelLog;
+    private final GenerationLog generationLog;
     private final AreaAdvance areaAdvance;
     private final TransactionTemplate tx;
 
-    GameStore(ResourceStore resourceStore, LevelLog levelLog, AreaAdvance areaAdvance, TransactionTemplate tx) {
+    GameStore(ResourceStore resourceStore, GenerationLog generationLog, AreaAdvance areaAdvance,
+            TransactionTemplate tx) {
         this.resourceStore = resourceStore;
-        this.levelLog = levelLog;
+        this.generationLog = generationLog;
         this.areaAdvance = areaAdvance;
         this.tx = tx;
     }
@@ -42,14 +43,14 @@ class GameStore {
             children.add(traveller.creature());
             dungeonStart.mobs().forEach(mob -> children.add(mob.creature()));
             children.addAll(dungeonStart.walls());
-            children.addAll(dungeonStart.level().cells());
+            children.addAll(dungeonStart.generatedArea().cells());
             dungeonStart.finds().forEach(find -> children.add(find.stash()));
             children.addAll(dungeonStart.scenery());
             resourceStore.applyChildren(areaId, children, List.of(), null);
             traveller.storeItems(resourceStore);
             dungeonStart.mobs().forEach(mob -> mob.storeItems(resourceStore));
             dungeonStart.finds().forEach(find -> find.storeItems(resourceStore));
-            levelLog.start(areaId, dungeonStart.level());
+            generationLog.start(areaId, dungeonStart.generatedArea());
             areaAdvance.refreshQueue(areaId);
         });
     }

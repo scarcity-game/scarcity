@@ -33,7 +33,7 @@ const area: Resource = {
   resourceKind: 'area',
   version: 1,
   children: ['entity:2'],
-  name: 'Level 1',
+  name: 'Dungeon 1',
 };
 
 function stairs(to: string | null, toArea: string | null = to && THERE): Resource {
@@ -54,7 +54,7 @@ const there: Resource = {
   resourceKind: 'area',
   version: 1,
   children: [PAIRED],
-  name: 'Level 2',
+  name: 'Dungeon 2',
 };
 
 function show(selected: Resource) {
@@ -77,7 +77,7 @@ function show(selected: Resource) {
   return container;
 }
 
-describe('Inspector with stairs selected, the level beyond', () => {
+describe('Inspector with stairs selected, the area beyond', () => {
   beforeEach(() => {
     paths.length = 0;
   });
@@ -85,19 +85,19 @@ describe('Inspector with stairs selected, the level beyond', () => {
   it('links to the area the stairs name and names it in the leads fact, with one request', async () => {
     replyControl.value = () => Promise.resolve(there);
     const panel = show(stairs(PAIRED));
-    expect(within(panel).getByRole('status')).toHaveTextContent('Finding the level');
-    const link = await within(panel).findByRole('link', { name: 'Go to Level 2' });
+    expect(within(panel).getByRole('status')).toHaveTextContent('Finding the area');
+    const link = await within(panel).findByRole('link', { name: 'Go to Dungeon 2' });
     expect(link).toHaveAttribute(
       'href',
       '/games/00000000-0000-4000-8000-000000000001/areas/00000000-0000-4000-8000-000000000012',
     );
-    expect(within(panel).getByText('down to Level 2')).toBeInTheDocument();
+    expect(within(panel).getByText('down to Dungeon 2')).toBeInTheDocument();
     expect(paths).toEqual([`/api/world/resources/${encodeURIComponent(THERE)}`]);
   });
 
-  it('shows a plain explanation, no link and no request, when no level exists yet', () => {
+  it('shows a plain explanation, no link and no request, when no area exists yet', () => {
     const panel = show(stairs(null));
-    expect(within(panel).getByText(/No level there yet/)).toBeInTheDocument();
+    expect(within(panel).getByText(/No area there yet/)).toBeInTheDocument();
     expect(within(panel).queryByRole('link')).toBeNull();
     expect(paths).toEqual([]);
   });

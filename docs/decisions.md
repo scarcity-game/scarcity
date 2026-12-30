@@ -20,7 +20,7 @@ controllers of different intelligence, all through the same intents API.
 - **One decision at a time.** Idle controllers queue, so every outcome in an
   area has one order.
 - **An area without a player or npc stands still.** Otherwise mob services
-  would play every level nobody is on, forever.
+  would play every area nobody is on, forever.
 - **The area lock is held while an intelligence service thinks.** The turn is
   part of the advance, so nobody can see or change the area between a mob's
   turn and its action.
@@ -37,7 +37,7 @@ controllers of different intelligence, all through the same intents API.
   intents API or into resources: a player must not see what a mob intends.
 - **A searched place is forgotten,** not one seen empty from afar: that lost a
   quarry the moment it stepped round a corner.
-- **No home level.** Every mob knows only the cells it has seen. One rule for
+- **No home area.** Every mob knows only the cells it has seen. One rule for
   all is simpler than one for mobs away from home.
 - **Faction relations guide controllers; the rules don't enforce them.** A
   player may hit anyone.
@@ -112,9 +112,9 @@ controllers of different intelligence, all through the same intents API.
 - **Cells are stored,** so digging, doors and collapses are changes to a few
   cells that paths, clients and the log already follow. A wall that names its
   cell takes its shape from it, so the planner and the rules can't disagree;
-  the levels made today still store each wall's own polygon.
+  the areas made today still store each wall's own polygon.
 - **Paths are searched over cells.** Rejected: a visibility graph over wall
-  corners (ran out of memory on a 205-wall level, stale on every change) and
+  corners (ran out of memory on a 205-wall area, stale on every change) and
   a grid laid over the area (loses narrow passages).
 - **`overlap` blocks both movement and lines.** A grate or smoke will need
   them apart; add the second flag with the first such thing.
@@ -151,7 +151,7 @@ controllers of different intelligence, all through the same intents API.
 - **The game row is the lock between playing and closing:** an advance takes
   `FOR KEY SHARE`, a status change `FOR UPDATE`, so the sweep never closes a
   game someone just acted in.
-- **Intelligence services don't count as acting;** a level with only mice in it
+- **Intelligence services don't count as acting;** an area with only mice in it
   would keep its game open forever.
 - **The archiver archives first, then deletes one area per transaction,** so a
   crash loses nothing and the next run carries on.

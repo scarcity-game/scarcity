@@ -2,7 +2,7 @@
 
 Part of the game-state contract; the core is [`resources.md`](resources.md).
 
-An `area` has a `name`, a `depth` (0 is the first level, larger is further
+An `area` has a `name`, a `depth` (0 is the first floor, larger is further
 down; always written, absent reads as 0), its game `time` in seconds, the turn
 queue `activeEntity` and `pending` (`actions.md`, "Turns"), and maybe a
 `passage` ("Too big for an area").
@@ -23,11 +23,11 @@ Stairs are the prototypes `stairs-down` and `stairs-up` (crossing:
 |---|---|
 | `leadsTo` | the name of the area they lead to (`Dungeon 3`), said before that area is made. Absent on the stairs up at depth 0, and on stairs made before this key |
 | `branch` | the branch they lead into, on the entrance of a wing (below). Absent: the one their own area is in |
-| `to` | the id of the paired stairs on the other level. Absent while that level isn't made, and on the stairs up at depth 0, which lead nowhere |
+| `to` | the id of the paired stairs on the other area. Absent while that area isn't made, and on the stairs up at depth 0, which lead nowhere |
 | `toArea` | the id of the area that holds them. Absent exactly when `to` is |
 | `taken` | `{"entity", "side", "at"}`: the player or npc that left by them last, its side (absent for none) and the area's time then. Mobs may follow it (`actions.md`, "Pursuit"). Gone once that entity is back in this area. A mob leaves no trail |
 
-Both ends of a pair are linked when the lower level is made, and never
+Both ends of a pair are linked when the lower area is made, and never
 relinked. **Every stairs down of an area with the same `leadsTo` leads to one
 area:** taking the first links them all, and that area is made with a stairs up
 for each. An area of the main dungeon has two to five down, fewer if there is no
@@ -169,14 +169,14 @@ Walls and statues are made of a **`material`** from
 **grams per cubic metre**, a `weight` for the draw and the `patterns` it may be
 drawn with, the first the fallback.
 
-- **One per area.** A generated level draws its walls' material once, by
+- **One per area.** A generated area draws its walls' material once, by
   `weight`.
 - **`rough-…` is the same rock as nature left it,** with patterns of its own: a game draws
   a material with one pattern everywhere, so a cave and a castle can't share one. They
   weigh most, so the main dungeon, which takes any material, is mostly rough rock.
 - **Mass is derived:** footprint × density × 3 m, floor to ceiling.
 - **Bedrock** marks the area's outline: it tells players the area ends there
-  and can't be dug. Its `weight` is 0, so no level draws it as its material and
+  and can't be dug. Its `weight` is 0, so no area draws it as its material and
   `materialPatterns` has no key for it. Clients always draw it with the
   `bedrock` pattern.
 - **`materialPatterns`** on a `game` maps each other material to the pattern
@@ -190,7 +190,7 @@ drawn with, the first the fallback.
 
 ## Floors
 A generated area has a **`floor`**, what its floor is made of: a name of `Floor`,
-drawn once, after the rest of the level but its finds. It says only how the floor looks. The
+drawn once, after the rest of the area but its finds. It says only how the floor looks. The
 texture is the client's (`content/sprites`, `floors`; the map is dark in light mode too), and an area without one is
 drawn as `dirt`. Remembered floor (`resources.md`, "What a player sees") keeps
 its texture in grey, so no floor's own colours are greys.
@@ -215,7 +215,7 @@ that implements `DungeonBranch`. A species' chance is its weight over the sum of
   the biggest of them. A species too big for the area's box is left out.
 - A branch has a **least floor area** (`minFloorArea`). An area with less open
   floor is redrawn, its size and species too. Mobs are counted by the box, so
-  without it a cave that mostly closed up holds a full level's mobs in one room.
+  without it a cave that mostly closed up holds a full area's mobs in one room.
 - **Floors 0 and 16 are extra large**, but floor 0 has the mobs of an ordinary
   floor: it is where new characters are weakest.
 - Each mob gets a level and a build of its own (`creatures.md`, "Variants").
@@ -253,7 +253,7 @@ its weight over the sum of all, by the mobs' formula with its home floor over
   0.3 m can plan a way to from the stairs up (above, "Passable"), and at least a
   metre from every stairs and from any other find. Layout spawns aren't used: a
   few are out of reach.
-- They are drawn after the rest of the level, unlogged, with only its scenery after
+- They are drawn after the rest of the area, unlogged, with only its scenery after
   them.
 
 ## Scenery

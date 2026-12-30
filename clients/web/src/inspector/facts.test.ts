@@ -194,11 +194,11 @@ describe('actionOf', () => {
 describe('areaFacts', () => {
   it('shows name, depth (absent reads as 0) and game time, and no size in s', () => {
     const area = {
-      ...resource({ name: 'Level 2', time: 6.999999999999999 }),
+      ...resource({ name: 'Dungeon 2', time: 6.999999999999999 }),
       resourceKind: 'area',
     };
     expect(areaFacts(area)).toEqual([
-      { label: 'name', value: 'Level 2' },
+      { label: 'name', value: 'Dungeon 2' },
       { label: 'depth', value: '0' },
       { label: 'game time', value: '7 s', title: '6.999999999999999 s' },
     ]);
@@ -222,12 +222,12 @@ describe('plainNumber and resourceName', () => {
   it('shows the direction of stairs, and nothing for other entities', () => {
     expect(stairsFacts(hermit)).toEqual([]);
     const down = resource({ prototype: 'stairs-down', to: null });
-    expect(stairsFacts(down)).toEqual([{ label: 'leads', value: 'down (to another level)' }]);
+    expect(stairsFacts(down)).toEqual([{ label: 'leads', value: 'down (to another area)' }]);
   });
 
-  it('names the level the stairs lead to when it is known', () => {
+  it('names the area the stairs lead to when it is known', () => {
     const up = resource({ prototype: 'stairs-up', to: 'entity:9' });
-    expect(stairsFacts(up, 'Level 2')[0]).toEqual({ label: 'leads', value: 'up to Level 2' });
+    expect(stairsFacts(up, 'Dungeon 2')[0]).toEqual({ label: 'leads', value: 'up to Dungeon 2' });
     const saying = resource({ prototype: 'stairs-down', leadsTo: 'Dungeon 3' });
     expect(stairsFacts(saying)[0]).toEqual({ label: 'leads', value: 'down to Dungeon 3' });
   });

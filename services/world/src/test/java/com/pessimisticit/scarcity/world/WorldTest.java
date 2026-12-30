@@ -3,7 +3,7 @@ package com.pessimisticit.scarcity.world;
 import com.pessimisticit.scarcity.resourcemodel.ChangeBatch;
 import com.pessimisticit.scarcity.resourcemodel.ChangeSubscriber;
 import com.pessimisticit.scarcity.resourcemodel.ResourceStore;
-import com.pessimisticit.scarcity.world.levels.ChosenLevels;
+import com.pessimisticit.scarcity.world.areas.ChosenAreas;
 import com.pessimisticit.scarcity.world.model.Area;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Mob;
@@ -47,7 +47,7 @@ import tools.jackson.databind.node.ObjectNode;
         "scarcity.resource-changes.listen=true",
         "management.server.port=0",
         "world.build.sha=abc1234"})
-@Import({MiceOnly.class, ChosenLevels.class})
+@Import({MiceOnly.class, ChosenAreas.class})
 @AutoConfigureMetrics
 @AutoConfigureTracing // Boot tests switch metrics export off by default
 public abstract class WorldTest {
@@ -79,7 +79,7 @@ public abstract class WorldTest {
     @Autowired protected ResourceStore store;
     @Autowired protected JdbcTemplate jdbc;
     @Autowired protected TransactionTemplate tx;
-    @Autowired protected ChosenLevels chosenLevels;
+    @Autowired protected ChosenAreas chosenAreas;
     @Autowired protected Intents intents;
     @Autowired protected ChangeSubscriber subscriber;
     @Autowired protected MeterRegistry meters;

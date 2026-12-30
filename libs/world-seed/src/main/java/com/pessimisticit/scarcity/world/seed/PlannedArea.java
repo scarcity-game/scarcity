@@ -11,6 +11,7 @@ import com.pessimisticit.scarcity.world.model.Scenery;
 import com.pessimisticit.scarcity.world.model.Stairs;
 import com.pessimisticit.scarcity.world.model.rules.FloorPlan;
 import com.pessimisticit.scarcity.world.model.rules.SpawnTable;
+import com.pessimisticit.scarcity.world.seed.GeneratedAreas.GeneratedArea;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -21,22 +22,22 @@ import java.util.random.RandomGenerator;
  * Makes a crafted floor from its {@link FloorPlan}: always the same but for what every made thing varies in, the kits
  * of its mobs and the items its plan leaves open.
  */
-record PlannedLevel(SpawnTable spawnTable, int depth) {
+record PlannedArea(SpawnTable spawnTable, int depth) {
 
     private static final List<Tessellation> TILES = List.of(new Tessellation.Squares(), new Tessellation.Hexagons(),
             new Tessellation.Rhombille(), Tessellation.Penrose.DEFAULT, Tessellation.Voronoi.DEFAULT);
 
     /** Draws, in this order: the cells' ids, the stairs' mass, then what is at each mark, by the marks' characters. */
-    Levels.Level make(RandomGenerator rng) {
+    GeneratedArea make(RandomGenerator rng) {
         FloorPlan plan = spawnTable.dungeonBranch().plan();
         Tessellation tiles = TILES.stream().filter(each -> each.type().equals(plan.tiles())).findFirst().orElseThrow();
         DrawnMap drawn = new DrawnMap(plan.rows(), FloorPlan.ROCK, tiles, plan.side());
         Layout layout = drawn.layout(FloorPlan.UP, rng);
         Population population = new Population(spawnTable, depth,
                 plan.all(FloorPlan.Mob.class).stream().map(FloorPlan.Mob::variant).toList());
-        double passage = population.passerRadius(Levels.PASSER_RADIUS);
+        double passage = population.passerRadius(GeneratedAreas.PASSER_RADIUS);
         Furnishing furnishing = new Furnishing(spawnTable, passage);
-        List<Stairs> up = List.of(Levels.varied(rng, Stairs.up("stairs up"), layout.up()));
+        List<Stairs> up = List.of(GeneratedAreas.varied(rng, Stairs.up("stairs up"), layout.up()));
         List<Inhabitant> mobs = new ArrayList<>();
         List<FilledStash> finds = new ArrayList<>();
         List<Entity> scenery = new ArrayList<>();
@@ -48,13 +49,13 @@ record PlannedLevel(SpawnTable spawnTable, int depth) {
                         scenery.add(furnishing.at(Scenery.of(furniture.scenery()), layout, at, rng));
             }
         }));
-        return new Levels.Level(depth, drawn.width(), drawn.height(), plan.side(),
+        return new GeneratedArea(depth, drawn.width(), drawn.height(), plan.side(),
                 passage, Materials.standard().get(plan.wall()),
                 layout.cellWalls(Materials.standard().get(plan.wall()), Materials.standard().get(Materials.BEDROCK)),
                 layout.cells(), up, List.of(), mobs, finds, scenery,
-                Levels.typed(tiles.type(), tiles.params(drawn.width(), drawn.height(), plan.side())),
-                Levels.typed("plan", Map.of("name", spawnTable.dungeonBranch().name())),
-                Levels.typed("box", Map.of()), plan.floor(), spawnTable.dungeonBranch().areaName(depth),
+                GeneratedAreas.typed(tiles.type(), tiles.params(drawn.width(), drawn.height(), plan.side())),
+                GeneratedAreas.typed("plan", Map.of("name", spawnTable.dungeonBranch().name())),
+                GeneratedAreas.typed("box", Map.of()), plan.floor(), spawnTable.dungeonBranch().areaName(depth),
                 spawnTable.dungeonBranch().name());
     }
 

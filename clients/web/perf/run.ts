@@ -1,4 +1,4 @@
-// How smooth the area view is on a busy level, in a real browser with the production build, against the
+// How smooth the area view is on a busy area, in a real browser with the production build, against the
 // mocked backend. See README.md. Usage: npm run perf -- [--app dir] [--slow 4] [--only pan,turns] [--profile] [--shot file]
 import { chromium, type Browser, type Page } from '@playwright/test';
 import path from 'node:path';
@@ -6,8 +6,8 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { socketControl } from '../screenshots/mock.ts';
-import { Course } from './level.ts';
-import { openLevel, serve } from './page.ts';
+import { Course } from './area.ts';
+import { openArea, serve } from './page.ts';
 import { heapMb, measure, rounded, type Probe } from './probe.ts';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -35,7 +35,7 @@ async function middle(page: Page): Promise<{ x: number; y: number }> {
   return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
 }
 
-/** The whole level in view, from where each measurement starts. */
+/** The whole area in view, from where each measurement starts. */
 async function fit(page: Page): Promise<void> {
   await page.locator('svg.room-svg').press('0');
   await page.waitForTimeout(300);
@@ -95,7 +95,7 @@ async function memory({ page, course, cdp }: Bench): Promise<void> {
 async function openBench(browser: Browser, base: string): Promise<Bench> {
   const context = await browser.newContext({ viewport: SIZE });
   const course = new Course();
-  const page = await openLevel(context, base, course);
+  const page = await openArea(context, base, course);
   const cdp = await context.newCDPSession(page);
   await cdp.send('Performance.enable');
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: Number(option('slow') ?? 1) });

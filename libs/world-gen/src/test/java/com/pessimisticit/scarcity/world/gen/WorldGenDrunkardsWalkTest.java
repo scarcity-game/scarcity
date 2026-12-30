@@ -2,8 +2,8 @@ package com.pessimisticit.scarcity.world.gen;
 
 import java.util.SplittableRandom;
 
-/** {@link Tessellation.Voronoi} with a drunkard's walk (#423), held to what every cave level is. */
-class WorldGenDrunkardsWalkTest extends CaveLevelContract {
+/** {@link Tessellation.Voronoi} with a drunkard's walk (#423), held to what every cave area is. */
+class WorldGenDrunkardsWalkTest extends CaveAreaContract {
 
     @Override
     CellGraph graph(Chance chance) {

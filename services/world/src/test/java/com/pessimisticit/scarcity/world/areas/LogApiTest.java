@@ -1,4 +1,4 @@
-package com.pessimisticit.scarcity.world.levels;
+package com.pessimisticit.scarcity.world.areas;
 
 import static org.assertj.core.api.Assertions.assertThat;
 

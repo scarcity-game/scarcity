@@ -1,4 +1,4 @@
-package com.pessimisticit.scarcity.world.levels;
+package com.pessimisticit.scarcity.world.areas;
 
 import com.pessimisticit.scarcity.world.db.AreaLogReader;
 import java.util.Map;

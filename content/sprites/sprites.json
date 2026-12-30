@@ -8997,7 +8997,7 @@
       "tile": 64,
       "metres": 1.6,
       "fallbackColor": "#837d73",
-      "description": "Fieldstone in mortar: rough walls of the upper levels."
+      "description": "Fieldstone in mortar: rough walls of the upper floors."
     },
     "setts": {
       "file": "patterns/setts.svg",
@@ -9025,14 +9025,14 @@
       "tile": 64,
       "metres": 1.6,
       "fallbackColor": "#6c6b63",
-      "description": "Damp blocks with moss: wet levels, near water."
+      "description": "Damp blocks with moss: wet areas, near water."
     },
     "basalt": {
       "file": "patterns/basalt.svg",
       "tile": 64,
       "metres": 1.6,
       "fallbackColor": "#3d3f44",
-      "description": "Basalt column ends: deep volcanic levels, older and stranger."
+      "description": "Basalt column ends: deep volcanic floors, older and stranger."
     },
     "sandstone": {
       "file": "patterns/sandstone.svg",

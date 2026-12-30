@@ -35,7 +35,7 @@ interface FloorCellProps {
 
 const BUTTON = { role: 'button', tabIndex: 0, 'aria-label': 'floor cell' };
 
-/** What is pointed at, see-through; `FloorFill` paints it. Memoised, with no handlers of its own: a level has over a thousand, and few change at a time. */
+/** What is pointed at, see-through; `FloorFill` paints it. Memoised, with no handlers of its own: an area has over a thousand, and few change at a time. */
 const FloorCell = memo(function FloorCell({ cell, selected, outlined }: FloorCellProps) {
   const points = pointsText(cell);
   if (!points) return null;

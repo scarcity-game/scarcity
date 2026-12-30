@@ -1,6 +1,6 @@
 package com.pessimisticit.scarcity.world.gen;
 
-/** {@link Tessellation.Hexagons} with caves, held to what every cave level is (#419). */
+/** {@link Tessellation.Hexagons} with caves, held to what every cave area is (#419). */
 class WorldGenHexagonsTest extends LatticeCaveContract {
 
     WorldGenHexagonsTest() {

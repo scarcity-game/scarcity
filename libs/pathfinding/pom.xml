@@ -29,7 +29,7 @@
       <scope>test</scope>
     </dependency>
 
-    <!-- Generated levels to plan over in tests (pure, like this lib). -->
+    <!-- Generated areas to plan over in tests (pure, like this lib). -->
     <dependency>
       <groupId>com.pessimistic-it.scarcity</groupId>
       <artifactId>world-gen</artifactId>

@@ -161,7 +161,7 @@ class SpawnTableTest {
         return new SpawnTable(new Quarters(Map.of(Rarity.COMMON, List.of(species))));
     }
 
-    /** The items no level is made with, on purpose: what is only ever left of something else. */
+    /** The items no area is made with, on purpose: what is only ever left of something else. */
     private static final Set<String> BY_PRODUCTS = Set.of("rubble", DUNGEON.dungeonBranch().prize());
 
     /** The table's chance of finding {@code prototype} at {@code depth}. */

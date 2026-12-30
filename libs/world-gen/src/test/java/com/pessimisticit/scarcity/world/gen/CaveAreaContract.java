@@ -21,11 +21,11 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 
 /**
- * What a level of caves on any tessellation must be (#312), and a maze's (#422): every
+ * What an area of caves on any tessellation must be (#312), and a maze's (#422): every
  * tessellation's test extends this with the graph it makes, the generator, and the layout
  * {@link WorldGen} makes with both, from a seed.
  */
-abstract class CaveLevelContract {
+abstract class CaveAreaContract {
 
     static final double MOVER = 0.3;
     static final double W = 24.0;
@@ -46,7 +46,7 @@ abstract class CaveLevelContract {
     /** The layout {@link WorldGen} makes from {@code seed}. */
     abstract Layout layout(long seed);
 
-    /** The most walls a level may have (#186: its size in JSON); tilings with smaller cells say more. */
+    /** The most walls an area may have (#186: its size in JSON); tilings with smaller cells say more. */
     int maxWalls() {
         return 250;
     }
@@ -230,7 +230,7 @@ abstract class CaveLevelContract {
         return false;
     }
 
-    /** The stairs are far apart: more than 5 m, as the crow flies or, in {@link #tunnelled} levels, along the way. */
+    /** The stairs are far apart: more than 5 m, as the crow flies or, in {@link #tunnelled} areas, along the way. */
     private void assertStairsApart(Layout layout, long seed) {
         if (tunnelled()) {
             Made made = made(seed);

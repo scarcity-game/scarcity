@@ -19,7 +19,7 @@ import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Prototypes;
 import com.pessimisticit.scarcity.world.model.Stash;
 import com.pessimisticit.scarcity.world.model.WeaponStats;
-import com.pessimisticit.scarcity.world.seed.Levels;
+import com.pessimisticit.scarcity.world.seed.GeneratedAreas;
 import java.net.URI;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
@@ -38,9 +38,9 @@ class GameStatusApiTest extends WorldTest {
     private record Descent(String game, String area, String player) {
     }
 
-    /** A descent, the same level every run, whose player is alone in it. */
+    /** A descent, the same area every run, whose player is alone in it. */
     private Descent descent() throws Exception {
-        chosenLevels.choose(Levels.STRATEGIES.getFirst(), 0);
+        chosenAreas.choose(GeneratedAreas.STRATEGIES.getFirst(), 0);
         HttpResponse<String> response = postGame(DESCENT, TestSupport.userToken(SUB));
         assertThat(response.statusCode()).as(response.body()).isEqualTo(201);
         JsonNode made = json(response);

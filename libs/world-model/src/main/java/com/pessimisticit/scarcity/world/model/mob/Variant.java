@@ -12,7 +12,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
- * One mob of a species, of its own level and build (docs/creatures.md, "Variants"): what a level is populated with.
+ * One mob of a species, of its own level and build (docs/creatures.md, "Variants"): what an area is populated with.
  *
  * @param species the species' prototype
  * @param level its level, which its other values follow ({@link Species#atLevel})

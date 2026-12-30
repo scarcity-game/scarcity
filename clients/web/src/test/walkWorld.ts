@@ -149,7 +149,7 @@ export function walkWorld({
     ...me,
   };
   const area = {
-    ...{ id: AREA, resourceKind: 'area', version: areaVersion, name: 'Level', time: 10 },
+    ...{ id: AREA, resourceKind: 'area', version: areaVersion, name: 'Dungeon', time: 10 },
     children: [ME, ...others.map((other) => other.id)],
     activeEntity: { entity: active, controller: MINE, since: 0 },
   };
@@ -265,7 +265,7 @@ export function stubSocket() {
 /** Opens the area; the map is 200 x 200 px. */
 export async function openMap() {
   const page = renderAt(AREA_PATH);
-  await screen.findByRole('heading', { level: 1, name: 'Level' });
+  await screen.findByRole('heading', { level: 1, name: 'Dungeon' });
   const svg = await screen.findByRole('img', { name: 'Room' });
   await screen.findAllByRole('button', { name: 'alice' });
   act(() => StubWebSocket.last.open());

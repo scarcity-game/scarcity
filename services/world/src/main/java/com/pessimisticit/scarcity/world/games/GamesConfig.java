@@ -15,7 +15,7 @@ public class GamesConfig {
         return Characters.standard();
     }
 
-    /** What the levels of a descent are made from. */
+    /** What the areas of a descent are made from. */
     @Bean
     Dungeon dungeon() {
         return Dungeon.standard();

@@ -1,6 +1,6 @@
 package com.pessimisticit.scarcity.world.gen;
 
-/** {@link Tessellation.Rhombille} with caves, held to what every cave level is (#420). */
+/** {@link Tessellation.Rhombille} with caves, held to what every cave area is (#420). */
 class WorldGenRhombilleTest extends LatticeCaveContract {
 
     WorldGenRhombilleTest() {

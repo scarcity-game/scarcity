@@ -109,7 +109,7 @@ class WorldGenTest {
             assertThat(wall.polygon().get(2).y() - wall.polygon().get(0).y()).isCloseTo(cell, within(1e-9));
             assertThat(layout.openCells()).anyMatch(openCell -> openCell.stream().anyMatch(wall.polygon()::contains));
         }
-        // #186: a level is one batch when it is made, a reload for subscribers; keep it bounded.
+        // #186: an area is one batch when it is made, a reload for subscribers; keep it bounded.
         assertThat(layout.walls()).hasSizeBetween(10, 400);
     }
 

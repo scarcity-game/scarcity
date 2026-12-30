@@ -7,16 +7,16 @@ import java.util.Map;
 
 /**
  * A way of cutting a {@code width} by {@code height} metre box from (0, 0) into cells (#386),
- * sized by {@code side}: the cells' mean area is about {@code side²}, so levels of every
+ * sized by {@code side}: the cells' mean area is about {@code side²}, so generated areas of every
  * tessellation have about as many cells. {@link WorldGen#make} gives it
  * {@link WorldGen#cellSize}.
  */
 public interface Tessellation {
 
-    /** Its name in a level's log ({@code tessellation.type}). */
+    /** Its name in an area's log ({@code tessellation.type}). */
     String type();
 
-    /** Its parameters as a level's log gives them ({@code tessellation.params}). */
+    /** Its parameters as an area's log gives them ({@code tessellation.params}). */
     Map<String, Object> params(double width, double height, double side);
 
     /** The cells, any choice drawn from {@code chance}. */

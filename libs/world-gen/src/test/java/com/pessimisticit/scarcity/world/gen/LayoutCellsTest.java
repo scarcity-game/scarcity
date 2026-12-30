@@ -27,7 +27,7 @@ class LayoutCellsTest {
     /** How far a border vertex may sit inside the bounds: none, a vertex on a side has that side's coordinate. */
     private static final double EPS = 0.0;
 
-    /** A tessellation's level maker, named for the test report. */
+    /** A tessellation's area maker, named for the test report. */
     record Tiling(String name, LongFunction<Layout> make) {
         @Override
         public String toString() {
@@ -37,7 +37,7 @@ class LayoutCellsTest {
 
     /** One line per tiling: a new tiling is added here and runs every test below. */
     static final List<Tiling> TILINGS = List.of(
-            new Tiling("squares", seed -> level(new Tessellation.Squares(),
+            new Tiling("squares", seed -> layout(new Tessellation.Squares(),
                     new RoomsAndCorridors(RoomsAndCorridors.Settings.DEFAULT), seed)),
             new Tiling("voronoi", seed -> cavesOn(Tessellation.Voronoi.DEFAULT, seed)),
             new Tiling("penrose", seed -> cavesOn(Tessellation.Penrose.DEFAULT, seed)),
@@ -46,16 +46,16 @@ class LayoutCellsTest {
             new Tiling("fractalizing", seed -> cavesOn(new Tessellation.Fractalizing(), seed)));
 
     private static Layout cavesOn(Tessellation tessellation, long seed) {
-        return level(tessellation, new CaveGenerator(CaveGenerator.Settings.DEFAULT), seed);
+        return layout(tessellation, new CaveGenerator(CaveGenerator.Settings.DEFAULT), seed);
     }
 
-    private static Layout level(Tessellation tessellation, Generator generator, long seed) {
+    private static Layout layout(Tessellation tessellation, Generator generator, long seed) {
         return new WorldGen(tessellation, generator).make(Frames.box(W, H, MOVER), MOVER, new SplittableRandom(seed));
     }
 
     /**
      * 50 seeds per tiling (#441; 200 before). The box is fixed at 24 x 18, so more seeds only
-     * redraw the same kind of level: the sweep over box sizes and sides is
+     * redraw the same kind of area: the sweep over box sizes and sides is
      * {@link TessellationRangesTest}, and {@link PolygonGraph} checks every tiling it is given.
      */
     static LongStream seeds() {
@@ -115,7 +115,7 @@ class LayoutCellsTest {
 
     @ParameterizedTest
     @MethodSource("tilingsAndSeeds")
-    void levelsTileUpToTheirBounds(Tiling tiling, long seed) {
+    void areasTileUpToTheirBounds(Tiling tiling, long seed) {
         assertTilingEndsOnlyAtTheBounds(tiling.make().apply(seed), seed);
     }
 

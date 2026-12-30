@@ -1,6 +1,6 @@
 # world-seed
 
-Makes new descents and their levels.
+Makes new descents and their areas.
 Rules: [AGENTS.md](AGENTS.md).
 
     cd libs/world-seed

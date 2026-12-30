@@ -68,7 +68,7 @@ class MaterialsTest {
     }
 
     @Test
-    void bedrockIsAMarkerNoLevelOrGameDraws() {
+    void bedrockIsAMarkerNoAreaOrGameDraws() {
         Material bedrock = Materials.standard().get(Materials.BEDROCK);
 
         assertThat(bedrock.name()).isEqualTo("bedrock");

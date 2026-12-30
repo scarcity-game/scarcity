@@ -6,9 +6,9 @@ import com.fasterxml.jackson.annotation.JsonProperty;
  * Stairs (docs/areas.md, "Stairs"): two prototypes of one class, {@link #DOWN}
  * ({@code stairs-down}) and {@link #UP} ({@code stairs-up}), so which way they
  * lead is the prototype. {@code to} is the id of the paired stairs entity on
- * the other level. Null (absent in JSON) means that level doesn't exist yet;
+ * the other area. Null (absent in JSON) means that area doesn't exist yet;
  * stairs down make it the first time someone takes them, and stairs up with no
- * {@code to} lead nowhere (there is no level above depth 0). The pair leads
+ * {@code to} lead nowhere (there is no area above depth 0). The pair leads
  * back by its own {@code to}, so there is no {@code from}.
  */
 @StoredResource
@@ -142,7 +142,7 @@ public final class Stairs extends Fixed {
 
     /**
      * The same stairs leading to {@code destination}, the paired stairs' entity id, in {@code area};
-     * both null means no level there yet.
+     * both null means no area there yet.
      */
     public Stairs withTo(String destination, String area) {
         Stairs copy = copy();

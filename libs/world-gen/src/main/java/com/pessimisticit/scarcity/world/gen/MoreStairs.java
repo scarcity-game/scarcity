@@ -7,7 +7,7 @@ import java.util.BitSet;
 import java.util.List;
 
 /**
- * The stairs of a level beyond the one up and one down its {@link Generator} placed (#1643), so that someone who finds
+ * The stairs of an area beyond the one up and one down its {@link Generator} placed (#1643), so that someone who finds
  * one watched has another way. Each goes on the cell farthest, along the open cells, from every stairs placed before
  * it, of those a disc can reach and with room for stairs. Nothing is drawn.
  */

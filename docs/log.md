@@ -73,7 +73,7 @@ Traps:
 ### Kinds
 | kind | when | cause | carries |
 |---|---|---|---|
-| `snapshot` | the log begins, or a snapshot is due | `null` | `changes`: the area and every resource in it. No resource is written. The first one of a generated area also has `generation`: how it was made, without its draws. A level's has `tessellation`, `generator` and `outline`, each `{"type", "params"}`; another game's names its `profile` |
+| `snapshot` | the log begins, or a snapshot is due | `null` | `changes`: the area and every resource in it. No resource is written. The first one of a generated area also has `generation`: how it was made, without its draws. A descent's has `tessellation`, `generator` and `outline`, each `{"type", "params"}`; another game's names its `profile` |
 | `intent` | a controller's choice is accepted, posted or decided in the advance | `null` | `resource`; `controller`; `actionSpec`; `reported`, if sent: verbatim, unchecked |
 | `action-start` | an action starts | the `intent` or the effect that started it; `null` for a behaviour's pick | `actionInProgress`; `changes`: the resource with it, and its change for a `start` timing |
 | `action-progress` | a `channel` action is moved on to the time of another event (`actions.md`, "Actions") | its `action-start` | `actionInProgress`; `result`; `changes`: the resource where it has got to |

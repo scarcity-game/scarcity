@@ -51,7 +51,7 @@ record Foe(Variant variant) implements Combatant {
     }
 
     /**
-     * As a level makes a mob: its level and what follows it, radius, mass, attributes, natural weapon,
+     * As an area makes a mob: its level and what follows it, radius, mass, attributes, natural weapon,
      * natural armour and skills (each above 0) drawn around the variant's ({@link Draws#vary}, unlogged), its hp times
      * its toughness factor ({@link Growth#toughenedAtMaking}); then its kit
      * ({@link Kit#draw}), equipped where it fits. It has no blood (a bleed would only add stains) and only

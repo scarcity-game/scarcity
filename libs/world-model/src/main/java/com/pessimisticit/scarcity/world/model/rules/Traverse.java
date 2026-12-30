@@ -79,7 +79,7 @@ public final class Traverse implements Action<Traverse.Params> {
             throw new InvalidAction("stairs: " + params.stairs() + " is not stairs");
         }
         if (!taken.leadsDown() && taken.to() == null) {
-            throw new InvalidAction("stairs: " + params.stairs() + " lead up, and there is no level above");
+            throw new InvalidAction("stairs: " + params.stairs() + " lead up, and there is no area above");
         }
         double distance = self.entity().position().distanceTo(stairs.position());
         if (distance > REACH) {
