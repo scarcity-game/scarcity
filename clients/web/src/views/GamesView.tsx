@@ -8,7 +8,11 @@ import { resourceName } from '../resources/resourceName.ts';
 import { gamePath } from '../resources/routeIds.ts';
 import { listResources } from '../resources/worldApi.ts';
 import { totalsText } from './aggregateWords.ts';
-import { gameStatus, ownerText, statusText } from './gameFacts.ts';
+import { gameStatus, ownedBy, ownerText, statusText } from './gameFacts.ts';
+
+function split<T>(all: readonly T[], isFirst: (each: T) => boolean): [T[], T[]] {
+  return [all.filter((each) => isFirst(each)), all.filter((each) => !isFirst(each))];
+}
 
 function NewGameLink() {
   return (
@@ -64,6 +68,48 @@ function useGames() {
   return { games, totals, error };
 }
 
+interface GameListProps {
+  games: readonly ListedResource[];
+  userId: string | undefined;
+  totals: ReadonlyMap<string, Totals>;
+}
+
+/** The user's own games first, else in the order given. */
+function GameList({ games, userId, totals }: GameListProps) {
+  const [own, others] = split(games, (game) => ownedBy(game, userId));
+  return (
+    <ul className="resource-list">
+      {[...own, ...others].map((game) => (
+        <GameRow key={game.id} {...{ game, userId }} totals={totals.get(game.id)} />
+      ))}
+    </ul>
+  );
+}
+
+/** The games being played, and the others folded away. An idle one of the user's own can be taken up again. */
+function Games({ games, ...rest }: GameListProps) {
+  if (games.length === 0) return <p>There are no games yet.</p>;
+  const [active, inactive] = split(games, (game) => {
+    const status = gameStatus(game);
+    return status === 'open' || (status === 'idle' && ownedBy(game, rest.userId));
+  });
+  return (
+    <>
+      {active.length > 0 ? (
+        <GameList games={active} {...rest} />
+      ) : (
+        <p>No game is being played now.</p>
+      )}
+      {inactive.length > 0 && (
+        <details>
+          <summary>Inactive games ({inactive.length})</summary>
+          <GameList games={inactive} {...rest} />
+        </details>
+      )}
+    </>
+  );
+}
+
 export function GamesView() {
   const { user } = useAuth();
   const { games, totals, error } = useGames();
@@ -74,14 +120,7 @@ export function GamesView() {
       <NewGameLink />
       {error && <p className="form-error">{error}</p>}
       {!error && games === null && <p>Loading games…</p>}
-      {games?.length === 0 && <p>There are no games yet.</p>}
-      {games && games.length > 0 && (
-        <ul className="resource-list">
-          {games.map((game) => (
-            <GameRow key={game.id} game={game} userId={user?.id} totals={totals.get(game.id)} />
-          ))}
-        </ul>
-      )}
+      {games && <Games {...{ games, totals }} userId={user?.id} />}
     </>
   );
 }
