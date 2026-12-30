@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef } from 'react';
-import { messageColours, useMinLevel } from '../prefs/messages.ts';
+import { messageStyle, useMinLevel } from '../prefs/messages.ts';
 import { useClientMessages, type ClientMessage } from './clientMessages.ts';
 import { LogEntryItem, type EntryView } from './LogEntryItem.tsx';
 import type { LogIndex } from './logIndex.ts';
@@ -33,14 +33,13 @@ export function mergeRows(entries: readonly LogEntry[], messages: readonly Clien
 }
 
 function ClientMessageItem({ message }: { message: ClientMessage }) {
-  const { fg, bg } = messageColours('client', message.type);
   const time = new Date(message.wallTime);
   return (
     <li
       className="log-entry client-message"
       data-type={message.type}
       data-level={message.level}
-      style={{ color: fg, backgroundColor: bg }}
+      style={messageStyle('client', message.type)}
     >
       <span className="log-level" title={`Level ${message.level} of 11`}>
         L{message.level}

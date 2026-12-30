@@ -1,10 +1,12 @@
 import {
+  COLOUR_MODES,
   MAX_LEVEL,
   MESSAGE_CATEGORIES,
   MESSAGE_TYPES,
   MIN_LEVEL,
   colourPreference,
   useMinLevel,
+  type ColourMode,
   type MessageCategory,
   type MessageColours,
   type MessageType,
@@ -53,70 +55,82 @@ function ColourInput({
   );
 }
 
-function Sample({ type, colours }: { type: MessageType; colours: MessageColours }) {
+interface ModeProps {
+  type: MessageType;
+  mode: ColourMode;
+}
+
+function Sample({ type, mode, colours }: ModeProps & { colours: MessageColours }) {
   return (
     <span
       className="pref-sample"
-      data-testid={`sample-${type.category}-${type.id}`}
+      data-testid={`sample-${mode}-${type.category}-${type.id}`}
       style={{ color: colours.fg, backgroundColor: colours.bg }}
     >
-      {`${type.label}: a sample message`}
+      {`${type.label}: a sample`}
     </span>
   );
 }
 
-function ResetButton({
-  type,
-  isDefault,
-  onReset,
-}: {
-  type: MessageType;
-  isDefault: boolean;
-  onReset: () => void;
-}) {
+const PARTS = [
+  { key: 'fg', caption: 'Text' },
+  { key: 'bg', caption: 'Background' },
+] as const;
+
+/** A type's colours in one mode, shown as they are there whichever mode the page is in. */
+function ModeColoursInput({ type, mode }: ModeProps) {
+  const [colours, set] = usePreference(colourPreference(type, mode));
+  const defaults = type.defaults[mode];
+  function change(next: MessageColours) {
+    set(next.fg === defaults.fg && next.bg === defaults.bg ? defaults : next);
+  }
   return (
-    <button
-      type="button"
-      disabled={isDefault}
-      aria-label={`Reset ${type.label} colours`}
-      onClick={onReset}
-    >
-      Reset
-    </button>
+    <div className="pref-mode">
+      {PARTS.map(({ key, caption }) => (
+        <ColourInput
+          key={key}
+          caption={caption}
+          label={`${type.label} ${caption.toLowerCase()} colour, ${mode}`}
+          value={colours[key]}
+          onChange={(value) => change({ ...colours, [key]: value })}
+        />
+      ))}
+      <Sample {...{ type, mode, colours }} />
+      <button
+        type="button"
+        disabled={colours === defaults}
+        aria-label={`Reset ${type.label} colours, ${mode}`}
+        onClick={() => set(defaults)}
+      >
+        Reset
+      </button>
+    </div>
   );
 }
 
 function TypeRow({ type }: { type: MessageType }) {
-  const [colours, set] = usePreference(colourPreference(type));
-  function change(next: MessageColours) {
-    set(next.fg === type.defaults.fg && next.bg === type.defaults.bg ? type.defaults : next);
-  }
   return (
     <li className="pref-type">
       <span className="pref-type-name">{type.label}</span>
-      <ColourInput
-        caption="Text"
-        label={`${type.label} text colour`}
-        value={colours.fg}
-        onChange={(fg) => change({ ...colours, fg })}
-      />
-      <ColourInput
-        caption="Background"
-        label={`${type.label} background colour`}
-        value={colours.bg}
-        onChange={(bg) => change({ ...colours, bg })}
-      />
-      <ResetButton
-        type={type}
-        isDefault={colours === type.defaults}
-        onReset={() => set(type.defaults)}
-      />
-      <Sample type={type} colours={colours} />
+      {COLOUR_MODES.map((mode) => (
+        <ModeColoursInput key={mode} {...{ type, mode }} />
+      ))}
     </li>
   );
 }
 
-/** The Messages tab: a minimum level per category, and colours per message type under it. */
+/** What the two columns of colours are for. */
+function ModeHeadings() {
+  return (
+    <div className="pref-type pref-mode-headings" aria-hidden="true">
+      <span />
+      <span>In light mode</span>
+      <span>In dark mode</span>
+    </div>
+  );
+}
+
+/** The Messages tab: a minimum level per category, and colours per message type under it, for light and dark mode. */
 export function MessagesPreferences() {
   return (
     <>
@@ -124,6 +138,7 @@ export function MessagesPreferences() {
         <fieldset key={id} className="pref-section">
           <legend>{label}</legend>
           <MinLevel category={id} label={label} />
+          <ModeHeadings />
           <ul className="pref-types">
             {MESSAGE_TYPES.filter((messageType) => messageType.category === id).map(
               (messageType) => (

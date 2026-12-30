@@ -123,7 +123,7 @@ describe('PreferencesPage', () => {
     renderApp('/preferences?tab=messages');
     for (const messageType of MESSAGE_TYPES) {
       expect(
-        screen.getByTestId(`sample-${messageType.category}-${messageType.id}`),
+        screen.getByTestId(`sample-light-${messageType.category}-${messageType.id}`),
       ).toBeInTheDocument();
     }
     expect(
@@ -133,12 +133,15 @@ describe('PreferencesPage', () => {
 
   it('Messages: a colour change shows in the sample, is stored, and Reset removes it', () => {
     renderApp('/preferences?tab=messages');
-    const sample = screen.getByTestId('sample-game-death');
-    const reset = screen.getByRole('button', { name: 'Reset Death colours' });
+    const sample = screen.getByTestId('sample-dark-game-death');
+    const reset = screen.getByRole('button', { name: 'Reset Death colours, dark' });
     expect(reset).toBeDisabled();
-    fireEvent.change(screen.getByLabelText('Death text colour'), { target: { value: '#00ff00' } });
+    fireEvent.change(screen.getByLabelText('Death text colour, dark'), {
+      target: { value: '#00ff00' },
+    });
     expect(sample).toHaveStyle({ color: '#00ff00' });
-    const key = 'scarcity.messageColours.game.death.v1';
+    expect(screen.getByTestId('sample-light-game-death')).toHaveStyle({ color: '#ffffff' });
+    const key = 'scarcity.messageColours.dark.game.death.v2';
     expect(JSON.parse(window.localStorage.getItem(key)!)).toEqual({
       fg: '#00ff00',
       bg: '#991b1b',
@@ -150,9 +153,9 @@ describe('PreferencesPage', () => {
 
   it('Messages: choosing the default colours again stores nothing', () => {
     renderApp('/preferences?tab=messages');
-    const fg = screen.getByLabelText('Death text colour');
+    const fg = screen.getByLabelText('Death text colour, dark');
     fireEvent.change(fg, { target: { value: '#00ff00' } });
     fireEvent.change(fg, { target: { value: '#ffffff' } });
-    expect(window.localStorage.getItem('scarcity.messageColours.game.death.v1')).toBeNull();
+    expect(window.localStorage.getItem('scarcity.messageColours.dark.game.death.v2')).toBeNull();
   });
 });

@@ -8,7 +8,7 @@ import {
   minLevelPreference,
   readMinLevel,
 } from './messages.ts';
-import { readPreference, writePreference } from './store.ts';
+import { writePreference } from './store.ts';
 
 function luminance(hex: string): number {
   function channel(i: number): number {
@@ -22,17 +22,19 @@ function contrast(first: string, second: string): number {
   return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
 }
 
+const DEFAULTS = [
+  ...MESSAGE_TYPES.map(({ category, id, defaults }) => [`${category}/${id}`, defaults] as const),
+  ...Object.entries(CATEGORY_COLOURS),
+];
+
 describe('message catalogue', () => {
-  it.each(
-    MESSAGE_TYPES.map(
-      (messageType) => [`${messageType.category}/${messageType.id}`, messageType.defaults] as const,
-    ),
-  )('default colours of %s have a contrast of at least 4.5:1', (_name, { fg, bg }) => {
-    expect(contrast(fg, bg)).toBeGreaterThanOrEqual(4.5);
+  it.each(DEFAULTS)('default colours of %s read well in both modes', (_name, { light, dark }) => {
+    expect(contrast(light.fg, light.bg)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(dark.fg, dark.bg)).toBeGreaterThanOrEqual(4.5);
   });
 
-  it.each(Object.entries(CATEGORY_COLOURS))('category fallback %s reads well', (_c, { fg, bg }) => {
-    expect(contrast(fg, bg)).toBeGreaterThanOrEqual(4.5);
+  it.each(DEFAULTS)('default colours of %s are no bright bar in dark mode', (_name, { dark }) => {
+    expect(contrast(dark.bg, '#ffffff')).toBeGreaterThanOrEqual(4.5);
   });
 
   it('has unique ids per category', () => {
@@ -64,17 +66,24 @@ describe('message preferences', () => {
   it('messageColours gives the default, the player choice, or the category fallback', () => {
     const death = MESSAGE_TYPES.find((messageType) => messageType.id === 'death')!;
     expect(messageColours('game', 'death')).toEqual(death.defaults);
-    writePreference(colourPreference(death), { fg: '#000000', bg: '#ffffff' });
-    expect(messageColours('game', 'death')).toEqual({ fg: '#000000', bg: '#ffffff' });
-    expect(readPreference(colourPreference(death)).bg).toBe('#ffffff');
+    const chosen = { fg: '#000000', bg: '#ffffff' };
+    writePreference(colourPreference(death, 'light'), chosen);
+    expect(messageColours('game', 'death')).toEqual({ light: chosen, dark: death.defaults.dark });
     expect(messageColours('game', 'no-such-type')).toEqual(CATEGORY_COLOURS.game);
     expect(messageColours('client', 'death')).toEqual(CATEGORY_COLOURS.client);
+  });
+
+  it('forgets the colours chosen before there was a pair for each mode', () => {
+    const old = JSON.stringify({ fg: '#000000', bg: '#ffffff' });
+    window.localStorage.setItem('scarcity.messageColours.ooc.chat.v1', old);
+    const chat = MESSAGE_TYPES.find((messageType) => messageType.id === 'chat')!;
+    expect(messageColours('ooc', 'chat')).toEqual(chat.defaults);
   });
 
   it('ignores stored colours that are not #rrggbb', () => {
     const chat = MESSAGE_TYPES.find((messageType) => messageType.id === 'chat')!;
     window.localStorage.setItem(
-      'scarcity.messageColours.ooc.chat.v1',
+      'scarcity.messageColours.light.ooc.chat.v2',
       JSON.stringify({ fg: 'red', bg: '#ffffff' }),
     );
     expect(messageColours('ooc', 'chat')).toEqual(chat.defaults);
