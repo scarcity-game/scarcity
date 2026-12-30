@@ -85,9 +85,8 @@ describe('the controls for my entity: the frame and the bar', () => {
   it('has a button per action it can do, and those of what it carries', async () => {
     await openArea();
     const bar = screen.getByRole('toolbar', { name: 'Actions' });
-    expect(within(bar).getByRole('button', { name: 'Go to' })).toHaveAttribute(
-      'aria-pressed',
-      'false',
+    expect(within(bar).getByRole('button', { name: 'Go to' })).toHaveAccessibleDescription(
+      'nothing selected',
     );
     expect(within(bar).queryByRole('button', { name: 'Strike' })).toBeNull();
     expect(screen.getByRole('button', { name: 'Wait' })).toBeEnabled();

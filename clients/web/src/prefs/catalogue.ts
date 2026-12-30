@@ -1,5 +1,5 @@
 import { DEFAULT_ANIMATION_MS, SKIP_ANIMATION } from '../game/animation.ts';
-import { STOP_DISTANCES, type StopAt } from '../game/control/stopAt.ts';
+import { STOP_DISTANCES, type CreatureClick } from '../game/control/creatureClick.ts';
 import { CHILD_ORDERS, type ChildOrder } from '../inspector/childOrder.ts';
 import { booleanPreference, choicePreference, type Preference } from './store.ts';
 
@@ -25,8 +25,8 @@ export const PREFS = {
   showFloorCells: booleanPreference('scarcity.showFloorCells.v1'),
   /** The inspector's list of an area leaves out what the user's entity doesn't see now; chosen there too. */
   childrenInSight: booleanPreference('scarcity.childrenInSight.v1'),
-  /** How far from a creature a walk up to it ends; chosen in the Navigate control. */
-  stopAt: choicePreference<StopAt>('scarcity.stopAt.v1', 'strike', [
+  /** What a right click on a creature does; chosen among the action settings. */
+  creatureClick: choicePreference<CreatureClick>('scarcity.creatureClick.v1', 'strike', [
     'strike',
     'throw',
     ...STOP_DISTANCES,

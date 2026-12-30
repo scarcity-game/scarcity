@@ -8,6 +8,7 @@ import type { Command } from '../../keys/commands.ts';
 import type { Resource } from '../../resources/cache.ts';
 import { numberField } from '../../resources/fields.ts';
 import { resourceName } from '../../resources/resourceName.ts';
+import { goalOf, type Goal } from './approach.ts';
 import { choicesOf, optionOf, startable, type Choice } from './choices.ts';
 import { textList } from './itemRules.ts';
 import type { RestToFull } from './useRest.ts';
@@ -30,14 +31,16 @@ export interface Situation {
   view: ReadonlyMap<string, Resource>;
   options: readonly Option[];
   target: Resource | undefined;
+  /** What is selected on the map, whatever it is. */
+  selected: Resource | undefined;
   /** The odds of striking the target, and of throwing the chosen thing at it. */
   odds: { strike: Odds | null; throw: Odds | null };
-  /** What is chosen to throw and to drink, and how long to rest. */
-  missile: Resource | undefined;
-  draught: Resource | undefined;
-  restFor: number;
+  /** What there is to throw and to drink, how long to rest, and what of them is chosen. */
+  missiles: { item: Resource | undefined };
+  draughts: { item: Resource | undefined };
+  rest: { duration: number };
   resting: RestToFull;
-  go: { active: boolean; toggle: () => void };
+  navigation: { walking: boolean; go: (goal: Goal | null) => void };
 }
 
 const REFUSALS = { 'too-far': 'out of reach', 'in-the-way': 'a wall is between' } as const;
@@ -67,7 +70,8 @@ function strike({ options, target, odds }: Situation): Deed {
 }
 
 function throwing(now: Situation): Deed {
-  const { missile, target, options } = now;
+  const { target, options } = now;
+  const missile = now.missiles.item;
   if (!missile) return { command: 'throw', hint: 'nothing to throw' };
   const option = optionOf(options, 'throw', { item: missile.id, target: target?.id });
   if (option?.refusal === 'too-far')
@@ -95,20 +99,24 @@ function bash(now: Situation): Deed {
   });
 }
 
-function go({ go: { active, toggle } }: Situation): Deed {
-  const hint = active ? 'where?' : 'click the map';
-  return { command: 'go', hint, pressed: active, run: toggle };
+/** To what is selected, else up to the target; while it walks it stops. */
+function go({ entity, selected, target, navigation }: Situation): Deed {
+  const command = 'go';
+  if (navigation.walking)
+    return { command, label: 'Stop', hint: 'on the way', run: () => navigation.go(null) };
+  const to = selected && selected.id !== entity.id ? selected : target;
+  const goal = to && goalOf(to);
+  if (!goal) return { command, hint: 'nothing selected' };
+  return { command, hint: resourceName(to), run: () => navigation.go(goal) };
 }
 
-function rest({ restFor, resting }: Situation): Deed {
+function rest({ rest: { duration }, resting }: Situation): Deed {
   const deed: Deed = {
     command: 'rest',
-    hint: formatQuantity(restFor, 'time'),
+    hint: formatQuantity(duration, 'time'),
     title: 'Until something happens: a noise, a blow, or a mob that comes into sight',
   };
-  return resting.resting
-    ? deed
-    : { ...deed, spec: { type: 'rest', params: { duration: restFor } } };
+  return resting.resting ? deed : { ...deed, spec: { type: 'rest', params: { duration } } };
 }
 
 function isWhole(entity: Resource): boolean {
@@ -129,7 +137,7 @@ function restToFull({ entity, resting }: Situation): Deed {
   };
 }
 
-function drink({ draught, options }: Situation): Deed {
+function drink({ draughts: { item: draught }, options }: Situation): Deed {
   if (!draught) return { command: 'drink', hint: 'nothing to drink' };
   const option = optionOf(options, 'drink', { item: draught.id });
   return { command: 'drink', hint: shortName(draught), spec: option && specOf(option) };

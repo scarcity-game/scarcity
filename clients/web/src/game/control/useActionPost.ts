@@ -58,9 +58,9 @@ function useSend(id: string, version: number) {
   return { outcome, send };
 }
 
-/** Posting actions for `entity`, one at a time, only on its turn. */
-export function useActionPost(entity: Resource, myTurn: boolean): ActionPost {
-  const { id, version } = entity;
+/** Posting actions for `entity`, one at a time, only on its turn; with none, never ready. */
+export function useActionPost(entity: Resource | undefined, myTurn: boolean): ActionPost {
+  const { id = '', version = 0 } = entity ?? {};
   const { outcome, send } = useSend(id, version);
   const post = useCallback(
     (actionSpec: ActionSpec) =>

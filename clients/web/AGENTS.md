@@ -110,7 +110,10 @@ view. Contracts: `docs/resources.md`, `docs/websocket.md`, `docs/actions.md`.
 - **The user's turn** is `area.activeEntity.entity` being their entity, read
   from the cached area. Post one intent at a time, with `ifVersion`, and only once
   the view holds the version the last answer gave.
-- **Navigate** (a click on the map) posts `go` (`docs/actions.md`, "Going somewhere") for as long
+- **A left click on the map never acts:** it selects, or clears. **A right click acts**
+  (`rightClick.ts`), one order each: what can be done there now, else going there. Pointing at
+  something says which.
+- **Going somewhere** posts `go` (`docs/actions.md`, "Going somewhere") for as long
   as the answer says `more`; the server walks and says why it is over, in words of
   `src/game/control/whyOver.ts`. Cancelling is not posting the next. The
   next waits until the map has played the last one: otherwise the character

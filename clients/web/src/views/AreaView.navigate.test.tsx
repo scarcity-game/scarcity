@@ -7,7 +7,6 @@ import {
   GOBLIN,
   ME,
   mobAt,
-  navigateButton,
   openMap,
   PEBBLE,
   pixel,
@@ -39,7 +38,7 @@ async function expectNoThirdStep(world: ReturnType<typeof walkWorld>) {
   expect(world.steps).toHaveLength(2);
 }
 
-describe('Navigate: the walk', () => {
+describe('going somewhere', () => {
   it('asks to go to the same place for as long as there is more, once a turn', async () => {
     const world = walkWorld();
     const { svg } = await openMap();
@@ -48,7 +47,6 @@ describe('Navigate: the walk', () => {
     await aWhile();
     expect(world.goes()).toEqual(Array.from({ length: 3 }, () => ({ to: { x: 22.5, y: 20 } })));
     expect(world.versions()).toEqual([5, 6, 7]);
-    expect(navigateButton()).toHaveAttribute('aria-pressed', 'true');
     expect(screen.queryByText(/Stopped/)).toBeNull();
   });
 
@@ -57,12 +55,11 @@ describe('Navigate: the walk', () => {
     ['3', [], { distance: 3 }],
     ['throw', [PEBBLE.id], { distance: 'throw', item: PEBBLE.id }],
     ['throw', [], { distance: 'strike' }],
-  ])('goes up to a creature with the distance chosen, %s', async (stopAt, children, near) => {
+  ])('goes up to a creature with the distance chosen, %s', async (click, children, near) => {
     const world = walkWorld({ me: { children }, others: [mobAt(23, 20), PEBBLE] });
     const { svg } = await openMap();
-    fireEvent.click(navigateButton());
-    fireEvent.change(screen.getByLabelText('Stop at'), { target: { value: stopAt } });
-    fireEvent.click(svg, pixel(3, 0));
+    fireEvent.change(screen.getByLabelText('Right click'), { target: { value: click } });
+    goTo(svg, 3, 0);
     await waitFor(() => expect(world.goes()).toHaveLength(3));
     expect(world.goes()[2]).toEqual({ to: GOBLIN, ...near });
   });
@@ -101,25 +98,7 @@ describe('Navigate: the walk', () => {
   });
 });
 
-describe('Navigate: with a mob in sight', () => {
-  it('says that a click on the floor is one step', async () => {
-    walkWorld({ others: [mobAt(23, 23)], way: () => [{ x: 21, y: 20 }], oneStep: true });
-    const { svg } = await openMap();
-    fireEvent.click(navigateButton());
-    expect(screen.getByText(/or the floor for one step/)).toBeInTheDocument();
-    fireEvent.pointerMove(svg, { pointerId: 1, ...pixel(5, 0) });
-    expect(await screen.findByText('One step: 1 m, 1 s')).toBeInTheDocument();
-  });
-
-  it('says nothing of one only remembered', async () => {
-    walkWorld({ others: [mobAt(23, 23, { remembered: true })] });
-    await openMap();
-    fireEvent.click(navigateButton());
-    expect(screen.queryByText(/for one step/)).toBeNull();
-  });
-});
-
-describe('Navigate: what stops it', () => {
+describe('what stops a walk', () => {
   it.each([
     ['no-way', 'no known way there'],
     ['blocked', 'something is in the way'],
@@ -162,14 +141,11 @@ describe('Navigate: what stops it', () => {
     expect(await screen.findByText('Stopped: an orc is in sight')).toBeInTheDocument();
   });
 
-  it('is Esc, which leaves Navigate on; a second one turns it off', async () => {
+  it('is Esc, from a form field too', async () => {
     const { world, release } = await walkHeld();
     fireEvent.keyDown(screen.getByLabelText('Wait for'), { key: 'Escape' });
     release();
     await expectNoThirdStep(world);
-    expect(navigateButton()).toHaveAttribute('aria-pressed', 'true');
-    fireEvent.keyDown(document.body, { key: 'Escape' });
-    expect(navigateButton()).toHaveAttribute('aria-pressed', 'false');
   });
 
   it('is an arrow key, which posts nothing while a step is in flight', async () => {
@@ -179,16 +155,16 @@ describe('Navigate: what stops it', () => {
     await expectNoThirdStep(world);
   });
 
-  it('is turning it off', async () => {
+  it('is the button that says so', async () => {
     const { world, release } = await walkHeld();
-    fireEvent.click(navigateButton());
+    fireEvent.click(screen.getByRole('button', { name: 'Stop' }));
     release();
     await expectNoThirdStep(world);
   });
 
-  it('is another click, which starts a new way', async () => {
+  it('is another right click, which starts a new way', async () => {
     const { world, svg, release } = await walkHeld();
-    fireEvent.click(svg, pixel(0, 5));
+    goTo(svg, 0, 5);
     release();
     await waitFor(() => expect(world.steps.length).toBeGreaterThan(2));
     expect(world.goes()[2]).toEqual({ to: { x: 21, y: 25 } });
@@ -216,7 +192,7 @@ describe('Navigate: what stops it', () => {
   });
 });
 
-describe('Navigate: the preview', () => {
+describe('the way under the pointer', () => {
   function points(svg: Element) {
     return svg.querySelector('.way polyline')?.getAttribute('points') ?? null;
   }
@@ -224,7 +200,6 @@ describe('Navigate: the preview', () => {
   it('shows the way round walls with its length and time', async () => {
     walkWorld({ me: { speed: 2 }, way: (to) => [{ x: 20, y: 24 }, to] });
     const { svg } = await openMap();
-    fireEvent.click(navigateButton());
     fireEvent.pointerMove(svg, { pointerId: 1, ...pixel(3, 0) });
     expect(await screen.findByText('9 m, 4.5 s')).toBeInTheDocument();
     expect(points(svg)).toBe('20,-20 20,-24 23,-20');
@@ -235,7 +210,6 @@ describe('Navigate: the preview', () => {
   it('asks once for a pointer that keeps moving, about where it came to rest', async () => {
     const world = walkWorld();
     const { svg } = await openMap();
-    fireEvent.click(navigateButton());
     for (const east of [1, 2, 3, 4])
       fireEvent.pointerMove(svg, { pointerId: 1, ...pixel(east, 0) });
     expect(await screen.findByText('4 m, 4 s')).toBeInTheDocument();
@@ -246,7 +220,6 @@ describe('Navigate: the preview', () => {
     const slow = deferred<Point[]>();
     const world = walkWorld({ way: (to) => (to.x === 22 ? slow.promise : [to]) });
     const { svg } = await openMap();
-    fireEvent.click(navigateButton());
     fireEvent.pointerMove(svg, { pointerId: 1, ...pixel(2, 0) });
     await waitFor(() => expect(world.asked()).toHaveLength(1));
     fireEvent.pointerMove(svg, { pointerId: 1, ...pixel(0, 3) });
@@ -256,11 +229,17 @@ describe('Navigate: the preview', () => {
     expect(points(svg)).toBe('20,-20 20,-23');
   });
 
+  it('says when a walk is only one step now', async () => {
+    walkWorld({ others: [mobAt(23, 23)], way: () => [{ x: 21, y: 20 }], oneStep: true });
+    const { svg } = await openMap();
+    fireEvent.pointerMove(svg, { pointerId: 1, ...pixel(5, 0) });
+    expect(await screen.findByText('One step: 1 m, 1 s')).toBeInTheDocument();
+  });
+
   it('says when there is no way, and when a creature is within reach', async () => {
     const npc = mobAt(20.8, 20, { entityKind: 'npc', name: 'diver' });
     const world = walkWorld({ others: [npc], way: (to) => (to.x === 20.8 ? [] : null) });
     const { svg } = await openMap();
-    fireEvent.click(navigateButton());
     fireEvent.pointerMove(svg, { pointerId: 1, ...pixel(5, 0) });
     expect(await screen.findByText('No known way there')).toBeInTheDocument();
     fireEvent.pointerMove(svg, { pointerId: 1, ...pixel(0.8, 0) });
@@ -268,13 +247,16 @@ describe('Navigate: the preview', () => {
     expect(world.asked().at(-1)).toEqual({ to: npc.id, distance: 'strike' });
   });
 
-  it('shows nothing when it is not my turn', async () => {
+  it('does not show when it is not my turn, and a walk waits for it', async () => {
     const world = walkWorld({ active: GOBLIN });
     const { svg } = await openMap();
-    goTo(svg, 3, 0);
-    expect(screen.getByText('Waiting for your turn')).toBeInTheDocument();
-    await aWhile();
+    fireEvent.pointerMove(svg, { pointerId: 1, ...pixel(3, 0) });
+    await act(() => new Promise((resolve) => setTimeout(resolve, 250)));
     expect(world.asked()).toHaveLength(0);
+    goTo(svg, 1, 0);
+    await aWhile();
     expect(world.steps).toHaveLength(0);
+    world.changeArea({ set: { activeEntity: { entity: ME } } });
+    await waitFor(() => expect(world.steps).toEqual([{ x: 21, y: 20 }]));
   });
 });

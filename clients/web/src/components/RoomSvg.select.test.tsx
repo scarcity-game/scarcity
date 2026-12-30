@@ -64,42 +64,19 @@ describe('RoomSvg selection and hover', () => {
   });
 });
 
-describe('RoomSvg selection while Navigate is on', () => {
-  function renderNavigating() {
+describe('RoomSvg right click', () => {
+  it('acts where it is, on a mark too, and selects nothing', () => {
     const onSelect = vi.fn();
-    const onHover = vi.fn();
-    const onGo = vi.fn();
-    const navigation = {
-      from: { x: 1, y: 1 },
-      radius: 0.5,
-      legs: [],
-      aim: null,
-      onHover: vi.fn(),
-      onGo,
-    };
-    render(
-      <RoomSvg entities={[mouse]} onSelect={onSelect} onHover={onHover} navigation={navigation} />,
-    );
-    return { onSelect, onHover, onGo, mark: screen.getByRole('button', { name: 'mouse' }) };
-  }
-
-  it('goes there on a click on a mark instead of selecting it', () => {
-    const { onSelect, onGo, mark } = renderNavigating();
-    fireEvent.click(mark);
-    expect(onGo).toHaveBeenCalledTimes(1);
+    const onAct = vi.fn();
+    render(<RoomSvg entities={[mouse]} onSelect={onSelect} onAct={onAct} />);
+    const wasLeftToBrowser = fireEvent.contextMenu(screen.getByRole('button', { name: 'mouse' }));
+    expect(wasLeftToBrowser).toBe(false);
+    expect(onAct).toHaveBeenCalledTimes(1);
     expect(onSelect).not.toHaveBeenCalled();
   });
 
-  it('neither selects with the keyboard nor reports hover', () => {
-    const { onSelect, onHover, mark } = renderNavigating();
-    fireEvent.keyDown(mark, { key: 'Enter' });
-    fireEvent.pointerEnter(mark);
-    expect(onSelect).not.toHaveBeenCalled();
-    expect(onHover).not.toHaveBeenCalled();
-  });
-
-  it('marks the map as navigating so the CSS makes marks see-through', () => {
-    renderNavigating();
-    expect(screen.getByRole('img', { name: 'Room' })).toHaveClass('navigating');
+  it('is the browser’s own with nobody to act for', () => {
+    renderRoom();
+    expect(fireEvent.contextMenu(screen.getByRole('img', { name: 'Room' }))).toBe(true);
   });
 });

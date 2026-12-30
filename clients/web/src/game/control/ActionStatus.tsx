@@ -24,40 +24,23 @@ function roughly(length: number, duration: number | null): string {
   return duration === null ? far : `${far}, ${formatRoughQuantity(duration, 'time')}`;
 }
 
-/** What a click does with nothing under the pointer. */
-function invitation(mobInSight: boolean): string {
-  return mobInSight
-    ? 'Click a creature to go up to it, or the floor for one step'
-    : 'Click the map or a creature to go there; Esc to leave';
-}
-
 /** "Up to goblin: " */
 function purposeOf({ aim, oneStep }: Outlook): string {
   if (aim) return `Up to ${resourceName(aim)}: `;
   return oneStep ? 'One step: ' : '';
 }
 
-/** The way under the pointer. */
-function previewOf(outlook: Outlook, mobInSight: boolean): string {
+/** The way under the pointer; empty with nothing there. */
+function previewOf(outlook: Outlook): string {
   const { aim, length, duration, pending, blocked } = outlook;
   if (blocked) return 'No known way there';
   if (pending) return 'Looking for a way';
   if (length) return `${purposeOf(outlook)}${roughly(length, duration)}`;
-  return aim ? `${resourceName(aim)} is near enough` : invitation(mobInSight);
-}
-
-/** What there is to say of going somewhere. */
-function hintOf(navigation: Navigation, myTurn: boolean): Hint {
-  const { walking, stopped, mobInSight, outlook } = navigation;
-  if (walking) return progressOf(outlook);
-  if (stopped !== null) return { text: `Stopped: ${stopped}` };
-  if (!myTurn) return { text: 'Waiting for your turn' };
-  return { text: previewOf(outlook, mobInSight) };
+  return aim ? `${resourceName(aim)} is near enough` : '';
 }
 
 interface ActionStatusProps {
   entity: Resource;
-  myTurn: boolean;
   navigation: Navigation;
   /** Why the last rest stopped. */
   rested: string | null;
@@ -65,17 +48,25 @@ interface ActionStatusProps {
   error: string | null;
 }
 
+/** What there is to say of a walk, a rest that stopped, or the way under the pointer, the first of them. */
+function hintOf({ navigation, rested }: ActionStatusProps): Hint {
+  const { walking, stopped, outlook } = navigation;
+  if (walking) return progressOf(outlook);
+  const why = stopped ?? rested;
+  return { text: why === null ? previewOf(outlook) : `Stopped: ${why}` };
+}
+
 /** One place for what the actions have to tell: a refusal, why something stopped, the way. It is there when empty too. */
-export function ActionStatus({ entity, myTurn, navigation, rested, error }: ActionStatusProps) {
+export function ActionStatus(props: ActionStatusProps) {
+  const { entity, navigation, error } = props;
   const refusal = error ?? navigation.error;
-  const isGoing = navigation.active || navigation.walking;
-  const hint = isGoing ? hintOf(navigation, myTurn) : { text: rested ? `Stopped: ${rested}` : '' };
   if (refusal !== null)
     return (
       <p className="action-status form-error" role="alert">
         {resourceName(entity)}: {refusal}
       </p>
     );
+  const hint = hintOf(props);
   return (
     <p className="action-status" role="status" title={hint.title}>
       {hint.text}

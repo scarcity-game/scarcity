@@ -86,17 +86,16 @@ async function openPanel(page: Page, name: string): Promise<void> {
   await page.getByRole('button', { name, exact: true }).click();
   await page.getByRole('region', { name }).waitFor();
 }
-/** Navigate on, the pointer `metres` east and north of the character (the map follows it, framed to its 10 m vision). */
+/** The pointer `metres` east and north of the character (the map follows it, framed to its 10 m vision). */
 async function navigateHover(page: Page, east: number, north: number): Promise<void> {
-  await page.getByRole('button', { name: 'Go to', exact: true }).click();
   const box = (await page.getByRole('img', { name: 'Room' }).boundingBox())!;
   const ppm = Math.min(box.width, box.height) / 20;
   await page.mouse.move(box.x + box.width / 2 + east * ppm, box.y + box.height / 2 - north * ppm);
 }
-/** The way up to the giant rat in sight, 8 m south, to stop 3 m from it. */
+/** The way up to the giant rat in sight, 8 m south, to go to 3 m from it. */
 async function navigateChase(page: Page): Promise<void> {
+  await page.getByLabel('Right click').selectOption({ label: 'go to 3 m' });
   await navigateHover(page, 0, -7.96);
-  await page.getByLabel('Stop at').selectOption({ label: '3 m' });
   await page.getByText(/Up to giant rat/).waitFor();
 }
 
@@ -138,7 +137,7 @@ async function navigateOneStep(page: Page): Promise<void> {
 }
 /** A metre along the way there. */
 const QUIET_STEP = { x: 12.041, y: 12.561 };
-/** Clicked there: the first step is taken, the second under way. */
+/** Right-clicked there: the first step is taken, the second under way. */
 async function navigateWalking(page: Page): Promise<void> {
   let posts = 0;
   await page.route('**/api/world/go', async (route) => {
@@ -159,8 +158,8 @@ async function navigateWalking(page: Page): Promise<void> {
       socket.send(JSON.stringify({ type: 'changes', area: QUIET, changes: [moved] }));
   });
   await navigateCorner(page);
-  await page.mouse.down();
-  await page.mouse.up();
+  await page.mouse.down({ button: 'right' });
+  await page.mouse.up({ button: 'right' });
   await page.getByText(/to go; Esc to stop/).waitFor();
 }
 function mark(page: Page, id: string): Locator {
@@ -899,6 +898,12 @@ export const scenes: Scene[] = [
     path: `${DESCENT_BASE}1${DESCENT_AREA}`,
     title: 'Dungeon 2',
     show: selectGoblin,
+  },
+  {
+    name: 'descent-stairs-hover',
+    path: `${DESCENT_BASE}1${DESCENT_AREA}`,
+    title: 'Dungeon 2',
+    show: (page) => page.locator('[data-entity-id][aria-label="stairs down"]').hover(),
   },
   {
     name: 'descent-mob-hover',

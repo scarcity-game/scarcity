@@ -3,9 +3,9 @@ import { Link } from 'react-router';
 import { useAuth } from '../auth/AuthProvider.tsx';
 import { GameTimeReadout } from '../components/GameTimeReadout.tsx';
 import type { MaterialPatterns } from '../components/materials.ts';
-import { OwnControls, OwnViews } from '../game/control/OwnControls.tsx';
-import { useNavigation } from '../game/control/useNavigation.ts';
+import { OwnControls, OwnViews, type PanelKind } from '../game/control/OwnControls.tsx';
 import { useOptions } from '../game/control/useOptions.ts';
+import { useOwnActions } from '../game/control/useOwnActions.ts';
 import { useOwnEntity } from '../game/control/useOwnEntity.ts';
 import { StuckTurnNotice } from '../game/StuckTurnNotice.tsx';
 import { ownEntity } from '../game/turn.ts';
@@ -22,6 +22,7 @@ import type { PlayerState, ReplayPlayer } from '../replay/player.ts';
 import { ReplayControls } from '../replay/ReplayControls.tsx';
 import type { ReplaySession, ReplayStatus } from '../replay/useReplaySession.ts';
 import type { Resource, ResourceStore } from '../resources/cache.ts';
+import type { Point } from '../resources/fields.ts';
 import { resourceName } from '../resources/resourceName.ts';
 import { areaListPath, gamePath } from '../resources/routeIds.ts';
 import type { ConnectionStatus } from '../ws/subscriptionsClient.ts';
@@ -112,20 +113,27 @@ interface ControlScene {
   replaying: boolean;
   following: Following;
   animation: AreaAnimation;
+  selection: Selection;
 }
 
-/** The user's own entity here (live only: none in a replay), how it moves, what it waits on, and how the game went once it is over. */
-function useAreaControl({ gameId, scene, following, replaying, animation }: ControlScene) {
+/** The user's own entity here (live only: none in a replay), what it does, what it waits on, and how the game went once it is over. */
+function useAreaControl(props: ControlScene) {
+  const { gameId, scene, following, replaying, animation, selection } = props;
+  const [open, setOpen] = useState<PanelKind | null>(null);
   const found = useOwnEntity(scene.area, scene.view, following);
-  const own = replaying ? null : found;
-  const options = useOptions(own?.entity, scene.now);
-  const navigation = useNavigation(own, { ...scene, options, settled: !animation.isBusy() });
   const result = useGameOver(gameId, found);
+  const own = replaying || result ? null : found;
+  const options = useOptions(own?.entity, scene.now);
+  const actions = useOwnActions(own, {
+    ...{ area: scene.area, view: scene.view, options, settled: !animation.isBusy() },
+    selectedId: selection.selectedId,
+    onStash: () => setOpen('inventory'),
+  });
   const game = useGame(gameId);
   const materialPatterns = game?.materialPatterns as MaterialPatterns | undefined;
   const waiting = useAwaited(replaying || result ? undefined : scene.area, found, game);
   const ended = replaying ? null : result;
-  return { own, options, navigation, result: ended, waiting, materialPatterns };
+  return { own, options, actions, result: ended, waiting, materialPatterns, open, setOpen };
 }
 
 type AreaControl = ReturnType<typeof useAreaControl>;
@@ -139,12 +147,12 @@ interface AreaControlsProps {
 
 /** The controls for the user's own entity, when they have one here, or how the game went once it is over. */
 function AreaControls({ control, scene, selection }: Omit<AreaControlsProps, 'following'>) {
-  const { own, options, navigation, result } = control;
+  const { own, options, actions, result } = control;
   if (result) return <GameResultPanel result={result} />;
   if (own === null) return null;
   return (
     <OwnControls
-      {...{ own, options, navigation }}
+      {...{ own, options, actions }}
       {...{ view: scene.view, now: scene.now }}
       selectedId={selection.selectedId}
       onSelect={selection.select}
@@ -154,12 +162,12 @@ function AreaControls({ control, scene, selection }: Omit<AreaControlsProps, 'fo
 
 /** What the user's own entity carries, wears and knows, and the camera on it. */
 function AreaViews({ control, scene, following, selection }: AreaControlsProps) {
-  const { own, options, result } = control;
-  if (own === null || result) return null;
+  const { own, options, open, setOpen } = control;
+  if (own === null) return null;
   const id = own.entity.id;
   return (
     <OwnViews
-      {...{ own, options, view: scene.view }}
+      {...{ own, options, view: scene.view, open, setOpen }}
       selectedId={selection.selectedId}
       onSelect={selection.select}
       centred={following.followedId === id}
@@ -181,36 +189,63 @@ interface AreaRoomProps {
   mapRef: RefObject<HTMLDivElement>;
 }
 
-/** The hovered entity's panel, from the truth (or the replay), next to its mark. */
-function AreaHoverCard({ scene, selection }: Pick<AreaRoomProps, 'scene' | 'selection'>) {
+/** The hovered entity's panel, from the truth (or the replay), next to its mark, and what a right click does there. */
+function AreaHoverCard({
+  scene,
+  selection,
+  control,
+}: Pick<AreaRoomProps, 'scene' | 'selection' | 'control'>) {
   const { hover } = selection;
   const entity = hover ? scene.view.get(hover.id) : undefined;
   if (!hover || !entity) return null;
-  return <HoverCard entity={entity} anchor={hover.anchor} resources={scene.view} now={scene.now} />;
+  const order =
+    entity.resourceKind === 'entity' ? control.actions.orderFor(entity)?.words : undefined;
+  return (
+    <HoverCard
+      {...{ entity, order }}
+      anchor={hover.anchor}
+      resources={scene.view}
+      now={scene.now}
+    />
+  );
+}
+
+/** What the map does for the user's own entity: shows the way to where the pointer rests, and acts on a right click. */
+function mapActs({ own, actions }: AreaControl) {
+  if (own === null) return {};
+  const { navigation, orderAt, give } = actions;
+  return {
+    ownId: own.entity.id,
+    way: navigation.way,
+    onRest(point: Point | null) {
+      const order = point && orderAt(point);
+      navigation.preview(order && 'goal' in order ? order.goal : null);
+    },
+    onAct: (point: Point) => give(orderAt(point)),
+  };
 }
 
 function AreaRoom(props: AreaRoomProps) {
-  const { scene, highlightId, replaying, loadError, selection, following, animation } = props;
-  const { own, navigation, waiting, materialPatterns } = props.control;
+  const { scene, control, replaying, loadError, selection, following, animation } = props;
+  const { waiting, materialPatterns } = control;
   return (
     <div className="area-room" data-replay={replaying ? 'true' : undefined} ref={props.mapRef}>
       {scene.area ? (
         <AnimatedRoom
           {...{ scene, animation, materialPatterns }}
-          highlightId={highlightId}
+          highlightId={props.highlightId}
           selectedId={selection.selectedId}
           followedId={following.followedId}
           followFraming={following.framing}
           onStopFollow={following.stop}
           onSelect={selection.select}
           onHover={selection.onHover}
-          navigation={navigation.overlay}
-          ownId={own?.entity.id}
+          {...mapActs(control)}
         />
       ) : (
         !loadError && <p>Loading area…</p>
       )}
-      <AreaHoverCard scene={scene} selection={selection} />
+      <AreaHoverCard {...{ scene, selection, control }} />
       <StuckTurnNotice gameId={props.gameId} waiting={waiting} view={scene.view} />
     </div>
   );
@@ -331,7 +366,7 @@ function useAreaPage({ gameId, scene, replay, store, following, animation }: Are
   const [highlightId, setHighlightId] = useState<string | null>(null);
   const mapRef = useRef<HTMLDivElement>(null);
   const selection = useSelection(mapRef);
-  const control = useAreaControl({ gameId, scene, following, replaying, animation });
+  const control = useAreaControl({ gameId, scene, following, replaying, animation, selection });
   const isStale = staleCheck(store, replaying);
   return { replaying, highlightId, setHighlightId, mapRef, selection, control, isStale };
 }

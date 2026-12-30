@@ -1,34 +1,26 @@
 import { useMemo, useRef, useState } from 'react';
-import type { Option } from '../../api/options.ts';
 import { entityPoint } from '../../components/shapes.ts';
 import { PREFS } from '../../prefs/catalogue.ts';
 import { usePreference } from '../../prefs/store.ts';
-import { isRemembered, type Resource } from '../../resources/cache.ts';
+import type { Resource } from '../../resources/cache.ts';
 import { numberField, type Point } from '../../resources/fields.ts';
 import { numberAt } from '../../resources/timedEffects.ts';
 import type { OwnEntity } from '../turn.ts';
-import { destinationOf, goalAt, type Goal } from './approach.ts';
+import { destinationOf, type Goal } from './approach.ts';
 import { arrowTarget, lengthOf, toward } from './steps.ts';
 import { useStepKeys, type StepKeys } from './useStepKeys.ts';
 import { useStepPost, type StepPost } from './useStepPost.ts';
 import { useWalk, useWalkOn, type Walking } from './useWalk.ts';
 import { useWay, type WayAnswer } from './useWay.ts';
 
-/** How long the pointer rests on a point before the server is asked for the way there (wall ms). */
-export const PREVIEW_DELAY_MS = 150;
-
-/** What the map draws and tells while Navigate is on (world units). */
-export interface NavigationOverlay {
+/** The way the map draws (world units). */
+export interface ShownWay {
   from: Point;
   radius: number;
   /** The way under the pointer, or what is left of the one being walked. */
   legs: readonly Point[];
   /** The creature it goes up to. */
   aim: Resource | null;
-  /** The point under the pointer, null when it leaves the map. */
-  onHover: (target: Point | null) => void;
-  /** A click on the map: go there. */
-  onGo: (target: Point) => void;
 }
 
 /** What there is to say about the way under the pointer, or the one being walked. */
@@ -41,58 +33,38 @@ export interface Outlook {
   pending: boolean;
   /** There is no way there. */
   blocked: boolean;
-  /** A click takes only one step there. */
+  /** A walk takes only one step there. */
   oneStep: boolean;
 }
 
 export interface Navigation {
-  active: boolean;
-  toggle: () => void;
   walking: boolean;
-  /** A mob is in sight: a click on the floor is one step then. */
-  mobInSight: boolean;
   /** Why the last walk stopped, for a while. */
   stopped: string | null;
   outlook: Outlook;
-  /** Null while it is off, and when it is neither the entity's turn nor walking. */
-  overlay: NavigationOverlay | null;
+  /** Null with no way to show. */
+  way: ShownWay | null;
   /** The server's refusal of the last step. */
   error: string | null;
+  /** Shows the way to where the pointer rests; null when it has left. */
+  preview: (goal: Goal | null) => void;
+  /** Walks there, whatever it walked before; null stops. */
+  go: (goal: Goal | null) => void;
 }
 
 /** What the area view gives: the area and what is in it, and whether the map shows it as it is now. */
 export interface NavigationScene {
   area: Resource | undefined;
   view: ReadonlyMap<string, Resource>;
-  /** What the user's entity could do now. */
-  options: readonly Option[];
   /** No advance is being played on the map. */
   settled: boolean;
+  /** What is chosen to throw: how near a walk up to throw it has to come. */
+  missile: string | undefined;
 }
 
 /** Whether every entity of the area is loaded: one that just appeared is fetched after the change that says so. */
 function isWhole({ area, view }: NavigationScene): boolean {
   return (area?.children ?? []).every((id) => !id.startsWith('entity:') || view.has(id));
-}
-
-/** A mob as it is now, not as it was last seen: the view holds no other that is out of sight. */
-function isMobInSight(resource: Resource): boolean {
-  return resource.entityKind === 'mob' && !isRemembered(resource);
-}
-
-/** Navigate's switch, and where the pointer would lead. */
-function useAim(entity: Resource | undefined, view: NavigationScene['view']) {
-  const [active, setActive] = useState(false);
-  const [target, setTarget] = useState<Point | null>(null);
-  const hovered = useMemo(
-    () => (active && entity && target ? goalAt(entity, target, view) : null),
-    [active, entity, target, view],
-  );
-  const mobInSight = useMemo(
-    () => active && [...view.values()].some((resource) => isMobInSight(resource)),
-    [active, view],
-  );
-  return { active, setActive, setTarget, mobInSight, hovered };
 }
 
 /** The way walked or under the pointer, as far as it is known. */
@@ -135,32 +107,19 @@ function outlookOf(
   };
 }
 
-type Pointer = Pick<NavigationOverlay, 'onHover' | 'onGo'>;
-
-/** Whether a click goes somewhere: while it walks, on its turn or not, one starts a new way. */
-function isUp(own: OwnEntity | null, isWalking: boolean): boolean {
-  return isWalking || own?.myTurn === true;
-}
-
-function overlayOf(
-  own: OwnEntity | null,
-  course: Course,
-  pointer: Pointer,
-): NavigationOverlay | null {
+function wayOf(own: OwnEntity | null, { legs, aim }: Course): ShownWay | null {
   const from = own && entityPoint(own.entity);
   const radius = numberField(own?.entity, 'radius') ?? 0;
-  return from && { from, radius, legs: course.legs ?? [], aim: course.aim, ...pointer };
+  return from && { from, radius, legs: legs ?? [], aim };
 }
 
 interface Moves {
   step: StepPost;
   walking: Walking;
-  /** Turns Navigate off. */
-  leave: () => void;
 }
 
-/** What the keys do: an arrow ends a walk and steps, on the entity's turn; Esc ends a walk, else leaves Navigate. */
-function stepKeys({ entity, myTurn }: OwnEntity, { step, walking, leave }: Moves): StepKeys {
+/** What the keys do: an arrow ends a walk and steps, on the entity's turn; Esc ends a walk. */
+function stepKeys({ entity, myTurn }: OwnEntity, { step, walking }: Moves): StepKeys {
   return {
     onArrow: (key) => {
       if (walking.walk) walking.end(null);
@@ -169,24 +128,16 @@ function stepKeys({ entity, myTurn }: OwnEntity, { step, walking, leave }: Moves
       const to = aim && toward(from, aim, numberField(entity, 'stepReach') ?? Infinity);
       if (to && myTurn) step.post(to);
     },
-    onEscape: (inField) => {
+    onEscape: () => {
       if (walking.walk) walking.end(null);
-      else if (!inField) leave();
     },
   };
 }
 
-/** What the server is asked for `goal`, with the distance the user chose. */
-function useDestination(
-  entity: Resource | undefined,
-  goal: Goal | null,
-  options: readonly Option[],
-) {
-  const [stopAt] = usePreference(PREFS.stopAt);
-  return useMemo(
-    () => (entity && goal ? destinationOf(goal, stopAt, options) : null),
-    [entity, goal, stopAt, options],
-  );
+/** What the server is asked for `goal`, by what a right click on a creature is to do. */
+function useDestination(goal: Goal | null, missile: string | undefined) {
+  const [click] = usePreference(PREFS.creatureClick);
+  return useMemo(() => goal && destinationOf(goal, click, missile), [goal, click, missile]);
 }
 
 /** `legs`, or while they are asked again after a step to the same `goal`, those known last. */
@@ -209,50 +160,39 @@ function readinessOf(own: OwnEntity | null, scene: NavigationScene, step: StepPo
 /** The goal walked to or under the pointer, and the way there; a walk goes on along it. */
 function useGoing(own: OwnEntity | null, scene: NavigationScene, step: StepPost) {
   const entity = own?.entity;
-  const { view, options, settled } = scene;
-  const aim = useAim(entity, view);
+  const { view, settled, missile } = scene;
+  const [previewed, preview] = useState<Goal | null>(null);
   const walking = useWalk();
   const { walk } = walking;
-  const goal = walk ? walk.goal : aim.hovered;
-  const destination = useDestination(entity, goal, options);
   const { isCurrent, canAct } = readinessOf(own, scene, step);
+  const goal = walk?.goal ?? (canAct ? previewed : null);
+  const destination = useDestination(goal, missile);
   useWalkOn(walking, { entity, view, isCurrent, ready: canAct && settled, destination }, step);
-  const answer = useWay(entity, walk || canAct ? destination : null, walk ? 0 : PREVIEW_DELAY_MS);
+  const answer = useWay(entity, destination);
   const course = courseOf(answer, aimOf(goal, view));
   const legs = useLastKnown(walk?.goal, course.legs);
-  return { ...aim, walking, goal, course: { ...course, legs } };
+  return { preview, walking, goal, course: { ...course, legs } };
 }
 
 /**
- * The ways the user's entity moves. Navigate, which the action bar turns on and off: a click on the map goes to the
- * point there, or up to the creature, a step at a time for as long as the server says that there is more. And the arrow
- * keys, always: each steps 1 m.
+ * The ways the user's entity moves. To a goal, a step at a time for as long as the server says that there is more; the
+ * way there shows while the pointer rests on it. And the arrow keys, always: each steps 1 m.
  */
 export function useNavigation(own: OwnEntity | null, scene: NavigationScene): Navigation {
   const step = useStepPost(own?.entity);
-  const { active, setActive, setTarget, mobInSight, walking, goal, course } = useGoing(
-    own,
-    scene,
-    step,
-  );
-  function leave() {
-    setActive(false);
-    walking.end(null);
+  const { preview, walking, goal, course } = useGoing(own, scene, step);
+  function go(to: Goal | null) {
+    if (own && to) walking.start(own.entity, to);
+    else if (walking.walk) walking.end(null);
   }
-  function onGo(point: Point) {
-    if (own) walking.start(own.entity, goalAt(own.entity, point, scene.view));
-  }
-  useStepKeys(own && stepKeys(own, { step, walking, leave }));
-  const isWalking = walking.walk !== null;
-  const pointer = { onHover: setTarget, onGo };
+  useStepKeys(own && stepKeys(own, { step, walking }));
   return {
-    active,
-    toggle: active ? leave : () => setActive(true),
-    walking: isWalking,
-    mobInSight,
+    walking: walking.walk !== null,
     stopped: walking.stopped,
     outlook: outlookOf(own?.entity, numberField(scene.area, 'time'), course, goal),
-    overlay: active && isUp(own, isWalking) ? overlayOf(own, course, pointer) : null,
+    way: goal && wayOf(own, course),
     error: step.error,
+    preview,
+    go,
   };
 }

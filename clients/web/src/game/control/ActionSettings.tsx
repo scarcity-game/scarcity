@@ -4,16 +4,19 @@ import { PREFS } from '../../prefs/catalogue.ts';
 import { usePreference } from '../../prefs/store.ts';
 import type { Resource } from '../../resources/cache.ts';
 import { resourceName } from '../../resources/resourceName.ts';
-import { STOP_DISTANCES, type StopAt } from './stopAt.ts';
+import { STOP_DISTANCES, type CreatureClick } from './creatureClick.ts';
 
 /** The choice of how long to rest, in game seconds; the server takes at most the last. */
 const REST_DURATIONS = [1, 5, 15, 60] as const;
 export const DEFAULT_REST = 5;
 
-const STOPS: readonly { value: StopAt; label: string }[] = [
-  { value: 'strike', label: 'striking reach' },
-  { value: 'throw', label: 'throwing range' },
-  ...STOP_DISTANCES.map((metres) => ({ value: metres, label: formatQuantity(metres, 'length') })),
+const CLICKS: readonly { value: CreatureClick; label: string }[] = [
+  { value: 'strike', label: 'strike' },
+  { value: 'throw', label: 'throw' },
+  ...STOP_DISTANCES.map((metres) => ({
+    value: metres,
+    label: `go to ${formatQuantity(metres, 'length')}`,
+  })),
 ];
 
 /** "pebble (12)"; "dagger, equipped". */
@@ -69,20 +72,20 @@ function RestSetting(props: { duration: number; onChange: (duration: number) => 
   );
 }
 
-/** How far from a creature a walk up to it ends. The browser keeps the choice. */
-function StopSetting() {
-  const [stopAt, setStopAt] = usePreference(PREFS.stopAt);
+/** What a right click on a creature does. The browser keeps the choice. */
+function ClickSetting() {
+  const [click, setClick] = usePreference(PREFS.creatureClick);
   return (
-    <label title="How far from a creature you go up to you stop, edge to edge">
-      Stop at{' '}
+    <label title="What a right click on a creature does. One that is too far is gone up to first.">
+      Right click{' '}
       <select
-        value={stopAt}
+        value={click}
         onChange={(event) => {
-          const picked = STOPS.find(({ value }) => String(value) === event.target.value);
-          if (picked) setStopAt(picked.value);
+          const picked = CLICKS.find(({ value }) => String(value) === event.target.value);
+          if (picked) setClick(picked.value);
         }}
       >
-        {STOPS.map(({ value, label }) => (
+        {CLICKS.map(({ value, label }) => (
           <option key={value} value={value}>
             {label}
           </option>
@@ -106,7 +109,7 @@ export function ActionSettings({ missiles, draughts, rest }: ActionSettingsProps
       {missiles && <ItemSetting label="Throw" choice={missiles} />}
       {draughts && <ItemSetting label="Drink" choice={draughts} />}
       {rest && <RestSetting {...rest} />}
-      <StopSetting />
+      <ClickSetting />
     </div>
   );
 }

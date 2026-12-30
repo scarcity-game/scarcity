@@ -1,0 +1,110 @@
+import { useState } from 'react';
+import { strikeOddsPath, throwOddsPath, type ThrowOdds } from '../../api/odds.ts';
+import type { Option } from '../../api/options.ts';
+import { PREFS } from '../../prefs/catalogue.ts';
+import { usePreference } from '../../prefs/store.ts';
+import type { Resource } from '../../resources/cache.ts';
+import type { Point } from '../../resources/fields.ts';
+import type { OwnEntity } from '../turn.ts';
+import { DEFAULT_REST, type ItemChoice } from './ActionSettings.tsx';
+import { thingAt } from './approach.ts';
+import { choicesOf, optionOf } from './choices.ts';
+import type { Situation } from './deeds.ts';
+import { orderOn, type Order } from './rightClick.ts';
+import { targetOf, targetsOf } from './target.ts';
+import { useActionPost } from './useActionPost.ts';
+import { useNavigation, type NavigationScene } from './useNavigation.ts';
+import { useOdds } from './useOdds.ts';
+import { useRestToFull } from './useRest.ts';
+
+export interface ActionScene extends Omit<NavigationScene, 'missile'> {
+  /** What the user's entity could do now. */
+  options: readonly Option[];
+  /** The selection on the map: the target, when it can be one. */
+  selectedId: string | null;
+  /** Shows the things of a stash, to choose from. */
+  onStash: (stash: Resource) => void;
+}
+
+/** The things carried that `type` could be done with, and the one chosen: the first until the user picks. */
+function useItemChoice({ options, view }: ActionScene, type: string): ItemChoice {
+  const [picked, setPicked] = useState<string | null>(null);
+  const items = [...new Set(choicesOf(options, type, 'item', view).map(({ aim }) => aim))];
+  const item = items.find(({ id }) => id === picked) ?? items[0];
+  return { items, item, pick: setPicked };
+}
+
+interface Aiming {
+  own: OwnEntity | null;
+  target: Resource | undefined;
+  missile: Resource | undefined;
+}
+
+/** What a strike of the target and a throw of `missile` at it would draw, as far as they can start now. */
+function useTargetOdds({ own, target, missile }: Aiming, options: readonly Option[]) {
+  const aim = { target: target?.id };
+  function pathOf(
+    option: Option | undefined,
+    path: (own: string, params: Option['params']) => string,
+  ) {
+    return own?.myTurn && option && !option.refusal ? path(own.entity.id, option.params) : null;
+  }
+  const strike = pathOf(optionOf(options, 'strike', aim), (id, params) =>
+    strikeOddsPath(id, String(params.target)),
+  );
+  const missiles = optionOf(options, 'throw', { ...aim, item: missile?.id });
+  const thrown = pathOf(missiles, (id, params) =>
+    throwOddsPath(id, String(params.target), String(params.item)),
+  );
+  const versions = `${own?.entity.version} ${target?.version} ${missile?.version}`;
+  return { strike: useOdds(strike, versions), throw: useOdds<ThrowOdds>(thrown, versions) };
+}
+
+/** What the user's entity does by a right click on the map, and what it is told that one would do. */
+function useOrders(own: OwnEntity | null, scene: ActionScene, missile: Resource | undefined) {
+  const [click] = usePreference(PREFS.creatureClick);
+  const { view, options } = scene;
+  function orderFor(thing: Resource): Order | null {
+    return own && thing.id !== own.entity.id
+      ? orderOn(thing, { view, options, missile, click })
+      : null;
+  }
+  /** At a point of the map: on what is there, else to go there. */
+  function orderAt(point: Point): Order | null {
+    const thing = own && thingAt(own.entity, point, view);
+    return thing ? orderFor(thing) : { words: 'go there', goal: { point } };
+  }
+  return { orderFor, orderAt };
+}
+
+/** What the entity could throw, drink and rest, and what the user chose of it. */
+function useMeans(scene: ActionScene) {
+  const missiles = useItemChoice(scene, 'throw');
+  const draughts = useItemChoice(scene, 'drink');
+  const [duration, onChange] = useState<number>(DEFAULT_REST);
+  return { missiles, draughts, rest: { duration, onChange } };
+}
+
+/** All that the user's own entity does, by its buttons, their keys, or the map. */
+export function useOwnActions(own: OwnEntity | null, scene: ActionScene) {
+  const { view, options, selectedId, onStash } = scene;
+  const means = useMeans(scene);
+  const missile = means.missiles.item;
+  const navigation = useNavigation(own, { ...scene, missile: missile?.id });
+  const action = useActionPost(own?.entity, own?.myTurn === true && !navigation.walking);
+  const resting = useRestToFull(action, view);
+  const target = own ? targetOf(targetsOf(own.entity, view), selectedId) : undefined;
+  const odds: Situation['odds'] = useTargetOdds({ own, target, missile }, options);
+  const orders = useOrders(own, scene, missile);
+  function give(order: Order | null) {
+    if (order === null) return;
+    if ('goal' in order) return navigation.go(order.goal);
+    // An order to do something first ends a walk; given again, it is done.
+    if (navigation.walking) return navigation.go(null);
+    if ('stash' in order) onStash(order.stash);
+    else if (action.ready && !resting.resting) action.post(order.spec);
+  }
+  return { ...means, ...orders, navigation, action, resting, target, odds, give };
+}
+
+export type OwnActions = ReturnType<typeof useOwnActions>;

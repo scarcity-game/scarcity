@@ -44,6 +44,13 @@ function logPage(course: Course, params: URLSearchParams): object {
   return { entries, first: course.log.length > 0 ? 1 : null, last: course.log.at(-1)?.seq ?? null };
 }
 
+/** Straight to the point asked for; none to a creature. */
+function straightWay(params: URLSearchParams): object {
+  if (params.has('to')) return { way: null };
+  const end = { x: Number(params.get('x')), y: Number(params.get('y')) };
+  return { way: { legs: [end], length: 5, oneStep: false } };
+}
+
 /** The busy level's own answers, before the mock's. */
 async function serveLevel(context: BrowserContext, course: Course): Promise<void> {
   const area = `/api/world/resources/${AREA}`;
@@ -59,6 +66,7 @@ async function serveLevel(context: BrowserContext, course: Course): Promise<void
       }
       if (asked === '/api/world/log') return json(route, logPage(course, url.searchParams));
       if (asked === '/api/world/options') return json(route, { time: 0, options: [] });
+      if (asked === '/api/world/way') return json(route, straightWay(url.searchParams));
       return route.fallback();
     },
   );
