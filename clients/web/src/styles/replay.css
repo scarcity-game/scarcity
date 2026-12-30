@@ -1,8 +1,3 @@
-.replay-start,
-.replay-controls {
-  margin: 0.5rem 0;
-}
-
 .replay-controls {
   display: flex;
   flex-wrap: wrap;

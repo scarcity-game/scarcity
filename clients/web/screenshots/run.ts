@@ -10,7 +10,7 @@ import { AREA_PATH, scenes, type Scene } from './scenes.ts';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 // `small` is the smallest supported window (`#root`'s min-width in src/styles/base.css).
-const SIZES = { wide: { width: 1440, height: 900 }, small: { width: 960, height: 720 } };
+const SIZES = { wide: { width: 1680, height: 880 }, small: { width: 1366, height: 640 } };
 
 function option(name: string): string | undefined {
   const at = process.argv.indexOf(`--${name}`);
@@ -38,6 +38,7 @@ async function openArea(
     colorScheme: process.argv.includes('--dark') ? 'dark' : 'light',
   });
   const page = await context.newPage();
+  page.setDefaultTimeout(8000);
   const unmatched = await mockBackend(context, page);
   page.on('pageerror', (error) => console.error(`  page error: ${error.message}`));
   await page.goto(base + (scene.path ?? AREA_PATH));
@@ -70,7 +71,10 @@ async function main(): Promise<void> {
   try {
     const base = server.resolvedUrls!.local[0]!.replace(/\/$/, '');
     for (const scene of scenes.filter((candidate) => !only || only.includes(candidate.name)))
-      await shoot(browser, base, scene, out);
+      await shoot(browser, base, scene, out).catch((error: Error) => {
+        console.error(`  ${scene.name} failed: ${error.message}`);
+        process.exitCode = 1;
+      });
   } finally {
     await browser.close();
     await server.close();

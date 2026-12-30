@@ -9,8 +9,10 @@
 }
 
 .map-controls {
-  order: -1; /* above the map, never over its frame */
-  flex: none;
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 0;
   display: flex;
   gap: 0.25rem;
   padding: 0.25rem 0.5rem;
@@ -221,23 +223,7 @@
     0 0 3px #000;
 }
 
-/* The controls for the user's own entity, docked under the map (never over it). */
-.control-hud {
-  flex: none;
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  padding: 0.25rem 0.5rem;
-  border-top: 1px solid color-mix(in srgb, currentColor 30%, transparent);
-}
-
-.control-hud-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem 1rem;
-}
-
+/* The controls for the user's own entity, beside the map (never over it). */
 .unit-frame {
   display: flex;
   align-items: center;
@@ -323,7 +309,11 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 0.25rem 0.75rem;
-  flex: 1 1 auto;
+}
+
+.own-panels {
+  display: flex;
+  gap: 0.25rem;
 }
 
 .navigate-control {
@@ -339,8 +329,6 @@
 }
 
 .navigate-hint {
-  /* Room for its longest texts: a bar that wraps with the text would resize the map under the pointer. */
-  min-width: 21rem;
   opacity: 0.8;
   font-variant-numeric: tabular-nums;
 }
@@ -349,13 +337,7 @@
   opacity: 0.8;
 }
 
-.action-bar-gap {
-  flex: 1 1 0;
-}
-
 .items-panel {
-  max-height: 16rem;
-  overflow: auto;
   padding: 0.25rem 0.5rem;
   border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
   border-radius: 6px;

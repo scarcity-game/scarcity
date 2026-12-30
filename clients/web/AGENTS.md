@@ -10,7 +10,7 @@ The browser client. It renders game state and sends player intents. It never
 decides game outcomes; the server does. It is information dense: logs, and the
 exact distributions behind random outcomes.
 
-**Desktop only:** a mouse, a keyboard and a window of at least 960x720. No
+**Desktop only:** a mouse, a keyboard and a window of at least 1280x640. No
 layouts for phones or narrow windows, no touch gestures. A mobile client would
 be its own module under `clients/`.
 
@@ -188,8 +188,7 @@ Per-browser choices live in `src/prefs/`; a new one is an entry in `PREFS` and a
 item in a section (`catalogue.ts`), a new message type an entry in
 `messages.ts`. Only values other than the default are stored, so a changed
 default reaches everyone who never touched it. **A key whose meaning changes gets
-a new version** (`.v2`). Sizes a view itself resizes stay with that view
-(`src/layout/layoutStore.ts`).
+a new version** (`.v2`).
 
 ## Screenshots
 

@@ -90,8 +90,9 @@ describe('the controls for my entity: the frame and the bar', () => {
       'false',
     );
     expect(within(bar).getByRole('button', { name: 'Wait' })).toBeEnabled();
-    expect(within(bar).getByRole('button', { name: 'Inventory' })).toBeInTheDocument();
-    expect(within(bar).getByRole('button', { name: 'Equipment' })).toBeInTheDocument();
+    const things = screen.getByRole('group', { name: 'Your things' });
+    expect(within(things).getByRole('button', { name: 'Inventory' })).toBeInTheDocument();
+    expect(within(things).getByRole('button', { name: 'Equipment' })).toBeInTheDocument();
   });
 
   it('opens one item panel at a time, and closes it again', async () => {

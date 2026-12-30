@@ -1,8 +1,6 @@
 import type { Option } from '../../api/options.ts';
 import type { Resource } from '../../resources/cache.ts';
-import { numberField } from '../../resources/fields.ts';
 import { WaitAction } from '../WaitControl.tsx';
-import type { ItemsPanelKind } from './ItemsPanel.tsx';
 import { NavigateAction } from './NavigateAction.tsx';
 import { RestAction } from './RestAction.tsx';
 import { StairsAction } from './StairsAction.tsx';
@@ -11,14 +9,9 @@ import { ThrowAction } from './ThrowAction.tsx';
 import type { Navigation } from './useNavigation.ts';
 import { YellAction } from './YellAction.tsx';
 
-/** The panels the bar opens above itself, one at a time. */
-export type PanelKind = ItemsPanelKind | 'skills';
-
 interface Props {
   entity: Resource;
   myTurn: boolean;
-  openPanel: PanelKind | null;
-  onTogglePanel: (kind: PanelKind) => void;
   navigation: Navigation;
   view: ReadonlyMap<string, Resource>;
   options: readonly Option[];
@@ -26,7 +19,7 @@ interface Props {
   onSelect: (entityId: string) => void;
 }
 
-/** Operated from the Inventory, Equipment and Skills panels, so they get no button of their own. */
+/** Done from the Inventory, Equipment and Skills panels, so they get no button of their own. */
 const PANEL_ACTIONS: readonly string[] = ['pick-up', 'drop', 'equip', 'unequip', 'train'];
 
 /** The action types the entity has, in its own order (`docs/actions.md`, "Actions"). */
@@ -40,23 +33,6 @@ export function actionsOf(entity: Resource): string[] {
 /** One that can `rest` has no use for a plain `wait`, which is an npc's and an older character's. */
 function isRested(actions: readonly string[]): boolean {
   return actions.includes('rest');
-}
-
-function PanelToggle(
-  props: { kind: PanelKind; label: string } & Pick<Props, 'openPanel' | 'onTogglePanel'>,
-) {
-  const { kind, label, openPanel, onTogglePanel } = props;
-  return (
-    <button type="button" aria-expanded={openPanel === kind} onClick={() => onTogglePanel(kind)}>
-      {label}
-    </button>
-  );
-}
-
-/** "Skills", with the points there are to spend: "Skills (2)". */
-function skillsLabel(entity: Resource): string {
-  const unspent = numberField(entity, 'skillPoints') ?? 0;
-  return unspent > 0 ? `Skills (${unspent})` : 'Skills';
 }
 
 /**
@@ -87,8 +63,7 @@ function Action({ type, ...props }: { type: string } & Props) {
 }
 
 export function ActionBar(props: Props) {
-  const { entity, openPanel, onTogglePanel } = props;
-  const actions = actionsOf(entity);
+  const actions = actionsOf(props.entity);
   return (
     <div className="action-bar" role="toolbar" aria-label="Actions">
       {actions
@@ -96,12 +71,6 @@ export function ActionBar(props: Props) {
         .map((type) => (
           <Action key={type} type={type} {...props} />
         ))}
-      <span className="action-bar-gap" />
-      <PanelToggle kind="inventory" label="Inventory" {...{ openPanel, onTogglePanel }} />
-      <PanelToggle kind="equipment" label="Equipment" {...{ openPanel, onTogglePanel }} />
-      {actions.includes('train') && (
-        <PanelToggle kind="skills" label={skillsLabel(entity)} {...{ openPanel, onTogglePanel }} />
-      )}
     </div>
   );
 }

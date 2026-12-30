@@ -1,83 +1,57 @@
-/* The area screen: fills the window below the app header; each region scrolls inside itself. */
+/* The area screen: fills the window below the app header. Its map is a square as high as the window, or as wide as the
+   columns leave it. */
 .app-main:has(> .area-screen) {
   padding: 0;
   overflow: hidden;
+  container-type: size;
 }
 
 .area-screen {
+  --map-size: min(100cqh - 1rem, 100cqw - 2 * 21rem - 2rem);
+
   display: grid;
-  height: 100%;
-  min-height: 0;
-  grid-template-columns: minmax(0, 1fr) 6px var(--side-size);
-  grid-template-rows: max-content minmax(0, 1fr) 6px var(--log-size);
-  grid-template-areas:
-    'bar bar bar'
-    'map vsplit side'
-    'hsplit hsplit hsplit'
-    'foot foot foot';
+  grid-template-columns: minmax(21rem, 38rem) var(--map-size) minmax(21rem, 38rem);
+  grid-template-rows: var(--map-size);
+  gap: 0.5rem;
+  justify-content: center;
+  box-sizing: border-box;
+  padding: 0.5rem;
 }
 
-.area-bar {
-  grid-area: bar;
+.area-map {
+  box-sizing: border-box;
+  border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.area-column {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 0;
+  min-height: 0;
+  height: calc(100cqh - 1rem);
+  overflow: auto;
+}
+
+/* The app's header has the page's own bar in it: the name, the time and the links of the area. */
+.page-bar {
+  display: flex;
+  flex: 1;
   align-items: center;
   gap: 0 1rem;
-  padding: 0 0.5rem;
-  /* Never a scroll container: that would let its row shrink to nothing (automatic minimum size 0). */
-  overflow: visible;
-  border-bottom: 1px solid currentColor;
+  min-width: 0;
+  white-space: nowrap;
 }
 
-.area-bar h1 {
+.page-bar h1 {
   margin: 0;
   font-size: 1.1rem;
 }
 
-.area-bar p {
+.page-bar p {
   margin: 0;
-}
-
-.area-region {
-  min-width: 0;
-  min-height: 0;
-  overflow: auto;
-}
-
-.area-map {
-  grid-area: map;
-  overflow: hidden;
-}
-
-.area-side {
-  grid-area: side;
-  padding: 0.5rem;
-}
-
-.area-footer {
-  grid-area: foot;
-  overflow: hidden;
-  border-top: 1px solid currentColor;
-}
-
-.splitter {
-  background: color-mix(in srgb, currentColor 25%, transparent);
-  touch-action: none;
-}
-
-.splitter:hover,
-.splitter:focus-visible {
-  background: color-mix(in srgb, currentColor 60%, transparent);
-}
-
-.splitter[data-orientation='vertical'] {
-  grid-area: vsplit;
-  cursor: col-resize;
-}
-
-.splitter[data-orientation='horizontal'] {
-  grid-area: hsplit;
-  cursor: row-resize;
 }
 
 .attack-control,

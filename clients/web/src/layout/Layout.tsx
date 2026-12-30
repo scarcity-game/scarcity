@@ -1,15 +1,17 @@
-import { startTransition } from 'react';
+import { startTransition, useState } from 'react';
 import { Link, Outlet, useNavigate } from 'react-router';
 import { useAuth } from '../auth/AuthProvider.tsx';
 import { NewBuildNotice, RunningVersion } from '../build/NewBuildNotice.tsx';
 import { PreferencesLink } from '../prefs/PreferencesPage.tsx';
+import { PageBarContext } from './PageBar.tsx';
 
 // App shell: a header with the brand, the running version, the preferences and the session
 // controls, and a <main> that each route renders into. The notice of a new version is in the
-// header, where it covers nothing and moves nothing.
+// header, where it covers nothing and moves nothing. A page puts its own bar beside the brand (`PageBar`).
 export function Layout() {
+  const [pageBar, setPageBar] = useState<HTMLElement | null>(null);
   return (
-    <>
+    <PageBarContext.Provider value={pageBar}>
       <header className="app-header">
         <div className="header-controls">
           <Link to="/" className="brand">
@@ -17,6 +19,7 @@ export function Layout() {
           </Link>
           <RunningVersion />
         </div>
+        <div className="page-bar" ref={setPageBar} />
         <NewBuildNotice />
         <div className="header-controls">
           <ScoresLink />
@@ -30,7 +33,7 @@ export function Layout() {
       <main className="app-main">
         <Outlet />
       </main>
-    </>
+    </PageBarContext.Provider>
   );
 }
 

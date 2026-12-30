@@ -10,7 +10,7 @@ body {
 
 .app-header {
   flex: none;
-  padding: 0.5rem 1rem;
+  padding: 0.25rem 1rem;
   border-bottom: 1px solid currentColor;
 }
 
@@ -31,7 +31,7 @@ body {
   display: flex;
   flex-direction: column;
   /* The client is for desktop browsers: a window narrower than this scrolls sideways. */
-  min-width: 960px;
+  min-width: 1280px;
   height: 100dvh;
 }
 

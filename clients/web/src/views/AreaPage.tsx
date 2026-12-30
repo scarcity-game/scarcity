@@ -1,0 +1,381 @@
+import { useRef, useState, type RefObject } from 'react';
+import { Link } from 'react-router';
+import { useAuth } from '../auth/AuthProvider.tsx';
+import { GameTimeReadout } from '../components/GameTimeReadout.tsx';
+import type { MaterialPatterns } from '../components/materials.ts';
+import { OwnControls, OwnPanels } from '../game/control/OwnControls.tsx';
+import { useNavigation } from '../game/control/useNavigation.ts';
+import { useOptions } from '../game/control/useOptions.ts';
+import { useOwnEntity } from '../game/control/useOwnEntity.ts';
+import { StuckTurnNotice } from '../game/StuckTurnNotice.tsx';
+import { ownEntity } from '../game/turn.ts';
+import type { AreaAnimation } from '../game/useAreaAnimation.ts';
+import { HoverCard } from '../inspector/HoverCard.tsx';
+import { Inspector } from '../inspector/Inspector.tsx';
+import { useSelection, type Selection } from '../inspector/useSelection.ts';
+import { AreaScreen } from '../layout/AreaScreen.tsx';
+import { PageBar } from '../layout/PageBar.tsx';
+import { LogPanel } from '../log/LogPanel.tsx';
+import { useLogError, type LogStore } from '../log/logStore.ts';
+import type { LogEntry } from '../log/types.ts';
+import type { PlayerState, ReplayPlayer } from '../replay/player.ts';
+import { ReplayControls } from '../replay/ReplayControls.tsx';
+import type { ReplaySession, ReplayStatus } from '../replay/useReplaySession.ts';
+import type { Resource, ResourceStore } from '../resources/cache.ts';
+import { resourceName } from '../resources/resourceName.ts';
+import { areaListPath, gamePath } from '../resources/routeIds.ts';
+import type { ConnectionStatus } from '../ws/subscriptionsClient.ts';
+import { AnimatedRoom } from './AnimatedRoom.tsx';
+import type { AreaScene } from './areaScene.ts';
+import { GameResultPanel } from './GameResultPanel.tsx';
+import { useAwaited } from './useAwaited.ts';
+import type { Following } from './useFollowing.ts';
+import { useGame } from './useGame.ts';
+import { useGameOver } from './useGameOver.ts';
+
+const STATUS_LABEL: Record<ConnectionStatus, string> = {
+  connecting: 'Connecting…',
+  live: 'Live',
+  reconnecting: 'Reconnecting…',
+  closed: 'Disconnected',
+};
+
+function AreaHeader({
+  gameId,
+  area,
+  connection,
+}: {
+  gameId: string;
+  area: Resource | undefined;
+  connection: AreaConnection;
+}) {
+  const { status, lastError } = connection;
+  return (
+    <>
+      <h1>{area ? resourceName(area) : 'Area'}</h1>
+      <p>
+        <Link to={gamePath(gameId)}>Back to game</Link> <Link to={areaListPath(gameId)}>Areas</Link>
+      </p>
+      <p className="connection" data-status={status} role="status">
+        Connection: {STATUS_LABEL[status]}
+        {lastError && <span className="form-error"> Last error: {lastError}</span>}
+      </p>
+    </>
+  );
+}
+
+function ReplayLoading({
+  status,
+  onCancel,
+}: {
+  status: ReplayLoadingStatus;
+  onCancel: () => void;
+}) {
+  return (
+    <>
+      <progress aria-label="Loading replay" max={Math.max(status.total, 1)} value={status.loaded} />{' '}
+      <span role="status">
+        Loading replay: {status.loaded} of {status.total} entries
+      </span>{' '}
+      <button type="button" onClick={onCancel}>
+        Cancel
+      </button>
+    </>
+  );
+}
+
+type ReplayLoadingStatus = Extract<ReplayStatus, { phase: 'loading' }>;
+
+function ReplayStart({ session }: { session: ReplaySession }) {
+  const { status } = session;
+  return (
+    <div className="replay-start">
+      {status.phase === 'loading' ? (
+        <ReplayLoading status={status} onCancel={session.cancel} />
+      ) : (
+        <button type="button" onClick={session.start}>
+          Replay
+        </button>
+      )}
+      {status.phase === 'error' && (
+        <p className="form-error" role="alert">
+          Replay: {status.message}
+        </p>
+      )}
+    </div>
+  );
+}
+
+interface ControlScene {
+  gameId: string;
+  scene: AreaScene;
+  replaying: boolean;
+  following: Following;
+  animation: AreaAnimation;
+}
+
+/** The user's own entity here (live only: none in a replay), how it moves, what it waits on, and how the game went once it is over. */
+function useAreaControl({ gameId, scene, following, replaying, animation }: ControlScene) {
+  const found = useOwnEntity(scene.area, scene.view, following);
+  const own = replaying ? null : found;
+  const options = useOptions(own?.entity, scene.now);
+  const navigation = useNavigation(own, { ...scene, options, settled: !animation.isBusy() });
+  const result = useGameOver(gameId, found);
+  const game = useGame(gameId);
+  const materialPatterns = game?.materialPatterns as MaterialPatterns | undefined;
+  const waiting = useAwaited(replaying || result ? undefined : scene.area, found, game);
+  const ended = replaying ? null : result;
+  return { own, options, navigation, result: ended, waiting, materialPatterns };
+}
+
+type AreaControl = ReturnType<typeof useAreaControl>;
+
+interface AreaControlsProps {
+  control: AreaControl;
+  scene: AreaScene;
+  following: Following;
+  selection: Selection;
+}
+
+/** The controls for the user's own entity, when they have one here, or how the game went once it is over. */
+function AreaControls({ control, scene, following, selection }: AreaControlsProps) {
+  const { own, options, navigation, result } = control;
+  if (result) return <GameResultPanel result={result} />;
+  if (own === null) return null;
+  const id = own.entity.id;
+  return (
+    <OwnControls
+      {...{ own, options, navigation }}
+      view={scene.view}
+      now={scene.now}
+      centred={following.followedId === id}
+      onCentre={() => following.follow(id)}
+      selectedId={selection.selectedId}
+      onSelect={selection.select}
+    />
+  );
+}
+
+/** What the user's own entity carries, wears and knows. */
+function AreaPanels({ control, scene }: Pick<AreaControlsProps, 'control' | 'scene'>) {
+  const { own, options, result } = control;
+  if (own === null || result) return null;
+  return <OwnPanels {...{ own, options }} view={scene.view} />;
+}
+
+interface AreaRoomProps {
+  gameId: string;
+  scene: AreaScene;
+  control: AreaControl;
+  highlightId: string | null;
+  replaying: boolean;
+  loadError: string | null;
+  selection: Selection;
+  following: Following;
+  animation: AreaAnimation;
+  mapRef: RefObject<HTMLDivElement>;
+}
+
+/** The hovered entity's panel, from the truth (or the replay), next to its mark. */
+function AreaHoverCard({ scene, selection }: Pick<AreaRoomProps, 'scene' | 'selection'>) {
+  const { hover } = selection;
+  const entity = hover ? scene.view.get(hover.id) : undefined;
+  if (!hover || !entity) return null;
+  return <HoverCard entity={entity} anchor={hover.anchor} resources={scene.view} now={scene.now} />;
+}
+
+function AreaRoom(props: AreaRoomProps) {
+  const { scene, highlightId, replaying, loadError, selection, following, animation } = props;
+  const { own, navigation, waiting, materialPatterns } = props.control;
+  return (
+    <div className="area-room" data-replay={replaying ? 'true' : undefined} ref={props.mapRef}>
+      {scene.area ? (
+        <AnimatedRoom
+          {...{ scene, animation, materialPatterns }}
+          highlightId={highlightId}
+          selectedId={selection.selectedId}
+          followedId={following.followedId}
+          followFraming={following.framing}
+          onStopFollow={following.stop}
+          onSelect={selection.select}
+          onHover={selection.onHover}
+          navigation={navigation.overlay}
+          ownId={own?.entity.id}
+        />
+      ) : (
+        !loadError && <p>Loading area…</p>
+      )}
+      <AreaHoverCard scene={scene} selection={selection} />
+      <StuckTurnNotice gameId={props.gameId} waiting={waiting} view={scene.view} />
+    </div>
+  );
+}
+
+interface LogSectionProps {
+  logStore: LogStore;
+  logEntries: readonly LogEntry[];
+  replay: AreaReplay;
+  scene: AreaScene;
+  selection: Selection;
+  onHighlight: (entityId: string | null) => void;
+}
+
+function LogSection(props: LogSectionProps) {
+  const { logStore, logEntries, replay, scene, selection, onHighlight } = props;
+  const logError = useLogError(logStore);
+  const { user } = useAuth();
+  const { player, state } = replay;
+  return (
+    <div className="area-log">
+      <h2>Messages</h2>
+      {logError && <p className="form-error">Messages: {logError}</p>}
+      <LogPanel
+        entries={player !== null ? player.replay.entries : logEntries}
+        resources={scene.view}
+        onHighlight={onHighlight}
+        currentSeq={state !== null && state.index >= 0 ? state.seq : null}
+        onSelect={player !== null ? (seq) => player.seekSeq(seq) : undefined}
+        onSelectEntity={selection.select}
+        userId={user?.id}
+      />
+    </div>
+  );
+}
+
+export interface AreaConnection {
+  status: ConnectionStatus;
+  lastError: string | null;
+  loadError: string | null;
+}
+
+export interface AreaReplay {
+  session: ReplaySession;
+  player: ReplayPlayer | null;
+  state: PlayerState | null;
+}
+
+interface AreaPageProps {
+  gameId: string;
+  scene: AreaScene;
+  connection: AreaConnection;
+  replay: AreaReplay;
+  store: ResourceStore;
+  logStore: LogStore;
+  logEntries: readonly LogEntry[];
+  following: Following;
+  animation: AreaAnimation;
+}
+
+function AreaInspector({
+  gameId,
+  scene,
+  selection,
+  following,
+  isStale,
+}: {
+  gameId: string;
+  scene: AreaScene;
+  selection: Selection;
+  following: Following;
+  isStale: (id: string) => boolean;
+}) {
+  const { selectedId, select } = selection;
+  const { user } = useAuth();
+  const own = user === null ? null : ownEntity(scene.area, scene.view, user.id);
+  return (
+    <Inspector
+      gameId={gameId}
+      selected={selectedId === null ? undefined : scene.view.get(selectedId)}
+      area={scene.area}
+      resources={scene.view}
+      onSelect={select}
+      isStale={isStale}
+      following={own === null ? following : undefined}
+      {...{ live: scene.live, own: own?.entity }}
+      now={scene.now}
+    />
+  );
+}
+
+/** In the app's header: the area's name, connection, game time, and the way to its replay. */
+function AreaBar({ gameId, scene, connection, replay }: AreaPageProps) {
+  return (
+    <PageBar>
+      <AreaHeader gameId={gameId} area={scene.area} connection={connection} />
+      {replay.state === null && <GameTimeReadout time={scene.area?.time} />}
+      {connection.loadError && <p className="form-error">{connection.loadError}</p>}
+      {replay.player === null && <ReplayStart session={replay.session} />}
+    </PageBar>
+  );
+}
+
+function ReplaySection({ replay }: { replay: AreaReplay }) {
+  const { session, player, state } = replay;
+  if (player === null || state === null) return null;
+  return <ReplayControls player={player} state={state} onExit={session.exit} />;
+}
+
+/** Whether what the view holds of `id` is out of date; never in a replay. */
+function staleCheck(store: ResourceStore, replaying: boolean) {
+  return (id: string) => !replaying && store.isStale(id);
+}
+
+/** What the columns and the map share: what is picked and pointed at, and the user's own entity. */
+function useAreaPage({ gameId, scene, replay, store, following, animation }: AreaPageProps) {
+  const replaying = replay.state !== null;
+  const [highlightId, setHighlightId] = useState<string | null>(null);
+  const mapRef = useRef<HTMLDivElement>(null);
+  const selection = useSelection(mapRef);
+  const control = useAreaControl({ gameId, scene, following, replaying, animation });
+  const isStale = staleCheck(store, replaying);
+  return { replaying, highlightId, setHighlightId, mapRef, selection, control, isStale };
+}
+
+type Page = ReturnType<typeof useAreaPage>;
+
+function LeftColumn({ page, ...props }: AreaPageProps & { page: Page }) {
+  const { scene, replay, logStore, logEntries, following } = props;
+  const { selection, control, setHighlightId } = page;
+  return (
+    <>
+      <ReplaySection replay={replay} />
+      <AreaControls {...{ control, scene, following, selection }} />
+      <LogSection
+        {...{ logStore, logEntries, replay, scene, selection }}
+        onHighlight={setHighlightId}
+      />
+    </>
+  );
+}
+
+function RightColumn({ page, ...props }: AreaPageProps & { page: Page }) {
+  const { gameId, scene, following } = props;
+  const { selection, control, isStale } = page;
+  return (
+    <>
+      <AreaPanels {...{ scene, control }} />
+      <AreaInspector {...{ gameId, scene, selection, following, isStale }} />
+    </>
+  );
+}
+
+/** An area, watched or played: what the user does on the left, what they look at on the right, the map between. */
+export function AreaPage(props: AreaPageProps) {
+  const { gameId, scene, following, animation, connection } = props;
+  const page = useAreaPage(props);
+  return (
+    <>
+      <AreaBar {...props} />
+      <AreaScreen
+        left={<LeftColumn {...props} page={page} />}
+        map={
+          <AreaRoom
+            {...{ ...page, gameId, scene, following, animation }}
+            loadError={connection.loadError}
+          />
+        }
+        right={<RightColumn {...props} page={page} />}
+      />
+    </>
+  );
+}
