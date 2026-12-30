@@ -1,4 +1,4 @@
-// patterns: the natural rock walls, one seamless tile each: patterns/<name>.svg and its sprites.json entry, and
+// patterns: the natural rock walls and the sandstone blocks, one seamless tile each: patterns/<name>.svg and its sprites.json entry, and
 // docs/patterns.png, every wall pattern repeated to see the seams. `node scripts/draw/patterns.mjs` (needs
 // rsvg-convert). The other wall patterns have no script; the floors are floors.mjs's.
 import { execFileSync } from 'node:child_process';
@@ -6,7 +6,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { loadSheets, root } from '../lib.mjs';
 import { random } from './kit.mjs';
-import { TILE, blob, painter, plates, scatter, tileSheet, tileSymbol, withFallbacks } from './tile.mjs';
+import { TILE, blob, cut, painter, plates, scatter, tileSheet, tileSymbol, withFallbacks } from './tile.mjs';
 
 const middle = (points) => [0, 1].map((axis) => points.reduce((sum, point) => sum + point[axis], 0) / points.length);
 
@@ -30,7 +30,63 @@ function slanted(points) {
   return slant.map(([x, y]) => [x, y - down]);
 }
 
+/** The part of the convex `points` inside `outline`, a convex shape whose corners go clockwise on the screen. */
+const within = (points, outline) => outline.reduce((left, [x, y], i) => {
+  const [nextX, nextY] = outline[(i + 1) % outline.length];
+  const [a, b] = [nextY - y, x - nextX];
+  return cut(left, a, b, a * x + b * y);
+}, points);
+
+/** A block of masonry [x, y, width, height] with its joint left round it, a little askew, its corners worn round. */
+function worn(rng, [x, y, width, height]) {
+  const off = () => 0.5 + 0.9 * rng();
+  const corners = [[x + off(), y + off()], [x + width - off(), y + off()], [x + width - off(), y + height - off()], [x + off(), y + height - off()]];
+  return corners.flatMap((corner, i) => {
+    const toward = (other, by) => {
+      const long = Math.hypot(other[0] - corner[0], other[1] - corner[1]);
+      return [0, 1].map((axis) => corner[axis] + ((other[axis] - corner[axis]) / long) * by);
+    };
+    const wear = 2 + 2.2 * rng();
+    const [before, after] = [corners[(i + 3) % 4], corners[(i + 1) % 4]];
+    const [p, q] = [toward(before, wear), toward(after, wear)];
+    // The middle of the round, between the cut and the corner that was.
+    return [p, [0, 1].map((axis) => 0.3 * (p[axis] + q[axis]) + 0.4 * corner[axis]), q];
+  });
+}
+
 const PATTERNS = {
+  sandstone: {
+    seed: 6, metres: 3.2, colours: { body: '#a08158', detail: '#7c6241', accent: '#b6976b', outline: '#443321' },
+    description: 'Big worn blocks of sandstone, no two of a size, pitted and faintly bedded: dry halls and tombs.',
+    ground: 'outline',
+    draw: (rng, group) => {
+      // [x, y, width, height] of each block; together they fill the tile, over its right edge too.
+      const blocks = [[0, 0, 26, 28], [26, 0, 38, 15], [26, 15, 16, 13], [42, 15, 22, 13], [12, 28, 24, 20], [12, 48, 24, 16],
+        [36, 28, 22, 13], [36, 41, 22, 23], [58, 28, 18, 22], [58, 50, 18, 14]].map((block) => worn(rng, block));
+      const faces = blocks.map((block) => shrunk(block, 0.9, middle(block), -0.4, -0.5));
+      // Faint beds, bowed as sand settles in a hollow, a few in each block. Straight ones, or two sets that meet, look
+      // like planks and parquet; the pits are what says stone.
+      const beds = faces.flatMap((face) => {
+        const [cx, cy] = middle(face);
+        const [xs, ys] = [0, 1].map((axis) => face.map((point) => point[axis]));
+        const [half, high] = [(Math.max(...xs) - Math.min(...xs)) / 2, Math.max(...ys) - Math.min(...ys)];
+        const [side, sag] = [rng() < 0.5 ? -1 : 1, 2.5 + 2 * rng()];
+        const bow = (x) => sag * (1 - ((x - cx) / half - side * 0.5) ** 2);
+        const count = Math.round(high / 7);
+        return Array.from({ length: count }, (_, i) => {
+          const [y, thick] = [cy + ((i + 0.3 + 0.4 * rng()) / count - 0.5) * high, 1.2 + rng()];
+          return [-0.8, -0.4, 0, 0.4].map((from) => {
+            const [l, r] = [cx + from * half, cx + (from + 0.4) * half];
+            const [thin, wide] = [from === -0.8 ? 0.2 : 1, from === 0.4 ? 0.2 : 1];
+            return [[l, y + bow(l)], [r, y + bow(r)], [r, y + bow(r) + thick * wide], [l, y + bow(l) + thick * thin]];
+          }).map((quad) => within(quad, face));
+        }).flat();
+      }).filter((bed) => bed.length > 2);
+      const pits = scatter(rng, 46, 5.5).map(([x, y]) => blob(rng, x, y, 0.45 + 0.4 * rng(), 5));
+      return [group('detail', blocks), group('body', faces), group('accent', faces.filter((_, i) => i % 3 === 0), 0.4), group('detail', faces.filter((_, i) => i % 3 === 1), 0.3),
+        group('detail', beds, 0.28), group('detail', pits.slice(0, 32), 0.75), group('accent', pits.slice(32), 0.8)];
+    },
+  },
   crag: {
     seed: 4, metres: 2.4, colours: { body: '#706a66', detail: '#4f4a48', accent: '#918a83', outline: '#262220' },
     description: 'Jagged rock, all facets and fissures: hard natural walls.',

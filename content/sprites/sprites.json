@@ -9118,9 +9118,9 @@
     "sandstone": {
       "file": "patterns/sandstone.svg",
       "tile": 64,
-      "metres": 1.6,
-      "fallbackColor": "#a98e68",
-      "description": "Bedded sandstone: dry layers cut through."
+      "metres": 3.2,
+      "fallbackColor": "#a08158",
+      "description": "Big worn blocks of sandstone, no two of a size, pitted and faintly bedded: dry halls and tombs."
     },
     "carved": {
       "file": "patterns/carved.svg",

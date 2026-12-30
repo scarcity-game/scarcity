@@ -21,7 +21,7 @@ the client draws from it.
 - **Sheets are written by scripts, not by hand:** `scripts/draw/<category>.mjs`
   writes a category's sheet and its manifest entry, `effects.mjs` the effect icons, and
   `gear.mjs` the combat gear and quality marks, `scenery.mjs` the scenery, `floors.mjs` the
-  floors and `patterns.mjs` the natural rock walls. A few categories and the other patterns have no
+  floors and `patterns.mjs` the natural rock and sandstone walls. A few categories and the other patterns have no
   script (`stone`, `pillar`, `rubble`, `stairs`, `stash`), nor do the overlays
   named at the top of `gear.mjs`: those are typed by hand.
 - `items.svg` has the picture of every item lying by itself, by the `overlay` of its
