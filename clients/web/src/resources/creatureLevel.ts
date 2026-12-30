@@ -1,5 +1,5 @@
 import { wholeLevel } from '../format/units.ts';
-import type { ResourceBody } from './cache.ts';
+import type { Resource, ResourceBody } from './cache.ts';
 import { finiteNumber } from './fields.ts';
 import { resourceName } from './resourceName.ts';
 
@@ -10,6 +10,11 @@ export function levelText(resource: ResourceBody): string {
 }
 
 /** "goblin, level 2"; the name alone for what has no level. */
-export function nameWithLevel(resource: ResourceBody): string {
-  return [resourceName(resource), levelText(resource)].filter((part) => part !== '').join(', ');
+export function nameWithLevel(
+  resource: ResourceBody,
+  known?: ReadonlyMap<string, Resource>,
+): string {
+  return [resourceName(resource, known), levelText(resource)]
+    .filter((part) => part !== '')
+    .join(', ');
 }

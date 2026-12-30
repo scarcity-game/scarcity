@@ -12,6 +12,7 @@ import { choicesOf, optionOf } from './choices.ts';
 import type { Situation } from './deeds.ts';
 import { orderOn, type Order } from './rightClick.ts';
 import { targetOf, targetsOf } from './target.ts';
+import { actsOn } from './thingActs.ts';
 import { useActionPost } from './useActionPost.ts';
 import { useNavigation, type NavigationScene } from './useNavigation.ts';
 import { useOdds } from './useOdds.ts';
@@ -69,12 +70,16 @@ function useOrders(own: OwnEntity | null, scene: ActionScene, missile: Resource 
       ? orderOn(thing, { view, options, missile, click })
       : null;
   }
+  /** What the windows offer to do with it. */
+  function actsFor(thing: Resource): Order[] {
+    return own && thing.id !== own.entity.id ? actsOn(thing, { options, missile }) : [];
+  }
   /** At a point of the map: on what is there, else to go there. */
   function orderAt(point: Point): Order | null {
     const thing = own && thingAt(own.entity, point, view);
     return thing ? orderFor(thing) : { words: 'go there', goal: { point } };
   }
-  return { orderFor, orderAt };
+  return { orderFor, orderAt, actsFor };
 }
 
 /** What the entity could throw, drink and rest, and what the user chose of it. */

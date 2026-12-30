@@ -35,7 +35,7 @@ function EntityHead({ resource, resources }: { resource: Resource; resources?: C
   return (
     <div className="entity-panel-head">
       <ResourceIcon {...{ resource, resources }} />
-      <h3 className="entity-panel-title">{nameWithLevel(resource)}</h3>
+      <h3 className="entity-panel-title">{nameWithLevel(resource, resources)}</h3>
     </div>
   );
 }

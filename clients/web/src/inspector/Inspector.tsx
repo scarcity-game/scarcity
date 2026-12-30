@@ -1,3 +1,4 @@
+import { ThingActs } from '../game/control/ThingActs.tsx';
 import { isRemembered, type Resource } from '../resources/cache.ts';
 import { ChildList } from './ChildList.tsx';
 import { CreatureSheet } from './CreatureSheet.tsx';
@@ -91,9 +92,10 @@ export function Inspector(props: InspectorProps) {
           title="Shows what holds it. It doesn't move anything in the game."
           onClick={() => onSelect(holder.id)}
         >
-          Show container: {resourceName(holder)}
+          Show container: {resourceName(holder, resources)}
         </button>
       )}
+      <ThingActs thing={shown} />
       <ShownPanel {...props} />
       {following && shown.resourceKind === 'entity' && (
         <FollowButton entity={shown} following={following} />

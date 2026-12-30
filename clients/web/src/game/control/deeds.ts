@@ -120,14 +120,14 @@ function bash(now: Situation): Deed {
 }
 
 /** To what is selected, else up to the target; while it walks it stops. */
-function go({ entity, selected, target, navigation }: Situation): Deed {
+function go({ entity, view, selected, target, navigation }: Situation): Deed {
   const command = 'go';
   if (navigation.walking)
     return { command, label: 'Stop', hint: 'on the way', run: () => navigation.go(null) };
   const to = selected && selected.id !== entity.id ? selected : target;
   const goal = to && goalOf(to);
   if (!goal) return { command, hint: 'nothing selected' };
-  return { command, hint: resourceName(to), run: () => navigation.go(goal) };
+  return { command, hint: resourceName(to, view), run: () => navigation.go(goal) };
 }
 
 function rest({ rest: { duration }, resting }: Situation): Deed {

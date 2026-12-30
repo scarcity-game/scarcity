@@ -61,11 +61,12 @@ export function ordered(
   children: readonly Resource[],
   order: ChildOrder,
   own: Resource | undefined,
+  known: ReadonlyMap<string, Resource>,
 ): Resource[] {
   const keyed = children.map((child) => ({
     child,
     rank: rankOf(child),
-    name: resourceName(child),
+    name: resourceName(child, known),
     metres: (own && metresBetween(own, child)) ?? Infinity,
   }));
   type Keyed = (typeof keyed)[number];
