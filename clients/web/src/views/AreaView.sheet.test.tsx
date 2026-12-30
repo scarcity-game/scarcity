@@ -74,7 +74,9 @@ const swordDamage = {
   ],
 };
 
-function sheetOf(hp: number): CreatureSheet {
+const CRIT = { name: 'crit', chance: 0.03125, damage: 2 };
+
+function sheetOf(hp: number, procs = [CRIT]): CreatureSheet {
   return {
     time: 10,
     health: {
@@ -101,6 +103,7 @@ function sheetOf(hp: number): CreatureSheet {
           blow: {
             ...{ weapon: 'short sword', skill: 'swords', accuracy: given(1.7) },
             crushing: 0.2,
+            procs,
             damageTypes: { slashing: 0.5, piercing: 0.5, bludgeoning: 0 },
             damageDraw: {
               ...{ dist: 'gaussian', mode: 4.1, left: 0.25, right: 0.55, mean: swordDamage },
@@ -129,7 +132,7 @@ function sheetOf(hp: number): CreatureSheet {
   };
 }
 
-function oddsOf(chance: number) {
+function oddsOf(chance: number, procs = [CRIT]) {
   return {
     hit: {
       mean: 0.1,
@@ -143,6 +146,7 @@ function oddsOf(chance: number) {
       mean: 2,
       plain: { mode: 1.6, left: 0.1, right: 0.2, mean: 1.68 },
       crushing: { mode: 2.4, left: 0.15, right: 0.3, mean: 2.52 },
+      procs,
     },
     duration: 1,
   };
@@ -162,9 +166,9 @@ async function openArea(sheet: Handlers) {
     [`GET /api/world/resources/${enc(AREA)}/children?size=200&page=0`]: () =>
       page([hero, mouse, rat]),
     [SHEET]: sheet,
-    [MOUSE_SHEET]: () => json(200, sheetOf(2)),
+    [MOUSE_SHEET]: () => json(200, sheetOf(2, [])),
     [odds(HERO, MOUSE)]: () => json(200, oddsOf(0.75)),
-    [odds(MOUSE, HERO)]: () => json(200, oddsOf(0.25)),
+    [odds(MOUSE, HERO)]: () => json(200, oddsOf(0.25, [])),
   });
   const { container } = renderAt(AREA_PATH);
   const picture = await screen.findByRole('button', { name: 'Character sheet of alice' });
@@ -213,6 +217,7 @@ describe('the sheet of my character', () => {
     const strike = within(inspector().getByRole('region', { name: 'Strike: short sword' }));
     expect(strike.getByText('4.214 hp')).toBeInTheDocument();
     expect(strike.getByText('50% slashing, 50% piercing')).toBeInTheDocument();
+    expect(strike.getByText('3.125%')).toHaveAttribute('title', '0.03125');
     expect(inspector().getByRole('region', { name: 'Defence' })).toHaveTextContent('stops 28.8%');
     expect(inspector().getByText('heroes')).toBeInTheDocument();
   });
@@ -314,6 +319,27 @@ describe('the sheet of another creature', () => {
     await waitFor(() => expect(evasion()).toHaveTextContent('1.4'));
     frame([{ id: MOUSE, resourceKind: 'entity', deleted: true }]);
     await waitFor(() => expect(evasion('Gone')).toHaveTextContent('It is not in sight any more.'));
+  });
+
+  it('tells of crits for mine, and nothing of them for a mob that has none', async () => {
+    const { container } = await openArea(() => json(200, sheetOf(3)));
+    fireEvent.click(container.querySelector(`[data-entity-id="${MOUSE}"]`)!);
+    const against = await inspector('Selected').findByRole('region', {
+      name: 'Against each other',
+    });
+    await waitFor(() =>
+      expect(against).toHaveTextContent('(20% crushing), 3.125% of hits crit, 2 damage a hit'),
+    );
+    await waitFor(() => expect(against).toHaveTextContent('(20% crushing), 2 damage a hit'));
+    expect(
+      inspector('Selected').getByRole('region', { name: 'Strike: short sword' }),
+    ).toBeVisible();
+    expect(inspector('Selected').queryByText('crit')).toBeNull();
+    fireEvent.click(within(against).getByRole('button', { name: 'your strike' }));
+    const draw = await screen.findByRole('region', { name: 'alice strikes mouse' });
+    await waitFor(() =>
+      expect(draw).toHaveTextContent('chance that a hit is a crit, for 2 times the damage3.125%'),
+    );
   });
 
   it('shows only what is remembered of one out of sight, and asks for nothing', async () => {

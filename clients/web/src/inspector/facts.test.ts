@@ -6,6 +6,7 @@ import {
   actionOf,
   areaFacts,
   entityFacts,
+  itemFacts,
   stairsFacts,
   plainNumber,
   type Fact,
@@ -50,6 +51,21 @@ function rowsOf(entity: Resource): Fact[] {
 function valuesOf(entity: Resource): Record<string, string> {
   return Object.fromEntries(rowsOf(entity).map((fact) => [fact.label, fact.value]));
 }
+
+describe('itemFacts', () => {
+  const sword = { resourceKind: 'item', mass: 1200 };
+  it('shows the chance of a crit on a weapon that has one, exact on hover', () => {
+    const weapon = { skill: 'swords', procs: { crit: 0.0312345 } };
+    expect(itemFacts(resource({ ...sword, weapon }))).toContainEqual({
+      ...{ label: 'strikes', value: '3.123% of hits crit', title: '0.0312345 of hits crit' },
+    });
+  });
+
+  it('shows nothing about crits on a weapon without, or on no weapon', () => {
+    for (const weapon of [{ skill: 'swords' }, undefined])
+      expect(itemFacts(resource({ ...sword, weapon })).map(({ label }) => label)).toEqual(['mass']);
+  });
+});
 
 describe('entityFacts', () => {
   it('puts hp, level, speed and the action first, and folds the rest away', () => {

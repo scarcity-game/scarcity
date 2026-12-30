@@ -4,10 +4,11 @@ import type { Resource } from '../resources/cache.ts';
 import { resourceName } from '../resources/resourceName.ts';
 import { useShowWindow } from '../windows/ShowWindow.ts';
 import { BellChart } from './Chart.tsx';
-import { DamageChart, SpreadRows } from './DamageChart.tsx';
+import { DamageChart, SpreadRows, waysOf } from './DamageChart.tsx';
 import { plainNumber, quantityOf } from './facts.ts';
-import { percentOf, signed } from './sheetParts.tsx';
+import { percentOf, ShownText, signed } from './sheetParts.tsx';
 import { LinkButton } from './SheetLink.tsx';
+import { plain } from './sheetWords.ts';
 import { SumRow } from './SumTable.tsx';
 
 interface OddsWindowProps {
@@ -86,6 +87,12 @@ function DamageTable({ striker, item, odds }: OddsWindowProps & { odds: Odds }) 
         </SumRow>
         <CurveRows of="a plain hit" curve={damage.plain} />
         <CurveRows of="a crushing blow" curve={damage.crushing} />
+        {damage.procs.map((proc) => (
+          <SumRow key={proc.name} shown={percentOf(proc.chance)}>
+            chance that a hit is a {plain(proc.name)}, for{' '}
+            <ShownText shown={plainNumber(proc.damage)} /> times the damage
+          </SumRow>
+        ))}
         <SumRow shown={quantityOf(duration, 'time')}>time it takes</SumRow>
       </tbody>
     </table>
@@ -100,7 +107,6 @@ export function OddsWindow(props: OddsWindowProps) {
     : strikeOddsPath(striker.id, target.id);
   const odds = useOdds(path, `${striker.version} ${target.version}`);
   if (odds === null) return <p>There are no odds of it now.</p>;
-  const crushingShare = odds.hit.crushing.chance / odds.hit.chance;
   return (
     <>
       <BellChart
@@ -110,14 +116,7 @@ export function OddsWindow(props: OddsWindowProps) {
         crushing={odds.hit.crushing.above}
       />
       <HitTable {...props} odds={odds} />
-      <DamageChart
-        label="The damage of a hit"
-        mean={odds.damage.mean}
-        curves={[
-          { name: 'plain', curve: odds.damage.plain, share: 1 - crushingShare },
-          { name: 'crushing', curve: odds.damage.crushing, share: crushingShare },
-        ]}
-      />
+      <DamageChart label="The damage of a hit" mean={odds.damage.mean} curves={waysOf(odds)} />
       <DamageTable {...props} odds={odds} />
     </>
   );

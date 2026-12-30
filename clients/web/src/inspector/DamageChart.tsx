@@ -1,13 +1,47 @@
-import type { DamageCurve } from '../api/odds.ts';
+import type { DamageCurve, Odds, ProcOdds } from '../api/odds.ts';
 import { AxisLine, LineOf, Mark, Picture, XTicks, type Axes } from './Chart.tsx';
 import { quantityOf } from './facts.ts';
+import { plain } from './sheetWords.ts';
 import { SumRow } from './SumTable.tsx';
+
+const PLAIN = 'plain';
 
 /** One way a hit can turn out: how often of all hits, and its damage. */
 interface Way {
   name: string;
   curve: DamageCurve;
   share: number;
+}
+
+function times({ mode, left, right, mean }: DamageCurve, factor: number): DamageCurve {
+  return {
+    ...{ mode: mode * factor, left: left * factor },
+    ...{ right: right * factor, mean: mean * factor },
+  };
+}
+
+/** `way` as it is without the proc, and with it. */
+function split({ name, curve, share }: Way, proc: ProcOdds): Way[] {
+  const procName = plain(proc.name);
+  return [
+    { name, curve, share: share * (1 - proc.chance) },
+    {
+      name: name === PLAIN ? procName : `${name} ${procName}`,
+      curve: times(curve, proc.damage),
+      share: share * proc.chance,
+    },
+  ];
+}
+
+/** The ways a hit can turn out: plain or crushing, each with and without every proc. Their shares add up to 1. */
+export function waysOf({ hit, damage }: Pick<Odds, 'hit' | 'damage'>): Way[] {
+  const crushes = hit.crushing.chance / hit.chance;
+  let ways: Way[] = [
+    { name: PLAIN, curve: damage.plain, share: 1 - crushes },
+    { name: 'crushing', curve: damage.crushing, share: crushes },
+  ];
+  for (const proc of damage.procs) ways = ways.flatMap((way) => split(way, proc));
+  return ways;
 }
 
 /** How likely `x` is: the two halves of a split gaussian meet at its mode. */

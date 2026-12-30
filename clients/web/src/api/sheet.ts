@@ -1,5 +1,6 @@
 // The sheet of a creature (`docs/actions.md` "Sheet"): what its numbers are and do, worked out by the server's own rules.
 import type { Request } from '../resources/worldApi.ts';
+import type { ProcOdds } from './odds.ts';
 
 export type Operation = 'base' | 'add' | 'subtract' | 'multiply' | 'divide' | 'power' | 'soft';
 
@@ -82,7 +83,9 @@ export interface Blow {
   accuracy: Breakdown;
   /** The chance of a crushing hit against an evasion of 1. */
   crushing: number;
-  /** The damage draw of a hit that isn't crushing, before armour, truncated to [min, max). */
+  /** Empty for a creature or a weapon without any. */
+  procs: ProcOdds[];
+  /** The damage draw of a hit that isn't crushing and sets off no proc, before armour, truncated to [min, max). */
   damageDraw: {
     dist: string;
     /** The likeliest damage, and the sd below and above it. */

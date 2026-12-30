@@ -681,6 +681,7 @@ function potion(id: string, of: string, count: number, draught: Record<string, u
 export const descentItems = [
   item('item:00000000-0000-4000-8000-000000000808', 'short sword', {
     mass: 1200,
+    weapon: { skill: 'swords', procs: { crit: 0.0312 } },
     slots: ['hand.main'],
     equipped: true,
   }),
@@ -690,7 +691,10 @@ export const descentItems = [
     mass: 214,
     throwable: true,
   }),
-  item(DESCENT_DAGGER, 'dagger', { mass: 450, slots: ['hand.main'], throwable: true }),
+  item(DESCENT_DAGGER, 'dagger', {
+    ...{ mass: 450, slots: ['hand.main'], throwable: true },
+    weapon: { skill: 'daggers', procs: { crit: 0.0527 } },
+  }),
   potion('item:00000000-0000-4000-8000-00000000080b', 'healing (2)', 2, {
     effect: 'heal',
     amount: { flat: 10, share: 0.2 },
@@ -861,6 +865,10 @@ const FIGHT_TAGS: Record<string, [type: string, level: number]> = {
 function gaussian(what: string, mean: number, sd: number, value: number) {
   return { for: what, dist: 'gaussian', mean, sd, value };
 }
+/** The draw of whether a hit is a crit, by its `chance`. */
+function critDraw(chance: number, uniform: number) {
+  return { for: 'crit', dist: 'bernoulli', p: chance, u: uniform, value: uniform < chance };
+}
 /** The draw of a blow of alice's that came out as `value`. */
 function damageDraw(mode: number, value: number) {
   return {
@@ -966,8 +974,8 @@ export const descentLog: LogEntry[] = [
       type: 'melee-attack',
       params: { source: DESCENT_PLAYER, target: DESCENT_GOBLIN },
     },
-    result: { hit: true, crushing: true },
-    draws: [gaussian('hit', 0.13, 0.7, 0.82)],
+    result: { hit: true, procs: ['crit'] },
+    draws: [gaussian('hit', 0.13, 0.7, 0.82), critDraw(0.0312, 0.0174)],
   },
   {
     time: 3722.3,
