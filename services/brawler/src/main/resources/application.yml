@@ -67,6 +67,10 @@ brawler:
   # sleep: once awake for this many game seconds in which it saw no foe and heard nothing.
   sleep:
     quiet: 30.0
+  # withdraw: hurt by a foe it can't get at, it waits out of its sight for at most this many game seconds, and looks again.
+  # Less than sleep.quiet, or it sleeps there.
+  withdraw:
+    patience: 15.0
   # contemplate: on this share of its turns in a fight, or with somewhere to roam to, it pauses for this many game seconds.
   contemplate:
     share: 0.03

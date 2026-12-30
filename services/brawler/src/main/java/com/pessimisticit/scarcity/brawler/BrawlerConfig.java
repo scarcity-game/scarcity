@@ -6,6 +6,7 @@ import com.pessimisticit.scarcity.controller.Choice;
 import com.pessimisticit.scarcity.controller.CommonProperties;
 import com.pessimisticit.scarcity.controller.Slumber;
 import com.pessimisticit.scarcity.hunting.Alarm;
+import com.pessimisticit.scarcity.hunting.Flight;
 import com.pessimisticit.scarcity.hunting.Grab;
 import com.pessimisticit.scarcity.hunting.Paths;
 import com.pessimisticit.scarcity.hunting.Quarry;
@@ -66,8 +67,14 @@ class BrawlerConfig {
     }
 
     @Bean
-    Rest rest(Grab grab, Slumber slumber, Alarm alarm) {
-        return new Rest(grab, slumber, alarm);
+    Withdrawal withdrawal(Fight fight, Trail trail, Paths paths, BrawlerProperties brawlerProperties) {
+        return new Withdrawal(fight, trail, new Flight(brawlerProperties.stepSettings().maxDistance(), paths),
+                brawlerProperties);
+    }
+
+    @Bean
+    Rest rest(Grab grab, Slumber slumber, Alarm alarm, Withdrawal withdrawal) {
+        return new Rest(grab, slumber, alarm, withdrawal);
     }
 
     @Bean
@@ -121,12 +128,12 @@ class BrawlerConfig {
                 brawlerProperties.contemplateSettings()));
     }
 
-    /** What comes before every other choice: a prize in sight, then falling asleep, then yelling. */
-    record Rest(Grab grab, Slumber slumber, Alarm alarm) {
+    /** What comes before every other choice: a prize in sight, then falling asleep, then yelling, then withdrawing. */
+    record Rest(Grab grab, Slumber slumber, Alarm alarm, Withdrawal withdrawal) {
 
         /** {@code choice}, but not feasible when any of them is. */
         Choice unless(Choice choice) {
-            return grab.before(slumber.unless(new CalmChoice(choice, alarm)));
+            return grab.before(slumber.unless(new CalmChoice(withdrawal.before(choice), alarm)));
         }
     }
 }

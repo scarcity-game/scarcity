@@ -64,6 +64,12 @@ final class Fight {
         return quarry.target(turn).isPresent();
     }
 
+    /** Whether there is somebody to fight that it can neither strike nor step nearer to. */
+    boolean cutOff(Situation turn) {
+        return quarry.target(turn).filter(foe -> !new Reach(turn.entity(), foe).inReach(turn.areaView())
+                && quarry.step(turn, maxDistance).isEmpty()).isPresent();
+    }
+
     /** The plans worth considering, by action name; none with nobody to fight, or nothing to do about them. */
     synchronized Map<String, Plan> plans(Situation turn) {
         if (turn != situation) {

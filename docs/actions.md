@@ -271,7 +271,7 @@ the context it needs, and the response carries the chosen action.
     "factions": { "goblin": {"hostileTo": ["player"]}, "…": "…" },
     "memory": { "lastSeen": [ {"entity": "entity:…", "position": {"x": 3.5, "y": 5.5}, "time": 11.0} ],
                 "heard": [ {"kind": "fight", "loudness": 2.4, "direction": "north-east", "time": 11.5} ],
-                "mind": {"mode": "flee", "since": 9.0, "nerve": 0.31, "goal": {"x": 5.5, "y": 2.5}, "alarmed": 11.0, "awake": 0.0} },
+                "mind": {"mode": "flee", "since": 9.0, "nerve": 0.31, "goal": {"x": 5.5, "y": 2.5}, "alarmed": 11.0, "awake": 0.0, "stuck": 8.0} },
     "passage": 0.32
   }
   ```
