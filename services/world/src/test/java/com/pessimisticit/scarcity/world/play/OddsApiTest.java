@@ -1,7 +1,6 @@
 package com.pessimisticit.scarcity.world.play;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.data.Offset.offset;
 
 import com.pessimisticit.scarcity.world.TestRoom;
 import com.pessimisticit.scarcity.world.TestSupport;
@@ -70,7 +69,7 @@ class OddsApiTest extends WorldTest {
     }
 
     @Test
-    void theThreatOfEachCreatureInSightAgreesWithTheOddsOfAStrike() throws Exception {
+    void eachCreatureInSightHasItsThreat() throws Exception {
         insertGoblin(GOBLIN);
         insertGoblin(OTHER);
         String token = TestSupport.validToken();
@@ -79,11 +78,7 @@ class OddsApiTest extends WorldTest {
         assertThat(json(response).path("threats")).as("the pillar has no hp").hasSize(1);
         JsonNode threat = json(response).path("threats").get(0);
         assertThat(threat.path("entity").asString()).isEqualTo(OTHER);
-        assertThat(threat.path("threat").asString()).as("one like itself").isEqualTo("hard");
-        JsonNode blow = json(odds(between(GOBLIN, OTHER), token));
-        assertThat(threat.path("foeLasts").asDouble()).isCloseTo(entity(OTHER).hp()
-                * blow.path("duration").asDouble() / blow.path("hit").path("chance").asDouble()
-                / blow.path("damage").path("mean").asDouble(), offset(1e-9));
+        assertThat(threat.path("threat").asString()).isEqualTo("easy");
         assertThat(resource(OTHER).version()).isEqualTo(1);
 
         assertThat(get(port, "/api/world/odds/threats?entity=" + GOBLIN, null).statusCode()).isEqualTo(401);

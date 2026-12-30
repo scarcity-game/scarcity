@@ -30,6 +30,7 @@ const player = entity(PLAYER, 'alice', 0, {
     skills: { swords: 1, toughness: 0 },
     skillPoints: 2,
     wielding: { weapon: { reach: 1 }, mass: 9 },
+    level: 1.5,
   },
 });
 const world = [
@@ -225,35 +226,6 @@ describe('striking', () => {
     expect(command('Next foe')).toBeDisabled();
   });
 
-  it('says how dangerous each creature is, in every list and on the map', async () => {
-    fate.world = world.map((each) => ({ ...each, maxHp: 9 }));
-    fate.odds = {
-      'GET /api/world/odds/threats': () =>
-        json(200, {
-          time: 10,
-          threats: [
-            { entity: GOBLIN, threat: 'deadly', lasts: 4.2, foeLasts: 60 },
-            { entity: RAT, threat: 'easy', foeLasts: 3 },
-          ],
-        }),
-    };
-    await openArea();
-    await waitFor(() => expect(target()).toHaveTextContent('deadly'));
-    const row = document.querySelector(`.nearby [data-resource-id="${RAT}"]`);
-    expect(row).toHaveTextContent('easy');
-    function pips(id: string) {
-      return document.querySelectorAll(`[data-health-of="${id}"] .threat-pips rect`).length;
-    }
-    expect([pips(GOBLIN), pips(RAT)]).toEqual([4, 1]);
-    expect(within(target()).getByText('deadly')).toHaveAttribute(
-      'title',
-      'you last 4.2 s, it 60 s',
-    );
-    expect(within(row as HTMLElement).getByText('easy').title).toBe(
-      "it can't hurt you and lasts 3 s",
-    );
-  });
-
   it('reads the odds again when the target changes', async () => {
     const api = await openArea();
     await waitFor(() => expect(command('Strike')).toHaveAccessibleDescription(/^63%/));
@@ -268,6 +240,45 @@ describe('striking', () => {
       }),
     );
     await waitFor(() => expect(reads()).toBe(before + 1));
+  });
+});
+
+describe('threats', () => {
+  beforeEach(() => {
+    fate.world = world.map((each) => ({ ...each, maxHp: 9 }));
+    const threats = [
+      { entity: GOBLIN, threat: 'deadly' },
+      { entity: RAT, threat: 'easy' },
+    ];
+    fate.odds = { 'GET /api/world/odds/threats': () => json(200, { time: 10, threats }) };
+  });
+
+  it('says how dangerous each creature is, in every list and on the map', async () => {
+    await openArea();
+    await waitFor(() => expect(target()).toHaveTextContent('deadly'));
+    const row = document.querySelector(`.nearby [data-resource-id="${RAT}"]`);
+    expect(row).toHaveTextContent('easy');
+    function pips(id: string) {
+      return document.querySelectorAll(`[data-health-of="${id}"] .threat-pips rect`).length;
+    }
+    expect([pips(GOBLIN), pips(RAT)]).toEqual([4, 1]);
+  });
+
+  it('asks for them again at a new level, not at every wound', async () => {
+    const api = await openArea();
+    await waitFor(() => expect(target()).toHaveTextContent('deadly'));
+    function reads() {
+      return api.requests.filter(({ path }) => path.startsWith('/api/world/odds/threats')).length;
+    }
+    function playerIs(version: number, set: Record<string, unknown>) {
+      const changes = [{ id: PLAYER, resourceKind: 'entity', version, set }];
+      act(() => StubWebSocket.last.receive({ type: 'changes', area: AREA, changes }));
+    }
+    const before = reads();
+    playerIs(6, { hp: 3, level: 2.1 });
+    playerIs(7, { hp: 2, level: 2.9 });
+    playerIs(8, { level: 3.1 });
+    await waitFor(() => expect(reads()).toBe(before + 2));
   });
 });
 

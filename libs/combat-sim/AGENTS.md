@@ -26,6 +26,8 @@ and never edit them by hand.
   one its kit offers (`Item.offered`), that `Challenge.KNOWN` doesn't list fails the build: teach
   `Duel` to use the action, then list it. Never list one it doesn't use, unless it
   hurts no one. The same goes for what a blow does besides damage.
+- `Threats` (`libs/combat`) tells the player how dangerous a mob is from the levels and `challenge`, by a
+  formula fitted to who wins here. After a rebalancing, check that its grades still say who wins.
 - The same roster, count and seed give the same report.
 - `floors.md` is what to tune `MainDungeon` and the wings (`libs/codex`) against. Its
   tables leave out regained hp, groups and the floor's kit qualities.

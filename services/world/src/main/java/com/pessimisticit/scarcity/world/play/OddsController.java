@@ -19,7 +19,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  * {@code GET /api/world/odds/strike}, {@code …/throw} and {@code …/threats} (contract: docs/actions.md, "Odds"): what a
- * strike or a throw would draw, and how fights would go.
+ * strike or a throw would draw, and how dangerous each creature in sight is.
  */
 @RestController
 public class OddsController {

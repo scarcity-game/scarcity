@@ -103,6 +103,6 @@ public record Variant(Species species, double level, Build build, MobEnchantment
     /** The experience its death is worth. */
     public double worth() {
         Species made = entity();
-        return new Progression(level).worth(species.challenge() * made.worth(), made.speed());
+        return new Progression(level).worth(made.hardness(), made.speed());
     }
 }

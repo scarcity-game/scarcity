@@ -76,6 +76,11 @@ public abstract class Species extends Mob implements FactionMember {
         return profile().challenge();
     }
 
+    @Override
+    public final double hardness() {
+        return challenge() * worth();
+    }
+
     /** The principal of the intelligence service that plays every mob of the class. */
     protected abstract String intelligence();
 

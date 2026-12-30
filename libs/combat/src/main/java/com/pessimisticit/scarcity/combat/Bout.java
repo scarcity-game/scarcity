@@ -57,7 +57,7 @@ record Bout(AreaView areaView, String self, String foe, double metres) {
     }
 
     /** How long {@code self} lasts while the foe strikes it; infinity against one that can't. */
-    double secondsToLive() {
+    private double secondsToLive() {
         if (areaView.peek(foe).attributes() == null) {
             return Double.POSITIVE_INFINITY;
         }

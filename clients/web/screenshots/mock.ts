@@ -359,19 +359,14 @@ function sheetReply(params: URLSearchParams): Reply {
 }
 
 /** What a fight with each creature of the descent would be like for its player. */
-const THREATS = [
-  { threat: 'fair', lasts: 24.6, foeLasts: 13.2 },
-  { threat: 'deadly', lasts: 4.18, foeLasts: 61.3 },
-  { threat: 'easy', foeLasts: 3.94 },
-  { threat: 'hard', lasts: 14.2, foeLasts: 11.8 },
-] as const;
+const THREATS = ['fair', 'deadly', 'easy', 'hard'];
 
 function threatsReply(params: URLSearchParams): Reply {
   if (params.get('entity') !== DESCENT_PLAYER) return ok({ time: 0, threats: [] });
   const mobs = (descentEntities as unknown as { id: string; entityKind: string }[]).filter(
     ({ entityKind }) => entityKind === 'mob',
   );
-  const threats = mobs.map(({ id }, i) => ({ entity: id, ...THREATS[i % THREATS.length] }));
+  const threats = mobs.map(({ id }, i) => ({ entity: id, threat: THREATS[i % THREATS.length] }));
   return ok({ time: 0, threats });
 }
 

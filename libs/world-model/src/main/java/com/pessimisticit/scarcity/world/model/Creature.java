@@ -281,6 +281,14 @@ public abstract class Creature extends Affected {
         return copy;
     }
 
+    /**
+     * How hard a fight with it is for a character of its level, by what it was made as: the share of its hp that costs
+     * one. {@link Progression#EQUAL} for one of no species, times its own enchantment's {@link #worth}.
+     */
+    public double hardness() {
+        return Progression.EQUAL * worth();
+    }
+
     /** Where it is in regaining its hp; null when it is whole, or was hurt before this was kept. */
     public Healing healing() {
         return healing;
