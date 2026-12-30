@@ -431,10 +431,10 @@ draws and changes nothing, and answers whether or not the target is in reach.
 {
   // the `hit` draw, the probability that it is above 0, and what its mean is the ln(accuracy / evasion) of
   "hit": {"mean": 0.23, "sd": 0.7, "chance": 0.629, "accuracy": 3.58, "evasion": 2.845,
-          "crushing": {"above": 0.693, "chance": 0.254}},   // the draws that hit and are crushing (`melee-attack`)
+          "crushing": {"above": 1.212, "chance": 0.080}},   // the draws that hit and are crushing (`melee-attack`)
   // the hp a hit takes, after armour: the average of all hits, and the draw of a plain and of a crushing one,
   // gaussians truncated at 0
-  "damage": {"mean": 5.06, "plain": {"mean": 4.21, "sd": 0.421}, "crushing": {"mean": 6.315, "sd": 0.632}},
+  "damage": {"mean": 4.48, "plain": {"mean": 4.21, "sd": 0.421}, "crushing": {"mean": 6.315, "sd": 0.632}},
   "duration": 1.08                                    // seconds the strike takes
 }
 ```

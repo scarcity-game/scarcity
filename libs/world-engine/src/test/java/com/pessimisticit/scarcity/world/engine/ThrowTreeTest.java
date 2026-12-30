@@ -42,8 +42,9 @@ class ThrowTreeTest {
         return Map.of(HERMIT, "hermit", RAT, "rat", PILLAR, "pillar").getOrDefault(id, "new");
     }
 
-    /** A 30 g pebble from a thrower with no attributes, the damage draw's z 0.4. */
-    private static final double MEAN = LineAttack.THROWN_DAMAGE * Math.sqrt(0.03);
+    /** A 30 g pebble from a thrower with no attributes; every hit on what stands still crushes. The draw's z is 0.4. */
+    private static final double MEAN =
+            MeleeAttack.CRUSHING_DAMAGE * LineAttack.THROWN_DAMAGE * Math.sqrt(0.03);
     private static final double SD = MeleeAttack.DAMAGE_SD * MEAN;
     private static final double DAMAGE = MEAN + 0.4 * SD;
     /** An accuracy of 1 against a pillar that is big and stands still. */
@@ -53,7 +54,7 @@ class ThrowTreeTest {
     @Test
     void aThrowThatHitsAndBreaksIsOneTreeAndTheRatStillActs() {
         Store store = example();
-        ScriptedRandom rng = new ScriptedRandom().normal(-1.5, 0.4).uniform(0.1);
+        ScriptedRandom rng = new ScriptedRandom().normal(0.0, 0.4).uniform(0.1);
         AdvanceResult result = store.advance(Room.intent(Room.throwPebble()), rng);
 
         assertThat(tree(result.log())).containsExactly(
@@ -79,8 +80,7 @@ class ThrowTreeTest {
         assertThat(rng.exhausted()).isTrue();
 
         assertThat(result.log()).flatExtracting(LogEntry::draws).containsExactly(
-                new LoggedDraw("hit", new Draw.Gaussian(HIT, MeleeAttack.HIT_SD, null,
-                        HIT - MeleeAttack.HIT_SD * 1.5)),
+                new LoggedDraw("hit", new Draw.Gaussian(HIT, MeleeAttack.HIT_SD, null, HIT)),
                 new LoggedDraw("damage",
                         new Draw.Gaussian(MEAN, SD, new Draw.Truncate(0.0, Double.MAX_VALUE), DAMAGE)));
         assertThat(result.area().time()).isEqualTo(12.0);
@@ -91,7 +91,7 @@ class ThrowTreeTest {
     void thePebblesRubbleLiesInANewStashWhereItLanded() {
         Store store = example();
         AdvanceResult result = store.advance(Room.intent(Room.throwPebble()),
-                new ScriptedRandom().normal(-1.5, 0.4).uniform(0.1));
+                new ScriptedRandom().normal(0.0, 0.4).uniform(0.1));
 
         EffectEntry settle = Entries.as(result.log().get(6), EffectEntry.class);
         String stash = settle.changes().getFirst().id();
@@ -126,12 +126,12 @@ class ThrowTreeTest {
     @Test
     void rubbleLandingInTheSameStashStacksOntoTheRubbleThere() {
         Store store = example();
-        store.advance(Room.intent(Room.throwPebble()), new ScriptedRandom().normal(-1.5, 0.4).uniform(0.1));
+        store.advance(Room.intent(Room.throwPebble()), new ScriptedRandom().normal(0.0, 0.4).uniform(0.1));
         String stash = Entries.effects(store.log(), "settle").getFirst().changes().getFirst().id();
         String rubble = store.itemsIn(stash).firstKey();
 
         AdvanceResult result = store.advance(Room.intent(Room.throwPebble()),
-                new ScriptedRandom().normal(-1.5, 0.4).uniform(0.1));
+                new ScriptedRandom().normal(0.0, 0.4).uniform(0.1));
         EffectEntry settle = Entries.effects(result.log(), "settle").getFirst();
         assertThat(settle.result().get("newStash").asBoolean()).isFalse();
         EffectEntry stack = Entries.as(result.log().get(result.log().indexOf(settle) + 1), EffectEntry.class);

@@ -43,7 +43,7 @@ class LogEntryTest {
     @Test
     void everyEntryOfAThrowHasItsRulesTag() {
         AdvanceResult advanceResult = new Engine(Combat.standard()).advance(Room.armed(example()).snapshot(),
-                Room.intent(Room.throwPebble()), new ScriptedRandom().normal(-1.5, 0.4).uniform(0.1), 20);
+                Room.intent(Room.throwPebble()), new ScriptedRandom().normal(0.0, 0.4).uniform(0.1), 20);
 
         assertThat(advanceResult.log())
                 .extracting(logEntry -> logEntry.kind().wire() + " " + logEntry.logTag().type().wireName()
@@ -65,15 +65,16 @@ class LogEntryTest {
                         "action-start wait 1");
     }
 
-    /** A 30 g pebble from a thrower with no attributes, the damage draw's z 0.4. */
-    private static final double MEAN = LineAttack.THROWN_DAMAGE * Math.sqrt(0.03);
+    /** A 30 g pebble from a thrower with no attributes; every hit on what stands still crushes. The draw's z is 0.4. */
+    private static final double MEAN =
+            MeleeAttack.CRUSHING_DAMAGE * LineAttack.THROWN_DAMAGE * Math.sqrt(0.03);
     private static final double SD = MeleeAttack.DAMAGE_SD * MEAN;
     private static final double DAMAGE = MEAN + 0.4 * SD;
 
     @Test
     void effectAndActionBodiesHaveTheirDrawsResultsAndChanges() {
         AdvanceResult advanceResult = new Engine(Combat.standard()).advance(Room.armed(example()).snapshot(),
-                Room.intent(Room.throwPebble()), new ScriptedRandom().normal(-1.5, 0.4).uniform(0.1), 20);
+                Room.intent(Room.throwPebble()), new ScriptedRandom().normal(0.0, 0.4).uniform(0.1), 20);
 
         LogEntry damage = advanceResult.log().get(4);
         assertThat(Room.object(damage.bodyJson().toString())).isEqualTo(Room.object("""

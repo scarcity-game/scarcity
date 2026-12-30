@@ -170,7 +170,11 @@ function Crushing({ x, base }: { x: number; base: number }) {
   return (
     <>
       <path className="chart-mark" d={`M${x},${TOP}V${base}`} />
-      <text className="chart-mark-text" x={x + 6} y={TOP + 14}>
+      <text
+        className="chart-mark-text"
+        {...(x > WIDTH * 0.8 ? { x: x - 6, textAnchor: 'end' } : { x: x + 6 })}
+        y={TOP + 14}
+      >
         crushing
       </text>
     </>

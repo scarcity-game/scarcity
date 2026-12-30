@@ -129,8 +129,7 @@ class FightTest {
     @Test
     void itPutsOnArmourItCarriesAgainstOneThatStrikesBack() {
         List<Item> items = List.of(item("leather-armour", FIRST));
-        Entity hardy = hero(4.0).withMaxHp(40.0).withHp(40.0);
-        assertThat(plans(items, hardy)).as("a fight long enough").containsKey(EquipAction.NAME);
+        assertThat(plans(items, hero(4.0))).containsKey(EquipAction.NAME);
         assertThat(plans(items, ChoicesTest.hero(4.0, 0.0))).as("one that can't").containsOnlyKeys("step");
     }
 

@@ -108,7 +108,7 @@ final class Offence {
         Breakdown sd = Breakdown.of("mean", mean).with(Operation.MULTIPLY, "spread", MeleeAttack.DAMAGE_SD)
                 .totalling(roll.sd());
         return new Description.Blow(name, weapon.skill(), weapon.damageTypes(), accuracy,
-                StrikeOdds.chanceAbove(MeleeAttack.CRUSHING_ABOVE, Math.log(accuracy.value())),
+                StrikeOdds.Hit.Crushing.of(Math.log(accuracy.value())).chance(),
                 new Description.DamageDraw("gaussian", mean, sd, roll.min(), roll.max()));
     }
 

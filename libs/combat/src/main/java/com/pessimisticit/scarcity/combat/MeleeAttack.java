@@ -31,7 +31,7 @@ import java.util.List;
  * triggers {@code damage}: a gaussian with mean the weapon's {@code damage} × {@code 1 + soft(strength,
  * STRENGTH_K)} × the weapon skill's factor and sd {@link #DAMAGE_SD} of it, truncated to [0, largest double), so never
  * negative and with no real upper bound, from the source's position and with the weapon's damage types; a crushing one
- * ({@link #crushes}) has {@link #CRUSHING_DAMAGE} times the mean and sd. Hit or miss,
+ * ({@link #crushingAbove}) has {@link #CRUSHING_DAMAGE} times the mean and sd. Hit or miss,
  * the source joins the target's {@code foes} (docs/creatures.md, "Factions"), before the draws.
  *
  * <p>Skills (docs/creatures.md, "Skills"): each is a factor {@code 1 + soft(skill, SKILL_K)}, 1 for one not
@@ -48,14 +48,17 @@ public final class MeleeAttack implements Effect<MeleeAttack.Params> {
     /** The hit draw's sd, on the log scale of accuracy over evasion. */
     public static final double HIT_SD = 0.7;
 
-    /** How many times the target's evasion a hit has to beat to be crushing. */
+    /** How many times the target's evasion the accuracy has to be for half of all blows to be crushing. */
     public static final double CRUSHING = 2.0;
+
+    /**
+     * What the {@link #HIT_SD} of the luck comes to when it decides whether a hit is crushing. Smaller is steeper: at
+     * this one 1.8% of blows are crushing when accuracy and evasion are equal, and never 2% ({@link #crushingAbove}).
+     */
+    public static final double CRUSHING_SD = 0.33;
 
     /** How many times the damage a crushing hit does. */
     public static final double CRUSHING_DAMAGE = 1.5;
-
-    /** What the {@code hit} draw of a crushing hit is above: {@link #CRUSHING} on its log scale. */
-    static final double CRUSHING_ABOVE = Math.log(CRUSHING);
 
     /** The dexterity at which it adds ln 2 (×1.69) to accuracy and evasion ({@link Soft}). */
     public static final double DEXTERITY_K = 5.0;
@@ -196,13 +199,13 @@ public final class MeleeAttack implements Effect<MeleeAttack.Params> {
     }
 
     /**
-     * Whether a hit that drew {@code drawn} is crushing. The draw is {@code ln(aim / evasion)}, {@code aim} being the
-     * accuracy with its luck: a blow hits when its aim beats the evasion, and crushes when it beats {@link #CRUSHING}
-     * times it. Evasion is above 0, so there is always a double; the 0 that the draw is compared with is only its
-     * logarithm's.
+     * What a {@code hit} draw of {@code mean} is above when the hit is crushing. The accuracy has to beat
+     * {@link #CRUSHING} times the evasion with luck that counts for less than it does for a hit:
+     * {@code mean + luck × CRUSHING_SD / HIT_SD > ln(CRUSHING)}, solved for the draw, {@code mean + luck}. Not below 0,
+     * since only a hit crushes: from 3.7 times the evasion on, every hit does.
      */
-    static boolean crushes(double drawn) {
-        return drawn > CRUSHING_ABOVE;
+    static double crushingAbove(double mean) {
+        return Math.max(0.0, mean + (Math.log(CRUSHING) - mean) * HIT_SD / CRUSHING_SD);
     }
 
     /** How much {@code dexterity} multiplies accuracy and evasion: {@code 1 + soft(dexterity, DEXTERITY_K)}. */

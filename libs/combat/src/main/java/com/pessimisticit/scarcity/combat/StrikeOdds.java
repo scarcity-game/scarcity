@@ -29,14 +29,19 @@ public record StrikeOdds(Hit hit, Wound damage, double duration) {
      */
     public record Hit(double mean, double sd, double chance, Crushing crushing, double accuracy, double evasion) {
 
-        /** The draw of a crushing hit is {@code above} this ({@link MeleeAttack#crushes}), with this {@code chance}. */
+        /** The draw of a crushing hit is {@code above} this ({@link MeleeAttack#crushingAbove}): its {@code chance}. */
         public record Crushing(double above, double chance) {
+
+            /** That of a {@code hit} draw of {@code mean}. */
+            static Crushing of(double mean) {
+                double above = MeleeAttack.crushingAbove(mean);
+                return new Crushing(above, chanceAbove(above, mean));
+            }
         }
 
         static Hit of(MeleeAttack.Blow blow) {
             double mean = blow.hitMean();
-            return new Hit(mean, MeleeAttack.HIT_SD, chanceAbove(0.0, mean),
-                    new Crushing(MeleeAttack.CRUSHING_ABOVE, chanceAbove(MeleeAttack.CRUSHING_ABOVE, mean)),
+            return new Hit(mean, MeleeAttack.HIT_SD, chanceAbove(0.0, mean), Crushing.of(mean),
                     blow.accuracy().value(), blow.evasion().value());
         }
     }
@@ -107,7 +112,7 @@ public record StrikeOdds(Hit hit, Wound damage, double duration) {
     }
 
     /** The probability that a {@code hit} draw of {@code mean} is above {@code least}. */
-    static double chanceAbove(double least, double mean) {
+    private static double chanceAbove(double least, double mean) {
         return normalCdf((mean - least) / MeleeAttack.HIT_SD);
     }
 

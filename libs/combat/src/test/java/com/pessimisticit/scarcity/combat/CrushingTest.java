@@ -22,9 +22,10 @@ import java.util.random.RandomGenerator;
 import java.util.random.RandomGeneratorFactory;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
-/** A hit whose draw is more than double what it had to beat is crushing. */
+/** A hit is crushing when its accuracy, with a little luck, beats twice the evasion. */
 class CrushingTest {
 
     private static final String STRIKER = "entity:00000000-0000-4000-8000-000000000020";
@@ -44,9 +45,10 @@ class CrushingTest {
         return new FakeContext(TestArea.ROOM, Map.of(STRIKER, goblin(accuracy), TARGET, goblin(1.0)), rng);
     }
 
-    /** What a blow aimed {@code ratio} times as well as its target evades comes to. */
-    private static FakeContext struck(double ratio) {
-        FakeContext ctx = fight(1.0, new ScriptedRandom().normal(Math.log(ratio) / MeleeAttack.HIT_SD));
+    /** What a blow {@code accuracy} times as accurate as its target evades, that draws {@code value}, comes to. */
+    private static FakeContext struck(double accuracy, double value) {
+        double luck = (value - Math.log(accuracy)) / MeleeAttack.HIT_SD;
+        FakeContext ctx = fight(accuracy, new ScriptedRandom().normal(luck));
         ATTACK.run(new MeleeAttack.Params(STRIKER, TARGET), ctx);
         return ctx;
     }
@@ -57,18 +59,19 @@ class CrushingTest {
     }
 
     @ParameterizedTest
-    @ValueSource(doubles = {1.001, 1.5, 1.999})
-    void aHitUpToDoubleIsPlain(double ratio) {
-        FakeContext ctx = struck(ratio);
+    @CsvSource({"1.0, 0.001", "1.0, 1.469", "2.0, 0.692", "3.0, 0.237"})
+    void aHitUpToItsThresholdIsPlain(double accuracy, double drawn) {
+        FakeContext ctx = struck(accuracy, drawn);
         MeleeAttack.Result result = (MeleeAttack.Result) ctx.result;
         assertThat(result.hit()).isTrue();
         assertThat(result.crushing()).isNull();
         assertThat(damage(ctx).orElseThrow().mean()).isEqualTo(result.force().mean());
     }
 
-    @Test
-    void aHitOverDoubleDoesHalfAsMuchAgain() {
-        FakeContext ctx = struck(2.001);
+    @ParameterizedTest
+    @CsvSource({"1.0, 1.471", "2.0, 0.694", "3.0, 0.239", "4.0, 0.001"})
+    void aHitOverItDoesHalfAsMuchAgain(double accuracy, double drawn) {
+        FakeContext ctx = struck(accuracy, drawn);
         MeleeAttack.Result result = (MeleeAttack.Result) ctx.result;
         assertThat(result.crushing()).isTrue();
         assertThat(damage(ctx).orElseThrow().mean()).isEqualTo(1.5 * result.force().mean());
@@ -76,17 +79,24 @@ class CrushingTest {
     }
 
     @Test
-    void doubleIsOfTheEvasionAndNotOfTheZeroTheDrawIsComparedWith() {
-        assertThat(MeleeAttack.crushes(0.0)).isFalse();
-        assertThat(MeleeAttack.crushes(Math.nextUp(0.0))).as("more than twice 0").isFalse();
-        assertThat(MeleeAttack.crushes(Math.log(2.0))).as("exactly double").isFalse();
-        assertThat(MeleeAttack.crushes(Math.nextUp(Math.log(2.0)))).isTrue();
-        assertThat(MeleeAttack.crushes(-1.0)).as("a miss").isFalse();
+    void equalsSeldomCrushAndTwiceTheAccuracyDoesHalfTheTime() {
+        assertThat(crushing(1.0)).isStrictlyBetween(0.01, 0.02);
+        assertThat(crushing(2.0)).isCloseTo(0.5, within(1e-6));
+        assertThat(crushing(4.0)).as("every hit").isEqualTo(odds(4.0).chance());
     }
 
-    @Test
-    void aMissIsNotCrushing() {
-        FakeContext ctx = struck(0.999);
+    private static double crushing(double accuracy) {
+        return odds(accuracy).crushing().chance();
+    }
+
+    private static StrikeOdds.Hit odds(double accuracy) {
+        return StrikeOdds.of(fight(accuracy, new ScriptedRandom()), STRIKER, TARGET).hit();
+    }
+
+    @ParameterizedTest
+    @ValueSource(doubles = {1.0, 4.0})
+    void aMissIsNotCrushing(double accuracy) {
+        FakeContext ctx = struck(accuracy, -0.001);
         assertThat(((MeleeAttack.Result) ctx.result).hit()).isFalse();
         assertThat(((MeleeAttack.Result) ctx.result).crushing()).isNull();
         assertThat(damage(ctx)).isEmpty();

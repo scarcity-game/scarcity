@@ -54,8 +54,7 @@ function HitTable({ striker, target, item, odds }: OddsWindowProps & { odds: Odd
           <td title={percentOf(chance).title}>{percentOf(chance).value}</td>
         </tr>
         <SumRow shown={percentOf(crushing.chance)}>
-          chance of a crushing blow, more than twice the evasion: above{' '}
-          {plainNumber(crushing.above).value}
+          chance of a crushing blow, far over the evasion: above {plainNumber(crushing.above).value}
         </SumRow>
       </tfoot>
     </table>

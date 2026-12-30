@@ -277,8 +277,9 @@ function thrownOdds(
   damage: [all: number, plain: number],
 ) {
   const [all, plain] = damage;
+  const above = mean + ((Math.LN2 - mean) * 0.7) / 0.33;
   return {
-    hit: { mean, sd: 0.7, chance, crushing: { above: Math.LN2, chance: crushes } },
+    hit: { mean, sd: 0.7, chance, crushing: { above, chance: crushes } },
     damage: {
       mean: all,
       plain: { mean: plain, sd: plain / 10 },
@@ -291,8 +292,8 @@ function thrownOdds(
 function throwOdds(params: URLSearchParams): Reply {
   const distance = params.get('target') === DESCENT_GIANT ? 4.18 : 0.72;
   const drawn = params.get('item')?.endsWith('80a')
-    ? { ...thrownOdds(0.4417, [0.736, 0.3597], [1.844, 1.482]), range: 13.42 }
-    : { ...thrownOdds(0.5371, [0.7785, 0.4118], [7.426, 5.873]), range: 4 };
+    ? { ...thrownOdds(0.4417, [0.736, 0.223], [1.707, 1.482]), range: 13.42 }
+    : { ...thrownOdds(0.5371, [0.7785, 0.3182], [7.073, 5.873]), range: 4 };
   return ok({ ...drawn, duration: 2, distance });
 }
 

@@ -13,8 +13,8 @@ import java.util.List;
 /**
  * What a blow and a throw share ({@link MeleeAttack}, {@link LineAttack}): the target counts the attacker among its
  * {@code foes}, hit or miss; the logged {@code hit} draw decides, and says whether a hit is crushing
- * ({@link MeleeAttack#crushes}); both discover the skills they used; and a hit triggers {@code damage}, unless the
- * target dodges it.
+ * ({@link MeleeAttack#crushingAbove}); both discover the skills they used; and a hit triggers {@code damage}, unless
+ * the target dodges it.
  */
 final class Attack {
 
@@ -60,7 +60,8 @@ final class Attack {
         Draw.Gaussian roll = ctx.draw("hit", ctx.draws().gaussian(blow.hitMean(), MeleeAttack.HIT_SD));
         discover(source, List.of(weapon.skill()), ctx);
         discover(target, taught(ctx.peek(target), blow.worn()), ctx);
-        return new Aimed(target, blow, roll.value() > 0, MeleeAttack.crushes(roll.value()));
+        return new Aimed(target, blow, roll.value() > 0,
+                roll.value() > MeleeAttack.crushingAbove(blow.hitMean()));
     }
 
     /** Hurts the target of {@code aimed}, unless it has a dodge left, which this spends; whether it hurt it. */
