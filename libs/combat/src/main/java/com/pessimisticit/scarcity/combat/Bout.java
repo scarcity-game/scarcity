@@ -56,15 +56,16 @@ record Bout(AreaView areaView, String self, String foe, double metres) {
         return walk() + odds.duration() / share(odds.hit(), odds.damage());
     }
 
-    /** Infinity against a foe that can't strike. */
-    private double secondsToLive() {
+    /** How long {@code self} lasts while the foe strikes it; infinity against one that can't. */
+    double secondsToLive() {
         if (areaView.peek(foe).attributes() == null) {
             return Double.POSITIVE_INFINITY;
         }
         double time = areaView.time();
         StrikeOdds odds = StrikeOdds.of(areaView, foe, self);
         Entity own = areaView.peek(self);
-        double mended = Math.min(own.maxHp(), own.changed(Capacity.MENDING, 0.0, time) * secondsToKill());
+        double mending = own.changed(Capacity.MENDING, 0.0, time);
+        double mended = mending == 0.0 ? 0.0 : Math.min(own.maxHp(), mending * secondsToKill());
         double hp = hp(self) + mended + own.left(Uses.Use.ABSORB, time)
                 + own.left(Uses.Use.DODGE, time) * odds.damage().mean();
         return hp * odds.duration() / (odds.hit().chance() * odds.damage().mean());

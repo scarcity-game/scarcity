@@ -457,6 +457,26 @@ It is a 422 too when the thrower doesn't carry the item, or it can't be thrown.
 Out of the player's sight (`resources.md`, "What a player sees"), a target is a
 `422` and a striker a `404`.
 
+`GET /api/world/odds/threats?entity=<entity>` says how a fight with each creature in sight would
+go for the entity, one against one and blow for blow, as both are now (`Threats`):
+
+```json
+{"time": 1042.0, "threats": [
+  {"entity": "entity:…", "threat": "hard", "lasts": 14.2, "foeLasts": 11.8},
+  {"entity": "entity:…", "threat": "easy", "foeLasts": 6.3}]}
+```
+
+- `lasts` is how many seconds the entity should live while that creature strikes it, `foeLasts`
+  how many the creature should while the entity strikes. Both are averages by the strike odds, from the
+  hp each has now, whether or not they are in reach. No `lasts`: it can't hurt the entity.
+- `threat` goes by `lasts / foeLasts`: `easy` from 3, `fair` from 1.5, `hard` from 1, else `deadly`.
+  The bounds and what they mean are in `Threats.Grade`. **Clients show it and never work it out.**
+- Every creature in sight with hp is listed, friend or foe, by id. One that is only remembered isn't.
+- It knows nothing of throws, potions, walking, or several foes at once.
+
+400 without `entity`, 401 as above, 404 for one that is unknown or out of sight, 422 for one that has no
+attributes or no hp.
+
 ### Options
 `GET /api/world/options?entity=<entity>` (a user's or a service's JWT) says what the entity
 could do now from where it stands, were it its turn. It tries every choice with the rules an
