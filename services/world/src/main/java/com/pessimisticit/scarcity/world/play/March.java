@@ -3,7 +3,6 @@ package com.pessimisticit.scarcity.world.play;
 import com.pessimisticit.scarcity.world.engine.Decider;
 import com.pessimisticit.scarcity.world.model.ActionSpec;
 import com.pessimisticit.scarcity.world.model.Controller;
-import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Turn;
 import com.pessimisticit.scarcity.world.model.rules.AreaView;
@@ -22,10 +21,9 @@ final class March implements Decider {
     static final double SECONDS = 10.0;
 
     private final Controller controller;
-    private final String walker;
+    private final Walker start;
     private final Loot loot;
     private final double until;
-    private final Entity start;
     private List<Position> legs;
     private Step.Params last;
 
@@ -34,10 +32,9 @@ final class March implements Decider {
      */
     March(Controller controller, Walker walker, Course course, Step.Params first, Loot loot) {
         this.controller = controller;
-        this.walker = walker.id();
+        this.start = walker;
         this.loot = loot;
         this.until = walker.shown().time() + SECONDS;
-        this.start = walker.entity();
         // Up to a creature in sight, or with a mob in sight, every step is planned afresh.
         this.legs = course.upTo() == null && walker.mobsInSight().isEmpty() ? course.legs() : List.of();
         this.last = first;
@@ -55,10 +52,10 @@ final class March implements Decider {
 
     @Override
     public Optional<Decision> decide(AreaView areaView, Turn turn) {
-        if (!turn.entity().equals(walker)) {
+        if (!turn.entity().equals(start.id())) {
             return Optional.empty();
         }
-        Walker now = new Walker(areaView, walker);
+        Walker now = new Walker(areaView, start.id());
         legs = legs.stream().dropWhile(end -> isAt(now, end)).toList();
         if (legs.isEmpty() || !isAt(now, last.to()) || areaView.time() + Walker.STEP_SECONDS > until + Walker.ROUNDING
                 || isDisturbed(now)) {
@@ -79,7 +76,7 @@ final class March implements Decider {
 
     /** Whether a mob is in sight, it was hurt, or there is something to pick up. */
     private boolean isDisturbed(Walker now) {
-        return Meanwhile.isHurt(start, now.entity(), now.shown().time()) || !now.mobsInSight().isEmpty()
+        return new Meanwhile(start, now).isHurt() || !now.mobsInSight().isEmpty()
                 || loot.inReach(now).isPresent();
     }
 }
