@@ -223,7 +223,7 @@ describe('area view animates an advance', () => {
     function mark(container: HTMLElement) {
       return container.querySelector(`[data-entity-id="${ORBITER}"] circle`);
     }
-    await screen.findByRole('region', { name: 'Messages' });
+    await screen.findByRole('region', { name: 'Log' });
     openGameTab();
     await waitFor(() => expect(container.querySelector('[data-seq="4"]')).not.toBeNull());
     expect(mark(container)).toHaveAttribute('cx', '8');

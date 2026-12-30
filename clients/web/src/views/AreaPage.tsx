@@ -14,7 +14,8 @@ import { HoverCard } from '../inspector/HoverCard.tsx';
 import { useSelection, type Selection } from '../inspector/useSelection.ts';
 import { AreaScreen } from '../layout/AreaScreen.tsx';
 import { PageBar } from '../layout/PageBar.tsx';
-import { LogPanel } from '../log/LogPanel.tsx';
+import { LogDock, useLogPlace, type LogPlace } from '../log/LogDock.tsx';
+import type { LogPanelProps } from '../log/LogPanel.tsx';
 import { useLogError, type LogStore } from '../log/logStore.ts';
 import type { LogEntry } from '../log/types.ts';
 import type { PlayerState, ReplayPlayer } from '../replay/player.ts';
@@ -163,15 +164,15 @@ function AreaControls(props: Omit<AreaControlsProps, 'following'> & { windows: W
 }
 
 /** The windows of the user's own things, the next target, and the camera. */
-function AreaViews(props: AreaControlsProps & { windows: Windows }) {
-  const { control, scene, following, selection, windows } = props;
+function AreaViews(props: AreaControlsProps & { windows: Windows; log: LogPlace }) {
+  const { control, scene, following, selection, windows, log } = props;
   const { own } = control;
   if (own === null) return null;
   const { entity } = own;
   const { id } = entity;
   return (
     <OwnViews
-      {...{ entity, view: scene.view, windows }}
+      {...{ entity, view: scene.view, windows, log }}
       selectedId={selection.selectedId}
       onSelect={selection.select}
       centred={following.followedId === id}
@@ -255,35 +256,19 @@ function AreaRoom(props: AreaRoomProps) {
   );
 }
 
-interface LogSectionProps {
-  logStore: LogStore;
-  logEntries: readonly LogEntry[];
-  replay: AreaReplay;
-  scene: AreaScene;
-  selection: Selection;
-  onHighlight: (entityId: string | null) => void;
-}
-
-function LogSection(props: LogSectionProps) {
-  const { logStore, logEntries, replay, scene, selection, onHighlight } = props;
-  const logError = useLogError(logStore);
+/** What the log shows, wherever it is: the replay's entries while there is one. */
+function useLogProps(props: AreaPageProps, selection: Selection): LogPanelProps {
+  const { logEntries, replay, scene } = props;
   const { user } = useAuth();
   const { player, state } = replay;
-  return (
-    <div className="area-log">
-      <h2>Messages</h2>
-      {logError && <p className="form-error">Messages: {logError}</p>}
-      <LogPanel
-        entries={player !== null ? player.replay.entries : logEntries}
-        resources={scene.view}
-        onHighlight={onHighlight}
-        currentSeq={state !== null && state.index >= 0 ? state.seq : null}
-        onSelect={player !== null ? (seq) => player.seekSeq(seq) : undefined}
-        onSelectEntity={selection.select}
-        userId={user?.id}
-      />
-    </div>
-  );
+  return {
+    entries: player === null ? logEntries : player.replay.entries,
+    resources: scene.view,
+    currentSeq: state !== null && state.index >= 0 ? state.seq : null,
+    onSelect: player === null ? undefined : (seq) => player.seekSeq(seq),
+    onSelectEntity: selection.select,
+    userId: user?.id,
+  };
 }
 
 export interface AreaConnection {
@@ -354,7 +339,8 @@ function useEscape({ actions }: AreaControl, selection: Selection, windows: Wind
 }
 
 /** What the columns and the map share: what is picked and pointed at, and the user's own entity. */
-function useAreaPage({ gameId, scene, replay, store, following, animation }: AreaPageProps) {
+function useAreaPage(props: AreaPageProps) {
+  const { gameId, scene, replay, store, following, animation } = props;
   const replaying = replay.state !== null;
   const [highlightId, setHighlightId] = useState<string | null>(null);
   const mapRef = useRef<HTMLDivElement>(null);
@@ -364,34 +350,36 @@ function useAreaPage({ gameId, scene, replay, store, following, animation }: Are
   const control = useAreaControl(own);
   useEscape(control, selection, windows);
   const isStale = staleCheck(store, replaying);
-  return { replaying, highlightId, setHighlightId, mapRef, selection, windows, control, isStale };
+  const log = { ...useLogProps(props, selection), onHighlight: setHighlightId };
+  const logPlace = useLogPlace(windows);
+  return { replaying, highlightId, mapRef, selection, windows, control, isStale, log, logPlace };
 }
 
 type Page = ReturnType<typeof useAreaPage>;
 
 function LeftColumn({ page, ...props }: AreaPageProps & { page: Page }) {
-  const { scene, replay, logStore, logEntries } = props;
-  const { selection, windows, control, setHighlightId } = page;
+  const { scene, replay, logStore } = props;
+  const { selection, windows, control, log, logPlace } = page;
+  const logError = useLogError(logStore);
   return (
     <>
       <ReplaySection replay={replay} />
       <AreaControls {...{ control, scene, selection, windows }} />
-      <LogSection
-        {...{ logStore, logEntries, replay, scene, selection }}
-        onHighlight={setHighlightId}
-      />
+      <LogDock place={logPlace} log={log} error={logError} />
     </>
   );
 }
 
 function RightColumn({ page, ...props }: AreaPageProps & { page: Page }) {
   const { gameId, scene, following } = props;
-  const { selection, windows, control, isStale } = page;
+  const { control, logPlace, ...rest } = page;
+  const { selection, windows, isStale, log } = rest;
   const { own, options } = control;
+  const shared = { scene, following, selection, windows };
   return (
     <>
-      <AreaViews {...{ control, scene, following, selection, windows }} />
-      <AreaWindows {...{ gameId, scene, selection, following, windows, own, options, isStale }} />
+      <AreaViews {...shared} control={control} log={logPlace} />
+      <AreaWindows {...shared} {...{ gameId, own, options, isStale, log }} />
     </>
   );
 }

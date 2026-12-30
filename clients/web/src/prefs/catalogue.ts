@@ -25,6 +25,10 @@ export const PREFS = {
   showFloorCells: booleanPreference('scarcity.showFloorCells.v1'),
   /** The inspector's list of an area leaves out what the user's entity doesn't see now; chosen there too. */
   childrenInSight: booleanPreference('scarcity.childrenInSight.v1'),
+  /** The list of what is near is hidden; chosen by its button. */
+  nearbyHidden: booleanPreference('scarcity.nearbyHidden.v1'),
+  /** The log under the actions is hidden; chosen there, or by its button. */
+  logHidden: booleanPreference('scarcity.logHidden.v1'),
   /** What a right click on a creature does; chosen among the action settings. */
   creatureClick: choicePreference<CreatureClick>('scarcity.creatureClick.v1', 'strike', [
     'strike',

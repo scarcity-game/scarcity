@@ -131,6 +131,7 @@ export function WindowFrame({ children, ...props }: WindowFrameProps) {
       ref={frame}
       className={place ? 'window floating' : 'window'}
       aria-label={label}
+      data-window={name.split(' ')[0]}
       style={placed(place, windows.layerOf(name))}
       onPointerDownCapture={() => windows.raise(name)}
     >

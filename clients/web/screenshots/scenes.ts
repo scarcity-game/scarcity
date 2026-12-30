@@ -282,9 +282,22 @@ async function abandoned(page: Page): Promise<void> {
   await page.getByText('Closed: abandoned by its owner').waitFor();
 }
 
-// The log in full: the Messages panel opens on Narrative.
-async function openGameTab(page: Page): Promise<void> {
-  await page.getByRole('tab', { name: 'Game', exact: true }).click();
+// The log in its window, on one of its tabs: it opens on Narrative.
+async function openLogTab(page: Page, name: string): Promise<void> {
+  const expand = page.getByRole('button', { name: 'Expand', exact: true });
+  if (await expand.isVisible()) await expand.click();
+  await page.getByRole('tab', { name, exact: true }).click();
+}
+
+function openGameTab(page: Page): Promise<void> {
+  return openLogTab(page, 'Game');
+}
+
+// The narrative in its window, searched.
+async function logSearched(page: Page): Promise<void> {
+  await openLogTab(page, 'Narrative');
+  await page.getByRole('searchbox').fill('goblin');
+  await showMessages(page);
 }
 
 // The Game tab at the default minimum level.
@@ -293,21 +306,21 @@ async function gameLog(page: Page): Promise<void> {
   await showMessages(page);
 }
 
-// The Messages panel's Game tab with its minimum level at 0: every entry shown (the default, 5, hides most).
+// The Game tab with its minimum level at 0: every entry shown (the default, 5, hides most).
 async function showEverything(page: Page): Promise<void> {
   await openGameTab(page);
   await page.getByRole('combobox', { name: 'Minimum level, Game' }).selectOption('0');
   await showMessages(page);
 }
 
-// The Messages panel, with the pointer off the marks.
+// The pointer off the marks.
 async function showMessages(page: Page): Promise<void> {
   await page.mouse.move(4, 700);
 }
 
 // The Client tab: no client messages yet, an empty state.
 async function clientTab(page: Page): Promise<void> {
-  await page.getByRole('tab', { name: 'Client' }).click();
+  await openLogTab(page, 'Client');
   await page.getByText('No Client messages yet.').waitFor();
   await showMessages(page);
 }
@@ -317,7 +330,7 @@ async function lostConnection(page: Page): Promise<void> {
   socketControl.refuse = true;
   // Strict mode in dev opens a first socket that is already stopped; close them all.
   await Promise.all(socketControl.sockets.map((socket) => socket.close({ code: 1012 })));
-  await page.getByRole('tab', { name: 'Client' }).click();
+  await openLogTab(page, 'Client');
   await page.getByText(/subscriptions socket closed/).waitFor();
   await showMessages(page);
 }
@@ -325,7 +338,7 @@ async function lostConnection(page: Page): Promise<void> {
 // A request the server refused (the wait intent: 409), then its message in the Client tab.
 async function failedRequest(page: Page): Promise<void> {
   await waitRefused(page);
-  await page.getByRole('tab', { name: 'Client' }).click();
+  await openLogTab(page, 'Client');
   await page.getByText(/POST \/api\/world\/intents/).waitFor();
   await showMessages(page);
 }
@@ -912,6 +925,12 @@ export const scenes: Scene[] = [
     path: `${DESCENT_BASE}1${DESCENT_AREA}`,
     title: 'Dungeon 2',
     show: selectGoblin,
+  },
+  {
+    name: 'log-expanded',
+    path: `${DESCENT_BASE}1${DESCENT_AREA}`,
+    title: 'Dungeon 2',
+    show: logSearched,
   },
   {
     name: 'windows',

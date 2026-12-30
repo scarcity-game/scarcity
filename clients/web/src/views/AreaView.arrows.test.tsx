@@ -45,6 +45,7 @@ describe('the arrow keys, with a character of mine here', () => {
     const world = walkWorld();
     const { svg } = await openMap();
     fireEvent.keyDown(screen.getByLabelText('Wait for'), { key: 'ArrowDown' });
+    fireEvent.click(screen.getByRole('button', { name: 'Expand' }));
     fireEvent.keyDown(screen.getAllByRole('tab')[0]!, { key: 'ArrowRight' });
     fireEvent.keyDown(svg, { key: 'ArrowUp', altKey: true });
     await aWhile();

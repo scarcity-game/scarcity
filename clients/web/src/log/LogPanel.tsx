@@ -7,7 +7,7 @@ import { MessagesTab, type TabProps } from './MessagesTab.tsx';
 import { NarrativeTab } from './NarrativeTab.tsx';
 import type { LogEntry } from './types.ts';
 
-interface LogPanelProps {
+export interface LogPanelProps {
   entries: readonly LogEntry[];
   resources: ReadonlyMap<string, Resource>;
   /** Called with the entity an entry is about while it is hovered or focused, null otherwise. */
@@ -59,34 +59,55 @@ function Tabs(props: { active: TabId; onChange: (tab: TabId) => void }) {
   );
 }
 
+type BodyProps = TabProps & { active: TabId; userId?: string; search: string; full: LogIndex };
+
 /** What the chosen tab shows. */
-function TabBody({
-  active,
-  userId,
-  ...props
-}: TabProps & { active: TabId; userId?: string; full: LogIndex }) {
+function TabBody({ active, userId, search, ...props }: BodyProps) {
   if (active === 'client') return <ClientTab {...props} />;
-  if (active === 'narrative') return <NarrativeTab {...props} userId={userId} />;
+  if (active === 'narrative') return <NarrativeTab {...props} {...{ userId, search }} />;
   const label = TABS.find((tab) => tab.id === active)?.label ?? '';
   return <MessagesTab key={active} {...props} category={active} label={label} />;
 }
 
-/** The Messages panel (#263): a tab per category, each with its own minimum level, and the narrative. */
+function SearchField({ search, onChange }: { search: string; onChange: (search: string) => void }) {
+  return (
+    <input
+      type="search"
+      className="log-search"
+      aria-label="Search the narrative"
+      placeholder="Search"
+      value={search}
+      onChange={(event) => onChange(event.target.value)}
+    />
+  );
+}
+
+/** The whole log (#263): a tab per category, each with its own minimum level, and the narrative, which can be searched. */
 export function LogPanel(props: LogPanelProps) {
   const { entries, ...rest } = props;
   const [active, setActive] = useState<TabId>('narrative');
+  const [search, setSearch] = useState('');
   const full = useMemo(() => buildLogIndex(entries), [entries]);
   return (
     <section className="log-panel" aria-label="Messages">
-      <Tabs active={active} onChange={setActive} />
+      <div className="log-panel-bar">
+        <Tabs active={active} onChange={setActive} />
+        {active === 'narrative' && <SearchField search={search} onChange={setSearch} />}
+      </div>
       <div
         role="tabpanel"
         id={panelId(active)}
         aria-labelledby={tabId(active)}
         className="messages-tabpanel"
       >
-        <TabBody {...rest} active={active} full={full} />
+        <TabBody {...rest} {...{ active, search, full }} />
       </div>
     </section>
   );
+}
+
+/** The narrative alone: the log where there is little room. */
+export function ShortLog({ entries, ...rest }: LogPanelProps) {
+  const full = useMemo(() => buildLogIndex(entries), [entries]);
+  return <NarrativeTab {...rest} full={full} />;
 }

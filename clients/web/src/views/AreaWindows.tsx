@@ -7,6 +7,9 @@ import { ChildList } from '../inspector/ChildList.tsx';
 import { ResourceIcon } from '../inspector/EntityPanel.tsx';
 import { Inspector } from '../inspector/Inspector.tsx';
 import type { Selection } from '../inspector/useSelection.ts';
+import { LogPanel, type LogPanelProps } from '../log/LogPanel.tsx';
+import { PREFS } from '../prefs/catalogue.ts';
+import { usePreference } from '../prefs/store.ts';
 import type { Resource } from '../resources/cache.ts';
 import { resourceName } from '../resources/resourceName.ts';
 import { keyOfWindow, type Windows, type WindowSpec } from '../windows/useWindows.ts';
@@ -24,6 +27,7 @@ export interface AreaWindowsProps {
   own: OwnEntity | null;
   options: readonly Option[];
   isStale: (id: string) => boolean;
+  log: LogPanelProps;
 }
 
 /** The user's own entity, in a replay and once the game is over too. */
@@ -53,6 +57,7 @@ const TITLES = {
   equipment: 'Equipment',
   skills: 'Skills',
   stash: 'On the ground',
+  log: 'Log',
 } as const;
 
 /** The windows about the user's own entity: they need one that is played. */
@@ -70,6 +75,7 @@ function OwnBody({ spec, own, ...props }: AreaWindowsProps & { spec: WindowSpec;
       return <ItemsPanel {...acting} kind={spec.kind} />;
     case 'stash':
       return <ItemsPanel {...acting} kind="stash" stash={scene.view.get(spec.id)} />;
+    case 'log':
     case 'thing':
       return null;
   }
@@ -80,6 +86,12 @@ function OpenWindow({ spec, ...props }: AreaWindowsProps & { spec: WindowSpec })
   const { windows, scene, own } = props;
   const name = keyOfWindow(spec);
   const frame = { name, windows, onClose: () => windows.close(name) };
+  if (spec.kind === 'log')
+    return (
+      <WindowFrame {...frame} title={TITLES.log}>
+        <LogPanel {...props.log} />
+      </WindowFrame>
+    );
   if (spec.kind !== 'thing')
     return (
       own && (
@@ -130,7 +142,8 @@ function SelectedWindow(props: AreaWindowsProps) {
 /** What is in the area, near the user's own entity first when they say so. */
 function Nearby({ scene, selection }: AreaWindowsProps) {
   const own = useOwnResource(scene);
-  if (!scene.area) return null;
+  const [hidden] = usePreference(PREFS.nearbyHidden);
+  if (!scene.area || (own && hidden)) return null;
   return (
     <section className="nearby" aria-label="Nearby">
       <h2>Nearby</h2>

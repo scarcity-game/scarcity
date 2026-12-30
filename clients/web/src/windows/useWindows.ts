@@ -1,9 +1,9 @@
 import { useCallback, useMemo, useState } from 'react';
 import { type Preference, readPreference, writePreference } from '../prefs/store.ts';
 
-/** What a window shows: one of the user's own things, or a `stash` or any other `thing` by its id. */
+/** What a window shows: one of the user's own things, the log, or a `stash` or any other `thing` by its id. */
 export type WindowSpec =
-  | { kind: 'character' | 'inventory' | 'equipment' | 'skills' }
+  | { kind: 'character' | 'inventory' | 'equipment' | 'skills' | 'log' }
   | { kind: 'stash' | 'thing'; id: string };
 
 /** Pixels from the top left of the area screen. */
@@ -28,6 +28,9 @@ const PLACES: Preference<Places> = {
       ? Object.fromEntries(Object.entries(stored).filter(([, place]) => isPlace(place)))
       : undefined,
 };
+
+/** Those too wide for the column always float: the log at the bottom left, over the actions and some of the map. */
+const UNDOCKED: Places = { log: { x: 8, y: 330 } };
 
 /** A window's key: there is one for each thing it can show. */
 export function keyOfWindow(spec: WindowSpec): string {
@@ -93,7 +96,7 @@ export function useWindows(): Windows {
     return {
       ...{ open, show, close, isOpen, move, raise },
       toggle: (spec) => (isOpen(spec) ? close(keyOfWindow(spec)) : show(spec)),
-      placeOf: (key) => places[key],
+      placeOf: (key) => places[key] ?? UNDOCKED[key],
       layerOf: (key) => stack.indexOf(key) + 1,
     };
   }, [open, stack, places, move]);

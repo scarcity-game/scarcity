@@ -3,6 +3,12 @@
 Read when changing `src/log/` or `src/replay/`. Contract: `docs/log.md` at the
 repo root.
 
+## Where the log is
+
+Under the actions, short: the narrative alone. In a window, large: every tab, and the search. In a
+browser window of its own: this page draws in it (`usePopup.ts`), so it has no connection of its
+own and goes with the page. Or hidden. It is in one place at a time.
+
 ## Area log panel
 
 - `LogStore` keeps only the newest entries (`MAX_ENTRIES`), and its first load

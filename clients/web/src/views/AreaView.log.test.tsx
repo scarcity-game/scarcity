@@ -123,8 +123,8 @@ describe('area view log follows logSeq', () => {
       ],
     });
     renderAt(AREA_PATH);
-    const logPanel = await screen.findByRole('region', { name: 'Messages' });
-    openGameTab();
+    await screen.findByRole('region', { name: 'Log' });
+    const logPanel = openGameTab();
     await waitFor(() => expect(logPanel.querySelector('[data-seq="1"]')).not.toBeNull());
 
     function logRequests(after: number) {
@@ -158,8 +158,8 @@ describe('area view log follows logSeq', () => {
     });
 
     renderAt(AREA_PATH);
-    const logPanel = await screen.findByRole('region', { name: 'Messages' });
-    openGameTab();
+    await screen.findByRole('region', { name: 'Log' });
+    const logPanel = openGameTab();
     await waitFor(() => expect(logPanel.querySelector('[data-seq="1"]')).not.toBeNull());
 
     const ws = StubWebSocket.last;
