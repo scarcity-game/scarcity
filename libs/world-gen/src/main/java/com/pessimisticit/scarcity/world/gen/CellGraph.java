@@ -47,7 +47,7 @@ public interface CellGraph {
      * (docs/areas.md, "Walls"). They leave no gap between the open cells and the outside.
      * Rock deeper in has no wall: nothing reaches it, and a wall's size and shape mustn't tell a
      * player how far the rock goes. They have no material and no mass yet: the level gives them
-     * its material ({@code Layout.walls(material)}).
+     * its material ({@code Layout.cellWalls(material)}).
      */
     default List<Entity> walls(BitSet open) {
         return new OpenCells(this, open).walls();

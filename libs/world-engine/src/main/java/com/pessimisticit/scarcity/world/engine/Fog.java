@@ -139,7 +139,8 @@ public final class Fog {
     }
 
     /**
-     * A generated level's walls name no cell: they are seen by their faces, as their cells are, not whenever in range.
+     * An older generated level's walls name no cell: they are seen by their faces, as their cells are, not whenever
+     * in range.
      */
     private boolean inView(Entity entity) {
         return entity.cell() == null && entity.polygon() != null

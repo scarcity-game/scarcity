@@ -110,14 +110,13 @@ prototype and a material.
 ```
 
 - **A wall has a `polygon` or names a `cell`**, never both; read either.
-  - Every area made today stores polygons. In a generated one each wall is
-    exactly one `wall` cell, with that cell's polygon, but nothing links the
-    two. In a hand-built room (the test area, an orbiter game) there are no
-    cells, and the walls overlap at the corners.
-  - A wall that names a `cell` (what `dig` and `fill` make) takes its shape
-    from it, in the rules and on screen. It must be a `wall` cell of the same
-    area; loading the wall without it is an error. `dig` finds the wall to
-    remove by its `cell`, so it can't yet open a wall stored with a polygon.
+  - In a generated area, each wall is one `wall` cell and names it. One made
+    before that stores the cell's polygon instead, with nothing to link the
+    two. In a hand-built room there are no cells, and the walls overlap at the
+    corners.
+  - A wall that names a `cell` takes its shape from it, in the rules and on
+    screen. It must be a `wall` cell of the same area; loading the wall
+    without it is an error. `dig` finds the wall to remove by its `cell`, so it can't open a wall stored with a polygon.
 - **Enclosed.** An area is open floor wherever no wall covers it, and its walls
   leave no gap to the outside. Generation and seeds guarantee this; the engine
   doesn't check it.

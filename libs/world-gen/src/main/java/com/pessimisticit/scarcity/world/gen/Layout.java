@@ -12,9 +12,9 @@ import java.util.stream.Stream;
 
 /**
  * A generated area (#234): its {@code walls} (outlines: {@code wall} entities without ids, a
- * material or a mass; {@link #walls(Material)} makes them of one), its
+ * material or a mass; {@link #cellWalls(Material)} makes those of an area), its
  * {@code cells}, the tessellation's cells with their kinds, neighbours, {@code clearance} and
- * {@code width}s ({@link #cellMesh()}; {@link #cellWalls(Material)} makes the walls that name them),
+ * {@code width}s ({@link #cellMesh()}),
  * the ids of the {@code outer} cells, those on the area's edge (its {@link Outline}, or its box),
  * its {@code openCells} (each a convex, counter-clockwise polygon; not stored in the area, for tests
  * and placement), where the stairs up ({@code ups}) and down ({@code downs}) go, at least one of
@@ -59,23 +59,6 @@ public record Layout(
         return Stream.concat(ups.stream(), downs.stream()).toList();
     }
 
-    /** The walls made of {@code material}: its name, and the mass of their area of it, {@link Material#HEIGHT} tall. */
-    public List<Entity> walls(Material material) {
-        return walls.stream().map(wall -> material.wall(wall.polygon())).toList();
-    }
-
-    /**
-     * The walls made of {@code material}, but those of an {@link #outer()} cell made of {@code edge}:
-     * the marker that the area ends there and nothing digs through (bedrock, #387).
-     */
-    public List<Entity> walls(Material material, Material edge) {
-        Set<String> rim = new HashSet<>(outer);
-        Set<List<Position>> rimPolygons = new HashSet<>();
-        cells.stream().filter(cell -> rim.contains(cell.id())).forEach(cell -> rimPolygons.add(cell.polygon()));
-        return walls.stream().map(wall -> (rimPolygons.contains(wall.polygon()) ? edge : material).wall(wall.polygon()))
-                .toList();
-    }
-
     /** The cells as a mesh, with the {@code clearance} and {@code width} they were generated with. */
     public CellMesh cellMesh() {
         return CellMesh.of(cells);
@@ -83,7 +66,7 @@ public record Layout(
 
     /**
      * One wall of {@code material} per {@code wall} cell, each naming its cell and with no polygon
-     * of its own, in cell id order (docs/areas.md, "Walls"). The same rock as {@link #walls(Material)}.
+     * of its own, in cell id order (docs/areas.md, "Walls").
      */
     public List<Entity> cellWalls(Material material) {
         return cellWalls(material, material);

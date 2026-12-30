@@ -50,7 +50,7 @@ record PlannedLevel(SpawnTable spawnTable, int depth) {
         }));
         return new Levels.Level(depth, drawn.width(), drawn.height(), plan.side(),
                 passage, Materials.standard().get(plan.wall()),
-                layout.walls(Materials.standard().get(plan.wall()), Materials.standard().get(Materials.BEDROCK)),
+                layout.cellWalls(Materials.standard().get(plan.wall()), Materials.standard().get(Materials.BEDROCK)),
                 layout.cells(), up, List.of(), mobs, finds, scenery,
                 Levels.typed(tiles.type(), tiles.params(drawn.width(), drawn.height(), plan.side())),
                 Levels.typed("plan", Map.of("name", spawnTable.dungeonBranch().name())),

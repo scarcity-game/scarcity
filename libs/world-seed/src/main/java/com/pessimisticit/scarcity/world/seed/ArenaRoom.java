@@ -36,7 +36,7 @@ record ArenaRoom(List<Entity> walls, List<Cell> cells) {
         Layout layout = new WorldGen(TESSELLATION, GENERATOR).make(new WorldGen.Frame(ArenaGame.BOX, ArenaGame.BOX,
                 creatures.cellSide(), new Outline.Polygon(ArenaGame.SIDES, ArenaGame.SIDES)), creatures.radius(), rng);
         // Every wall is on the edge, so bedrock: the granite is for any that were not.
-        List<Entity> walls = layout.walls(
+        List<Entity> walls = layout.cellWalls(
                 Materials.standard().get(Room.MATERIAL), Materials.standard().get(Materials.BEDROCK));
         return new ArenaRoom(walls, layout.cells());
     }

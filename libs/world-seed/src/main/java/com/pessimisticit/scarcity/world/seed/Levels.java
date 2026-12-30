@@ -308,7 +308,7 @@ public final class Levels {
         List<Entity> scenery = new Furnishing(spawnTable, ground.passerRadius())
                 .furnish(ground.box(), layout, there, rng);
         return new Level(depth, shape.width(), shape.height(), shape.cellSide(), ground.passerRadius(), material,
-                layout.walls(material, Materials.standard().get(Materials.BEDROCK)),
+                layout.cellWalls(material, Materials.standard().get(Materials.BEDROCK)),
                 layout.cells(), up, down, mobs, finds, scenery,
                 typed(ground.tessellation().type(),
                         ground.tessellation().params(shape.width(), shape.height(), shape.cellSide())),

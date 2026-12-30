@@ -41,8 +41,9 @@ class LevelOutlineTest {
         Levels.Level level = level(seed);
         Set<List<Position>> edge = edgePolygons(level.cells());
         assertThat(level.walls()).isNotEmpty();
+        WallOutlines wallOutlines = new WallOutlines(level);
         for (Entity wall : level.walls()) {
-            String expected = edge.contains(wall.polygon()) ? Materials.BEDROCK : level.material().name();
+            String expected = edge.contains(wallOutlines.of(wall)) ? Materials.BEDROCK : level.material().name();
             assertThat(wall.material()).as("wall at %s", wall.position()).isEqualTo(expected);
         }
         assertThat(level.material().name()).isNotEqualTo(Materials.BEDROCK);
