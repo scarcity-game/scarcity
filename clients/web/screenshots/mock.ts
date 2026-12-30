@@ -367,12 +367,30 @@ function sheetReply(params: URLSearchParams): Reply {
   return sheet === undefined ? { status: 404, body: { error: 'unknown entity' } } : ok(sheet);
 }
 
+/** What a fight with each creature of the descent would be like for its player. */
+const THREATS = [
+  { threat: 'fair', lasts: 24.6, foeLasts: 13.2 },
+  { threat: 'deadly', lasts: 4.18, foeLasts: 61.3 },
+  { threat: 'easy', foeLasts: 3.94 },
+  { threat: 'hard', lasts: 14.2, foeLasts: 11.8 },
+] as const;
+
+function threatsReply(params: URLSearchParams): Reply {
+  if (params.get('entity') !== DESCENT_PLAYER) return ok({ time: 0, threats: [] });
+  const mobs = (descentEntities as unknown as { id: string; entityKind: string }[]).filter(
+    ({ entityKind }) => entityKind === 'mob',
+  );
+  const threats = mobs.map(({ id }, i) => ({ entity: id, ...THREATS[i % THREATS.length] }));
+  return ok({ time: 0, threats });
+}
+
 /** What the server's rules work out. */
 const RULES = new Map<string, (params: URLSearchParams) => Reply>([
   ['/api/world/way', wayReply],
   ['/api/world/options', (params) => optionsReply(params.get('entity'))],
   ['/api/world/odds/throw', throwOdds],
   ['/api/world/odds/strike', strikeOdds],
+  ['/api/world/odds/threats', threatsReply],
   ['/api/world/sheet', sheetReply],
 ]);
 

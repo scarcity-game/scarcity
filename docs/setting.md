@@ -26,7 +26,7 @@ own controls. Light and dark swap the first two.
 |paper|`#ece8e1`|`#16171a`|the ground|
 |ink|`#16171a`|`#ece8e1`|text, lines, icons, and by a mix of the two all greys|
 |flame|`#96100f`|`#e8453f`|danger and what went wrong|
-|mark|`#985000`|`#ffcf5c`|what needs the user or what they chose|
+|mark|`#985000`|`#ffcf5c`|what needs the user or what they chose, and a hard foe; a deadly one is flame|
 |glow|`#f5b93a`|`#ffcf5c`|the light of the logo, and nothing else|
 
 Apart from these are the art of the map, the health bars, and the log's rows, which have

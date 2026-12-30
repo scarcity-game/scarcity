@@ -1,9 +1,11 @@
-import { exactNumber, exactQuantity, formatQuantity, wholeLevel } from '../../format/units.ts';
+import { exactNumber, exactQuantity, formatQuantity } from '../../format/units.ts';
 import { metresBetween } from '../../inspector/childOrder.ts';
 import type { Resource } from '../../resources/cache.ts';
+import { levelText } from '../../resources/creatureLevel.ts';
 import { finiteNumber } from '../../resources/fields.ts';
 import { resourceName } from '../../resources/resourceName.ts';
 import { isAsleep } from '../../sprites/choice.ts';
+import { ThreatGradeText } from '../ThreatText.tsx';
 import { HealthMeter } from './UnitFrame.tsx';
 
 interface TargetCardProps {
@@ -17,7 +19,7 @@ interface TargetCardProps {
 function Level({ creature }: { creature: Resource }) {
   const level = finiteNumber(creature.level);
   if (level === undefined) return null;
-  return <span title={exactNumber(level)}>level {wholeLevel(level)}</span>;
+  return <span title={exactNumber(level)}>{levelText(creature)}</span>;
 }
 
 /** Whom the actions are aimed at. It keeps its place when there is nobody. */
@@ -30,6 +32,7 @@ export function TargetCard({ own, target, distance, now }: TargetCardProps) {
           <div className="target-title">
             <strong>{resourceName(target)}</strong>
             <Level creature={target} />
+            <ThreatGradeText id={target.id} />
             {isAsleep(target) && <span>asleep</span>}
             {metres !== null && (
               <span className="target-distance" title={exactQuantity(metres, 'length')}>

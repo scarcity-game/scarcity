@@ -29,10 +29,6 @@ export function throwOddsPath(thrower: string, target: string, item: string): st
   return `/api/world/odds/throw?${new URLSearchParams({ thrower, target, item }).toString()}`;
 }
 
-export function getOdds<T extends Odds>(
-  request: Request,
-  path: string,
-  signal?: AbortSignal,
-): Promise<T> {
+export function getOdds<T>(request: Request, path: string, signal?: AbortSignal): Promise<T> {
   return request<T>(path, { signal });
 }

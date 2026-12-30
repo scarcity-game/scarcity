@@ -14,6 +14,7 @@ import { LogPanel, type LogPanelProps } from '../log/LogPanel.tsx';
 import { PREFS } from '../prefs/catalogue.ts';
 import { usePreference } from '../prefs/store.ts';
 import { isRemembered, type Resource } from '../resources/cache.ts';
+import { nameWithLevel } from '../resources/creatureLevel.ts';
 import { resourceName } from '../resources/resourceName.ts';
 import {
   keyOfWindow,
@@ -158,7 +159,8 @@ function ThingFrame({ id, frame, ...props }: AreaWindowsProps & { id: string; fr
   return (
     <WindowFrame
       {...frame}
-      title={shown ? resourceName(shown) : 'Gone'}
+      title={shown ? nameWithLevel(shown) : 'Gone'}
+      label={shown && resourceName(shown)}
       icon={shown && <ResourceIcon resource={shown} resources={view} size={24} />}
     >
       {shown ? <ThingBody {...props} shown={shown} /> : <OutOfSight />}
@@ -202,7 +204,7 @@ function SelectedWindow(props: AreaWindowsProps) {
   return (
     <WindowFrame
       {...{ name: 'selected', windows }}
-      title={resourceName(shown)}
+      title={nameWithLevel(shown)}
       icon={<ResourceIcon resource={shown} resources={scene.view} size={24} />}
       label="Selected"
       onClose={() => selection.select(null)}
