@@ -124,6 +124,17 @@ abstract class CaveLevelContract {
         assertThat(seen[down]).as("a route for a disc of radius %s", need).isTrue();
     }
 
+    /** Whoever lives there can go wherever the biggest that comes there can, so nobody waits in a nook. */
+    @Test
+    void everySpawnIsWhereTheDiscCanGo() {
+        for (long seed = 0; seed < 300; seed++) {
+            Made made = made(seed);
+            BitSet reached = new Navigation(made.graph(), made.cave().open(), DIVER + WorldGen.MARGIN).regions()
+                    .stream().filter(region -> region.get(made.cave().up())).findFirst().orElseThrow();
+            assertThat(made.cave().spawns()).as("seed %d", seed).allMatch(reached::get);
+        }
+    }
+
     /** An edge as its two ends, in the same order from either cell. */
     private static List<Position> edge(Position first, Position second) {
         return first.x() < second.x() || first.x() == second.x() && first.y() <= second.y()
