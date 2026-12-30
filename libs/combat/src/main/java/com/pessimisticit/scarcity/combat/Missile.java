@@ -46,7 +46,7 @@ public record Missile(Entity thrower, Item item) {
         WeaponStats weapon = item.thrown();
         return new WeaponStats(LineAttack.THROWING,
                 LineAttack.THROWN_DAMAGE * Math.sqrt(kilograms()), weapon.damageTypes(),
-                weapon.accuracy(), weapon.reach(), weapon.strikeTime(), weapon.finesse());
+                weapon.accuracy(), weapon.reach(), weapon.strikeTime(), weapon.finesse(), weapon.procs());
     }
 
     double kilograms() {

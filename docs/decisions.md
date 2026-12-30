@@ -103,6 +103,10 @@ controllers of different intelligence, all through the same intents API.
   Rejected: a side chosen by the sign of one gaussian, as its density jumps at the mode;
   moving the mode to keep the average, as a short lower tail would then make a strong
   one's usual blow weaker.
+- **Only a player's character crits.** A mob's damage stays predictable, so that no single
+  stroke of luck kills a player.
+- **Procs are looked up in `libs/combat`,** not in the catalogue of actions and effects:
+  effects never see that catalogue, and the odds are worked out without one.
 - **Strength and dexterity are split per weapon** (`finesse`), so a deft
   character has weapons of its own.
 - **Combat rules are their own library,** wired in one explicit call

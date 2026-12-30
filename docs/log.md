@@ -46,7 +46,7 @@ state.
   "category": "game", "type": "movement", "level": 1,   // "Messages"
   "advance": 5007,                           // the seq of its advance's first entry
   "actionInProgress": { "type": "step", "params": {…}, "start": 1042.0, "end": 1043.0, "timing": "channel", "seq": 5010 },
-  "draws": [],                               // a strike's hit and damage draws; empty on every other entry
+  "draws": [],                               // a strike's hit, proc and damage draws; empty on every other entry
   "changes": [
     { "id": "entity:…0004", "type": "entity", "op": "changed", "version": 812, "state": { … } }
   ]
@@ -88,8 +88,8 @@ Traps:
 - `actionInProgress.seq` in a resource's state is the `seq` of its
   `action-start`. That is how the end finds its cause, and how a client finds the
   entry for what it sees.
-- **Only a hit's draws are logged:** `"for": "hit"` on `melee-attack`,
-  `cleave` and `line-attack`, and `"for": "damage"` on `damage`, for a strike or a throw (root
+- **Only a hit's draws are logged:** `"for": "hit"`, and for each proc drawn its name
+  (`"for": "crit"`), on `melee-attack`, `cleave` and `line-attack`, and `"for": "damage"` on `damage`, for a strike or a throw (root
   `AGENTS.md`, "Randomness"). Their shape is in `action-types.md`, "Effects". A
   controller reports no draws, only the `choices` it drew from.
 - An advance starts with the `snapshot`, if one is due, then its `intent`. A queue

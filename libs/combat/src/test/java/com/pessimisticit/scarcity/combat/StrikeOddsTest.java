@@ -34,7 +34,7 @@ class StrikeOddsTest {
                 .withRadius(MeleeAttack.REFERENCE_RADIUS).withAttributes(new Attributes(1.0, 4.0, 5.0, 1.0))
                 .withSkills(Map.of()))
                 .withNaturalWeapon(
-                        new WeaponStats("unarmed", 2.0, new DamageTypes(0.5, 0.0, 0.5), accuracy, 0.3, 1.5, 0.0));
+                        new WeaponStats("unarmed", 2.0, new DamageTypes(0.5, 0.0, 0.5), accuracy, 0.3, 1.5, 0.0, null));
     }
 
     private static FakeContext fight(Entity striker, Entity target, ScriptedRandom rng) {

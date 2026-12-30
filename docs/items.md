@@ -93,10 +93,12 @@ A blow is struck with a **weapon**, a flat object, every number above 0:
 | `accuracy` | a factor of the hit odds, about 1 |
 | `reach` | metres, edge to edge |
 | `strikeTime` | seconds the blow takes; a wielded item's mass slows it |
+| `procs` | the chance of each of its procs on a hit, by name (`action-types.md`, "Procs"): `{"crit": 0.031}`. Absent for none: a natural weapon, or one made before there were any |
 | `finesse` | the share, 0 to 1, of what its wielder's attributes add that is dexterity's; the rest is strength's. A dagger's is 0.8, a battle axe's 0.1. Absent for 0: a great axe, a natural weapon |
 
 - A **weapon item** has a `weapon`, from its class; all but its `skill` and
-  `damageTypes` are varied when it is made.
+  `damageTypes` are varied when it is made. Its chance to `crit` isn't its class's: it is
+  drawn then, last ("Quality").
 - **`finesse`** is the design and isn't varied. It splits the attributes for a
   blow's damage, a throw's damage and a throw's range alike, and says how much strength
   shortens the lower tail of the damage and dexterity lengthens the upper one
@@ -104,7 +106,7 @@ A blow is struck with a **weapon**, a flat object, every number above 0:
 - **`throwable`** is `true` on an item made to be thrown, and absent on any
   other, which can't be: knife, dagger, hatchet, spear, javelin, and the dart, rock
   and pebble, which are no weapons in the hand. A thrown one strikes with its weapon's
-  `accuracy`, `damageTypes` and `finesse`, but its damage is by its mass
+  `accuracy`, `damageTypes`, `finesse` and `procs`, but its damage is by its mass
   (`action-types.md`, `line-attack`).
 - A **creature** has an optional **`naturalWeapon`** (fists, a bite, claws),
   its `skill` `unarmed`.
@@ -211,6 +213,9 @@ A weapon, armour or shield may have a **`quality`**: `crude`, `fine` or
 - Fixed factors (`Quality`) apply to its class's weapon `damage` and
   `accuracy`, shield `evasion`, armour `protection`, and `mass`. They cost no
   draw, and the variation of a made item applies on top.
+- A weapon's **chance to `crit`** is drawn when it is made about 2% for `crude`, 3% for
+  common, 5% for `fine` and 7% for `masterwork`, with an sd of a quarter of that, and is at
+  most 10%. An item that is no weapon has none, though it is thrown.
 - Reach, strike time, damage types, coverage and slots are the design and
   don't change.
 - Creatures have tiers instead, as prototypes of their own (`goblin`,

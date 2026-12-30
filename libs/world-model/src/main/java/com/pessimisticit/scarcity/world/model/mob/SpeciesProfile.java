@@ -182,7 +182,8 @@ public record SpeciesProfile(double mass, double speed, double vision, double ra
             return new SpeciesProfile(mass, speed, vision, radius, hp,
                     new Attributes(level, strength, dexterity, intelligence), challenge, actions, body, bloodColor,
                     new WeaponStats(
-                            "unarmed", naturalDamage, naturalDamageTypes, 1.0, naturalReach, naturalStrikeTime, 0.0),
+                            "unarmed", naturalDamage, naturalDamageTypes, 1.0, naturalReach, naturalStrikeTime,
+                            0.0, null),
                     naturalProtection, regeneration,
                     Collections.unmodifiableMap(new LinkedHashMap<>(skills)));
         }

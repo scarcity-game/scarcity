@@ -12,7 +12,7 @@ public final class Dart extends Plain {
 
     /** What one in the hand strikes with, and how it flies. */
     private static final WeaponStats THROWN =
-            new WeaponStats("unarmed", 1.0, DamageTypes.PIERCING, 1.15, 0.3, 1.0, 0.8);
+            new WeaponStats("unarmed", 1.0, DamageTypes.PIERCING, 1.15, 0.3, 1.0, 0.8, null);
 
     /** Its prototype's values: for Jackson, and its prototype ({@code ItemPrototypes}). */
     public Dart() {

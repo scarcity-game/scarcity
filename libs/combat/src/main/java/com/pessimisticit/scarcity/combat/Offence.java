@@ -110,6 +110,7 @@ final class Offence {
                 .totalling(roll.mean());
         return new Description.Blow(name, weapon.skill(), weapon.damageTypes(), accuracy,
                 StrikeOdds.Hit.Crushing.of(Math.log(accuracy.value())).chance(),
+                Procs.STANDARD.odds(factors.entity(), weapon),
                 new Description.DamageDraw("split-gaussian", roll.mode(), roll.left(), roll.right(), mean, roll.min(),
                         roll.max()));
     }

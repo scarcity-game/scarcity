@@ -32,8 +32,9 @@ import java.util.List;
  * STRENGTH_K)} × the weapon skill's factor, truncated to [0, largest double), so never negative and with no real upper
  * bound, from the source's position and with the weapon's damage types. Its sds are {@link #DAMAGE_SD} of the mode,
  * the one below shortened by strength and the one above lengthened by dexterity ({@link Handling}). A crushing hit
- * ({@link #crushingAbove}) has {@link #CRUSHING_DAMAGE} times the mode and sds. Hit or miss, the source joins the
- * target's {@code foes} (docs/creatures.md, "Factions"), before the draws.
+ * ({@link #crushingAbove}) has {@link #CRUSHING_DAMAGE} times the mode and sds, and the weapon's {@link Procs}, drawn
+ * between the two, multiply them too. Hit or miss, the source joins the target's {@code foes} (docs/creatures.md,
+ * "Factions"), before the draws.
  *
  * <p>Skills (docs/creatures.md, "Skills"): each is a factor {@code 1 + soft(skill, SKILL_K)}, 1 for one not
  * discovered ({@link #skillFactor}), and no draw changes. The weapon's skill multiplies accuracy and damage;
@@ -104,7 +105,7 @@ public final class MeleeAttack implements Effect<MeleeAttack.Params> {
 
     public MeleeAttack(Effect<Damage.Params> damage, Effect<DiscoverSkill.Params> discoverSkill,
             Effect<Noise.Params> noise) {
-        this.attack = new Attack(damage, discoverSkill);
+        this.attack = new Attack(damage, discoverSkill, Procs.STANDARD);
         this.noise = noise;
     }
 
@@ -175,9 +176,10 @@ public final class MeleeAttack implements Effect<MeleeAttack.Params> {
      * @param dodged true when it would have hit, and one of the target's dodges ({@link Uses.Use#DODGE}) made it miss;
      *     absent otherwise
      * @param crushing true when it hit and was crushing; absent otherwise
+     * @param procs the names of the weapon's procs that the hit set off; absent for none
      */
     public record Result(Accuracy accuracy, Evasion evasion, Force force, boolean hit, Boolean dodged,
-            Boolean crushing) {
+            Boolean crushing, List<String> procs) {
     }
 
     /** A blow before its draws: both sides of the odds, the force of a hit, and what the target wears. */
@@ -260,7 +262,7 @@ public final class MeleeAttack implements Effect<MeleeAttack.Params> {
         Attack.Outcome outcome = attack.run(params.source(), params.target(), weapon, ctx);
         Blow blow = outcome.blow();
         ctx.result(new Result(blow.accuracy(), blow.evasion(), blow.force(), outcome.hit(), outcome.dodged(),
-                outcome.crushing()));
+                outcome.crushing(), outcome.procs()));
         ctx.trigger(noise.call(new Noise.Params(Noise.Kind.FIGHT, new Din(weapon.damageTypes()).of(outcome.hit()),
                 ctx.peek(params.source()).position(), null, params.source())));
     }

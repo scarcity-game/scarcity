@@ -38,7 +38,8 @@ class CrushingTest {
         return ((Creature) Prototypes.standard().get("goblin").withPosition(new Position(5.0, 4.0))
                 .withRadius(MeleeAttack.REFERENCE_RADIUS).withAttributes(new Attributes(1.0, 4.0, 5.0, 1.0))
                 .withSkills(Map.of()))
-                .withNaturalWeapon(new WeaponStats("unarmed", 2.0, DamageTypes.SLASHING, accuracy, 0.3, 1.5, null));
+                .withNaturalWeapon(new WeaponStats("unarmed", 2.0, DamageTypes.SLASHING, accuracy, 0.3, 1.5, null,
+                        null));
     }
 
     private static FakeContext fight(double accuracy, RandomGenerator rng) {

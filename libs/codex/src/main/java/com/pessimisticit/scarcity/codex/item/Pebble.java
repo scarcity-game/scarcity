@@ -13,7 +13,7 @@ public final class Pebble extends Plain {
 
     /** What a stone in the hand strikes with. */
     private static final WeaponStats THROWN =
-            new WeaponStats("unarmed", 1.0, DamageTypes.BLUDGEONING, 1.0, 0.3, 1.0, 0.5);
+            new WeaponStats("unarmed", 1.0, DamageTypes.BLUDGEONING, 1.0, 0.3, 1.0, 0.5, null);
 
     /** Its prototype's values: for Jackson, and its prototype ({@code ItemPrototypes}). */
     public Pebble() {

@@ -12,7 +12,7 @@ public final class Rock extends Plain {
 
     /** What one in the hand strikes with, and how it flies. */
     private static final WeaponStats THROWN =
-            new WeaponStats("unarmed", 1.0, DamageTypes.BLUDGEONING, 0.9, 0.3, 1.0, 0.3);
+            new WeaponStats("unarmed", 1.0, DamageTypes.BLUDGEONING, 0.9, 0.3, 1.0, 0.3, null);
 
     /** Its prototype's values: for Jackson, and its prototype ({@code ItemPrototypes}). */
     public Rock() {

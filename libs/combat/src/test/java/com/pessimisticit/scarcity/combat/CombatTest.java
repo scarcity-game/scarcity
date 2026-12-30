@@ -79,6 +79,11 @@ class CombatTest {
     }
 
     @Test
+    void theProcsAreThoseOfTheirTable() throws IOException {
+        assertThat(Procs.STANDARD.names()).isEqualTo(docTable("Procs"));
+    }
+
+    @Test
     void addingTheRulesTwiceIsAnError() {
         assertThatThrownBy(() -> new Combat(Combat.standard()).withFighting()).hasMessageContaining("two types named");
     }
