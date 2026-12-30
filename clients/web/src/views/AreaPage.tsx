@@ -5,6 +5,7 @@ import { GameTimeReadout } from '../components/GameTimeReadout.tsx';
 import type { MaterialPatterns } from '../components/materials.ts';
 import { OwnControls } from '../game/control/OwnControls.tsx';
 import { OwnViews } from '../game/control/OwnViews.tsx';
+import { ActingContext } from '../game/control/ThingActs.tsx';
 import { useOptions } from '../game/control/useOptions.ts';
 import { useOwnActions } from '../game/control/useOwnActions.ts';
 import { useOwnEntity } from '../game/control/useOwnEntity.ts';
@@ -388,16 +389,19 @@ function RightColumn({ page, ...props }: AreaPageProps & { page: Page }) {
   const { gameId, scene, following } = props;
   const { control, logPlace, ...rest } = page;
   const { selection, windows, isStale, log } = rest;
-  const { own, options } = control;
+  const { own, options, actions } = control;
+  const { actsFor, give, action } = actions;
   const shared = { scene, following, selection, windows };
   return (
     <>
       <AreaViews {...shared} control={control} log={logPlace} />
-      <AreaWindows
-        {...shared}
-        {...{ gameId, own, options, isStale, log, logPlace }}
-        means={control.actions.means}
-      />
+      <ActingContext.Provider value={{ actsFor, give, ready: action.ready }}>
+        <AreaWindows
+          {...shared}
+          {...{ gameId, own, options, isStale, log, logPlace }}
+          means={actions.means}
+        />
+      </ActingContext.Provider>
     </>
   );
 }

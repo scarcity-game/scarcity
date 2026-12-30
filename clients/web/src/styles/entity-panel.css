@@ -64,6 +64,13 @@
   font-weight: 600;
 }
 
+/* Beside a thing in a list; on top of its own window. */
+.inspector > .item-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0 0 0.5rem;
+}
+
 .inspector-children {
   list-style: none;
   margin: 0.5rem 0 0;

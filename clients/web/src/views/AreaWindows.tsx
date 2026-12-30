@@ -163,8 +163,8 @@ function ThingFrame({ id, frame, ...props }: AreaWindowsProps & { id: string; fr
   return (
     <WindowFrame
       {...frame}
-      title={shown ? nameWithLevel(shown) : 'Gone'}
-      label={shown && resourceName(shown)}
+      title={shown ? nameWithLevel(shown, props.scene.view) : 'Gone'}
+      label={shown && resourceName(shown, view)}
       icon={shown && <ResourceIcon resource={shown} resources={view} size={24} />}
     >
       {shown ? <ThingBody {...props} shown={shown} /> : <OutOfSight />}
@@ -214,14 +214,14 @@ function SelectedWindow(props: AreaWindowsProps) {
   return (
     <WindowFrame
       {...{ name: 'selected', windows }}
-      title={nameWithLevel(shown)}
+      title={nameWithLevel(shown, props.scene.view)}
       icon={<ResourceIcon resource={shown} resources={scene.view} size={24} />}
       label="Selected"
       onClose={() => selection.select(null)}
       // It is kept: else it would go with the selection.
       onPopOut={() => {
         windows.show(kept);
-        windows.popOut(keyOfWindow(kept), resourceName(shown));
+        windows.popOut(keyOfWindow(kept), resourceName(shown, scene.view));
       }}
       extra={
         <button

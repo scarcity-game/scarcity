@@ -61,18 +61,17 @@ beforeEach(() => window.localStorage.clear());
 describe('what is in an area', () => {
   it('has who is there first, then stashes and stairs, and the fixtures folded away', () => {
     show(alice);
-    expect(names()).toEqual(['cave bat', 'wolf', 'stash', 'stairs down', 'rat corpse']);
+    expect(names()).toEqual(['cave bat', 'wolf', 'dagger', 'stairs down', 'rat corpse']);
     expect(screen.getByText('2 walls, 1 fixture').closest('details')).not.toHaveAttribute('open');
-    expect(screen.getByText('dagger')).toBeInTheDocument();
   });
 
   it('sorts by name or by distance from the user, and keeps the choice', () => {
     show(alice);
     sortBy('nearest');
-    expect(names()).toEqual(['rat corpse', 'stairs down', 'wolf', 'cave bat', 'stash']);
+    expect(names()).toEqual(['rat corpse', 'stairs down', 'wolf', 'cave bat', 'dagger']);
     expect(screen.getByText('9 m')).toHaveAttribute('title', '9 m');
     sortBy('name');
-    expect(names()).toEqual(['cave bat', 'rat corpse', 'stairs down', 'stash', 'wolf']);
+    expect(names()).toEqual(['cave bat', 'dagger', 'rat corpse', 'stairs down', 'wolf']);
     expect(window.localStorage.getItem('scarcity.childOrder.v1')).toBe('"name"');
   });
 
@@ -80,7 +79,7 @@ describe('what is in an area', () => {
     window.localStorage.setItem('scarcity.childOrder.v1', '"nearest"');
     show();
     expect(within(screen.getByRole('combobox')).getAllByRole('option')).toHaveLength(2);
-    expect(names().slice(0, 4)).toEqual(['alice', 'cave bat', 'wolf', 'stash']);
+    expect(names().slice(0, 4)).toEqual(['alice', 'cave bat', 'wolf', 'dagger']);
   });
 
   it('leaves out what is only remembered when asked to, and keeps the choice', () => {
@@ -92,7 +91,7 @@ describe('what is in an area', () => {
     render(<ChildList parent={area} resources={remembering} own={alice} onSelect={vi.fn()} />);
     expect(names()).toContain('wolf');
     fireEvent.click(screen.getByRole('checkbox', { name: 'In sight only' }));
-    expect(names()).toEqual(['cave bat', 'stash', 'stairs down', 'rat corpse']);
+    expect(names()).toEqual(['cave bat', 'dagger', 'stairs down', 'rat corpse']);
     expect(screen.getByText('1 wall, 1 fixture')).toBeInTheDocument();
     expect(window.localStorage.getItem('scarcity.childrenInSight.v1')).toBe('true');
   });

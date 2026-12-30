@@ -3,6 +3,7 @@ import { PREFS } from '../prefs/catalogue.ts';
 import { usePreference } from '../prefs/store.ts';
 import { isRemembered, type Resource } from '../resources/cache.ts';
 import { levelText } from '../resources/creatureLevel.ts';
+import { ThingActs } from '../game/control/ThingActs.tsx';
 import { ThreatGradeText } from '../game/ThreatText.tsx';
 import {
   CHILD_ORDERS,
@@ -29,9 +30,9 @@ function childrenOf(parent: Resource, resources: Loaded): Resource[] {
     .filter((child): child is Resource => child !== undefined && child.resourceKind !== 'cell');
 }
 
-/** What lies in a stash: "dagger, cloak, pebble and 2 more"; empty for anything else. */
+/** What lies in a stash: "dagger, cloak, pebble and 2 more"; empty for anything else, and for one named after its item. */
 function contentsOf(child: Resource, resources: Loaded): string {
-  if (child.prototype !== 'stash') return '';
+  if (child.prototype !== 'stash' || child.children.length === 1) return '';
   const names = childrenOf(child, resources).map((item) => resourceName(item));
   const more = names.length - NAMED;
   return more > 0 ? `${names.slice(0, NAMED).join(', ')} and ${more} more` : names.join(', ');
@@ -58,10 +59,11 @@ function Row({
   return (
     <li data-resource-id={child.id} data-selected={child.id === selectedId || undefined}>
       <button type="button" onClick={() => onSelect(child.id)}>
-        {resourceName(child)}
+        {resourceName(child, resources)}
       </button>
       {notes.length > 0 && <span className="inspector-child-notes">{notes.join(' · ')}</span>}
       <ThreatGradeText id={child.id} />
+      {child.resourceKind === 'item' && <ThingActs thing={child} />}
       {metres !== null && (
         <span className="inspector-child-metres" title={exactQuantity(metres, 'length')}>
           {formatRoughQuantity(metres, 'length')}
@@ -150,7 +152,7 @@ function AreaList(props: ChildListProps & { children: Resource[] }) {
   // A spectator sees everything: there is nothing to leave out, nor a way to say so.
   const others = children.filter((child) => child.id !== own?.id);
   const shown = own && inSight ? others.filter((child) => !isRemembered(child)) : others;
-  const sorted = ordered(shown, order, own);
+  const sorted = ordered(shown, order, own, resources);
   const fixtures = sorted.filter((child) => isFixture(child));
   const rest = { resources, selectedId, onSelect, from: own };
   return (

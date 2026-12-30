@@ -212,6 +212,20 @@ describe('a right click on a stash of several things', () => {
   });
 });
 
+describe('the window of what lies on the ground', () => {
+  it('is named after the only thing there, and picks it up', async () => {
+    const api = mockWorld();
+    await openPanel('Inventory');
+    const nearby = screen.getByRole('region', { name: 'Nearby' });
+    fireEvent.click(within(nearby).getByRole('button', { name: 'buckler' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Pick up: buckler' }));
+    await waitFor(() => expect(posts(api)).toHaveLength(1));
+    expect(posts(api)[0]!.body).toMatchObject({
+      actionSpec: { type: 'pick-up', params: { item: BUCKLER } },
+    });
+  });
+});
+
 describe('the inventory panel', () => {
   it('offers Equip, Unequip and Drop for what is carried, with the equipped slots', async () => {
     mockWorld();

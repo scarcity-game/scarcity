@@ -720,6 +720,33 @@ export const descentItems = [
     },
   }),
 ];
+/** Two stashes: one in reach with two things in it, and one farther off with a single stack. */
+const DESCENT_STASH = 'entity:00000000-0000-4000-8000-000000000820';
+const DESCENT_DARTS = 'entity:00000000-0000-4000-8000-000000000821';
+export const descentFinds: Record<string, FixtureItem[]> = {
+  [DESCENT_STASH]: [
+    item('item:00000000-0000-4000-8000-000000000822', 'leather cap', {
+      mass: 300,
+      slots: ['head'],
+    }),
+    item('item:00000000-0000-4000-8000-000000000823', 'hand axe', {
+      mass: 900,
+      slots: ['hand.main'],
+    }),
+  ],
+  [DESCENT_DARTS]: [
+    item('item:00000000-0000-4000-8000-000000000824', 'dart', {
+      ...{ measure: 'count', count: 6, mass: 180, throwable: true },
+    }),
+  ],
+};
+function stashAt(id: string, position: { x: number; y: number }) {
+  const children = descentFinds[id]!.map((held) => held.id);
+  return entity(id, {
+    ...{ entityKind: 'fixed', prototype: 'stash', name: 'stash', radius: 0.1 },
+    ...{ damageable: false, position, children },
+  });
+}
 export const descentEntities = [
   entity(DESCENT_PLAYER, {
     ...playerState,
@@ -817,6 +844,8 @@ export const descentEntities = [
     overlap: true,
     damageable: false,
   }),
+  stashAt(DESCENT_STASH, { x: 3.4, y: 3.5 }),
+  stashAt(DESCENT_DARTS, { x: 2.2, y: 5.4 }),
 ];
 export const descent = {
   ...arenaArea(DESCENT, 'Dungeon 2', descentEntities, turn(descentEntities[0]!)),

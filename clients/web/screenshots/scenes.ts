@@ -698,6 +698,15 @@ async function throwTooFar(page: Page): Promise<void> {
   await page.mouse.move(4, 700);
 }
 
+// The windows of a stash in reach and of a giant that is not, with what can be done with each.
+async function thingActs(page: Page): Promise<void> {
+  await page.getByRole('button', { name: 'stash', exact: true }).first().click();
+  await page.getByRole('button', { name: 'Keep' }).click();
+  await page.getByRole('button', { name: 'hill giant', exact: true }).first().click();
+  await page.getByRole('button', { name: /^Approach/ }).waitFor();
+  await page.mouse.move(4, 700);
+}
+
 // A pebble to be thrown at the giant, beyond the sword's reach.
 async function throwPebble(page: Page): Promise<void> {
   await mark(page, DESCENT_GIANT).click();
@@ -976,6 +985,12 @@ export const scenes: Scene[] = [
     path: `${DESCENT_BASE}1${DESCENT_AREA}`,
     title: 'Dungeon 2',
     show: buttonSettings,
+  },
+  {
+    name: 'thing-acts',
+    path: `${DESCENT_BASE}1${DESCENT_AREA}`,
+    title: 'Dungeon 2',
+    show: thingActs,
   },
   {
     name: 'windows',

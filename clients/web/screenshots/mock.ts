@@ -27,6 +27,7 @@ import {
   descent,
   descentLog,
   descentEntities,
+  descentFinds,
   descentItems,
   DESCENT_GIANT,
   area,
@@ -207,6 +208,7 @@ const HELD = [
   ...arenaOtherItems.stashed,
   ...fogItems.carried,
   ...descentItems,
+  ...Object.values(descentFinds).flat(),
 ].map((each): Resource => ({ children: [], ...each }));
 /** The entities of the areas in which something is carried or lies about. */
 const PEOPLED: readonly (readonly Resource[])[] = [
