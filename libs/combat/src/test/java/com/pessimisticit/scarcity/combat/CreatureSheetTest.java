@@ -227,8 +227,10 @@ class CreatureSheetTest {
         assertThat(effect(sheet, "dexterity", "accuracy")).isEqualTo(result.accuracy().dexterity());
         Damage.Params drawn = ctx.triggered.stream().map(call -> call.params()).filter(Damage.Params.class::isInstance)
                 .map(Damage.Params.class::cast).findFirst().orElseThrow();
-        assertThat(strike.blow().damageDraw().mean().value()).isEqualTo(drawn.mean());
-        assertThat(strike.blow().damageDraw().sd().value()).isEqualTo(drawn.sd());
+        assertThat(strike.blow().damageDraw().mean().value()).isEqualTo(result.force().mean());
+        assertThat(result.crushing()).isTrue();
+        assertThat(strike.blow().damageDraw().sd().value())
+                .isCloseTo(drawn.sd() / MeleeAttack.CRUSHING_DAMAGE, within(1e-12));
         assertThat(strike.blow().damageDraw().min()).isEqualTo(drawn.min());
         assertThat(strike.blow().damageDraw().max()).isEqualTo(drawn.max());
         assertThat(strike.blow().damageTypes()).isEqualTo(drawn.damageTypes());

@@ -12,8 +12,9 @@ import java.util.List;
 
 /**
  * What a blow and a throw share ({@link MeleeAttack}, {@link LineAttack}): the target counts the attacker among its
- * {@code foes}, hit or miss; the logged {@code hit} draw decides; both discover the skills they used; and a hit
- * triggers {@code damage}, unless the target dodges it.
+ * {@code foes}, hit or miss; the logged {@code hit} draw decides, and says whether a hit is crushing
+ * ({@link MeleeAttack#crushes}); both discover the skills they used; and a hit triggers {@code damage}, unless the
+ * target dodges it.
  */
 final class Attack {
 
@@ -25,12 +26,22 @@ final class Attack {
         this.discoverSkill = discoverSkill;
     }
 
-    /** What came of it; {@code dodged} is true or, for one that wasn't, null. */
-    record Outcome(MeleeAttack.Blow blow, boolean hit, Boolean dodged) {
+    /** What came of it; {@code dodged} and {@code crushing} are true or, for one that wasn't, null. */
+    record Outcome(MeleeAttack.Blow blow, boolean hit, Boolean dodged, Boolean crushing) {
     }
 
-    /** An attack at {@code target} that has been drawn; {@code onTarget}: it hits, unless it is dodged. */
-    record Aimed(String target, MeleeAttack.Blow blow, boolean onTarget) {
+    /**
+     * An attack at {@code target} that has been drawn.
+     *
+     * @param onTarget it hits, unless it is dodged
+     * @param crushing it is crushing if it hits
+     */
+    record Aimed(String target, MeleeAttack.Blow blow, boolean onTarget, boolean crushing) {
+
+        /** The draw of the damage it does. */
+        DamageRoll damageRoll() {
+            return DamageRoll.around(blow.force().mean() * (crushing ? MeleeAttack.CRUSHING_DAMAGE : 1.0));
+        }
     }
 
     /** {@code source} attacks {@code target}, which has hp, with {@code weapon}. */
@@ -39,7 +50,7 @@ final class Attack {
         boolean dodged = aimed.onTarget() && !lands(source, aimed, weapon, ctx);
         boolean hit = aimed.onTarget() && !dodged;
         fought(source, hit, List.of(target), ctx);
-        return new Outcome(aimed.blow(), hit, dodged ? true : null);
+        return new Outcome(aimed.blow(), hit, dodged ? true : null, hit && aimed.crushing() ? true : null);
     }
 
     /** Draws whether {@code source} hits {@code target}; both learn from it. */
@@ -49,7 +60,7 @@ final class Attack {
         Draw.Gaussian roll = ctx.draw("hit", ctx.draws().gaussian(blow.hitMean(), MeleeAttack.HIT_SD));
         discover(source, List.of(weapon.skill()), ctx);
         discover(target, taught(ctx.peek(target), blow.worn()), ctx);
-        return new Aimed(target, blow, roll.value() > 0);
+        return new Aimed(target, blow, roll.value() > 0, MeleeAttack.crushes(roll.value()));
     }
 
     /** Hurts the target of {@code aimed}, unless it has a dodge left, which this spends; whether it hurt it. */
@@ -60,8 +71,8 @@ final class Attack {
             change(target, struck.spent(Uses.Use.DODGE, 1.0, ctx.time()), ctx);
             return false;
         }
-        ctx.trigger(damage.call(Damage.Params.of(target, ctx.peek(source).position(),
-                DamageRoll.around(aimed.blow().force().mean()), weapon.damageTypes())));
+        ctx.trigger(damage.call(Damage.Params.of(target, ctx.peek(source).position(), aimed.damageRoll(),
+                weapon.damageTypes())));
         return true;
     }
 

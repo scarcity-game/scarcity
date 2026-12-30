@@ -20,7 +20,8 @@ import java.util.List;
 /**
  * {@code cleave}: what a strike sets off instead of {@code melee-attack} while the striker has cleaves left
  * ({@link Uses.Use#CLEAVE}). It draws a {@code hit} against {@code target}, then against every other enemy within the
- * weapon's reach, by id; if any hits, every one of them is hit, each with its own {@code damage}. Enemies are those
+ * weapon's reach, by id; if any hits, every one of them is hit, each with its own {@code damage}, crushing for those
+ * whose own draw was. Enemies are those
  * either of the two would attack ({@link Factions}): it never strikes a neutral but the target itself. It spends one
  * cleave if it hit and there was more than one to hit.
  */
@@ -49,9 +50,16 @@ public final class Cleave implements Effect<Cleave.Params> {
      *
      * @param onTarget whether its own draw hit
      * @param dodged true when it was to be hit and dodged; absent otherwise
+     * @param crushing true when it was hit and its own draw was crushing; absent otherwise
      */
     public record Struck(String target, MeleeAttack.Evasion evasion, boolean onTarget,
-            @JsonInclude(JsonInclude.Include.NON_NULL) Boolean dodged) {
+            @JsonInclude(JsonInclude.Include.NON_NULL) Boolean dodged,
+            @JsonInclude(JsonInclude.Include.NON_NULL) Boolean crushing) {
+
+        private static Struck of(Attack.Aimed aimed, boolean dodged) {
+            return new Struck(aimed.target(), aimed.blow().evasion(), aimed.onTarget(), dodged ? true : null,
+                    aimed.crushing() && !dodged ? true : null);
+        }
     }
 
     /** The result: the striker's side, everyone struck at in the order drawn, and whether they were hit. */
@@ -87,7 +95,7 @@ public final class Cleave implements Effect<Cleave.Params> {
         List<Struck> struck = new ArrayList<>();
         for (Attack.Aimed each : aimed) {
             boolean dodged = hit && !attack.lands(source, each, weapon, ctx);
-            struck.add(new Struck(each.target(), each.blow().evasion(), each.onTarget(), dodged ? true : null));
+            struck.add(Struck.of(each, dodged));
         }
         boolean landed = hit && struck.stream().anyMatch(each -> each.dodged() == null);
         attack.fought(source, landed, targets, ctx);

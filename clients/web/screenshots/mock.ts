@@ -270,21 +270,29 @@ function postReply(pathname: string): Reply | null {
   return null;
 }
 
+/** The odds of a throw that hits by `mean`, with `chance`, and takes `damage`: the average, and a plain hit's mean. */
+function thrownOdds(
+  mean: number,
+  [chance, crushes]: number[],
+  damage: [all: number, plain: number],
+) {
+  const [all, plain] = damage;
+  return {
+    hit: { mean, sd: 0.7, chance, crushing: { above: Math.LN2, chance: crushes } },
+    damage: {
+      mean: all,
+      plain: { mean: plain, sd: plain / 10 },
+      crushing: { mean: 1.5 * plain, sd: 0.15 * plain },
+    },
+  };
+}
+
 /** A pebble flies further than the mocked dagger, which can't reach the giant. */
 function throwOdds(params: URLSearchParams): Reply {
   const distance = params.get('target') === DESCENT_GIANT ? 4.18 : 0.72;
-  const pebble = params.get('item')?.endsWith('80a');
-  const drawn = pebble
-    ? {
-        hit: { mean: 0.4417, sd: 0.7, chance: 0.736 },
-        damage: { mean: 1.482, sd: 0.1482 },
-        range: 13.42,
-      }
-    : {
-        hit: { mean: 0.5371, sd: 0.7, chance: 0.7785 },
-        damage: { mean: 5.873, sd: 0.5873 },
-        range: 4,
-      };
+  const drawn = params.get('item')?.endsWith('80a')
+    ? { ...thrownOdds(0.4417, [0.736, 0.3597], [1.844, 1.482]), range: 13.42 }
+    : { ...thrownOdds(0.5371, [0.7785, 0.4118], [7.426, 5.873]), range: 4 };
   return ok({ ...drawn, duration: 2, distance });
 }
 

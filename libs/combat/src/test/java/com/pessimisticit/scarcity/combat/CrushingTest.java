@@ -1,0 +1,119 @@
+package com.pessimisticit.scarcity.combat;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.within;
+
+import com.pessimisticit.scarcity.world.model.Attributes;
+import com.pessimisticit.scarcity.world.model.Creature;
+import com.pessimisticit.scarcity.world.model.DamageTypes;
+import com.pessimisticit.scarcity.world.model.Entity;
+import com.pessimisticit.scarcity.world.model.Position;
+import com.pessimisticit.scarcity.world.model.Prototypes;
+import com.pessimisticit.scarcity.world.model.WeaponStats;
+import com.pessimisticit.scarcity.world.model.rules.DiscoverSkill;
+import com.pessimisticit.scarcity.world.model.rules.EffectCall;
+import com.pessimisticit.scarcity.world.model.rules.FakeContext;
+import com.pessimisticit.scarcity.world.model.rules.Noise;
+import com.pessimisticit.scarcity.world.model.rules.ScriptedRandom;
+import com.pessimisticit.scarcity.world.model.rules.TestArea;
+import java.util.Map;
+import java.util.Optional;
+import java.util.random.RandomGenerator;
+import java.util.random.RandomGeneratorFactory;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+
+/** A hit whose draw is more than double what it had to beat is crushing. */
+class CrushingTest {
+
+    private static final String STRIKER = "entity:00000000-0000-4000-8000-000000000020";
+    private static final String TARGET = "entity:00000000-0000-4000-8000-000000000021";
+    private static final MeleeAttack ATTACK =
+            new MeleeAttack(Damage.INSTANCE, DiscoverSkill.INSTANCE, Noise.INSTANCE);
+
+    /** One who hits another like it half the time when {@code accuracy} is 1. */
+    private static Entity goblin(double accuracy) {
+        return ((Creature) Prototypes.standard().get("goblin").withPosition(new Position(5.0, 4.0))
+                .withRadius(MeleeAttack.REFERENCE_RADIUS).withAttributes(new Attributes(1.0, 4.0, 5.0, 1.0))
+                .withSkills(Map.of()))
+                .withNaturalWeapon(new WeaponStats("unarmed", 2.0, DamageTypes.SLASHING, accuracy, 0.3, 1.5, null));
+    }
+
+    private static FakeContext fight(double accuracy, RandomGenerator rng) {
+        return new FakeContext(TestArea.ROOM, Map.of(STRIKER, goblin(accuracy), TARGET, goblin(1.0)), rng);
+    }
+
+    /** What a blow aimed {@code ratio} times as well as its target evades comes to. */
+    private static FakeContext struck(double ratio) {
+        FakeContext ctx = fight(1.0, new ScriptedRandom().normal(Math.log(ratio) / MeleeAttack.HIT_SD));
+        ATTACK.run(new MeleeAttack.Params(STRIKER, TARGET), ctx);
+        return ctx;
+    }
+
+    private static Optional<Damage.Params> damage(FakeContext ctx) {
+        return ctx.triggered.stream().map(EffectCall::params)
+                .filter(Damage.Params.class::isInstance).map(Damage.Params.class::cast).findFirst();
+    }
+
+    @ParameterizedTest
+    @ValueSource(doubles = {1.001, 1.5, 1.999})
+    void aHitUpToDoubleIsPlain(double ratio) {
+        FakeContext ctx = struck(ratio);
+        MeleeAttack.Result result = (MeleeAttack.Result) ctx.result;
+        assertThat(result.hit()).isTrue();
+        assertThat(result.crushing()).isNull();
+        assertThat(damage(ctx).orElseThrow().mean()).isEqualTo(result.force().mean());
+    }
+
+    @Test
+    void aHitOverDoubleDoesHalfAsMuchAgain() {
+        FakeContext ctx = struck(2.001);
+        MeleeAttack.Result result = (MeleeAttack.Result) ctx.result;
+        assertThat(result.crushing()).isTrue();
+        assertThat(damage(ctx).orElseThrow().mean()).isEqualTo(1.5 * result.force().mean());
+        assertThat(damage(ctx).orElseThrow().sd()).isCloseTo(0.15 * result.force().mean(), within(1e-12));
+    }
+
+    @Test
+    void doubleIsOfTheEvasionAndNotOfTheZeroTheDrawIsComparedWith() {
+        assertThat(MeleeAttack.crushes(0.0)).isFalse();
+        assertThat(MeleeAttack.crushes(Math.nextUp(0.0))).as("more than twice 0").isFalse();
+        assertThat(MeleeAttack.crushes(Math.log(2.0))).as("exactly double").isFalse();
+        assertThat(MeleeAttack.crushes(Math.nextUp(Math.log(2.0)))).isTrue();
+        assertThat(MeleeAttack.crushes(-1.0)).as("a miss").isFalse();
+    }
+
+    @Test
+    void aMissIsNotCrushing() {
+        FakeContext ctx = struck(0.999);
+        assertThat(((MeleeAttack.Result) ctx.result).hit()).isFalse();
+        assertThat(((MeleeAttack.Result) ctx.result).crushing()).isNull();
+        assertThat(damage(ctx)).isEmpty();
+    }
+
+    @Test
+    void theOddsAreWhatManyBlowsComeTo() {
+        RandomGenerator rng = RandomGeneratorFactory.of("L64X128MixRandom").create(1484);
+        StrikeOdds odds = StrikeOdds.of(fight(1.4, rng), STRIKER, TARGET);
+        int count = 20_000;
+        int hits = 0;
+        int crushing = 0;
+        double taken = 0;
+        for (int i = 0; i < count; i++) {
+            FakeContext ctx = fight(1.4, rng);
+            ATTACK.run(new MeleeAttack.Params(STRIKER, TARGET), ctx);
+            crushing += ((MeleeAttack.Result) ctx.result).crushing() == null ? 0 : 1;
+            Optional<Damage.Params> damage = damage(ctx);
+            if (damage.isPresent()) {
+                hits++;
+                Damage.INSTANCE.run(damage.get(), ctx);
+                taken += ((Damage.Result) ctx.result).taken();
+            }
+        }
+        assertThat((double) hits / count).isCloseTo(odds.hit().chance(), within(0.012));
+        assertThat((double) crushing / count).isCloseTo(odds.hit().crushing().chance(), within(0.012));
+        assertThat(taken / hits).isCloseTo(odds.damage().mean(), within(0.01 * odds.damage().mean()));
+        assertThat(odds.damage().mean()).isGreaterThan(odds.damage().plain().mean());
+    }
+}

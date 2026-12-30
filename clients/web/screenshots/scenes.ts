@@ -901,6 +901,12 @@ export const scenes: Scene[] = [
     },
   },
   {
+    name: 'sheet-offence',
+    path: `${DESCENT_BASE}1${DESCENT_AREA}`,
+    title: 'Dungeon 2',
+    show: (page) => sheetSection(page, 'Strike: short sword'),
+  },
+  {
     name: 'sheet-actions',
     path: `${DESCENT_BASE}1${DESCENT_AREA}`,
     title: 'Dungeon 2',

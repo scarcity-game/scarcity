@@ -43,7 +43,7 @@ class LogEntryTest {
     @Test
     void everyEntryOfAThrowHasItsRulesTag() {
         AdvanceResult advanceResult = new Engine(Combat.standard()).advance(Room.armed(example()).snapshot(),
-                Room.intent(Room.throwPebble()), new ScriptedRandom().normal(0.0, 0.4).uniform(0.1), 20);
+                Room.intent(Room.throwPebble()), new ScriptedRandom().normal(-1.5, 0.4).uniform(0.1), 20);
 
         assertThat(advanceResult.log())
                 .extracting(logEntry -> logEntry.kind().wire() + " " + logEntry.logTag().type().wireName()
@@ -73,7 +73,7 @@ class LogEntryTest {
     @Test
     void effectAndActionBodiesHaveTheirDrawsResultsAndChanges() {
         AdvanceResult advanceResult = new Engine(Combat.standard()).advance(Room.armed(example()).snapshot(),
-                Room.intent(Room.throwPebble()), new ScriptedRandom().normal(0.0, 0.4).uniform(0.1), 20);
+                Room.intent(Room.throwPebble()), new ScriptedRandom().normal(-1.5, 0.4).uniform(0.1), 20);
 
         LogEntry damage = advanceResult.log().get(4);
         assertThat(Room.object(damage.bodyJson().toString())).isEqualTo(Room.object("""

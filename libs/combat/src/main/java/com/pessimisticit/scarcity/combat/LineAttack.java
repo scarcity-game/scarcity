@@ -60,12 +60,13 @@ public final class LineAttack implements Effect<LineAttack.Params> {
 
     /**
      * Both sides of the odds and the force a hit would have, null for a target with no hp; the entity {@code hit},
-     * null for a miss, which is {@code dodged} if it would have hit but for a dodge; the {@code point} where it
-     * came to rest; and the name of what was {@code thrown}.
+     * null for a miss, which is {@code dodged} if it would have hit but for a dodge; whether the hit was
+     * {@code crushing}; the {@code point} where it came to rest; and the name of what was {@code thrown}.
      */
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record Result(MeleeAttack.Accuracy accuracy, MeleeAttack.Evasion evasion, MeleeAttack.Force force,
-            @JsonInclude(JsonInclude.Include.ALWAYS) String hit, Boolean dodged, Position point, String thrown) {
+            @JsonInclude(JsonInclude.Include.ALWAYS) String hit, Boolean dodged, Boolean crushing, Position point,
+            String thrown) {
     }
 
     @Override
@@ -96,9 +97,10 @@ public final class LineAttack implements Effect<LineAttack.Params> {
             Attack.Outcome outcome = attack.run(params.source(), params.target(), missile.weapon(), ctx);
             MeleeAttack.Blow blow = outcome.blow();
             ctx.result(new Result(blow.accuracy(), blow.evasion(), blow.force(),
-                    outcome.hit() ? params.target() : null, outcome.dodged(), point, thrown.name()));
+                    outcome.hit() ? params.target() : null, outcome.dodged(), outcome.crushing(), point,
+                    thrown.name()));
         } else {
-            ctx.result(new Result(null, null, null, params.target(), null, point, thrown.name()));
+            ctx.result(new Result(null, null, null, params.target(), null, null, point, thrown.name()));
         }
         Item.Breakage breakage = thrown.breakage();
         ctx.trigger(breakage == null ? settle.call(new Settle.Params(point, thrown))

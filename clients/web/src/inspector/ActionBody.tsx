@@ -16,7 +16,7 @@ function sharesText(shares: DamageShares): string {
 
 /** What a blow of `action` does, before the other's evasion and armour. */
 export function BlowRows({ action, blow }: { action: string; blow: Blow }) {
-  const { accuracy, damageDraw, damageTypes } = blow;
+  const { accuracy, crushing, damageDraw, damageTypes } = blow;
   return (
     <>
       <Row label={<SheetLink part={`damage:${action}`}>damage</SheetLink>}>
@@ -26,6 +26,9 @@ export function BlowRows({ action, blow }: { action: string; blow: Blow }) {
       <Row label="of which">{sharesText(damageTypes)}</Row>
       <Row label={<SheetLink part={`accuracy:${action}`}>accuracy</SheetLink>}>
         <ShownText shown={plainNumber(accuracy.value)} />
+      </Row>
+      <Row label="crushing blow">
+        <ShownText shown={percentOf(crushing)} /> against an evasion of 1
       </Row>
     </>
   );

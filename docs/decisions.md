@@ -92,6 +92,8 @@ controllers of different intelligence, all through the same intents API.
   player of what they can't see.
 - **Only an item made for it can be thrown,** so a pack of spare armour isn't
   ammunition.
+- **A crushing blow is measured against the evasion,** not the 0 the hit draw is compared
+  with: that is a logarithm, so twice it is still 0 and every hit would crush.
 - **Strength and dexterity are split per weapon** (`finesse`), so a deft
   character has weapons of its own.
 - **Combat rules are their own library,** wired in one explicit call

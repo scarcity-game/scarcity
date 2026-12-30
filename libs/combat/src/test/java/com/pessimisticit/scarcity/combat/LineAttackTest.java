@@ -102,7 +102,8 @@ class LineAttackTest {
                 * (1 + Math.log(2));
         Damage.Params damage = params(ctx, Damage.Params.class);
         assertThat(damage.target()).isEqualTo(GOBLIN);
-        assertThat(damage.mean()).isCloseTo(mean, within(1e-9));
+        assertThat(result(ctx).crushing()).as("a draw that high is").isTrue();
+        assertThat(damage.mean()).isCloseTo(MeleeAttack.CRUSHING_DAMAGE * mean, within(1e-9));
         assertThat(damage.damageTypes()).isEqualTo(dagger.thrown().damageTypes());
         assertThat(result(ctx).hit()).isEqualTo(GOBLIN);
         assertThat(ctx.draws).extracting(FakeContext.Drawn::forWhat).containsExactly("hit");
@@ -152,7 +153,7 @@ class LineAttackTest {
     @Test
     void aThrowerWithoutAttributesThrowsAsIfTheyAddedNothing() {
         FakeContext ctx = thrown(TestArea.hermit(), pebbles(1.0), goblin(), 9.0);
-        assertThat(params(ctx, Damage.Params.class).mean())
+        assertThat(result(ctx).force().mean())
                 .isCloseTo(LineAttack.THROWN_DAMAGE * Math.sqrt(0.03), within(1e-12));
     }
 
@@ -169,7 +170,7 @@ class LineAttackTest {
         assertThat(odds.hit().mean()).isEqualTo(hit.mean());
         assertThat(odds.hit().sd()).isEqualTo(hit.sd());
         Damage.INSTANCE.run(params(ctx, Damage.Params.class), ctx);
-        assertThat(odds.damage().mean()).isCloseTo(((Damage.Result) ctx.result).taken(), within(1e-9));
+        assertThat(odds.damage().crushing().mean()).isCloseTo(((Damage.Result) ctx.result).taken(), within(1e-9));
         assertThat(odds.duration()).isEqualTo(Throw.THROW_TIME);
         assertThat(odds.distance()).isCloseTo(3.0 - 0.3 - goblin().radius(), within(1e-9));
         assertThat(odds.range()).isEqualTo(new Missile(thrower(), ItemPrototypes.standard().get("pebble")).range());

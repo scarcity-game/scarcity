@@ -58,8 +58,8 @@ class StrikeOddsTest {
         Entity target = goblin(1.0).withSkills(Map.of("dodging", 2.0));
         StrikeOdds odds = odds(striker, target);
 
-        // The hit draw comes out at its mean plus 3 sd, the damage draw at its mean.
-        FakeContext ctx = fight(striker, target, new ScriptedRandom().normal(3.0, 0.0));
+        // Both draws come out at their means: a hit, not a crushing one.
+        FakeContext ctx = fight(striker, target, new ScriptedRandom().normal(0.0, 0.0));
         MeleeAttack attack = new MeleeAttack(Damage.INSTANCE, DiscoverSkill.INSTANCE, Noise.INSTANCE);
         attack.run(new MeleeAttack.Params(STRIKER, TARGET), ctx);
         Draw.Gaussian hit = (Draw.Gaussian) ctx.draws.get(0).draw();
@@ -73,8 +73,9 @@ class StrikeOddsTest {
                 .filter(Damage.Params.class::isInstance).map(Damage.Params.class::cast).findFirst().orElseThrow();
         Damage.INSTANCE.run(blow, ctx);
         Damage.Result result = (Damage.Result) ctx.result;
-        assertThat(odds.damage().mean()).isCloseTo(result.taken(), within(1e-9));
-        assertThat(odds.damage().sd() / odds.damage().mean()).isCloseTo(MeleeAttack.DAMAGE_SD, within(1e-9));
+        StrikeOdds.Wound.Drawn plain = odds.damage().plain();
+        assertThat(plain.mean()).isCloseTo(result.taken(), within(1e-9));
+        assertThat(plain.sd() / plain.mean()).isCloseTo(MeleeAttack.DAMAGE_SD, within(1e-9));
         assertThat(odds.duration()).isEqualTo(new Strike(attack, null)
                 .duration(new Strike.Params(TARGET), new Actor(STRIKER, striker, ctx)));
     }

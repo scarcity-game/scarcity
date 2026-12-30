@@ -959,14 +959,14 @@ export const descentLog: LogEntry[] = [
       type: 'melee-attack',
       params: { source: DESCENT_PLAYER, target: DESCENT_GOBLIN },
     },
-    result: { hit: true },
-    draws: [gaussian('hit', 0.13, 0.7, 0.35)],
+    result: { hit: true, crushing: true },
+    draws: [gaussian('hit', 0.13, 0.7, 0.82)],
   },
   {
     time: 3722.3,
     loggedEffect: { type: 'damage', params: { target: DESCENT_GOBLIN } },
     result: { hpBefore: 7, hpAfter: 2.8, taken: 4.2 },
-    draws: [gaussian('damage', 4.1, 0.41, 4.2)],
+    draws: [gaussian('damage', 6.15, 0.615, 6.3)],
   },
   {
     time: 3722.3,

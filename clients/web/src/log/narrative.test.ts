@@ -94,6 +94,21 @@ describe('a fight', () => {
     [effect(2, 'melee-attack', mine, { hit: true }), 'you hit the goblin!'],
     [effect(2, 'melee-attack', mine, { hit: false }), 'you miss the goblin!'],
     [effect(2, 'melee-attack', its, { hit: true }), 'the goblin hits you!'],
+    [
+      effect(2, 'melee-attack', its, { hit: true, crushing: true }),
+      'the goblin hits you, a crushing blow!',
+    ],
+    [
+      effect(2, 'line-attack', mine, { hit: GOBLIN, thrown: 'pebble', crushing: true }),
+      'you throw a pebble at the goblin and hit, a crushing blow!',
+    ],
+    [
+      effect(2, 'cleave', mine, {
+        hit: true,
+        struck: [{ target: GOBLIN, onTarget: true, crushing: true }],
+      }),
+      'you hit the goblin! the goblin takes a crushing blow!',
+    ],
     [effect(2, 'melee-attack', its, { hit: false }), 'the goblin misses!'],
     [
       effect(2, 'melee-attack', { ...mine, shield: 'item:s' }, { hit: true }),

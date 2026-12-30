@@ -430,8 +430,11 @@ draws and changes nothing, and answers whether or not the target is in reach.
 ```json
 {
   // the `hit` draw, the probability that it is above 0, and what its mean is the ln(accuracy / evasion) of
-  "hit": {"mean": 0.23, "sd": 0.7, "chance": 0.629, "accuracy": 3.58, "evasion": 2.845},
-  "damage": {"mean": 4.21, "sd": 0.421},              // the hp a hit takes: a gaussian truncated at 0, after armour
+  "hit": {"mean": 0.23, "sd": 0.7, "chance": 0.629, "accuracy": 3.58, "evasion": 2.845,
+          "crushing": {"above": 0.693, "chance": 0.254}},   // the draws that hit and are crushing (`melee-attack`)
+  // the hp a hit takes, after armour: the average of all hits, and the draw of a plain and of a crushing one,
+  // gaussians truncated at 0
+  "damage": {"mean": 5.06, "plain": {"mean": 4.21, "sd": 0.421}, "crushing": {"mean": 6.315, "sd": 0.632}},
   "duration": 1.08                                    // seconds the strike takes
 }
 ```
@@ -538,7 +541,8 @@ themselves, draws and changes nothing, and is as of the area's `time`.
   is null when it is whole.
 - **An action describes itself** (`Action.describe`), and `actions` lists what
   each says: `facts` (numbers with a `unit`), `needs` and `effects` (keys), and
-  the `blow` it strikes. A new action implements it and nothing else changes on
+  the `blow` it strikes: its `damageDraw` is a plain hit's, and its `crushing` the chance of a crushing
+  one against an evasion of 1. A new action implements it and nothing else changes on
   the server; the client only gets its words.
 - `throw` is described for the first throwable item the creature carries, by its
   name; without one it has no blow and no reach.

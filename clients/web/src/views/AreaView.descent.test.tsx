@@ -80,8 +80,11 @@ function odds(target: string) {
 }
 function chanceOf(chance: number) {
   return {
-    hit: { mean: 0.2, sd: 0.7, chance },
-    damage: { mean: 4.213, sd: 0.4213 },
+    hit: { mean: 0.2, sd: 0.7, chance, crushing: { above: 0.6931, chance: chance / 3 } },
+    damage: {
+      mean: 4.213,
+      ...{ plain: { mean: 3.611, sd: 0.3611 }, crushing: { mean: 5.4165, sd: 0.54165 } },
+    },
     duration: 1.1,
   };
 }
