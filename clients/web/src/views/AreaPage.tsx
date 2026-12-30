@@ -323,7 +323,7 @@ function useEscape({ actions }: AreaControl, selection: Selection, windows: Wind
   const { navigation, resting } = actions;
   const latest = useRef<() => void>(() => {});
   latest.current = () => {
-    const last = windows.open.at(-1);
+    const last = windows.open.filter((spec) => !windows.popupOf(keyOfWindow(spec))).at(-1);
     if (navigation.walking) navigation.go(null);
     else if (resting.resting) resting.set(false);
     else if (last) windows.close(keyOfWindow(last));
@@ -379,7 +379,7 @@ function RightColumn({ page, ...props }: AreaPageProps & { page: Page }) {
   return (
     <>
       <AreaViews {...shared} control={control} log={logPlace} />
-      <AreaWindows {...shared} {...{ gameId, own, options, isStale, log }} />
+      <AreaWindows {...shared} {...{ gameId, own, options, isStale, log, logPlace }} />
     </>
   );
 }

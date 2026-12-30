@@ -284,7 +284,7 @@ async function abandoned(page: Page): Promise<void> {
 
 // The log in its window, on one of its tabs: it opens on Narrative.
 async function openLogTab(page: Page, name: string): Promise<void> {
-  const expand = page.getByRole('button', { name: 'Expand', exact: true });
+  const expand = page.getByRole('button', { name: 'Expand Log', exact: true });
   if (await expand.isVisible()) await expand.click();
   await page.getByRole('tab', { name, exact: true }).click();
 }
@@ -578,6 +578,14 @@ async function windowsOpen(page: Page): Promise<void> {
   await page.mouse.move(map.x + 60, map.y + map.height - 260, { steps: 4 });
   await page.mouse.up();
   await page.mouse.move(4, 700);
+}
+
+// A window expanded over the map by its icon, beside the one that stays in the column.
+async function windowExpanded(page: Page): Promise<void> {
+  await openPanel(page, 'Inventory');
+  await openPanel(page, 'Equipment');
+  await page.getByRole('button', { name: 'Expand Equipment' }).click();
+  await page.getByRole('button', { name: 'Put Equipment back' }).hover();
 }
 
 // The character's sheet, from its picture in the unit frame; `open` are the numbers opened, outermost first.
@@ -937,6 +945,12 @@ export const scenes: Scene[] = [
     path: `${DESCENT_BASE}1${DESCENT_AREA}`,
     title: 'Dungeon 2',
     show: windowsOpen,
+  },
+  {
+    name: 'window-expanded',
+    path: `${DESCENT_BASE}1${DESCENT_AREA}`,
+    title: 'Dungeon 2',
+    show: windowExpanded,
   },
   {
     name: 'descent-stairs-hover',

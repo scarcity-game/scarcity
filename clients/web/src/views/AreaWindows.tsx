@@ -7,6 +7,7 @@ import { ChildList } from '../inspector/ChildList.tsx';
 import { ResourceIcon } from '../inspector/EntityPanel.tsx';
 import { Inspector } from '../inspector/Inspector.tsx';
 import type { Selection } from '../inspector/useSelection.ts';
+import type { LogPlace } from '../log/LogDock.tsx';
 import { LogPanel, type LogPanelProps } from '../log/LogPanel.tsx';
 import { PREFS } from '../prefs/catalogue.ts';
 import { usePreference } from '../prefs/store.ts';
@@ -28,6 +29,7 @@ export interface AreaWindowsProps {
   options: readonly Option[];
   isStale: (id: string) => boolean;
   log: LogPanelProps;
+  logPlace: LogPlace;
 }
 
 /** The user's own entity, in a replay and once the game is over too. */
@@ -81,17 +83,25 @@ function OwnBody({ spec, own, ...props }: AreaWindowsProps & { spec: WindowSpec;
   }
 }
 
+/** The log, large: put back, it is under the actions again. */
+function LogFrame({ windows, log, logPlace }: AreaWindowsProps) {
+  return (
+    <WindowFrame
+      {...{ name: 'log', title: TITLES.log, windows }}
+      onDock={() => windows.close('log')}
+      onClose={logPlace.hide}
+    >
+      <LogPanel {...log} />
+    </WindowFrame>
+  );
+}
+
 /** A window that was opened; it follows the game, and says so when what it shows is gone. */
 function OpenWindow({ spec, ...props }: AreaWindowsProps & { spec: WindowSpec }) {
   const { windows, scene, own } = props;
   const name = keyOfWindow(spec);
   const frame = { name, windows, onClose: () => windows.close(name) };
-  if (spec.kind === 'log')
-    return (
-      <WindowFrame {...frame} title={TITLES.log}>
-        <LogPanel {...props.log} />
-      </WindowFrame>
-    );
+  if (spec.kind === 'log') return <LogFrame {...props} />;
   if (spec.kind !== 'thing')
     return (
       own && (
@@ -117,6 +127,7 @@ function SelectedWindow(props: AreaWindowsProps) {
   const { scene, selection, windows } = props;
   const shown = scene.view.get(selection.selectedId ?? '');
   if (!shown) return null;
+  const kept: WindowSpec = { kind: 'thing', id: shown.id };
   return (
     <WindowFrame
       {...{ name: 'selected', windows }}
@@ -124,11 +135,16 @@ function SelectedWindow(props: AreaWindowsProps) {
       icon={<ResourceIcon resource={shown} resources={scene.view} size={24} />}
       label="Selected"
       onClose={() => selection.select(null)}
+      // It is kept: else it would go with the selection.
+      onPopOut={() => {
+        windows.show(kept);
+        windows.popOut(keyOfWindow(kept), resourceName(shown));
+      }}
       extra={
         <button
           type="button"
           title="Keeps it open beside the next thing you select"
-          onClick={() => windows.show({ kind: 'thing', id: shown.id })}
+          onClick={() => windows.show(kept)}
         >
           Keep
         </button>

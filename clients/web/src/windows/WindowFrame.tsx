@@ -1,9 +1,13 @@
 import { useRef, type CSSProperties, type PointerEvent, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
+import { WindowActions } from './WindowActions.tsx';
 import type { Place, Windows } from './useWindows.ts';
 
 const DRAG_THRESHOLD_PX = 4; // less is a click on the title
 /** How much of a window stays on the screen, so that it can be dragged back. */
 const KEPT_PX = 60;
+/** Where an expanded one goes: beside its column, each a little lower than the one before. */
+const EXPANDED = { width: 424, top: 8, lower: 28, steps: 8 };
 
 interface WindowFrameProps {
   /** Its key among the `windows`. */
@@ -12,8 +16,12 @@ interface WindowFrameProps {
   icon?: ReactNode;
   /** What it is called to a screen reader, when not by its title. */
   label?: string;
-  windows: Pick<Windows, 'placeOf' | 'move' | 'layerOf' | 'raise'>;
+  windows: Pick<Windows, 'placeOf' | 'move' | 'layerOf' | 'raise' | 'popupOf' | 'popOut'>;
   onClose: () => void;
+  /** Puts it back where it came from, when that isn't its column. */
+  onDock?: () => void;
+  /** Gives it a browser window, when that takes more than the window itself. */
+  onPopOut?: () => void;
   /** Buttons beside the title. */
   extra?: ReactNode;
   children: ReactNode;
@@ -76,6 +84,16 @@ function useDrag(move: (place: Place) => void) {
   };
 }
 
+/** Where the frame goes when it is expanded. */
+function expandedTo(frame: Element, layer: number): Place {
+  const screen = screenOf(frame);
+  const left = frame.getBoundingClientRect().left - screen.left - EXPANDED.width;
+  return {
+    x: clamp(left, screen.width - KEPT_PX),
+    y: EXPANDED.top + EXPANDED.lower * (layer % EXPANDED.steps),
+  };
+}
+
 function placed(place: Place | undefined, layer: number): CSSProperties | undefined {
   if (!place) return undefined;
   // A smaller window than the one it was left in still shows some of it.
@@ -87,55 +105,60 @@ function placed(place: Place | undefined, layer: number): CSSProperties | undefi
 }
 
 type BarProps = Omit<WindowFrameProps, 'children'> & {
+  onExpand: () => void;
   handle: ReturnType<typeof useDrag>['handle'];
 };
 
 /** The title, to drag by, and the buttons. */
 function WindowBar(props: BarProps) {
   const { name, title, icon, label = title, windows, onClose, extra, handle } = props;
-  const hint = windows.placeOf(name) ? 'Drag to move, double click to dock' : 'Drag to move';
+  const { onDock = () => windows.move(name, null), onPopOut, onExpand } = props;
+  const floats = windows.placeOf(name) !== undefined;
   return (
     <header className="window-bar">
       <h3
         className="window-title"
-        title={hint}
-        onDoubleClick={() => windows.move(name, null)}
+        title={`Drag to move, double click to ${floats ? 'put back' : 'expand'}`}
+        onDoubleClick={floats ? onDock : onExpand}
         {...handle}
       >
         {icon}
         {title}
       </h3>
       {extra}
-      <button
-        type="button"
-        className="window-close"
-        aria-label={`Close ${label}`}
-        onClick={onClose}
-      >
-        ✕
-      </button>
+      <WindowActions
+        {...{ label, onClose }}
+        {...(floats ? { onDock } : { onExpand })}
+        onPopOut={onPopOut ?? (() => windows.popOut(name, title))}
+      />
     </header>
   );
 }
 
 /**
- * A window: docked in its column until it is dragged off by its title, then floating over the page, the map too. A double
- * click on the title docks it again.
+ * A window: docked in its column until it is expanded or dragged off by its title, then floating over the page, the map
+ * too, until it is put back. In a browser window of its own there is nothing of it here.
  */
 export function WindowFrame({ children, ...props }: WindowFrameProps) {
   const { name, title, label = title, windows } = props;
   const { frame, handle } = useDrag((place) => windows.move(name, place));
+  const popup = windows.popupOf(name);
+  if (popup) return createPortal(<div className="window-body">{children}</div>, popup);
   const place = windows.placeOf(name);
+  const layer = windows.layerOf(name);
+  function expand() {
+    if (frame.current) windows.move(name, expandedTo(frame.current, layer));
+  }
   return (
     <section
       ref={frame}
       className={place ? 'window floating' : 'window'}
       aria-label={label}
       data-window={name.split(' ')[0]}
-      style={placed(place, windows.layerOf(name))}
+      style={placed(place, layer)}
       onPointerDownCapture={() => windows.raise(name)}
     >
-      <WindowBar {...props} handle={handle} />
+      <WindowBar {...props} handle={handle} onExpand={expand} />
       <div className="window-body">{children}</div>
     </section>
   );
