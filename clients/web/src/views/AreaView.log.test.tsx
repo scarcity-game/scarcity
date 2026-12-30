@@ -11,7 +11,7 @@ beforeEach(showEveryMessage);
 const GAME = 'game:00000000-0000-4000-8000-000000000001';
 const AREA = 'area:00000000-0000-4000-8000-000000000002';
 const PILLAR = 'entity:00000000-0000-4000-8000-000000000003';
-const ORBITER = 'entity:00000000-0000-4000-8000-000000000004';
+const HERMIT = 'entity:00000000-0000-4000-8000-000000000004';
 const enc = encodeURIComponent;
 const GAME_PATH = '/games/00000000-0000-4000-8000-000000000001';
 const AREA_PATH = `${GAME_PATH}/areas/00000000-0000-4000-8000-000000000002`;
@@ -20,7 +20,7 @@ const areaRes = {
   id: AREA,
   resourceKind: 'area',
   version: 3,
-  children: [PILLAR, ORBITER],
+  children: [PILLAR, HERMIT],
   name: 'Test room',
   time: 1042.0,
 };
@@ -31,13 +31,13 @@ const pillar = {
   children: [],
   ...{ entityKind: 'fixed', name: 'pillar', position: { x: 5, y: 4 } },
 };
-function orbiter(version: number, x: number, y: number) {
+function hermit(version: number, x: number, y: number) {
   return {
-    id: ORBITER,
+    id: HERMIT,
     resourceKind: 'entity',
     version,
     children: [],
-    ...{ entityKind: 'mob', name: 'orbiter', position: { x, y } },
+    ...{ entityKind: 'mob', name: 'hermit', position: { x, y } },
   };
 }
 
@@ -61,7 +61,7 @@ function logEntry(seq: number, extra: Record<string, unknown> = {}) {
     kind: 'action-start',
     cause: null,
     root: seq,
-    resource: ORBITER,
+    resource: HERMIT,
     actionInProgress: { type: 'throw', seq },
     draws: [],
     changes: [],
@@ -104,7 +104,7 @@ function mockWorld(extra: Record<string, (() => Response) | Array<() => Response
     [`GET /api/world/resources/${enc(GAME)}/children?type=area`]: () => page([areaRes]),
     [`GET /api/world/resources/${enc(AREA)}`]: () => json(200, areaRes),
     [`GET /api/world/resources/${enc(AREA)}/children?size=200&page=0`]: () =>
-      page([pillar, orbiter(1, 8, 4)]),
+      page([pillar, hermit(1, 8, 4)]),
     ...extra,
     // The log store's first request is a one-entry probe for first and last.
     [`GET /api/world/log?area=${enc(AREA)}&after=0&limit=1`]:

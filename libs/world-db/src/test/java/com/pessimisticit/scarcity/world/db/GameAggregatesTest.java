@@ -39,18 +39,18 @@ class GameAggregatesTest extends DbTest {
         return gameAggregates.of(game).orElseThrow().totals();
     }
 
-    private AdvanceResult orbiter(ActionSpec spec) {
-        return advance(room.area, Intent.of(room.orbiter, spec, Room.ORBITAL), rng, T0);
+    private AdvanceResult hermit(ActionSpec spec) {
+        return advance(room.area, Intent.of(room.hermit, spec, Room.SERVICE), rng, T0);
     }
 
     @Test
     void howFarAGamesOwnWentAddsUpOverItsAdvances() {
-        orbiter(new ActionSpec("step", Room.object("{\"to\":{\"x\":8.0,\"y\":4.2}}")));
-        orbiter(new ActionSpec("wait", Room.object("{\"duration\":1.0}")));
+        hermit(new ActionSpec("step", Room.object("{\"to\":{\"x\":8.0,\"y\":4.2}}")));
+        hermit(new ActionSpec("wait", Room.object("{\"duration\":1.0}")));
         assertThat(totals()).containsOnlyKeys("metresTravelled");
         assertThat(totals().get("metresTravelled")).isCloseTo(0.2, within(1e-9));
-        orbiter(new ActionSpec("step", Room.object("{\"to\":{\"x\":8.0,\"y\":4.0}}")));
-        orbiter(new ActionSpec("wait", Room.object("{\"duration\":1.0}")));
+        hermit(new ActionSpec("step", Room.object("{\"to\":{\"x\":8.0,\"y\":4.0}}")));
+        hermit(new ActionSpec("wait", Room.object("{\"duration\":1.0}")));
         assertThat(totals().get("metresTravelled")).isCloseTo(0.4, within(1e-9));
     }
 
@@ -59,8 +59,8 @@ class GameAggregatesTest extends DbTest {
         JDBC.update("UPDATE resources SET state = state || ?::jsonb WHERE id = ?",
                 "{\"damageable\":true,\"hp\":0.001,\"position\":{\"x\":7.0,\"y\":4.0}}", room.rat);
         for (int each = 0; each < 30 && resourceStore.exists(room.rat); each++) {
-            orbiter(Throw.specFor(room.pebbles, room.rat));
-            orbiter(new ActionSpec("wait", Room.object("{\"duration\":3.0}")));
+            hermit(Throw.specFor(room.pebbles, room.rat));
+            hermit(new ActionSpec("wait", Room.object("{\"duration\":3.0}")));
         }
         assertThat(resourceStore.exists(room.rat)).isFalse();
         assertThat(totals()).contains(entry("mobsKilled", 1.0));
@@ -77,8 +77,8 @@ class GameAggregatesTest extends DbTest {
     @Test
     void anAdvanceThatIsRolledBackCountsNothing() {
         assertThatThrownBy(() -> tx.executeWithoutResult(_ -> {
-            orbiter(new ActionSpec("step", Room.object("{\"to\":{\"x\":8.0,\"y\":4.2}}")));
-            orbiter(new ActionSpec("wait", Room.object("{\"duration\":1.0}")));
+            hermit(new ActionSpec("step", Room.object("{\"to\":{\"x\":8.0,\"y\":4.2}}")));
+            hermit(new ActionSpec("wait", Room.object("{\"duration\":1.0}")));
             throw new IllegalStateException("stop");
         })).hasMessage("stop");
         assertThat(totals()).isEmpty();

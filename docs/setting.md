@@ -6,9 +6,8 @@ from this file.
 ## Setting and tone
 Low fantasy, underground. A delve into an old, deep dungeon where everything is
 scarce: light, food, health, time. The tone is grim and practical, a little wry
-(DCSS rather than high epic). Magic exists, but it is costly and physical; the
-orbiter's thrown stones are the model. The deeper the level, the older and
-stranger it gets.
+(DCSS rather than high epic). Magic exists, but it is costly and physical, like
+a thrown stone. The deeper the level, the older and stranger it gets.
 
 ## Palette direction
 - **The world:** dungeon stone greys and earth browns.

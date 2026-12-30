@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.pessimisticit.scarcity.resourcemodel.ChangeBatch;
 import com.pessimisticit.scarcity.resourcemodel.TurnNotice;
 import com.pessimisticit.scarcity.world.MiceOnly;
+import com.pessimisticit.scarcity.world.TestRoom;
 import com.pessimisticit.scarcity.world.TestSupport;
 import com.pessimisticit.scarcity.world.WorldTest;
 import com.pessimisticit.scarcity.world.model.Area;
@@ -18,7 +19,6 @@ import com.pessimisticit.scarcity.world.model.ResourceKind;
 import com.pessimisticit.scarcity.world.model.Stairs;
 import com.pessimisticit.scarcity.world.model.Stash;
 import com.pessimisticit.scarcity.world.seed.Levels;
-import com.pessimisticit.scarcity.world.seed.WorldIds;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -44,7 +44,7 @@ class CrossingTest extends WorldTest {
         Entity stairs = Stairs.down("stairs").withPosition(new Position(2.5, 2.0));
         tx.executeWithoutResult(_ -> {
             store.update(hero);
-            store.create(stairs.withId(STAIRS), WorldIds.AREA);
+            store.create(stairs.withId(STAIRS), TestRoom.AREA);
         });
     }
 
@@ -72,12 +72,12 @@ class CrossingTest extends WorldTest {
     }
 
     /**
-     * The hero starts the stairs; the orbiter's wait of one time unit lets them end. The warm-up of
+     * The hero starts the stairs; the hermit's wait of one time unit lets them end. The warm-up of
      * the level below stops for its idle mouse (#190); the mouse's wait lets the hero arrive.
      */
     private void crossFirst() throws Exception {
         traverse(HERO, STAIRS);
-        var response = postIntent(waitIntent(WorldIds.ORBITER, 1.0), ORBITAL);
+        var response = postIntent(waitIntent(TestRoom.HERMIT, 1.0), SERVICE);
         assertThat(response.statusCode()).as(response.body()).isEqualTo(200);
         String below = store.areaOf(((Stairs) entity(STAIRS)).to()).orElseThrow();
         assertThat(store.exists(HERO)).as("the hero is still on its way").isFalse();
@@ -91,7 +91,7 @@ class CrossingTest extends WorldTest {
 
         assertThat(store.exists(HERO)).isTrue();
         String below = store.areaOf(HERO).orElseThrow();
-        assertThat(below).isNotEqualTo(WorldIds.AREA);
+        assertThat(below).isNotEqualTo(TestRoom.AREA);
         Area level = (Area) resource(below);
         assertThat(level.depth()).isEqualTo(1);
         assertThat(level.time()).as("the area has caught up to the game").isEqualTo(area().time());
@@ -101,7 +101,7 @@ class CrossingTest extends WorldTest {
         assertThat(((Stairs) pair).to()).isEqualTo(STAIRS);
         assertThat(store.areaOf(down.to())).contains(below);
         assertThat(down.toArea()).as("the stairs name the level they lead to (#235)").isEqualTo(below);
-        assertThat(((Stairs) pair).toArea()).as("and the pair names the level above").isEqualTo(WorldIds.AREA);
+        assertThat(((Stairs) pair).toArea()).as("and the pair names the level above").isEqualTo(TestRoom.AREA);
         assertThat(entity(HERO).position()).isEqualTo(pair.position());
         assertThat(entity(HERO).controller()).isNotNull();
         var items = store.children(below, ResourceKind.ENTITY, 0, 50).items();
@@ -121,24 +121,24 @@ class CrossingTest extends WorldTest {
             return null;
         }
         assertThat(response.statusCode()).as(response.body()).isEqualTo(200);
-        assertThat(json(response).path("game").asString()).isEqualTo(WorldIds.GAME);
+        assertThat(json(response).path("game").asString()).isEqualTo(TestRoom.GAME);
         return json(response).path("area").asString();
     }
 
     @Test
     void whereTheTravellerIsIsKnownOnItsWayAndOnceItIsThere() throws Exception {
         setUp();
-        assertThat(where(HERO, null)).isEqualTo(WorldIds.AREA);
+        assertThat(where(HERO, null)).isEqualTo(TestRoom.AREA);
         traverse(HERO, STAIRS);
-        acts(waitIntent(WorldIds.ORBITER, 1.0), ORBITAL);
+        acts(waitIntent(TestRoom.HERMIT, 1.0), SERVICE);
         String below = store.areaOf(((Stairs) entity(STAIRS)).to()).orElseThrow();
         assertThat(store.exists(HERO)).as("the hero is still on its way").isFalse();
-        assertThat(where(HERO, WorldIds.AREA)).isEqualTo(below);
+        assertThat(where(HERO, TestRoom.AREA)).isEqualTo(below);
         assertThat(where(HERO, null)).as("nothing shows it").isNull();
         mouseWaits(mouseIn(below));
-        assertThat(where(HERO, WorldIds.AREA)).isEqualTo(below);
+        assertThat(where(HERO, TestRoom.AREA)).isEqualTo(below);
         assertThat(where(HERO, null)).isEqualTo(below);
-        assertThat(where("entity:00000000-0000-4000-8000-0000000000ff", WorldIds.AREA)).isNull();
+        assertThat(where("entity:00000000-0000-4000-8000-0000000000ff", TestRoom.AREA)).isNull();
         assertThat(where(below, null)).as("no entity").isNull();
         assertThat(get(port, "/api/world/where", token()).statusCode()).isEqualTo(400);
         assertThat(get(port, "/api/world/where?entity=" + HERO, null).statusCode()).isEqualTo(401);
@@ -150,30 +150,30 @@ class CrossingTest extends WorldTest {
         crossFirst();
         String goblin = "entity:00000000-0000-4000-8000-0000000000d2";
         tx.executeWithoutResult(_ -> store.create(Prototypes.standard().get("goblin")
-                .withPosition(new Position(3.0, 2.0)).withId(goblin), WorldIds.AREA));
+                .withPosition(new Position(3.0, 2.0)).withId(goblin), TestRoom.AREA));
         String pair = ((Stairs) entity(STAIRS)).to();
         String below = store.areaOf(pair).orElseThrow();
         traverse(HERO, pair);
         mouseWaits(mouseIn(below));
         String takes = "{\"entity\":\"" + goblin + "\",\"actionSpec\":{\"type\":\"traverse\",\"params\":{\"stairs\":\""
                 + STAIRS + "\"}}}";
-        for (int turn = 0; turn < 20 && store.areaOf(goblin).equals(Optional.of(WorldIds.AREA)); turn++) {
+        for (int turn = 0; turn < 20 && store.areaOf(goblin).equals(Optional.of(TestRoom.AREA)); turn++) {
             String up = area().activeEntity().entity();
             if (up.equals(goblin)) {
                 acts(store.exists(HERO) ? takes : waitIntent(goblin, 1.0), TestSupport.serviceToken("brawler"));
             } else {
-                acts(waitIntent(up, 1.0), up.equals(HERO) ? token() : ORBITAL);
+                acts(waitIntent(up, 1.0), up.equals(HERO) ? token() : SERVICE);
             }
         }
-        assertThat(store.areaOf(HERO)).contains(WorldIds.AREA);
-        assertThat(where(goblin, WorldIds.AREA)).as("the hero saw where it went").isEqualTo(below);
+        assertThat(store.areaOf(HERO)).contains(TestRoom.AREA);
+        assertThat(where(goblin, TestRoom.AREA)).as("the hero saw where it went").isEqualTo(below);
         assertThat(where(goblin, null)).as("but doesn't see it there").isNull();
     }
 
     @Test
     void aNewDepthIsANotableEventOfItsGameOnce() throws Exception {
         setUp();
-        String path = "/api/world/games/" + WorldIds.GAME + "/aggregates";
+        String path = "/api/world/games/" + TestRoom.GAME + "/aggregates";
         JsonNode before = json(get(port, path, TestSupport.validToken()));
         assertThat(before.path("events").isEmpty()).isTrue();
         crossFirst();
@@ -187,9 +187,9 @@ class CrossingTest extends WorldTest {
         assertThat(event.path("body").path("depth").asInt()).isEqualTo(1);
         assertThat(event.path("time").asDouble()).isPositive();
         assertThat(event.path("wallTime").asString()).isNotEmpty();
-        JsonNode listed = json(get(port, "/api/world/games/totals?game=" + WorldIds.GAME + "&game=game:none",
+        JsonNode listed = json(get(port, "/api/world/games/totals?game=" + TestRoom.GAME + "&game=game:none",
                 TestSupport.validToken()));
-        assertThat(listed.path("items").findValuesAsString("game")).containsExactly(WorldIds.GAME);
+        assertThat(listed.path("items").findValuesAsString("game")).containsExactly(TestRoom.GAME);
         assertThat(get(port, "/api/world/games/game:none/aggregates", TestSupport.validToken()).statusCode())
                 .isEqualTo(404);
     }
@@ -199,7 +199,7 @@ class CrossingTest extends WorldTest {
         setUp();
         String other = "entity:00000000-0000-4000-8000-0000000000d3";
         tx.executeWithoutResult(_ -> store.create(Stairs.down("stairs").withPosition(new Position(5.0, 5.0))
-                .withId(other), WorldIds.AREA));
+                .withId(other), TestRoom.AREA));
         crossFirst();
 
         Stairs taken = (Stairs) entity(STAIRS);
@@ -220,7 +220,7 @@ class CrossingTest extends WorldTest {
             Stairs besideIt = (Stairs) entity(STAIRS);
             store.update(besideIt.into(MiceOnly.WING, "Burrow 1"));
             store.create(Stairs.down("stairs").withLeadsTo("Mice 1").withPosition(new Position(5.0, 5.0))
-                    .withId(entrance), WorldIds.AREA);
+                    .withId(entrance), TestRoom.AREA);
         });
         crossFirst();
 
@@ -248,14 +248,14 @@ class CrossingTest extends WorldTest {
         String brawler = TestSupport.serviceToken("brawler");
         tx.executeWithoutResult(_ -> store.create(Prototypes.standard().get("goblin")
                 .withPosition(new Position(3.0, 2.0))
-                .withId(goblin), WorldIds.AREA));
+                .withId(goblin), TestRoom.AREA));
         traverse(HERO, STAIRS);
-        acts(waitIntent(WorldIds.ORBITER, 5.0), ORBITAL);
+        acts(waitIntent(TestRoom.HERMIT, 5.0), SERVICE);
         acts(waitIntent(goblin, 1.0), brawler);
         String below = store.areaOf(((Stairs) entity(STAIRS)).to()).orElseThrow();
         acts("{\"entity\":\"" + goblin + "\",\"actionSpec\":{\"type\":\"traverse\",\"params\":{\"stairs\":\"" + STAIRS
                 + "\"}}}", brawler);
-        assertThat(area().time()).as("the area above ran on to the orbiter's turn").isEqualTo(5.0);
+        assertThat(area().time()).as("the area above ran on to the hermit's turn").isEqualTo(5.0);
 
         mouseWaits(mouseIn(below));
         assertThat(store.areaOf(HERO)).as("the hero left at 1").contains(below);
@@ -275,16 +275,16 @@ class CrossingTest extends WorldTest {
     void comingBackToAnAreaThatIsAheadArrivesAtItsTime() throws Exception {
         setUp();
         traverse(HERO, STAIRS);
-        acts(waitIntent(WorldIds.ORBITER, 5.0), ORBITAL);
+        acts(waitIntent(TestRoom.HERMIT, 5.0), SERVICE);
         assertThat(area().time()).as("the hero left at 1 and the area went on").isEqualTo(5.0);
         String pair = ((Stairs) entity(STAIRS)).to();
         String below = store.areaOf(pair).orElseThrow();
         mouseWaits(mouseIn(below));
         traverse(HERO, pair);
         mouseWaits(mouseIn(below));
-        acts(waitIntent(WorldIds.ORBITER, 1.0), ORBITAL);
+        acts(waitIntent(TestRoom.HERMIT, 1.0), SERVICE);
 
-        assertThat(store.areaOf(HERO)).contains(WorldIds.AREA);
+        assertThat(store.areaOf(HERO)).contains(TestRoom.AREA);
         assertThat(area().time()).as("not back at 2, when it left the level below").isGreaterThan(5.0).isLessThan(5.1);
         assertThat(((Stairs) entity(STAIRS)).taken()).as("it is back: no trail").isNull();
     }
@@ -297,7 +297,7 @@ class CrossingTest extends WorldTest {
                 .withId(dagger), HERO));
         crossFirst();
 
-        assertThat(store.areaOf(HERO).orElseThrow()).isNotEqualTo(WorldIds.AREA);
+        assertThat(store.areaOf(HERO).orElseThrow()).isNotEqualTo(TestRoom.AREA);
         assertThat(resource(HERO).children()).containsExactly(dagger);
         assertThat(((Item) resource(dagger)).equipped()).isTrue();
     }
@@ -337,7 +337,7 @@ class CrossingTest extends WorldTest {
         crossFirst();
 
         String below = store.areaOf(HERO).orElseThrow();
-        var response = get(port, "/api/world/log?area=" + below + "&limit=2", ORBITAL);
+        var response = get(port, "/api/world/log?area=" + below + "&limit=2", SERVICE);
         assertThat(response.statusCode()).as(response.body()).isEqualTo(200);
         var entries = json(response).path("entries");
         var first = entries.get(0);
@@ -369,12 +369,12 @@ class CrossingTest extends WorldTest {
         String below = store.areaOf(pair).orElseThrow();
         String mouse = mouseIn(below);
         mouseWaits(mouse);
-        // Back up, the area waits for the orbiter, idle since the hero left; its wait brings the hero in.
+        // Back up, the area waits for the hermit, idle since the hero left; its wait brings the hero in.
         assertThat(store.exists(HERO)).as("the hero is still on its way").isFalse();
-        var response = postIntent(waitIntent(WorldIds.ORBITER, 1.0), ORBITAL);
+        var response = postIntent(waitIntent(TestRoom.HERMIT, 1.0), SERVICE);
         assertThat(response.statusCode()).as(response.body()).isEqualTo(200);
 
-        assertThat(store.areaOf(HERO)).contains(WorldIds.AREA);
+        assertThat(store.areaOf(HERO)).contains(TestRoom.AREA);
         assertThat(area().time()).isEqualTo(2.0);
         assertThat(entity(HERO).position())
                 .as("it arrives at the stairs it left by")
@@ -394,7 +394,7 @@ class CrossingTest extends WorldTest {
         setUp();
         traverse(HERO, STAIRS);
         long beforeDeparture = entity(HERO).version();
-        var response = postIntent(waitIntent(WorldIds.ORBITER, 1.0), ORBITAL);
+        var response = postIntent(waitIntent(TestRoom.HERMIT, 1.0), SERVICE);
         assertThat(response.statusCode()).as(response.body()).isEqualTo(200);
         String below = store.areaOf(((Stairs) entity(STAIRS)).to()).orElseThrow();
         mouseWaits(mouseIn(below));
@@ -408,10 +408,10 @@ class CrossingTest extends WorldTest {
         long beforeReturn = entity(HERO).version();
         assertThat(beforeReturn).isGreaterThan(arrived);
         mouseWaits(mouseIn(below));
-        response = postIntent(waitIntent(WorldIds.ORBITER, 1.0), ORBITAL);
+        response = postIntent(waitIntent(TestRoom.HERMIT, 1.0), SERVICE);
         assertThat(response.statusCode()).as(response.body()).isEqualTo(200);
 
-        assertThat(store.areaOf(HERO)).contains(WorldIds.AREA);
+        assertThat(store.areaOf(HERO)).contains(TestRoom.AREA);
         assertThat(entity(HERO).version()).isEqualTo(beforeReturn + 1);
     }
 
@@ -422,7 +422,7 @@ class CrossingTest extends WorldTest {
                 new ConcurrentLinkedQueue<>();
         subscriber.addTurnListener(notices::add);
         traverse(HERO, STAIRS);
-        var response = postIntent(waitIntent(WorldIds.ORBITER, 1.0), ORBITAL);
+        var response = postIntent(waitIntent(TestRoom.HERMIT, 1.0), SERVICE);
         assertThat(response.statusCode()).as(response.body()).isEqualTo(200);
         String below = store.areaOf(((Stairs) entity(STAIRS)).to()).orElseThrow();
         // The level's batches come on its own channel (#378), which nobody could LISTEN on before the level was

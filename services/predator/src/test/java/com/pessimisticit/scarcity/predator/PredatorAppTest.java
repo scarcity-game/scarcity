@@ -84,7 +84,7 @@ class PredatorAppTest {
     @Test
     void itAnswersOnlyWorld() throws Exception {
         assertThat(post(null, turn()).statusCode()).isEqualTo(401);
-        assertThat(post(JWKS.token("orbital", "service", Instant.now().plusSeconds(60)), turn()).statusCode())
+        assertThat(post(JWKS.token("hermit", "service", Instant.now().plusSeconds(60)), turn()).statusCode())
                 .isEqualTo(403);
         assertThat(post(JWKS.token("world", null, Instant.now().plusSeconds(60)), turn()).statusCode())
                 .isEqualTo(403);

@@ -1,6 +1,6 @@
 package com.pessimisticit.scarcity.world.engine;
 
-import static com.pessimisticit.scarcity.world.engine.Room.ORBITER;
+import static com.pessimisticit.scarcity.world.engine.Room.HERMIT;
 import static com.pessimisticit.scarcity.world.engine.Room.RAT;
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -74,26 +74,26 @@ class DeciderTest {
     }
 
     /**
-     * At 10 the orbiter is up and the rat, idle since 10 too, pending: the orbiter (…04) is before the rat (…09) by id.
+     * At 10 the hermit is up and the rat, idle since 10 too, pending: the hermit (…04) is before the rat (…09) by id.
      */
     private static Store room() {
-        Area area = new Area("Test room", 10.0, 0, new Turn(ORBITER, Room.ORBITAL, 10.0),
+        Area area = new Area("Test room", 10.0, 0, new Turn(HERMIT, Room.SERVICE, 10.0),
                 List.of(new Turn(RAT, MICROBE, 10.0)));
-        return new Store(area.withId(Room.AREA).withVersion(5)).put(ORBITER, Room.orbiter()).put(RAT, mouse());
+        return new Store(area.withId(Room.AREA).withVersion(5)).put(HERMIT, Room.hermit()).put(RAT, mouse());
     }
 
     @Test
-    void theMouseActsAsOftenAsItIsUpBeforeTheOrbitersNextTurn() {
+    void theMouseActsAsOftenAsItIsUpBeforeTheHermitsNextTurn() {
         Store store = room();
         Scripted decider = new Scripted(turn -> waitFor(1.0));
 
         AdvanceResult result = store.advance(Room.intent(Room.waitFor(3.0)), new ScriptedRandom(), decider);
 
-        // The mouse is up at 10, 11 and 12; at 13 both are idle and the orbiter (…04) is before the
+        // The mouse is up at 10, 11 and 12; at 13 both are idle and the hermit (…04) is before the
         // rat (…09): the advance stops there, the rat pending.
         assertThat(decider.asked).extracting(Turn::since).containsExactly(10.0, 11.0, 12.0);
         assertThat(result.area().time()).isEqualTo(13.0);
-        assertThat(result.area().activeEntity()).isEqualTo(new Turn(ORBITER, Room.ORBITAL, 13.0));
+        assertThat(result.area().activeEntity()).isEqualTo(new Turn(HERMIT, Room.SERVICE, 13.0));
         assertThat(result.area().pending()).containsExactly(new Turn(RAT, MICROBE, 13.0));
         // Every decided turn is logged as its controller's intent.
         assertThat(result.log().stream().filter(logEntry -> logEntry.kind() == LogEntry.Kind.INTENT)).hasSize(4);
@@ -128,17 +128,17 @@ class DeciderTest {
     @Test
     void aWarmUpWhoseMobsAreAllDecidedIsOneAdvance() {
         Entity placeholder = new Arrive.Params(3.0)
-                .placeholder(Room.orbiter().withId(ORBITER), List.of(), new Position(5.0, 4.0));
+                .placeholder(Room.hermit().withId(HERMIT), List.of(), new Position(5.0, 4.0));
         Store store = new Store(Room.area(0.0)).put(PLACEHOLDER, placeholder).put(RAT, mouse());
         Scripted decider = new Scripted(turn -> waitFor(2.0));
 
         AdvanceResult warm = store.warmUp(3.0, new ScriptedRandom(), decider).orElseThrow();
 
-        // The mouse waits from 0 and from 2; the arrival ends at 3, game time, and the orbiter is up.
+        // The mouse waits from 0 and from 2; the arrival ends at 3, game time, and the hermit is up.
         assertThat(decider.asked).extracting(Turn::since).containsExactly(0.0, 2.0);
         assertThat(warm.area().time()).isEqualTo(3.0);
-        assertThat(store.has(ORBITER)).isTrue();
-        assertThat(warm.area().activeEntity()).isEqualTo(new Turn(ORBITER, Room.ORBITAL, 3.0));
+        assertThat(store.has(HERMIT)).isTrue();
+        assertThat(warm.area().activeEntity()).isEqualTo(new Turn(HERMIT, Room.SERVICE, 3.0));
     }
 
     @Test
@@ -149,7 +149,7 @@ class DeciderTest {
 
         store.advance(Room.intent(Room.stepTo(8.0, 5.0)), new ScriptedRandom(), decider);
         assertThat(decider.knownAt.getFirst()).as("on its turn in the same advance").containsExactly(first);
-        assertThat(decider.heard).as("not the orbiter, an npc").containsOnlyKeys(RAT);
+        assertThat(decider.heard).as("not the hermit, an npc").containsOnlyKeys(RAT);
 
         // The second step sounds while the rat waits: it goes on waiting, and isn't written.
         Entity waiting = store.state(RAT);
@@ -162,7 +162,7 @@ class DeciderTest {
     @Test
     void aWarmUpTellsWhatItsMobsHearToo() {
         Entity placeholder = new Arrive.Params(3.0)
-                .placeholder(Room.orbiter().withId(ORBITER), List.of(), new Position(5.0, 4.0));
+                .placeholder(Room.hermit().withId(HERMIT), List.of(), new Position(5.0, 4.0));
         Entity yeller = mouse().withActions(List.of("wait", "yell"));
         Store store = new Store(Room.area(0.0)).put(PLACEHOLDER, placeholder).put(RAT, yeller)
                 .put(OTHER_RAT, mouse().withPosition(new Position(4.0, 2.0)));

@@ -34,11 +34,6 @@ public record RayCast(AreaView areaView) {
                         + " isn't enclosed by walls (docs/areas.md, \"Walls\")"));
     }
 
-    /** Whether nothing but {@code ignore} is met on the way from {@code from} to {@code to}, its end included. */
-    boolean open(Position from, Position to, double clearance, String ignore) {
-        return nearest(from, from.vectorTo(to), clearance, ignore).filter(hit -> hit.t() <= 1.0).isEmpty();
-    }
-
     private Optional<Hit> nearest(Position from, Vector way, double clearance, String ignore) {
         Hit nearest = new Hit(Double.POSITIVE_INFINITY, null);
         for (Map.Entry<String, Entity> entry : areaView.entities().entrySet()) {
@@ -56,7 +51,7 @@ public record RayCast(AreaView areaView) {
     }
 
     /**
-     * The first wall by id, or other fixed obstacle (a pillar), that a disc of radius {@code clearance} meets going
+     * The first wall by id, or other fixed obstacle (a statue), that a disc of radius {@code clearance} meets going
      * straight from {@code first}'s centre to {@code second}'s; empty when the way is open. Creatures don't count, nor
      * do the two themselves.
      */

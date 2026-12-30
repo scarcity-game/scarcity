@@ -20,7 +20,7 @@ import java.util.List;
  * @param entities the other entities in range that {@code self} perceives ({@code rules.Sight}), and
  *     the walls of the cells in range, unresolved
  * @param cells the cells whose polygon comes within {@code range} of {@code self}'s position
- * @param factions the faction relations of the area's game ({@link Game#relations()}); absent reads as
+ * @param factions the faction relations (docs/creatures.md, "Factions"); absent reads as
  *     none, every faction neutral
  * @param memory what the entity remembers, this turn's look round included; absent reads as nothing
  * @param passage the area's {@link Area#passage}, which a body wider than it plans its way by; null when it has none

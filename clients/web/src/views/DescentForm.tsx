@@ -80,10 +80,10 @@ export function DescentForm({ profile }: { profile: DescentProfile }) {
   const [name, setName] = useState('');
   const { message, pending, submit } = useSubmit(profile, () => {
     const chosen = name.trim();
-    return { options: { character: chosen === '' ? choice : { ...choice, name: chosen } } };
+    return { character: chosen === '' ? choice : { ...choice, name: chosen } };
   });
   return (
-    <form className="auth-form new-game-form" onSubmit={submit} noValidate>
+    <form className="auth-form" onSubmit={submit} noValidate>
       <p>
         Your character goes down floor by floor, each more dangerous than the last. Death is for
         good: it ends the game.

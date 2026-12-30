@@ -16,7 +16,7 @@ import java.util.random.RandomGenerator;
 /**
  * A mob, an npc or a player: an entity that may have a {@link Body} (docs/creatures.md, "Bodies"),
  * from its prototype, and so leaves a corpse when it dies. {@code body} is null, and absent in
- * JSON, on one that has none (a pebble in flight, the orbiter). {@code bloodColor} is the colour of
+ * JSON, on one that has none. {@code bloodColor} is the colour of
  * the blood it bleeds when hit ({@code bleed}), absent on one that doesn't bleed (an ooze, a spectre).
  * {@code category} is its body {@link Category} (docs/items.md, "Equipment"), from its prototype, which
  * gives it its equipment {@link #slots()}; absent on one stored before categories, which wears nothing.

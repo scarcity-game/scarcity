@@ -144,7 +144,7 @@ public final class StubSubscriptions implements AutoCloseable {
             if (text.contains("\"type\":\"auth\"")) {
                 String token = text.replaceAll(".*\"token\":\"([^\"]*)\".*", "$1");
                 if (stub.accepted.test(token)) {
-                    session.getBasicRemote().sendText("{\"type\":\"ready\",\"user\":\"orbital\",\"username\":null}");
+                    session.getBasicRemote().sendText("{\"type\":\"ready\",\"user\":\"hermit\",\"username\":null}");
                 } else {
                     session.close(new CloseReason(CloseReason.CloseCodes.getCloseCode(TurnSocket.UNAUTHORIZED),
                             "invalid token"));

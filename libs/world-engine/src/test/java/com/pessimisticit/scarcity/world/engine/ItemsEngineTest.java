@@ -1,6 +1,6 @@
 package com.pessimisticit.scarcity.world.engine;
 
-import static com.pessimisticit.scarcity.world.engine.Room.ORBITER;
+import static com.pessimisticit.scarcity.world.engine.Room.HERMIT;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
 
@@ -38,17 +38,17 @@ class ItemsEngineTest {
     private static final Catalogue RULES = Catalogue.standard()
             .with(List.of(EffectEngineTest.Strike.INSTANCE), List.of(Damage.INSTANCE));
 
-    /** A humanoid at (8, 4) played by orbital, a stash beside it with a dagger, and a rat at 1 hp holding a cap. */
+    /** A humanoid at (8, 4) played by hermit, a stash beside it with a dagger, and a rat at 1 hp holding a cap. */
     private static Store store() {
         Entity carrier = Room.state("""
-                {"resourceKind":"entity","entityKind":"npc","prototype":"orbiter","name":"orbiter",
+                {"resourceKind":"entity","entityKind":"npc","prototype":"human","name":"hermit",
                  "category":"humanoid",
                   "position":{"x":8.0,"y":4.0},"radius":0.3,"mass":70000.0,
                   "actions":["wait","strike","pick-up","drop","equip","unequip"],
-                 "controller":{"kind":"service","principal":"orbital"}}""");
+                 "controller":{"kind":"service","principal":"hermit"}}""");
         Item dagger = new ItemTemplate("dagger").of(450.0);
         Entity rat = Room.rat(null).withDamageable(true).withHp(1.0);
-        return new Store(Room.area(10.0), RULES).put(ORBITER, carrier)
+        return new Store(Room.area(10.0), RULES).put(HERMIT, carrier)
                 .put(STASH, Stash.at(new Position(8.5, 4.0)).withMass(450.0))
                 .putItem(STASH, DAGGER, dagger)
                 .put(RAT, rat)
@@ -70,34 +70,34 @@ class ItemsEngineTest {
         String armour = "item:00000000-0000-4000-8000-0000000000c5";
         Store store = store().putItem(STASH, armour, new ItemTemplate("leather-armour").of(6500.0));
         act(store, "pick-up", "item", armour);
-        String carried = store.itemsIn(ORBITER).keySet().iterator().next();
-        assertThat(((Creature) store.state(ORBITER)).wornProtection()).as("carried, not worn").isNull();
+        String carried = store.itemsIn(HERMIT).keySet().iterator().next();
+        assertThat(((Creature) store.state(HERMIT)).wornProtection()).as("carried, not worn").isNull();
 
         act(store, "equip", "item", carried);
         Protection leather = ((Equippable) ItemPrototypes.standard().get("leather-armour")).protection();
-        assertThat(((Creature) store.state(ORBITER)).wornProtection()).isEqualTo(leather);
+        assertThat(((Creature) store.state(HERMIT)).wornProtection()).isEqualTo(leather);
 
         act(store, "unequip", "item", carried);
-        assertThat(((Creature) store.state(ORBITER)).wornProtection()).isNull();
+        assertThat(((Creature) store.state(HERMIT)).wornProtection()).isNull();
     }
 
     @Test
     void aPrizeIsNamedByItsStashAndMakesItsHolderMightyUntilItLetsGo() {
         String prize = "item:00000000-0000-4000-8000-0000000000c7";
         Store store = store().putItem(STASH, prize, new ItemTemplate("quintessence-of-scarcity").of(444.0));
-        store.put(ORBITER, store.state(ORBITER).withAttributes(new Attributes(3.0, 10.0, 12.0, 5.0))
+        store.put(HERMIT, store.state(HERMIT).withAttributes(new Attributes(3.0, 10.0, 12.0, 5.0))
                 .withSkills(Map.of("dodging", 2.0)));
         act(store, "pick-up", "item", prize);
 
-        Creature holder = (Creature) store.state(ORBITER);
+        Creature holder = (Creature) store.state(HERMIT);
         assertThat(holder.might()).isEqualTo(4.0);
         assertThat(holder.attributes()).as("kept as they are").isEqualTo(new Attributes(3.0, 10.0, 12.0, 5.0));
         assertThat(holder.affected(11.0).attributes()).isEqualTo(new Attributes(3.0, 40.0, 48.0, 20.0));
         assertThat(holder.affected(11.0).skill("dodging")).isEqualTo(8.0);
 
-        String held = store.itemsIn(ORBITER).keySet().iterator().next();
+        String held = store.itemsIn(HERMIT).keySet().iterator().next();
         act(store, "drop", "item", held);
-        assertThat(((Creature) store.state(ORBITER)).might()).isNull();
+        assertThat(((Creature) store.state(HERMIT)).might()).isNull();
         Map.Entry<String, Entity> there = store.entities().entrySet().stream()
                 .filter(entry -> entry.getValue() instanceof Stash stash && stash.prize() != null).findFirst()
                 .orElseThrow();
@@ -109,9 +109,9 @@ class ItemsEngineTest {
         String sword = "item:00000000-0000-4000-8000-0000000000c6";
         Store store = store().putItem(STASH, sword, new ItemTemplate("longsword", Quality.FINE).of(1300.0));
         act(store, "pick-up", "item", sword);
-        act(store, "equip", "item", store.itemsIn(ORBITER).keySet().iterator().next());
+        act(store, "equip", "item", store.itemsIn(HERMIT).keySet().iterator().next());
 
-        Creature wearer = (Creature) store.state(ORBITER);
+        Creature wearer = (Creature) store.state(HERMIT);
         assertThat(wearer.wearing()).containsExactly("fine-longsword");
         assertThat(wearer.appearance().equipment()).extracting(Appearance.Worn::overlay, Appearance.Worn::quality)
                 .containsExactly(tuple("short-sword", "fine"));
@@ -123,24 +123,24 @@ class ItemsEngineTest {
         act(store, "pick-up", "item", DAGGER);
 
         assertThat(store.has(STASH)).as("a stash goes with its last item").isFalse();
-        Map.Entry<String, Item> carried = only(store.itemsIn(ORBITER));
+        Map.Entry<String, Item> carried = only(store.itemsIn(HERMIT));
         assertThat(carried.getKey()).as("a new id in its new holder").isNotEqualTo(DAGGER);
         assertThat(carried.getValue().prototype()).isEqualTo("dagger");
         assertThat(store.area().time()).isEqualTo(11.0);
 
         act(store, "equip", "item", carried.getKey());
         assertThat(store.items().get(carried.getKey()).equipped()).isTrue();
-        Creature wearer = (Creature) store.state(ORBITER);
+        Creature wearer = (Creature) store.state(HERMIT);
         assertThat(wearer.wearing()).containsExactly("dagger");
         assertThat(wearer.wielding()).as("the dagger is its main-hand weapon")
                 .isEqualTo(new Wielding(((Weapon) carried.getValue()).weapon(), carried.getValue().mass()));
         assertThat(wearer.appearance().equipment()).extracting(Appearance.Worn::overlay).containsExactly("dagger");
 
         act(store, "drop", "item", carried.getKey());
-        assertThat(store.itemsIn(ORBITER)).isEmpty();
-        assertThat(((Creature) store.state(ORBITER)).wearing()).as("dropped, no longer worn").isEmpty();
-        assertThat(((Creature) store.state(ORBITER)).wielding()).as("and no longer wielded").isNull();
-        assertThat(store.state(ORBITER).appearance().equipment()).isEmpty();
+        assertThat(store.itemsIn(HERMIT)).isEmpty();
+        assertThat(((Creature) store.state(HERMIT)).wearing()).as("dropped, no longer worn").isEmpty();
+        assertThat(((Creature) store.state(HERMIT)).wielding()).as("and no longer wielded").isNull();
+        assertThat(store.state(HERMIT).appearance().equipment()).isEmpty();
         String stash = store.entities().entrySet().stream().filter(entry -> entry.getValue() instanceof Stash)
                 .map(Map.Entry::getKey).findFirst().orElseThrow();
         assertThat(store.state(stash).position()).isEqualTo(new Position(8.0, 4.0));

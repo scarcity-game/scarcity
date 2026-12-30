@@ -43,27 +43,27 @@ class HttpGoldenTest extends WorldTest {
     @Test
     void resourcesIntentsTheLogAndTheirErrorsAreSentAsTheirGoldens() throws Exception {
         get("/api/world/resources?type=game");
-        get("/api/world/resources/" + WorldIds.GAME + "/children?type=area");
-        get("/api/world/resources/" + WorldIds.AREA + "/children");
+        get("/api/world/resources/" + TestRoom.GAME + "/children?type=area");
+        get("/api/world/resources/" + TestRoom.AREA + "/children");
         get("/api/world/resources/" + WorldIds.DIVE_AREA + "/children?size=2&page=1");
-        get("/api/world/resources/" + WorldIds.ORBITER);
+        get("/api/world/resources/" + TestRoom.HERMIT);
         get("/api/world/resources/entity:00000000-0000-4000-8000-0000000000ff");
         get("/api/world/resources?type=nope");
 
-        post(waitIntent(WorldIds.ORBITER, 1.5), ORBITAL);
-        post(waitIntent("entity:00000000-0000-4000-8000-0000000000ff", 1.0), ORBITAL);
-        post(waitIntent(WorldIds.ORBITER, 1.0), STRANGER);
-        post("{\"entity\":\"" + WorldIds.ORBITER + "\",\"actionSpec\":{\"type\":\"wait\",\"params\":{}},"
-                + "\"ifVersion\":1.0}", ORBITAL);
-        post("{\"entity\":", ORBITAL);
+        post(waitIntent(TestRoom.HERMIT, 1.5), SERVICE);
+        post(waitIntent("entity:00000000-0000-4000-8000-0000000000ff", 1.0), SERVICE);
+        post(waitIntent(TestRoom.HERMIT, 1.0), STRANGER);
+        post("{\"entity\":\"" + TestRoom.HERMIT + "\",\"actionSpec\":{\"type\":\"wait\",\"params\":{}},"
+                + "\"ifVersion\":1.0}", SERVICE);
+        post("{\"entity\":", SERVICE);
 
-        get("/api/world/log?area=" + WorldIds.AREA);
-        get("/api/world/log?area=" + WorldIds.AREA + "&after=1&limit=1&kind=intent");
-        get("/api/world/log?area=" + WorldIds.AREA + "&limit=0");
+        get("/api/world/log?area=" + TestRoom.AREA);
+        get("/api/world/log?area=" + TestRoom.AREA + "&after=1&limit=1&kind=intent");
+        get("/api/world/log?area=" + TestRoom.AREA + "&limit=0");
 
         insertGoblins();
         get("/api/world/odds/threats?entity=" + GOBLIN);
-        get("/api/world/odds/threats?entity=" + WorldIds.ORBITER);
+        get("/api/world/odds/threats?entity=" + TestRoom.HERMIT);
 
         Golden.assertLines("http.txt", lines);
         assertThat(lines).hasSize(17);
@@ -73,8 +73,8 @@ class HttpGoldenTest extends WorldTest {
     private void insertGoblins() {
         Entity goblin = Prototypes.standard().get("goblin").withController(null);
         tx.executeWithoutResult(_ -> {
-            store.create(goblin.withPosition(new Position(2.0, 2.0)).withId(GOBLIN), WorldIds.AREA);
-            store.create(goblin.withPosition(new Position(3.0, 2.0)).withHp(2.0).withId(HURT), WorldIds.AREA);
+            store.create(goblin.withPosition(new Position(2.0, 2.0)).withId(GOBLIN), TestRoom.AREA);
+            store.create(goblin.withPosition(new Position(3.0, 2.0)).withHp(2.0).withId(HURT), TestRoom.AREA);
         });
     }
 }

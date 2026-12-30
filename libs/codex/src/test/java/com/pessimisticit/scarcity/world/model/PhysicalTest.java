@@ -19,7 +19,7 @@ class PhysicalTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"mouse", "pebble", "pillar", "stairs-down", "stairs-up"})
+    @ValueSource(strings = {"mouse", "statue", "stairs-down", "stairs-up"})
     void everyPrototypeIsAPhysicalObject(String prototype) {
         Entity entity = Prototypes.standard().get(prototype);
 

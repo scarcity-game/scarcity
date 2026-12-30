@@ -23,7 +23,7 @@ import java.util.random.RandomGenerator;
 
 /**
  * The mobs a level is made with (#1507): the {@code variants}, drawn from {@code spawnTable} before the level is laid
- * out, so its cells are sized for the biggest of them (as {@link CreatureSet}, #1519), then each made and put on one of
+ * out, so its cells are sized for the biggest of them (#1519), then each made and put on one of
  * the layout's spawns ({@link #settle}). Every draw is unlogged.
  */
 record Population(SpawnTable spawnTable, int depth, List<Variant> variants) {
@@ -33,6 +33,12 @@ record Population(SpawnTable spawnTable, int depth, List<Variant> variants) {
 
     /** What the biggest species' least cell side is taken times, so the drawn side has room to vary above it. */
     private static final double ROOM = 1.05;
+
+    /**
+     * The factor on a species' radius a level allows for: a creature's radius is varied about it ({@link Draws#vary},
+     * sd {@link Draws#VARIATION}), and one more than three sd above it has probability 0.13%.
+     */
+    private static final double RADIUS_BOUND = 1.0 + 3.0 * Draws.VARIATION;
 
     /** The sd of how many mobs, or finds, a level has, as a share of the mean. */
     static final double COUNT_SD = 0.2;
@@ -61,7 +67,7 @@ record Population(SpawnTable spawnTable, int depth, List<Variant> variants) {
     /** The widest species {@code box} has room for: a box of cells it passes through is {@link #CELLS_ACROSS} wide. */
     static double maxRadius(LevelShape.Box box, LevelShape.Ranges ranges) {
         double widestCell = Math.min(box.width(), box.height()) / CELLS_ACROSS / (ROOM * ranges.sideMin());
-        return widestCell * WorldGen.FILL / 2 / CreatureSet.RADIUS_BOUND;
+        return widestCell * WorldGen.FILL / 2 / RADIUS_BOUND;
     }
 
     /**
@@ -76,12 +82,12 @@ record Population(SpawnTable spawnTable, int depth, List<Variant> variants) {
 
     /** The radius the level's passages must let through: its biggest mob's, varied, and at least {@code least}. */
     double passerRadius(double least) {
-        return Math.max(least, CreatureSet.RADIUS_BOUND
+        return Math.max(least, RADIUS_BOUND
                 * variants.stream().mapToDouble(Variant::radius).max().orElseThrow());
     }
 
     /**
-     * Each of the variants made and placed, in order. A mob is made as a den makes one: its radius varied; its spot
+     * Each of the variants made and placed, in order. For a mob its radius is varied; its spot
      * drawn from the spawns it is clear of the walls and of everyone on, {@link #ARRIVAL_CLEAR} from every stairs up if
      * any such is; the rest of it varied ({@link Spawned#varied}); then its kit, of the floor's qualities
      * ({@link SpawnTable#kit}), and each item's id. One with no spot left is not made.

@@ -1,6 +1,6 @@
 package com.pessimisticit.scarcity.world.model.rules;
 
-import static com.pessimisticit.scarcity.world.model.rules.TestArea.ORBITER;
+import static com.pessimisticit.scarcity.world.model.rules.TestArea.HERMIT;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -28,7 +28,7 @@ class YellTest {
 
     private static Actor mob(String prototype) {
         Entity mob = new EntityTemplate(prototype).at(new Position(8.0, 4.0));
-        return TestArea.actor(ORBITER, mob, Map.of());
+        return TestArea.actor(HERMIT, mob, Map.of());
     }
 
     @ParameterizedTest
@@ -38,7 +38,7 @@ class YellTest {
         Actor self = mob(prototype);
         BoundAction<?> yell = CATALOGUE.start(YELL, self);
         assertThat(yell.onStart(self)).singleElement().satisfies(call -> assertThat((Record) call.params())
-                .isEqualTo(new Noise.Params(Noise.Kind.YELL, Yell.LOUDNESS, new Position(8.0, 4.0), null, ORBITER,
+                .isEqualTo(new Noise.Params(Noise.Kind.YELL, Yell.LOUDNESS, new Position(8.0, 4.0), null, HERMIT,
                         voice)));
     }
 

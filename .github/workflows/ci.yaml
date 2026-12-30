@@ -452,6 +452,12 @@ jobs:
         working-directory: k8s-resources
         run: |
           kubectl kustomize . | kubectl apply -f -
+      # `apply` never deletes what is gone from k8s-resources, so a removed module's objects are named here. If the
+      # deploy account may not delete them, the run warns and the human does it.
+      - name: delete removed modules
+        run: |
+          kubectl -n scarcity delete deployment/orbital --ignore-not-found \
+            || echo "::warning::couldn't delete deployment/orbital; delete it by hand"
       - name: rollout
         env:
           ALL: ${{ needs.plan.outputs.all_deployables }}

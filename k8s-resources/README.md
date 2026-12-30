@@ -49,6 +49,11 @@ are in `.github/workflows/ci.yaml`.
 7. **Database (optional).** Use `postgres-service:5432`, database `scarcity`, credentials from
    `postgres-secrets`, and a schema named after your module, managed with Flyway.
 
+### Removing a module
+Delete what registered it, above, and name its objects in the step `delete removed modules` of
+`.github/workflows/ci.yaml`: `kubectl apply` never deletes. Its API key and other secrets are the k8s
+agent's to remove.
+
 ### A scheduled job instead of a Deployment
 A module that runs on a schedule and exits (`services/tasks`) has a CronJob named `<name>` in
 `cronjob.yaml` and `workload: cronjob` in `modules.yaml`. CI pins its image the same way and

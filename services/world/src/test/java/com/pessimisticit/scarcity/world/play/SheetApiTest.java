@@ -2,6 +2,7 @@ package com.pessimisticit.scarcity.world.play;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.pessimisticit.scarcity.world.TestRoom;
 import com.pessimisticit.scarcity.world.TestSupport;
 import com.pessimisticit.scarcity.world.WorldTest;
 import com.pessimisticit.scarcity.world.model.Attributes;
@@ -10,7 +11,6 @@ import com.pessimisticit.scarcity.world.model.Creature;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Prototypes;
-import com.pessimisticit.scarcity.world.seed.WorldIds;
 import java.net.http.HttpResponse;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.JsonNode;
@@ -31,7 +31,7 @@ class SheetApiTest extends WorldTest {
         Entity goblin = ((Creature) Prototypes.standard().get("goblin").withPosition(new Position(2.0, 2.0))
                 .withAttributes(new Attributes(1.5, 4.0, 5.0, 1.0))).struck(1.0, -5.0)
                 .withController(new Controller.User(SUB)).withId(HERO);
-        tx.executeWithoutResult(transaction -> store.create(goblin, WorldIds.AREA));
+        tx.executeWithoutResult(transaction -> store.create(goblin, TestRoom.AREA));
         return (Creature) goblin;
     }
 
@@ -61,15 +61,15 @@ class SheetApiTest extends WorldTest {
         assertThat(sheet(HERO, null).statusCode()).isEqualTo(401);
         assertThat(get(port, "/api/world/sheet", token).statusCode()).isEqualTo(400);
         assertThat(sheet(HERO, STRANGER).statusCode()).isEqualTo(200);
-        assertThat(sheet(WorldIds.ORBITER, token).statusCode()).isEqualTo(200);
+        assertThat(sheet(TestRoom.HERMIT, token).statusCode()).isEqualTo(200);
         assertThat(sheet("entity:00000000-0000-4000-8000-0000000000ff", token).statusCode()).isEqualTo(404);
-        assertThat(sheet(WorldIds.AREA, token).statusCode()).isEqualTo(404);
+        assertThat(sheet(TestRoom.AREA, token).statusCode()).isEqualTo(404);
     }
 
     /** A goblin nobody plays, so that it gets no turn. */
     private void insertMob(String id, Position position) {
         Entity mob = Prototypes.standard().get("goblin").withPosition(position).withController(null).withId(id);
-        tx.executeWithoutResult(_ -> store.create(mob, WorldIds.AREA));
+        tx.executeWithoutResult(_ -> store.create(mob, TestRoom.AREA));
     }
 
     private int oddsStatus(String striker, String target) throws Exception {
@@ -104,7 +104,7 @@ class SheetApiTest extends WorldTest {
 
         // The hero is somewhere else now, beside the other goblin; the first is remembered where it was.
         tx.executeWithoutResult(_ -> store.update(entity(HERO).withPosition(new Position(501.0, 500.0))));
-        acts(WorldIds.ORBITER, ORBITAL);
+        acts(TestRoom.HERMIT, SERVICE);
         assertThat(json(get(port, "/api/world/resources/" + GOBLIN, token)).path("remembered").asBoolean()).isTrue();
         assertHidden(GOBLIN);
         assertThat(sheet(NEAR, token).statusCode()).isEqualTo(200);

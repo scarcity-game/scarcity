@@ -152,12 +152,12 @@ class StrikeTest {
     }
 
     @Test
-    void aWallOrAPillarOnTheLineBetweenTheCentresStopsAStrike() {
+    void aWallOrAStatueOnTheLineBetweenTheCentresStopsAStrike() {
         assertThatThrownBy(() -> strikeAcross(wall(-1.0, 1.0), new ScriptedRandom()))
                 .isInstanceOf(IntentRejected.class).hasMessageContaining("is behind " + BETWEEN);
-        Entity pillar = Prototypes.standard().get("pillar").withRadius(0.05).withPosition(new Position(0.45, 0.0))
+        Entity statue = Prototypes.standard().get("statue").withRadius(0.05).withPosition(new Position(0.45, 0.0))
                 .withId(BETWEEN).withVersion(1);
-        assertThatThrownBy(() -> strikeAcross(pillar, new ScriptedRandom()))
+        assertThatThrownBy(() -> strikeAcross(statue, new ScriptedRandom()))
                 .isInstanceOf(IntentRejected.class).hasMessageContaining("is behind " + BETWEEN);
     }
 

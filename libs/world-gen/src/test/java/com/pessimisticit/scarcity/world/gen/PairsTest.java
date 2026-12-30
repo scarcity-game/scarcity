@@ -32,7 +32,7 @@ class PairsTest {
             new RoomsAndCorridors(RoomsAndCorridors.Settings.DEFAULT),
             new CaveGenerator(CaveGenerator.Settings.DEFAULT),
             new MazeGenerator(MazeGenerator.Settings.DEFAULT),
-            new DrunkardsWalkGenerator(DrunkardsWalkGenerator.Settings.DEFAULT), new OpenGenerator());
+            new DrunkardsWalkGenerator(DrunkardsWalkGenerator.Settings.DEFAULT));
 
     static Stream<Arguments> pairs() {
         return TESSELLATIONS.stream().flatMap(tessellation -> GENERATORS.stream()

@@ -1,6 +1,6 @@
 package com.pessimisticit.scarcity.world.model;
 
-/** An entity that doesn't move: a pillar, rubble, stairs. */
+/** An entity that doesn't move: a statue, stairs. */
 @StoredResource
 public class Fixed extends Entity {
 

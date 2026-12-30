@@ -6,7 +6,7 @@ import java.util.Map;
 
 /**
  * How {@code entity} grows (docs/creatures.md, "Attributes and factions", "Skills"): a character level, skill points
- * spent, and toughness, each the pure step its rule applies ({@code level-up}, {@code raise-skill}, a den's or a
+ * spent, and toughness, each the pure step its rule applies ({@code level-up}, {@code raise-skill}, a mob's or a
  * character's making), so a caller outside the engine (the combat simulation) grows a creature exactly as the game
  * does. Deterministic: no draws.
  */

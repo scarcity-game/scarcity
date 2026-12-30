@@ -1,6 +1,6 @@
 package com.pessimisticit.scarcity.world.engine;
 
-import static com.pessimisticit.scarcity.world.engine.Room.ORBITER;
+import static com.pessimisticit.scarcity.world.engine.Room.HERMIT;
 import static com.pessimisticit.scarcity.world.engine.Room.PILLAR;
 import static com.pessimisticit.scarcity.world.engine.Room.RAT;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -19,7 +19,7 @@ class LogEntryTest {
     private static Store example() {
         return new Store(Room.area(10.0))
                 .put(PILLAR, Room.pillar())
-                .put(ORBITER, Room.orbiter())
+                .put(HERMIT, Room.hermit())
                 .put(RAT, Room.rat(Room.repeatWait(1.0)).withAction(new ActionInProgress("wait",
                         Room.object("{\"duration\":1.0}"), 10.0, 11.0, Timing.NONE, 15L)))
                 .logFrom(20, Map.of(15L, 15L));
@@ -27,14 +27,14 @@ class LogEntryTest {
 
     @Test
     void anIntentCarriesWhoWhatAndTheReportedPickVerbatim() {
-        Intent intent = new Intent(ORBITER, Room.waitFor(2.0), Room.ORBITAL, null,
+        Intent intent = new Intent(HERMIT, Room.waitFor(2.0), Room.SERVICE, null,
                 Room.object("{\"draw\":{\"u\":0.42},\"note\":\"not checked\"}"));
         AdvanceResult advanceResult = new Engine(Combat.standard())
                 .advance(example().snapshot(), intent, new ScriptedRandom(), 20);
 
         assertThat(advanceResult.log().getFirst().bodyJson()).isEqualTo(Room.object("""
                 {"category":"game","type":"intent","level":4,
-                 "controller":{"kind":"service","principal":"orbital"},
+                 "controller":{"kind":"service","principal":"hermit"},
                  "actionSpec":{"type":"wait","params":{"duration":2.0}},
                  "reported":{"draw":{"u":0.42},"note":"not checked"},
                  "draws":[],"changes":[]}"""));
@@ -52,8 +52,8 @@ class LogEntryTest {
                         "intent intent 4",
                         "action-start attack 5", // the throw
                         "effect attack 5", // line-attack
-                        "effect skill 4", // discover-skill: throwing, by the orbiter
-                        "effect damage 5", // to the pillar, by the orbiter: no user plays either
+                        "effect skill 4", // discover-skill: throwing, by the hermit
+                        "effect damage 5", // to the pillar, by the hermit: no user plays either
                         "effect event 2", // break
                         "effect event 2", // settle
                         "effect event 2", // create-item (the rubble)
@@ -91,12 +91,9 @@ class LogEntryTest {
                             "state":{"resourceKind":"entity","entityKind":"fixed","prototype":"pillar","id":"%s",
                                      "version":2,"name":"pillar",
                                       "position":{"x":5.0,"y":4.0},"radius":0.5,
-                                     "appearance":{"category":"pillar",
-                                     "colours":{"body":"#857d72","accent":"#a69d8f","detail":"#5e574e",
-                                     "outline":"#231d17"},"overlays":[],"equipment":[]},
                                      "hp":%s,"foes":["%s"],"overlap":false,"damageable":true}}]}"""
                 .formatted(PILLAR, MEAN, SD, Double.MAX_VALUE, 100.0 - DAMAGE, DAMAGE, DAMAGE, DAMAGE, MEAN, SD,
-                        Double.MAX_VALUE, DAMAGE, PILLAR, PILLAR, 100.0 - DAMAGE, ORBITER)));
+                        Double.MAX_VALUE, DAMAGE, PILLAR, PILLAR, 100.0 - DAMAGE, HERMIT)));
         LogEntry throwStart = advanceResult.log().get(1);
         assertThat(throwStart.bodyJson().get("actionInProgress").get("seq").asLong()).isEqualTo(21);
         assertThat(throwStart.bodyJson().has("result")).isFalse();
@@ -111,7 +108,7 @@ class LogEntryTest {
         assertThat(entry.root()).isEqualTo(19);
         assertThat(entry.cause()).isNull();
         assertThat(entry.time()).isEqualTo(10.0);
-        assertThat(entry.changes()).extracting(LogChange::id).containsExactly(Room.AREA, PILLAR, ORBITER, RAT);
+        assertThat(entry.changes()).extracting(LogChange::id).containsExactly(Room.AREA, PILLAR, HERMIT, RAT);
         assertThat(entry.changes()).allMatch(change -> change.op() == LogChange.Op.SNAPSHOT);
         assertThat(entry.changes().getFirst().version()).isEqualTo(5L);
         assertThat(entry.bodyJson().get("changes").get(0).get("state").get("time").asDouble()).isEqualTo(10.0);

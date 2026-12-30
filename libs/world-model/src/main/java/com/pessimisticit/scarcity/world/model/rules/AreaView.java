@@ -61,7 +61,7 @@ public interface AreaView {
     }
 
     /**
-     * The faction relations of the area's game (docs/creatures.md, "Factions"), which a rule that needs to know who is
+     * The faction relations (docs/creatures.md, "Factions"), which a rule that needs to know who is
      * hostile to whom reads; {@link Factions#standard()} unless the view says otherwise.
      */
     default Factions factions() {

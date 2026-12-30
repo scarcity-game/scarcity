@@ -42,8 +42,8 @@ hoard (below) lies where the first of them would have been.
 ## Wings
 A **wing** is a themed branch beside the main dungeon: who lives there, what lies
 there and how it looks. Each is a class in `libs/codex` (`Wing`). An area's
-**`branch`** names the one it is in, absent on a hand-built area and on one made
-before this key, which is in the main dungeon.
+**`branch`** names the one it is in, absent on one made before this key, which is
+in the main dungeon.
 
 - Floors 4, 8 and 12 have **two entrances** each, stairs down beside those that lead
   further down, that say which wing it is (`leadsTo`).
@@ -112,8 +112,7 @@ prototype and a material.
 - **A wall has a `polygon` or names a `cell`**, never both; read either.
   - In a generated area, each wall is one `wall` cell and names it. One made
     before that stores the cell's polygon instead, with nothing to link the
-    two. In a hand-built room there are no cells, and the walls overlap at the
-    corners.
+    two.
   - A wall that names a `cell` takes its shape from it, in the rules and on
     screen. It must be a `wall` cell of the same area; loading the wall
     without it is an error. `dig` finds the wall to remove by its `cell`, so it can't open a wall stored with a polygon.
@@ -121,7 +120,7 @@ prototype and a material.
   leave no gap to the outside. Generation and seeds guarantee this; the engine
   doesn't check it.
 - **No wall rules.** A wall is an obstacle because it doesn't `overlap`, like a
-  pillar. There is no other boundary.
+  statue. There is no other boundary.
 
 ## Cells
 A generated area keeps the **cells** it was made from: convex polygons that
@@ -166,7 +165,7 @@ mover is inside the floor.
   walls. Fog of war (#1554) will have to filter cells like entities.
 
 ## Materials
-Walls and pillars are made of a **`material`** from
+Walls and statues are made of a **`material`** from
 `libs/world-model/src/main/resources/materials.json`: a `name`, a `density` in
 **grams per cubic metre**, a `weight` for the draw and the `patterns` it may be
 drawn with, the first the fallback.
@@ -221,9 +220,9 @@ that implements `DungeonBranch`. A species' chance is its weight over the sum of
 - **Floors 0 and 16 are extra large**, but floor 0 has the mobs of an ordinary
   floor: it is where new characters are weakest.
 - Each mob gets a level and a build of its own (`creatures.md`, "Variants").
-- It is made as a den makes one (`action-types.md`, `spawn-make`), away
-  from every stairs up where there is room. A piece of its kit that names no
-  quality may get one, better ones likelier deeper.
+- It starts away from every stairs up where there is room. A piece of its kit
+  (`action-types.md`, "Kits") that names no quality may get one, better ones
+  likelier deeper.
 - No draw is logged. `libs/combat-sim/floors.md` lists every floor's chances
   and how a fighter fares there.
 

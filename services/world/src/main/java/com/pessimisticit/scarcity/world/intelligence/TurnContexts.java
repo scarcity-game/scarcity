@@ -25,8 +25,8 @@ import java.util.stream.Stream;
 /**
  * What an intelligence service is told of a turn (docs/actions.md, "Intelligence services"): the entity and what it
  * carries, the cells within range of it that it sees or has seen (and any wall between it and one it perceives), the
- * walls of those cells, the other entities in range that it perceives ({@link LookRound}), and the faction relations
- * of the area's game. Entities others may stand on or over ({@code overlap}: blood, corpses, stashes, dens) are sent
+ * walls of those cells, the other entities in range that it perceives ({@link LookRound}), and the faction
+ * relations. Entities others may stand on or over ({@code overlap}: blood, corpses, stashes) are sent
  * only to a service registered with {@code overlapping} (#592): an area's marks pile up into hundreds, and no service
  * that plays fighters looks at them. Stairs it perceives are sent to all, as a mob may follow someone by them, and a
  * stash with a prize in it, which mobs go for.
@@ -54,9 +54,9 @@ record TurnContexts(IntelligenceProperties.Service service, AreaMemories areaMem
     /**
      * The request for {@code entity}'s turn in {@code areaView}, the area as an advance has it now
      * (a turn decided inside the advance): its entities' versions are as loaded. An entity the
-     * advance made (a den's new mob, fresh blood, a thrown stone's stash) isn't stored yet: it is
-     * sent with its id and {@link #FIRST_VERSION}, so a mob made in the advance takes its turns in it
-     * and the others see it. The version is never checked here: the answer starts inside the advance.
+     * advance made (fresh blood, a thrown stone's stash) isn't stored yet: it is
+     * sent with its id and {@link #FIRST_VERSION}, so the others see it. The version is never checked here: the
+     * answer starts inside the advance.
      */
     Optional<TurnRequest> of(AreaView areaView, String entity, double since) {
         List<Entity> all = areaView.entities().entrySet().stream()

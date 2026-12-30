@@ -10,7 +10,7 @@ import { showEveryMessage } from '../test/showEveryMessage.ts';
 beforeEach(showEveryMessage);
 
 const GAME = 'game:00000000-0000-4000-8000-000000000001';
-const ORBITER = 'entity:00000000-0000-4000-8000-000000000004';
+const HERMIT = 'entity:00000000-0000-4000-8000-000000000004';
 const enc = encodeURIComponent;
 const AREA_PATH =
   '/games/00000000-0000-4000-8000-000000000001/areas/00000000-0000-4000-8000-000000000002';
@@ -19,7 +19,7 @@ const areaRes = {
   id: AREA,
   resourceKind: 'area',
   version: 3,
-  children: [PILLAR, ORBITER],
+  children: [PILLAR, HERMIT],
   name: 'Test room',
   time: 1042.0,
 };
@@ -30,12 +30,12 @@ const pillar = {
   children: [],
   ...{ entityKind: 'fixed', name: 'pillar', position: { x: 5, y: 4 }, damageable: true, hp: 100 },
 };
-const orbiter = {
-  id: ORBITER,
+const hermit = {
+  id: HERMIT,
   resourceKind: 'entity',
   version: 1,
   children: [],
-  ...{ entityKind: 'mob', name: 'orbiter', position: { x: 8, y: 4 } },
+  ...{ entityKind: 'mob', name: 'hermit', position: { x: 8, y: 4 } },
 };
 function page(items: unknown[]) {
   return json(200, { items, page: 0, size: 200, total: items.length });
@@ -71,7 +71,7 @@ function mockWorld(snapshots: unknown[] = [throwSnapshot]) {
     [`GET /api/world/resources/${enc(GAME)}/children?type=area`]: () => page([areaRes]),
     [`GET /api/world/resources/${enc(AREA)}`]: () => json(200, areaRes),
     [`GET /api/world/resources/${enc(AREA)}/children?size=200&page=0`]: () =>
-      page([pillar, orbiter]),
+      page([pillar, hermit]),
     // The live log store: an empty log.
     [`${LOG}&after=0&limit=1`]: () => logPage([], null, null),
     // The replay loader: the latest snapshot, then everything after it.
@@ -93,7 +93,7 @@ async function openArea() {
   const view = renderAt(AREA_PATH);
   await screen.findByRole('heading', { level: 1, name: 'Test room' }, { timeout: 4000 });
   await waitFor(() =>
-    expect(view.container.querySelector(`[data-entity-id="${ORBITER}"]`)).not.toBeNull(),
+    expect(view.container.querySelector(`[data-entity-id="${HERMIT}"]`)).not.toBeNull(),
   );
   openGameTab();
   return view;
@@ -128,22 +128,22 @@ async function enterReplay() {
 function expectReplayAtSnapshot(container: HTMLElement, controls: HTMLElement) {
   expect(within(controls).getByRole('status')).toHaveTextContent('REPLAY');
   expect(container.querySelector('.area-room')).toHaveAttribute('data-replay', 'true');
-  // At the snapshot: the replayed room has the orbiter at (2, 2), not the live (8, 4); no pebble.
+  // At the snapshot: the replayed room has the hermit at (2, 2), not the live (8, 4); no pebble.
   expect(room(container, PEBBLE)).toBeNull();
-  expect(room(container, ORBITER)?.querySelector('rect, circle')).toHaveAttribute('cx', '2');
+  expect(room(container, HERMIT)?.querySelector('rect, circle')).toHaveAttribute('cx', '2');
 }
 
 function stepToDamage(container: HTMLElement, controls: HTMLElement) {
-  // Next action: the orbiter's throw intent (seq 13); then five entries on: throw start (14), create pebble (15), fly start, fly end, damage (18).
+  // Next action: the hermit's throw intent (seq 13); then five entries on: throw start (14), create pebble (15), fly start, fly end, damage (18).
   fireEvent.click(screen.getByRole('button', { name: 'Next action' }));
   expect(controls).toHaveTextContent('entry 13');
   for (let i = 0; i < 5; i += 1)
     fireEvent.click(screen.getByRole('button', { name: 'Next entry' }));
   expect(controls).toHaveTextContent('entry 18');
   expect(room(container, PEBBLE)).not.toBeNull();
-  // The inspector shows the replay's pillar, damaged.
+  // The inspector shows the replay's statue, damaged.
   const nearby = within(screen.getByRole('region', { name: 'Nearby' }));
-  fireEvent.click(nearby.getByRole('button', { name: 'pillar' }));
+  fireEvent.click(nearby.getByRole('button', { name: 'statue' }));
   const panel = within(screen.getByRole('region', { name: 'Selected' }));
   expect(panel.getByText('97.5')).toBeInTheDocument();
   // The log panel shows the replay's entries with the current one marked.
@@ -171,7 +171,7 @@ function expectBackToLive(container: HTMLElement) {
   expect(screen.queryByRole('region', { name: 'Replay controls' })).toBeNull();
   expect(container.querySelector('.area-room')).not.toHaveAttribute('data-replay');
   expect(room(container, PEBBLE)).toBeNull();
-  expect(room(container, ORBITER)?.querySelector('rect, circle')).toHaveAttribute('cx', '8');
+  expect(room(container, HERMIT)?.querySelector('rect, circle')).toHaveAttribute('cx', '8');
   expect(screen.getByRole('timer', { name: 'Game time' })).toBeInTheDocument();
 }
 

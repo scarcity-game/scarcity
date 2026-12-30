@@ -46,7 +46,7 @@ import tools.jackson.databind.ObjectMapper;
 @ExtendWith(OutputCaptureExtension.class)
 class ServiceTokenIntegrationTest {
 
-    private static final String ORBITAL_KEY = "orbital-test-key-5f0c2a9e41d7";
+    private static final String HERMIT_KEY = "hermit-test-key-5f0c2a9e41d7";
     private static final String PATH = "/api/auth/service-token";
 
     @DynamicPropertySource
@@ -57,7 +57,7 @@ class ServiceTokenIntegrationTest {
     private static String keysDir() {
         try {
             Path dir = Files.createTempDirectory("service-api-keys");
-            Files.writeString(dir.resolve("orbital"), ORBITAL_KEY + "\n");
+            Files.writeString(dir.resolve("hermit"), HERMIT_KEY + "\n");
             return dir.toString();
         } catch (IOException e) {
             throw new UncheckedIOException(e);
@@ -79,7 +79,7 @@ class ServiceTokenIntegrationTest {
     @Test
     void aValidKeyGetsAServiceTokenThatVerifiesAgainstTheJwks() throws Exception {
         Instant before = Instant.now().minusSeconds(1);
-        HttpResponse<String> response = exchange(ORBITAL_KEY);
+        HttpResponse<String> response = exchange(HERMIT_KEY);
         assertThat(response.statusCode()).as(response.body()).isEqualTo(200);
         assertThat(response.headers().firstValue("Cache-Control")).hasValue("no-store");
         JsonNode body = json.readTree(response.body());
@@ -94,7 +94,7 @@ class ServiceTokenIntegrationTest {
         JWTClaimsSet claims = jwt.getJWTClaimsSet();
         assertThat(claims.getClaims().keySet()).containsExactlyInAnyOrder("iss", "sub", "kind", "iat", "exp");
         assertThat(claims.getIssuer()).isEqualTo("scarcity-auth");
-        assertThat(claims.getSubject()).isEqualTo("orbital");
+        assertThat(claims.getSubject()).isEqualTo("hermit");
         assertThat(claims.getStringClaim("kind")).isEqualTo("service");
         assertThat(claims.getIssueTime().toInstant()).isAfterOrEqualTo(before.truncatedTo(ChronoUnit.SECONDS));
         assertThat(Duration.between(claims.getIssueTime().toInstant(), claims.getExpirationTime().toInstant()))
@@ -105,7 +105,7 @@ class ServiceTokenIntegrationTest {
     void aMissingAndAnUnknownKeyGetTheSame401() throws Exception {
         List<HttpResponse<String>> refused = new ArrayList<>();
         refused.add(send(HttpRequest.newBuilder(uri(PATH)).POST(HttpRequest.BodyPublishers.noBody())));
-        for (String bad : new String[] {"", "not-a-key", ORBITAL_KEY + "x", ORBITAL_KEY.toUpperCase()}) {
+        for (String bad : new String[] {"", "not-a-key", HERMIT_KEY + "x", HERMIT_KEY.toUpperCase()}) {
             refused.add(exchange(bad));
         }
         for (HttpResponse<String> r : refused) {
@@ -118,7 +118,7 @@ class ServiceTokenIntegrationTest {
 
     @Test
     void aServiceTokenIsNotAUserToken() throws Exception {
-        String token = json.readTree(exchange(ORBITAL_KEY).body()).get("token").asText();
+        String token = json.readTree(exchange(HERMIT_KEY).body()).get("token").asText();
         HttpResponse<String> me = send(HttpRequest.newBuilder(uri("/api/auth/me"))
                 .header("Authorization", "Bearer " + token));
         assertThat(me.statusCode()).isEqualTo(401);
@@ -126,12 +126,12 @@ class ServiceTokenIntegrationTest {
 
     @Test
     void noKeyEverReachesTheLogs(CapturedOutput output) throws Exception {
-        exchange(ORBITAL_KEY);
-        exchange("wrong-key-" + ORBITAL_KEY);
+        exchange(HERMIT_KEY);
+        exchange("wrong-key-" + HERMIT_KEY);
         assertThat(output.getAll())
-                .contains("service-token issued for principal orbital")
+                .contains("service-token issued for principal hermit")
                 .contains("service-token refused: invalid_key")
-                .doesNotContain(ORBITAL_KEY);
+                .doesNotContain(HERMIT_KEY);
     }
 
     private HttpResponse<String> exchange(String key) throws Exception {

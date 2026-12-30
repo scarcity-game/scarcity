@@ -40,8 +40,7 @@ controllers of different intelligence, all through the same intents API.
 - **No home level.** Every mob knows only the cells it has seen. One rule for
   all is simpler than one for mobs away from home.
 - **Faction relations guide controllers; the rules don't enforce them.** A
-  player may hit anyone. They are per game, because an arena needs other
-  relations than a dive.
+  player may hit anyone.
 - **A mob too big for a passage goes through it anyway.** Nothing gets stuck
   and there is no squeezing state; the wall check on blows makes the overlap
   harmless.

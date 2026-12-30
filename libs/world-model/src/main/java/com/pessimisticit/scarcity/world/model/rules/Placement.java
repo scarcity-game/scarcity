@@ -1,21 +1,11 @@
 package com.pessimisticit.scarcity.world.model.rules;
 
-import com.pessimisticit.scarcity.world.model.Draws;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Fixed;
 import com.pessimisticit.scarcity.world.model.Position;
-import com.pessimisticit.scarcity.world.model.Shape;
-import java.util.Optional;
 import java.util.stream.Stream;
 
-/**
- * A free spot for a new mob next to its den: on the ring at the den's radius + the mob's radius +
- * {@link #MARGIN} from the den's centre, at an angle drawn uniformly in [0, 2π) (not logged).
- * Up to {@link #TRIES} angles are tried. A spot is free if the mob, moved there from
- * the den's centre, touches no obstacle on the way: the same geometry as a step
- * ({@link Shape#contact}), so walls and entities that don't {@code overlap} count alike, and a
- * spot outside the area or behind a wall is not reachable.
- */
+/** Where someone who arrives in an area appears. */
 record Placement(EffectContext effectContext) {
 
     static final int TRIES = 8;
@@ -53,24 +43,5 @@ record Placement(EffectContext effectContext) {
         return effectContext.entities().values().stream()
                 .filter(entity -> !(entity instanceof Fixed) && !entity.overlap() && entity.radius() != null)
                 .filter(entity -> entity.position().distanceTo(spot) < entity.radius() + arriving.radius());
-    }
-
-    /** The first free spot, or none after {@link #TRIES} draws. */
-    Optional<Position> find(String denId, Entity mob) {
-        Entity den = effectContext.peek(denId);
-        double distance = den.radius() + mob.radius() + MARGIN;
-        for (int i = 0; i < TRIES; i++) {
-            double angle = new Draws(effectContext.random()).uniform(0.0, 2 * Math.PI).value();
-            Position spot = den.position().toward(angle, distance);
-            if (free(denId, mob, spot)) {
-                return Optional.of(spot);
-            }
-        }
-        return Optional.empty();
-    }
-
-    private boolean free(String denId, Entity mob, Position spot) {
-        return mob.overlap() || new RayCast(effectContext)
-                .open(effectContext.peek(denId).position(), spot, mob.radius(), denId);
     }
 }

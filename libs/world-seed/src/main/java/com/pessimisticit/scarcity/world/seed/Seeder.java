@@ -20,16 +20,15 @@ import org.springframework.dao.DuplicateKeyException;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * Seeds the test game and the dive game in one transaction, each area with its queue already written
- * ({@link TestArea#area}, {@link Inhabitant#beginsWith}); the caller offers the first turns
- * ({@link #seedAreas}). Idempotent: if a game exists nothing of it is written (no version bumps on
- * restart). Run it after Flyway. There is no upgrade path: the world started clean with this
- * shape (#111).
+ * Seeds the dive game in one transaction, its area with its queue already written
+ * ({@link Inhabitant#beginsWith}); the caller offers the first turn ({@link #seedAreas}). Idempotent: if the
+ * game exists nothing of it is written (no version bumps on restart). Run it after Flyway. There is no upgrade path:
+ * the world started clean with this shape (#111).
  */
 public final class Seeder {
 
     /**
-     * Told of each generated area once all of it is created, in the seeding transaction, so the
+     * Told of the generated area once all of it is created, in the seeding transaction, so the
      * caller can begin its log with how it was made (docs/log.md, {@code snapshot}).
      */
     @FunctionalInterface
@@ -78,7 +77,7 @@ public final class Seeder {
     /**
      * Seeds as {@link #seed()} does.
      *
-     * @return the ids of the areas it created, empty if the games already existed
+     * @return the ids of the areas it created, empty if the game already existed
      */
     public List<String> seedAreas() {
         try {
@@ -86,25 +85,18 @@ public final class Seeder {
             return created == null ? List.of() : created;
         } catch (DuplicateKeyException e) {
             // Another instance seeded between our exists() and insert; its transaction won.
-            LOG.info("test game was seeded concurrently; nothing to do");
+            LOG.info("the dive game was seeded concurrently; nothing to do");
             return List.of();
         }
     }
 
-    /** Each game on its own, so a deployed world gets the dive game without its test game being touched. */
     private List<String> seedMissing() {
-        List<String> created = new ArrayList<>();
-        if (!resourceStore.exists(WorldIds.GAME)) {
-            fresh();
-            created.add(WorldIds.AREA);
-        }
         if (resourceStore.exists(WorldIds.DIVE_GAME)) {
             checkBuild(WorldIds.DIVE_GAME);
-        } else {
-            freshDive();
-            created.add(WorldIds.DIVE_AREA);
+            return List.of();
         }
-        return created;
+        freshDive();
+        return List.of(WorldIds.DIVE_AREA);
     }
 
     /**
@@ -159,23 +151,6 @@ public final class Seeder {
         finds.forEach(find -> find.storeItems(resourceStore));
         generated.made(WorldIds.DIVE_AREA, level);
         LOG.info("seeded dive game {} with {} walls", WorldIds.DIVE_GAME, level.walls().size());
-    }
-
-    /** Versions after: game 2, area 10, the orbiter 2, the rest 1 (creating a child bumps its parent). */
-    private void fresh() {
-        create(WorldIds.GAME, null, TestArea.standard().game());
-        create(WorldIds.AREA, WorldIds.GAME, TestArea.standard().area());
-        create(WorldIds.PILLAR, WorldIds.AREA, TestArea.standard().pillar());
-        create(WorldIds.ORBITER, WorldIds.AREA, TestArea.standard().orbiter());
-        create(WorldIds.PEBBLES, WorldIds.ORBITER, TestArea.standard().pebbles());
-        create(WorldIds.MOUSE_1, WorldIds.AREA, TestArea.standard().mouse(0));
-        create(WorldIds.MOUSE_2, WorldIds.AREA, TestArea.standard().mouse(1));
-        create(WorldIds.MOUSE_3, WorldIds.AREA, TestArea.standard().mouse(2));
-        List<Entity> walls = TestArea.standard().walls();
-        for (int i = 0; i < walls.size(); i++) {
-            create(WorldIds.WALLS.get(i), WorldIds.AREA, walls.get(i));
-        }
-        LOG.info("seeded test game {}", WorldIds.GAME);
     }
 
     private void create(String id, String parent, Resource resource) {

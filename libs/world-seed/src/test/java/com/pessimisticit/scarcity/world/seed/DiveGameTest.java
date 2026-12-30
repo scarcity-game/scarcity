@@ -109,29 +109,6 @@ class DiveGameTest extends DbTest {
     }
 
     @Test
-    void theTestGameIsSeededWithItsMice() {
-        seeder().seed();
-
-        assertThat(get(WorldIds.AREA).children()).containsExactly(WorldIds.PILLAR, WorldIds.ORBITER,
-                WorldIds.MOUSE_1, WorldIds.MOUSE_2, WorldIds.MOUSE_3, WorldIds.WALLS.get(0), WorldIds.WALLS.get(1),
-                WorldIds.WALLS.get(2), WorldIds.WALLS.get(3));
-        assertThat(version(WorldIds.AREA)).isEqualTo(10);
-        assertThat(((Entity) get(WorldIds.ORBITER)).controller()).isEqualTo(new Controller.Service("orbital"));
-    }
-
-    @Test
-    void aWorldWithOnlyTheTestGameGetsTheDiveGame() {
-        resourceStore.create(TestArea.standard().game().withId(WorldIds.GAME), null);
-        resourceStore.create(TestArea.standard().area().withId(WorldIds.AREA), WorldIds.GAME);
-
-        assertThat(seeder().seed()).isTrue();
-
-        assertThat(resourceStore.exists(WorldIds.DIVER)).isTrue();
-        assertThat(get(WorldIds.AREA).children()).isEmpty();
-        assertThat(seeder().seed()).isFalse();
-    }
-
-    @Test
     void everyLevelHasStairsUpStairsDownAndMobs() {
         for (int depth : List.of(1, 2, 7)) {
             Levels.Level level = Levels.mainDungeon().make(depth, new SplittableRandom(depth));

@@ -1,6 +1,6 @@
 # world-seed
 
-Makes the seeded test and dive games, and new arena, descent and orbiter games.
+Makes new descents and dives, and the seeded dive.
 Rules: [AGENTS.md](AGENTS.md).
 
     cd libs/world-seed

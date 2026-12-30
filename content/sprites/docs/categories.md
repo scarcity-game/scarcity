@@ -20,7 +20,7 @@ Slots, anchors and sample colours are in `../sprites.json`, motion in
 - **`skeleton`**: skull, ribcage, gaps where flesh would be. Apart from `humanoid`
   (holes through it) and `spectre` (it has legs).
 - **`spectre`**: a hooded robe floating on a ragged hem, dark face, two eyes. Apart
-  from `humanoid` and the orbiter's hood: no legs, it floats.
+  from `humanoid`: no legs, it floats.
 - **`demon`**: horns, bat wings behind the shoulders, a pointed tail. Apart from
   `humanoid` (horns, wings) and `bat` (a body on legs).
 
@@ -64,17 +64,16 @@ Slots, anchors and sample colours are in `../sprites.json`, motion in
 - **`ooze`**: a wet dome on the ground, bits floating inside. Apart from `stash` and
   `rubble` (soft and shiny, it moves) and `fungus` (no stem).
 - **`eye`**: a big floating ball with one huge eye and trailing stalks. Apart from
-  `ooze` (floats, round) and `stone`.
-- **`fungus`**: a broad spotted cap on a thick rooted stem. Apart from `pillar`
-  (organic, curved) and `ooze` (a stem).
+  `ooze` (floats, round).
+- **`fungus`**: a broad spotted cap on a thick rooted stem. Apart from `ooze`
+  (a stem).
 
 - **`lamp`**: a flame in a holder on a bracket, seen from above, its wall to the left.
 - **`lichen`**: flat crusty lobes run together. Apart from `ooze` (no dome, no shine).
 - **`statue`**: a grey figure with a staff on a stepped plinth. Apart from `humanoid`
-  (one colour, the plinth) and `pillar`.
+  (one colour, the plinth).
 - **`gravestone`**: a rounded slab with a cross on a mound.
-- **`stalagmite`**: three stone spikes, the middle one tall. Apart from `pillar`
-  (pointed).
+- **`stalagmite`**: three stone spikes, the middle one tall.
 - **`brazier`**: a bowl of flames on three legs, in a glow.
 - **`banner`**: a swallow-tailed cloth, seen like the lamp, its pole along the wall to
   the left.

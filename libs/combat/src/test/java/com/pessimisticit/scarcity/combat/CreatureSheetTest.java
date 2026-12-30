@@ -468,7 +468,7 @@ class CreatureSheetTest {
 
     @Test
     void oneWithNoAttributesOrHpHasASheetToo() {
-        CreatureSheet sheet = sheet(context(TestArea.orbiter().withMass(70_000.0), 15.0));
+        CreatureSheet sheet = sheet(context(TestArea.hermit().withMass(70_000.0), 15.0));
         assertThat(sheet.health()).isNull();
         assertThat(sheet.level()).isNull();
         assertThat(sheet.actions()).extracting(CreatureSheet.ActionSheet::action)

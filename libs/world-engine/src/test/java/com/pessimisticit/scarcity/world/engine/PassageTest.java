@@ -1,6 +1,6 @@
 package com.pessimisticit.scarcity.world.engine;
 
-import static com.pessimisticit.scarcity.world.engine.Room.ORBITER;
+import static com.pessimisticit.scarcity.world.engine.Room.HERMIT;
 import static com.pessimisticit.scarcity.world.engine.Room.RAT;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
@@ -21,7 +21,7 @@ class PassageTest {
     /** A giant at (8, 4), and west of it, from x = 6 to 6.2, two walls with a gap of 0.8 m between them. */
     private static Store gap(Double passage) {
         return new Store(Room.area(0.0).withPassage(passage))
-                .put(ORBITER, Room.orbiter().withRadius(GIANT).withSpeed(1.0))
+                .put(HERMIT, Room.hermit().withRadius(GIANT).withSpeed(1.0))
                 .put("entity:00000000-0000-4000-8000-0000000000c1", wall(0.0, 3.6))
                 .put("entity:00000000-0000-4000-8000-0000000000c2", wall(4.4, 8.0));
     }
@@ -33,7 +33,7 @@ class PassageTest {
 
     private static double steppedTo(Store store) {
         store.advance(Room.intent(Room.stepTo(4.0, 4.0)), new ScriptedRandom());
-        return store.state(ORBITER).position().x();
+        return store.state(HERMIT).position().x();
     }
 
     @Test

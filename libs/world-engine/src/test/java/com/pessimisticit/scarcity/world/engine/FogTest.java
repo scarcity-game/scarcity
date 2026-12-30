@@ -141,7 +141,7 @@ class FogTest {
 
     @Test
     void aNoiseFromBehindAWallIsHeardWithoutSayingWhereItWasOrWhoMadeIt() {
-        store.put(RAT, Room.orbiter().withController(BRAWLER).withPosition(new Position(6.5, 3.0)));
+        store.put(RAT, Room.hermit().withController(BRAWLER).withPosition(new Position(6.5, 3.0)));
 
         SeenAdvance advance = act(Room.waitFor(3.0), new Rat(walker -> walker.position().x() > 6.0
                 ? Room.stepTo(5.7, 3.0) : Room.waitFor(1.0)));

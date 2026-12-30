@@ -7,7 +7,7 @@ import { StubWebSocket } from '../test/stubWebSocket.ts';
 const GAME = 'game:00000000-0000-4000-8000-000000000001';
 const AREA = 'area:00000000-0000-4000-8000-000000000002';
 const PILLAR = 'entity:00000000-0000-4000-8000-000000000003';
-const ORBITER = 'entity:00000000-0000-4000-8000-000000000004';
+const HERMIT = 'entity:00000000-0000-4000-8000-000000000004';
 const PEBBLE = 'entity:00000000-0000-4000-8000-000000000005';
 const enc = encodeURIComponent;
 const GAME_PATH = '/games/00000000-0000-4000-8000-000000000001';
@@ -17,7 +17,7 @@ const areaRes = {
   id: AREA,
   resourceKind: 'area',
   version: 3,
-  children: [PILLAR, ORBITER],
+  children: [PILLAR, HERMIT],
   name: 'Test room',
   time: 1042.0,
 };
@@ -30,13 +30,13 @@ const pillar = {
   ...{ entityKind: 'fixed', name: 'pillar', position: { x: 5, y: 4 } },
 };
 
-function orbiter(version: number, x: number, y: number) {
+function hermit(version: number, x: number, y: number) {
   return {
-    id: ORBITER,
+    id: HERMIT,
     resourceKind: 'entity',
     version,
     children: [],
-    ...{ entityKind: 'mob', name: 'orbiter', position: { x, y } },
+    ...{ entityKind: 'mob', name: 'hermit', position: { x, y } },
   };
 }
 
@@ -77,7 +77,7 @@ function mockWorld(extra: Parameters<typeof mockApi>[0] = {}) {
     [`GET /api/world/resources/${enc(GAME)}/children?type=area`]: () => page([areaRes]),
     [`GET /api/world/resources/${enc(AREA)}`]: () => json(200, areaRes),
     [`GET /api/world/resources/${enc(AREA)}/children?size=200&page=0`]: () =>
-      page([pillar, orbiter(1, 8, 4)]),
+      page([pillar, hermit(1, 8, 4)]),
   });
 }
 
@@ -97,7 +97,7 @@ describe('area view entities appear and disappear', () => {
     const { container } = renderAt(AREA_PATH);
     await screen.findByRole('heading', { level: 1, name: 'Test room' }, { timeout: 4000 });
     await waitFor(() =>
-      expect(container.querySelector('[data-entity-id="' + ORBITER + '"]')).not.toBeNull(),
+      expect(container.querySelector('[data-entity-id="' + HERMIT + '"]')).not.toBeNull(),
     ); // children loaded
     function notLog() {
       return api.requests.filter((request) => !request.path.startsWith('/api/world/log'));
@@ -141,7 +141,7 @@ describe('area view entities appear and disappear', () => {
     const { container } = renderAt(AREA_PATH);
     await screen.findByRole('heading', { level: 1, name: 'Test room' }, { timeout: 4000 });
     await waitFor(() =>
-      expect(container.querySelector('[data-entity-id="' + ORBITER + '"]')).not.toBeNull(),
+      expect(container.querySelector('[data-entity-id="' + HERMIT + '"]')).not.toBeNull(),
     ); // children loaded
     const ws = StubWebSocket.last;
     act(() => ws.open());
@@ -171,7 +171,7 @@ describe('area view entities appear and disappear', () => {
     const { container } = renderAt(AREA_PATH);
     await screen.findByRole('heading', { level: 1, name: 'Test room' }, { timeout: 4000 });
     await waitFor(() =>
-      expect(container.querySelector('[data-entity-id="' + ORBITER + '"]')).not.toBeNull(),
+      expect(container.querySelector('[data-entity-id="' + HERMIT + '"]')).not.toBeNull(),
     ); // children loaded
     const ws = StubWebSocket.last;
     act(() => ws.open());
@@ -182,9 +182,9 @@ describe('area view entities appear and disappear', () => {
         type: 'changes',
         area: AREA,
         changes: [
-          { id: AREA, resourceKind: 'area', version: 4, childrenRemoved: [ORBITER] },
+          { id: AREA, resourceKind: 'area', version: 4, childrenRemoved: [HERMIT] },
           {
-            id: ORBITER,
+            id: HERMIT,
             resourceKind: 'entity',
             deleted: true,
           },
@@ -193,10 +193,10 @@ describe('area view entities appear and disappear', () => {
     );
 
     await waitFor(() =>
-      expect(container.querySelector('[data-entity-id="' + ORBITER + '"]')).toBeNull(),
+      expect(container.querySelector('[data-entity-id="' + HERMIT + '"]')).toBeNull(),
     );
     const panel = within(screen.getByRole('region', { name: 'Nearby' }));
-    expect(panel.queryByRole('button', { name: 'orbiter' })).not.toBeInTheDocument();
+    expect(panel.queryByRole('button', { name: 'hermit' })).not.toBeInTheDocument();
     expect(container.querySelector('[data-entity-id="' + PILLAR + '"]')).not.toBeNull();
   });
 
@@ -205,7 +205,7 @@ describe('area view entities appear and disappear', () => {
     const { container } = renderAt(AREA_PATH);
     await screen.findByRole('heading', { level: 1, name: 'Test room' }, { timeout: 4000 });
     await waitFor(() =>
-      expect(container.querySelector('[data-entity-id="' + ORBITER + '"]')).not.toBeNull(),
+      expect(container.querySelector('[data-entity-id="' + HERMIT + '"]')).not.toBeNull(),
     ); // children loaded
     const ws = StubWebSocket.last;
     act(() => ws.open());
@@ -217,20 +217,20 @@ describe('area view entities appear and disappear', () => {
         area: AREA,
         changes: [
           {
-            id: ORBITER,
+            id: HERMIT,
             resourceKind: 'entity',
             deleted: true,
           },
-          { id: AREA, resourceKind: 'area', version: 4, childrenRemoved: [ORBITER] },
+          { id: AREA, resourceKind: 'area', version: 4, childrenRemoved: [HERMIT] },
         ],
       }),
     );
 
     await waitFor(() =>
-      expect(container.querySelector('[data-entity-id="' + ORBITER + '"]')).toBeNull(),
+      expect(container.querySelector('[data-entity-id="' + HERMIT + '"]')).toBeNull(),
     );
     const panel = within(screen.getByRole('region', { name: 'Nearby' }));
-    expect(panel.queryByRole('button', { name: 'orbiter' })).not.toBeInTheDocument();
+    expect(panel.queryByRole('button', { name: 'hermit' })).not.toBeInTheDocument();
     expect(container.querySelector('[data-entity-id="' + PILLAR + '"]')).not.toBeNull();
   });
 });

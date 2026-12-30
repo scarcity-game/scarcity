@@ -49,7 +49,7 @@ public record IntelligenceProperties(
     /**
      * One intelligence service: where it listens, how far the context of its turns reaches, and whether
      * that context holds the entities others may stand on or over ({@code overlap}: blood, corpses, stairs,
-     * stashes, dens). Off unless set (#592).
+     * stashes). Off unless set (#592).
      */
     record Service(@NotNull URI baseUrl, @DecimalMin("0.0") double range, boolean overlapping) {
     }

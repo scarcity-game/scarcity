@@ -47,7 +47,7 @@ end. An action's change to its own resource stays on the action itself.
 - **Skipping.** An effect whose target is gone, or which can't apply, changes
   nothing and logs `{"skipped": reason}`.
 - **A duration can't draw.** Whatever needs a random wait draws it in an effect,
-  which starts an action with the wait in its params (`age`, `spawn`).
+  which starts an action with the wait in its params (`age`).
 - An advance of more than 100,000 events and effects is a bug in the rules: it
   fails and rolls back.
 - **Draws.** Only `melee-attack`'s, `cleave`'s and `line-attack`'s `hit` and `damage`'s `damage` go in the
@@ -89,12 +89,10 @@ end. An action's change to its own resource stays on the action itself.
 | `raise-skill` | Spends skill points on a discovered skill, which rises by the points times the entity's aptitude. The only way a skill rises. Raising `toughness` rescales `maxHp`. |
 | `noise` | Something sounds: `kind` (`step`, `fight`, `yell`), `loudness` a metre away, `from`, `to` when it sounds along a leg walked, `by` who made it, `voice` what a mob's yell sounds like (`howl`; absent: a plain yell). Triggers `hear` for each creature a user plays that hears it, but its maker, and puts what a mob hears in its memory (`actions.md`, "Hearing"). Changes nothing, so it interrupts nobody, but a dormant mob that hears it wakes. |
 | `hear` | What one listener learns of a noise: `kind`, `loudness` where it is, `direction`, `voice`, and whether it sees what made it (`seen`). The first one from out of sight triggers `discover-skill` of `listening`. |
-| `spawn-wait` | Draws the wait of a den's cycle and starts the `spawn` that waits it. |
-| `spawn-make` | The end of a den's cycle. Makes nothing when `cap` live entities already have the den as their `spawner`, or when none of 8 random spots beside the den can be reached without meeting an obstacle. Otherwise draws a prototype by weight, varies its level, with what follows from it, and its physical values (`Spawned.varied`), draws its gear ("Kits") and triggers `create`. |
 
 ### Action types
 Durations are in seconds, at the usual pace: whatever makes an entity quicker divides them, but
-for `wait` and `sleep` (`creatures.md`, "Timed effects"). `decay`, `age`, `arrive` and `spawn` are started by
+for `wait` and `sleep` (`creatures.md`, "Timed effects"). `decay`, `age` and `arrive` are started by
 effects or behaviours, never chosen by a controller.
 
 | type | timing | duration | params and rules |
@@ -116,11 +114,6 @@ effects or behaviours, never chosen by a controller.
 | `decay` | `end` | `params.duration` | Triggers `destroy` of itself. |
 | `age` | `end` | `params.duration` | One stage of something that ages. Triggers `next-stage` of itself. |
 | `arrive` | `end` | `params.duration` | A placeholder's. Triggers `appear` of itself. |
-| `spawn` | `end` | the drawn wait | A den's, with `choices` (`{weight, prototype}`), `cap` and `interval` (a truncated gaussian). A cycle is two actions: the den's `repeat` behaviour starts an arming one, whose start triggers `spawn-wait`, and that starts the second with the wait in `waited`, interrupting the first at once. The second's end triggers `spawn-make`. |
-
-A **`den`** is a `fixed` entity that mobs walk over. Its mobs carry its id as
-their `spawner`, so one that dies or leaves no longer counts and is replaced
-after the next wait.
 
 ### Kits
 A mob is made with gear from its prototype's kit: `kits.json` in `libs/codex`.

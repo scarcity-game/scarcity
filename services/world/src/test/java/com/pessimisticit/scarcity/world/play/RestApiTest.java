@@ -3,6 +3,7 @@ package com.pessimisticit.scarcity.world.play;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
 
+import com.pessimisticit.scarcity.world.TestRoom;
 import com.pessimisticit.scarcity.world.TestSupport;
 import com.pessimisticit.scarcity.world.WorldTest;
 import com.pessimisticit.scarcity.world.model.Attributes;
@@ -13,7 +14,6 @@ import com.pessimisticit.scarcity.world.model.Player;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.WorldJson;
 import com.pessimisticit.scarcity.world.model.rules.Rest;
-import com.pessimisticit.scarcity.world.seed.WorldIds;
 import java.net.URI;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
@@ -32,8 +32,8 @@ class RestApiTest extends WorldTest {
 
     @BeforeEach
     void alone() {
-        jdbc.update("DELETE FROM resources WHERE parent_id = ?", WorldIds.ORBITER);
-        jdbc.update("DELETE FROM resources WHERE id IN (?, ?)", WorldIds.ORBITER, WorldIds.PILLAR);
+        jdbc.update("DELETE FROM resources WHERE parent_id = ?", TestRoom.HERMIT);
+        jdbc.update("DELETE FROM resources WHERE id IN (?, ?)", TestRoom.HERMIT, TestRoom.STATUE);
     }
 
     /** At (2, 2), with {@code hp} of its 10; it sees 4 m. */
@@ -42,7 +42,7 @@ class RestApiTest extends WorldTest {
                 .withRadius(0.3).withSpeed(1.0).withVision(4.0).withDamageable(true).withHp(hp).withMaxHp(10.0)
                 .withAttributes(new Attributes(1.0, 1.0, 1.0, 1.0)).withController(new Controller.User(SUB))
                 .withActions(List.of("step", "wait", "rest")).asOf(0.0).withId(HERO);
-        tx.executeWithoutResult(_ -> store.create(hero, WorldIds.AREA));
+        tx.executeWithoutResult(_ -> store.create(hero, TestRoom.AREA));
         return hero;
     }
 
@@ -56,7 +56,7 @@ class RestApiTest extends WorldTest {
                                      "seq":1},
                  "behaviour":{"kind":"repeat","actionSpec":%s}}""".formatted(x, y, action), Entity.class)
                 .withAttributes(new Attributes(5.0, 20.0, 1.0, 1.0)).withId(GOBLIN);
-        tx.executeWithoutResult(_ -> store.create(goblin, WorldIds.AREA));
+        tx.executeWithoutResult(_ -> store.create(goblin, TestRoom.AREA));
     }
 
     private HttpResponse<String> post(String body, String token) throws Exception {
@@ -82,7 +82,7 @@ class RestApiTest extends WorldTest {
 
     private void assertNothingWritten() {
         assertThat(resource(HERO).version()).isEqualTo(1);
-        assertThat(jdbc.queryForObject("SELECT count(*) FROM area_log WHERE area_id = ?", Long.class, WorldIds.AREA))
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM area_log WHERE area_id = ?", Long.class, TestRoom.AREA))
                 .isZero();
     }
 
@@ -92,7 +92,7 @@ class RestApiTest extends WorldTest {
         assertThat(needed).isGreaterThan(Rest.MAX_DURATION);
         JsonNode answer = rest();
         assertThat(answer.path("time").asDouble()).isEqualTo(Rest.MAX_DURATION);
-        assertThat(answer.path("area").asString()).isEqualTo(WorldIds.AREA);
+        assertThat(answer.path("area").asString()).isEqualTo(TestRoom.AREA);
         assertThat(answer.path("version").asLong()).isEqualTo(resource(HERO).version());
         for (int i = 0; i < 50 && answer.path("more").asBoolean(); i++) {
             assertThat(answer.has("ended")).isFalse();

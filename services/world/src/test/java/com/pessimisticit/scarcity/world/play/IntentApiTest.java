@@ -3,9 +3,9 @@ package com.pessimisticit.scarcity.world.play;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.pessimisticit.scarcity.resourcemodel.ChangeBatch;
+import com.pessimisticit.scarcity.world.TestRoom;
 import com.pessimisticit.scarcity.world.TestSupport;
 import com.pessimisticit.scarcity.world.WorldTest;
-import com.pessimisticit.scarcity.world.seed.WorldIds;
 import java.net.http.HttpResponse;
 import java.util.ArrayList;
 import java.util.List;
@@ -27,8 +27,8 @@ class IntentApiTest extends WorldTest {
         HttpResponse<String> response = postIntent(waitIntent(HERO, 1.0), TestSupport.validToken());
         assertThat(response.statusCode()).as(response.body()).isEqualTo(200);
         JsonNode body = json(response);
-        assertThat(body.path("area").asText()).isEqualTo(WorldIds.AREA);
-        // The orbiter is controlled, idle and pending: it is up at once.
+        assertThat(body.path("area").asText()).isEqualTo(TestRoom.AREA);
+        // The hermit is controlled, idle and pending: it is up at once.
         assertThat(body.path("time").asDouble()).isEqualTo(0.0);
         assertThat(body.path("version").asLong()).isEqualTo(2).isEqualTo(resource(HERO).version());
         assertThat(entity(HERO).actionInProgress().type()).isEqualTo("wait");
@@ -48,14 +48,14 @@ class IntentApiTest extends WorldTest {
         Thread.sleep(300); // a second batch would have arrived by now
         assertThat(BATCHES).hasSize(1);
         ChangeBatch batch = BATCHES.peek();
-        assertThat(batch.area()).isEqualTo(WorldIds.AREA);
+        assertThat(batch.area()).isEqualTo(TestRoom.AREA);
         assertThat(batch.logSeq()).isEqualTo(logSeq);
         // The test put a character into the area behind the service's back: from now on it is shown as the character
         // sees it.
         assertThat(batch.reloading()).isTrue();
         assertThat(batch.traceparent()).isNotBlank();
 
-        JsonNode log = json(get(port, "/api/world/log?area=" + WorldIds.AREA, TestSupport.validToken()));
+        JsonNode log = json(get(port, "/api/world/log?area=" + TestRoom.AREA, TestSupport.validToken()));
         List<String> kinds = new ArrayList<>();
         log.path("entries").forEach(entry -> kinds.add(entry.path("kind").asText()));
         // The first advance of an area writes a snapshot first (docs/log.md).
@@ -74,10 +74,10 @@ class IntentApiTest extends WorldTest {
         assertStatus(postIntent("not json", tok), 400);
         assertStatus(postIntent("{\"actionSpec\":{\"type\":\"wait\",\"params\":{\"duration\":1.0}}}", tok), 400);
         assertStatus(postIntent("{\"entity\":\"" + HERO + "\"}", tok), 400);
-        assertStatus(postIntent(waitIntent(WorldIds.ORBITER, 1.0), tok), 403);
+        assertStatus(postIntent(waitIntent(TestRoom.HERMIT, 1.0), tok), 403);
         assertStatus(postIntent(waitIntent("entity:00000000-0000-4000-8000-0000000000ff", 1.0), tok), 404);
-        assertStatus(postIntent(waitIntent(WorldIds.GAME, 1.0), tok), 404);
-        assertStatus(postIntent(waitIntent(WorldIds.AREA, 1.0), tok), 404);
+        assertStatus(postIntent(waitIntent(TestRoom.GAME, 1.0), tok), 404);
+        assertStatus(postIntent(waitIntent(TestRoom.AREA, 1.0), tok), 404);
         assertStatus(postIntent("{\"entity\":\"" + HERO + "\",\"ifVersion\":7,"
                 + "\"actionSpec\":{\"type\":\"wait\",\"params\":{\"duration\":1.0}}}", tok), 409);
         assertStatus(postIntent(intent(HERO, "dance", "{}"), tok), 422);
@@ -85,17 +85,17 @@ class IntentApiTest extends WorldTest {
         assertStatus(postIntent(waitIntent(HERO, -1.0), tok), 422);
         assertThat(resource(HERO).version()).isEqualTo(1);
         // The test area's log: the dive game's begins at seeding, with how its depth 0 was made.
-        assertThat(jdbc.queryForObject("SELECT count(*) FROM area_log WHERE area_id = ?", Long.class, WorldIds.AREA))
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM area_log WHERE area_id = ?", Long.class, TestRoom.AREA))
                 .isZero();
 
-        // The orbiter is pending while the hero is up (docs/actions.md, "Turns").
-        HttpResponse<String> pending = postIntent(waitIntent(WorldIds.ORBITER, 1.0), ORBITAL);
+        // The hermit is pending while the hero is up (docs/actions.md, "Turns").
+        HttpResponse<String> pending = postIntent(waitIntent(TestRoom.HERMIT, 1.0), SERVICE);
         assertStatus(pending, 409);
         assertThat(json(pending).path("error").asText()).contains("is pending");
 
         assertStatus(postIntent(waitIntent(HERO, 1.0), tok), 200);
-        // The hero is busy; the orbiter is up now.
-        assertThat(area().activeEntity().entity()).isEqualTo(WorldIds.ORBITER);
+        // The hero is busy; the hermit is up now.
+        assertThat(area().activeEntity().entity()).isEqualTo(TestRoom.HERMIT);
         assertThat(area().pending()).isEmpty();
         HttpResponse<String> busy = postIntent(waitIntent(HERO, 1.0), tok);
         assertStatus(busy, 409);
@@ -126,21 +126,21 @@ class IntentApiTest extends WorldTest {
 
     @Test
     void aServicePrincipalMayPostOnlyForTheEntitiesItControls() throws Exception {
-        assertStatus(postIntent(waitIntent(WorldIds.ORBITER, 1.0), STRANGER), 403);
-        HttpResponse<String> orbital = postIntent(waitIntent(WorldIds.ORBITER, 1.0), ORBITAL);
-        assertStatus(orbital, 200);
+        assertStatus(postIntent(waitIntent(TestRoom.HERMIT, 1.0), STRANGER), 403);
+        HttpResponse<String> hermit = postIntent(waitIntent(TestRoom.HERMIT, 1.0), SERVICE);
+        assertStatus(hermit, 200);
         // The only controlled entity is idle again when its wait ends.
-        assertThat(json(orbital).path("time").asDouble()).isEqualTo(1.0);
+        assertThat(json(hermit).path("time").asDouble()).isEqualTo(1.0);
         assertThat(area().time()).isEqualTo(1.0);
     }
 
     @Test
     void nothingAdvancesWithoutIntents() throws Exception {
-        long area = resource(WorldIds.AREA).version();
-        long orbiter = resource(WorldIds.ORBITER).version();
+        long area = resource(TestRoom.AREA).version();
+        long hermit = resource(TestRoom.HERMIT).version();
         Thread.sleep(2_000);
-        assertThat(resource(WorldIds.AREA).version()).isEqualTo(area);
-        assertThat(resource(WorldIds.ORBITER).version()).isEqualTo(orbiter);
+        assertThat(resource(TestRoom.AREA).version()).isEqualTo(area);
+        assertThat(resource(TestRoom.HERMIT).version()).isEqualTo(hermit);
         assertThat(BATCHES).isEmpty();
     }
 

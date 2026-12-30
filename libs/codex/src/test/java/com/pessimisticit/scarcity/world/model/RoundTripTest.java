@@ -15,9 +15,9 @@ class RoundTripTest {
     @ParameterizedTest
     @ValueSource(strings = {
         "pillar.json",                  // seed today
-        "orbiter.json",                 // seed today: random behaviour, throw at a target id
-        "orbiter-mid-orbit-step.json",  // action in progress with seq and a categorical draw
-        "orbiter-controlled.json",      // the new shape: service controller, step in progress
+        "hermit.json",                 // seed today: random behaviour, throw at a target id
+        "hermit-mid-step.json",  // action in progress with seq and a categorical draw
+        "hermit-controlled.json",      // the new shape: service controller, step in progress
         "player.json",                  // user controller, radius, hp
         "pebble-flying.json",           // fly with nested params
         "rat-repeat.json"               // repeat behaviour, effect none
@@ -32,14 +32,14 @@ class RoundTripTest {
     }
 
     @Test
-    void typedAccessToTheOrbiterMidAction() {
-        Entity entity = WorldJson.MODEL.fromJson(Fixtures.state("orbiter-mid-orbit-step.json"), Entity.class);
+    void typedAccessToTheHermitMidAction() {
+        Entity entity = WorldJson.MODEL.fromJson(Fixtures.state("hermit-mid-step.json"), Entity.class);
 
         assertThat(entity.entityKind()).isEqualTo(EntityKind.NPC);
         assertThat(entity.position()).isEqualTo(new Position(7.6, 5.5));
         assertThat(entity.speed()).isEqualTo(0.5);
         assertThat(entity.radius()).isNull();
-        assertThat(entity.actions()).containsExactly("orbit-step", "wait", "throw");
+        assertThat(entity.actions()).containsExactly("circle-step", "wait", "throw");
         assertThat(entity.actionInProgress().timing()).isEqualTo(Timing.END);
         assertThat(entity.actionInProgress().seq()).isEqualTo(8812L);
         assertThat(entity.actionInProgress().duration()).isEqualTo(1.0);
@@ -50,11 +50,11 @@ class RoundTripTest {
 
     @Test
     void controllersAreTyped() {
-        Entity orbiter = WorldJson.MODEL.fromJson(Fixtures.state("orbiter-controlled.json"), Entity.class);
+        Entity hermit = WorldJson.MODEL.fromJson(Fixtures.state("hermit-controlled.json"), Entity.class);
         Entity player = WorldJson.MODEL.fromJson(Fixtures.state("player.json"), Entity.class);
 
-        assertThat(orbiter.controller()).isEqualTo(new Controller.Service("orbital"));
-        assertThat(orbiter.behaviour()).isNull();
+        assertThat(hermit.controller()).isEqualTo(new Controller.Service("hermit"));
+        assertThat(hermit.behaviour()).isNull();
         assertThat(player.controller()).isEqualTo(new Controller.User("5d2a7e1c-0b7e-4c47-9f0e-2b3a8c1d4e5f"));
     }
 
@@ -63,7 +63,7 @@ class RoundTripTest {
         JsonNode areaJson = Fixtures.tree("""
                 {"resourceKind":"area","name":"Test room","time":1042.5,"depth":0,
                  "activeEntity":{"entity":"entity:00000000-0000-4000-8000-000000000004",
-                       "controller":{"kind":"service","principal":"orbital"},"since":1040.0},
+                       "controller":{"kind":"service","principal":"hermit"},"since":1040.0},
                  "pending":[{"entity":"entity:00000000-0000-4000-8000-00000000000a",
                              "controller":{"kind":"user","sub":"5d2a7e1c-0b7e-4c47-9f0e-2b3a8c1d4e5f"},
                              "since":1041.0}]}""");
@@ -74,7 +74,7 @@ class RoundTripTest {
         assertThat(WorldJson.MODEL.toTree(area)).isEqualTo(areaJson);
         assertThat(area.time()).isEqualTo(1042.5);
         assertThat(area.activeEntity()).isEqualTo(new Turn("entity:00000000-0000-4000-8000-000000000004",
-                new Controller.Service("orbital"), 1040.0));
+                new Controller.Service("hermit"), 1040.0));
         assertThat(area.queue()).hasSize(2).startsWith(area.activeEntity());
         assertThat(area.withTime(1050.0))
                 .isEqualTo(new Area("Test room", 1050.0, 0, area.activeEntity(), area.pending()));

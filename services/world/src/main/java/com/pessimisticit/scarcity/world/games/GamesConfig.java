@@ -17,7 +17,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.transaction.support.TransactionTemplate;
 
-/** The games' side of world: seeding the games at startup (libs/world-seed). */
+/** The games' side of world: seeding the dive game at startup (libs/world-seed). */
 @Configuration(proxyBeanMethods = false)
 public class GamesConfig {
 
@@ -48,12 +48,12 @@ public class GamesConfig {
     }
 
     /**
-     * Seeds the games if they are missing (libs/world-seed), then refreshes the queue of each area it created
+     * Seeds the dive game if it is missing (libs/world-seed), then refreshes the queue of its area
      * (the queue is already right; this offers its turn to the outbox). Nothing else is swept at startup (#342).
      * Nothing at all when {@code world.seed.enabled} is false (#581).
      */
     @Bean
-    ApplicationRunner seedTestArea(Seeder seeder, AreaAdvance areaAdvance, TransactionTemplate tx,
+    ApplicationRunner seedDive(Seeder seeder, AreaAdvance areaAdvance, TransactionTemplate tx,
             WorldSeedProperties worldSeedProperties) {
         return args -> {
             if (!worldSeedProperties.enabled()) {

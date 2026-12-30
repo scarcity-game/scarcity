@@ -21,8 +21,8 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
 import org.testcontainers.utility.DockerImageName;
 
 /**
- * One Postgres (prod's version) with services/world's migrations. The test
- * area's ids are fixed, so every test starts from empty tables. Tests run in
+ * One Postgres (prod's version) with services/world's migrations. The dive
+ * game's ids are fixed, so every test starts from empty tables. Tests run in
  * parallel elsewhere (junit-platform.properties), but these share the tables:
  * each class runs on one thread and holds the "database" lock, so no two run
  * at once.

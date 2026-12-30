@@ -4,7 +4,7 @@ import {
   AREA,
   entry,
   PILLAR,
-  ORBITER,
+  HERMIT,
   PEBBLE,
   RUBBLE,
   throwSnapshot,
@@ -21,17 +21,17 @@ describe('Replay', () => {
 
     // Check resources
     const resources = Array.from(replay.resources.entries());
-    expect(resources.length).toBe(3); // AREA, PILLAR, ORBITER
+    expect(resources.length).toBe(3); // AREA, PILLAR, HERMIT
 
     const resourceMap = new Map(resources);
     expect(resourceMap.has(AREA)).toBe(true);
     expect(resourceMap.has(PILLAR)).toBe(true);
-    expect(resourceMap.has(ORBITER)).toBe(true);
+    expect(resourceMap.has(HERMIT)).toBe(true);
     expect(resourceMap.has(PEBBLE)).toBe(false);
 
     // Check area children
     const areaResource = resourceMap.get(AREA)!;
-    expect(areaResource.children).toEqual([PILLAR, ORBITER]);
+    expect(areaResource.children).toEqual([PILLAR, HERMIT]);
   });
 
   // Test 2: pebble exists from seq 15 to 19
@@ -308,7 +308,7 @@ describe('Replay', () => {
 
     replay.seekSeq(15);
     const entities = replay.areaEntities(AREA);
-    expect(entities.map((entity) => entity.id)).toEqual([PILLAR, ORBITER, PEBBLE]);
+    expect(entities.map((entity) => entity.id)).toEqual([PILLAR, HERMIT, PEBBLE]);
   });
 
   // Test 14: binary search optimizations

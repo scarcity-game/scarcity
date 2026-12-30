@@ -1,16 +1,17 @@
 import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router';
-import { errorMessage } from '../api/client.ts';
+import { errorMessage, isApiError } from '../api/client.ts';
 import { createGame, type KnownProfile } from '../api/games.ts';
 import { useAuth } from '../auth/AuthProvider.tsx';
 import { gamePath } from '../resources/routeIds.ts';
-import { serverMessage } from './newGameForm.ts';
 
-/** Posts the game and opens it; `options` gives what to send, or what is wrong with the form. */
-export function useSubmit(
-  profile: KnownProfile,
-  options: () => { options: object } | { error: string },
-) {
+/** The server's `{"error"}` message of a 400, else undefined. */
+function serverMessage(err: unknown): string | undefined {
+  return isApiError(err) && err.status === 400 ? err.worldError : undefined;
+}
+
+/** Posts the game and opens it; `options` gives what to send. */
+export function useSubmit(profile: KnownProfile, options: () => object) {
   const { authRequest } = useAuth();
   const navigate = useNavigate();
   const [message, setMessage] = useState<string | null>(null);
@@ -18,12 +19,10 @@ export function useSubmit(
 
   async function submit(event: FormEvent) {
     event.preventDefault();
-    const result = options();
-    if ('error' in result) return setMessage(result.error);
     setMessage(null);
     setPending(true);
     try {
-      const made = await createGame(authRequest, profile.name, result.options);
+      const made = await createGame(authRequest, profile.name, options());
       void navigate(gamePath(made.game));
     } catch (err) {
       setMessage(serverMessage(err) ?? errorMessage(err));

@@ -20,7 +20,6 @@ const CREATURE_KINDS = new Set(['mob', 'npc', 'player']);
 const STATE_RULES = {
   idle: [2, 4], moving: [4, 4], acting: [2, 4], 'acted-upon': [2, 4],
 };
-const REDUCED_STATES = { stone: ['idle', 'moving'] };
 /**
  * The remains states, optional on an animated category: `dead` (a corpse, lying) and `bones` (its skeleton),
  * each 2-3 poses the client picks one of and turns (frameMs 0). A bones frame paints only with `bone` and `outline`.
@@ -187,7 +186,7 @@ function checkStates(name, category) {
     }
     return;
   }
-  const expected = REDUCED_STATES[name] ?? Object.keys(STATE_RULES);
+  const expected = Object.keys(STATE_RULES);
   const living = states.filter((s) => !REMAINS_RULES[s]);
   if (living.slice().sort().join() !== expected.slice().sort().join()) fail(`category ${name}: states must be ${expected.join(', ')} (and optionally dead, bones), got ${states.join(', ')}`);
   for (const [state, { frames, frameMs }] of Object.entries(category.states)) {

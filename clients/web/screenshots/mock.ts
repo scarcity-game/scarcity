@@ -31,18 +31,18 @@ import {
   descentItems,
   DESCENT_GIANT,
   area,
-  arenaOther,
+  vaultOther,
   bobsGame,
   BATTLEFIELD,
   battlefield,
   battlefieldCells,
   battlefieldEntities,
   battlefieldLog,
-  arenaOtherEntities,
-  arenaYours,
-  arenaYoursEntities,
-  arenaYoursItems,
-  arenaOtherItems,
+  vaultOtherEntities,
+  vaultYours,
+  vaultYoursEntities,
+  vaultYoursItems,
+  vaultOtherItems,
   DIVE,
   dive,
   diveCells,
@@ -82,18 +82,7 @@ const character = {
 const profiles = {
   profiles: [
     { name: 'descent', options: { character } },
-    {
-      name: 'arena',
-      options: {
-        mobs: [
-          { prototype: 'goblin', name: 'goblin', faction: 'goblin' },
-          { prototype: 'wild-dog', name: 'wild dog', faction: 'beast' },
-        ],
-        maxDensPerMob: 4,
-      },
-    },
     { name: 'dive', options: {} },
-    { name: 'orbiter', options: {} },
   ],
 };
 
@@ -170,7 +159,7 @@ function areaList(params: URLSearchParams): Reply {
   const child = params.get('child');
   if (child !== null)
     return listedPage(
-      [area, ...moreAreas, dive, arenaYours, arenaOther, graveyard, battlefield, bestiary]
+      [area, ...moreAreas, dive, vaultYours, vaultOther, graveyard, battlefield, bestiary]
         .filter((candidate) => candidate.children.includes(child))
         .slice(0, 1),
     );
@@ -202,18 +191,18 @@ function diveReply(id: string): Reply | null {
 }
 
 const HELD = [
-  ...arenaYoursItems.carried,
-  ...arenaYoursItems.stashed,
-  ...arenaOtherItems.carried,
-  ...arenaOtherItems.stashed,
+  ...vaultYoursItems.carried,
+  ...vaultYoursItems.stashed,
+  ...vaultOtherItems.carried,
+  ...vaultOtherItems.stashed,
   ...fogItems.carried,
   ...descentItems,
   ...Object.values(descentFinds).flat(),
 ].map((each): Resource => ({ children: [], ...each }));
 /** The entities of the areas in which something is carried or lies about. */
 const PEOPLED: readonly (readonly Resource[])[] = [
-  arenaYoursEntities,
-  arenaOtherEntities,
+  vaultYoursEntities,
+  vaultOtherEntities,
   fogEntities,
   descentEntities,
 ];
@@ -222,7 +211,7 @@ function itemsOf(holder: Resource): Resource[] {
   return holder.children.map((child) => HELD.find((each) => each.id === child)!);
 }
 
-/** The items of an arena's creatures and stashes: a page of the entity's children. */
+/** The items of a vault's creatures and stashes: a page of the entity's children. */
 function itemsReply(id: string): Reply | null {
   const holder = PEOPLED.flat().find((candidate) => id === `${candidate.id}/children`);
   return holder ? page(itemsOf(holder)) : null;
@@ -235,11 +224,11 @@ function optionsReply(id: string | null): Reply {
   return ok({ time: 0, options: self ? optionsOf(self, around, itemsOf) : [] });
 }
 
-/** The arena areas (one where it is the user's turn, one where it is not), the graveyard of remains and the battlefield of blood. */
-function arenaReply(id: string): Reply | null {
+/** The vault areas (one where it is the user's turn, one where it is not), the graveyard of remains and the battlefield of blood. */
+function vaultReply(id: string): Reply | null {
   const areas = [
-    [arenaYours, arenaYoursEntities],
-    [arenaOther, arenaOtherEntities],
+    [vaultYours, vaultYoursEntities],
+    [vaultOther, vaultOtherEntities],
     [graveyard, graveyardEntities],
     [battlefield, [...battlefieldEntities, ...battlefieldCells]],
     [bestiary, [...bestiaryEntities, ...bestiaryCells]],
@@ -247,9 +236,9 @@ function arenaReply(id: string): Reply | null {
     [fog, [...fogEntities, ...fogCells]],
     [quiet, [...quietEntities, ...fogCells]],
   ] as const;
-  for (const [arenaArea, entities] of areas) {
-    if (id === arenaArea.id) return ok(arenaArea);
-    if (id === `${arenaArea.id}/children`) return page([...entities]);
+  for (const [vaultArea, entities] of areas) {
+    if (id === vaultArea.id) return ok(vaultArea);
+    if (id === `${vaultArea.id}/children`) return page([...entities]);
   }
   return itemsReply(id);
 }
@@ -258,7 +247,7 @@ function resourceReply(path: string, params: URLSearchParams): Reply | null {
   if (path === '/api/world/resources' && params.get('type') === 'area') return areaList(params);
   if (path === '/api/world/resources') return listedPage([game, soloGame, bobsGame]);
   const id = decodeURIComponent(path.slice('/api/world/resources/'.length));
-  const solo = soloReply(id) ?? diveReply(id) ?? arenaReply(id);
+  const solo = soloReply(id) ?? diveReply(id) ?? vaultReply(id);
   if (solo) return solo;
   if (id === `${game.id}/children`) return listedPage([area, ...moreAreas, dive]);
   return null;
@@ -347,11 +336,11 @@ function wayReply(params: URLSearchParams): Reply {
   return ok({ way: { legs, length, oneStep: wayControl.oneStep } });
 }
 
-/** The creatures whose sheet is known: the descent's player just after a blow, its goblin, and the arena's player, whole. */
+/** The creatures whose sheet is known: the descent's player just after a blow, its goblin, and the vault's player, whole. */
 const SHEETS = new Map<string, unknown>([
   [DESCENT_PLAYER, hurtSheet],
   [DESCENT_GOBLIN, goblinSheet],
-  [arenaYoursEntities[0]!.id, wholeSheet],
+  [vaultYoursEntities[0]!.id, wholeSheet],
   [FOG_PLAYER, listenersSheet],
 ]);
 

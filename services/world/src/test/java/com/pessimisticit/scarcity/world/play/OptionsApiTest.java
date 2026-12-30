@@ -3,6 +3,7 @@ package com.pessimisticit.scarcity.world.play;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
 
+import com.pessimisticit.scarcity.world.TestRoom;
 import com.pessimisticit.scarcity.world.TestSupport;
 import com.pessimisticit.scarcity.world.WorldTest;
 import com.pessimisticit.scarcity.world.model.Attributes;
@@ -13,7 +14,6 @@ import com.pessimisticit.scarcity.world.model.ItemPrototypes;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Prototypes;
 import com.pessimisticit.scarcity.world.model.Stash;
-import com.pessimisticit.scarcity.world.seed.WorldIds;
 import java.net.http.HttpResponse;
 import java.util.List;
 import java.util.Map;
@@ -50,7 +50,7 @@ class OptionsApiTest extends WorldTest {
         Entity goblin = Prototypes.standard().get("goblin").withPosition(position).withController(controller)
                 .withActions(List.of("step", "wait", "strike", "throw", "pick-up", "equip", "unequip",
                         "drop")).withId(id);
-        tx.executeWithoutResult(_ -> store.create(goblin, WorldIds.AREA));
+        tx.executeWithoutResult(_ -> store.create(goblin, TestRoom.AREA));
     }
 
     private void insertItem(String prototype, String id, String holder) {
@@ -61,7 +61,7 @@ class OptionsApiTest extends WorldTest {
     private void insertStash(String id, Position position, String item) {
         Item sword = ItemPrototypes.standard().get("longsword").withId(item);
         tx.executeWithoutResult(_ -> store.create(Stash.at(position).holding(Map.of(item, sword)).withId(id),
-                WorldIds.AREA));
+                TestRoom.AREA));
         insertItem("longsword", item, id);
     }
 
@@ -115,7 +115,7 @@ class OptionsApiTest extends WorldTest {
 
     @Test
     void whatIsOfferedStarts() throws Exception {
-        waits(WorldIds.ORBITER, ORBITAL);
+        waits(TestRoom.HERMIT, SERVICE);
         JsonNode offered = only("equip", "item", CAP);
         String spec = "{\"type\":\"equip\",\"params\":" + offered.path("params") + "}";
         HttpResponse<String> done = postIntent("{\"entity\":\"" + MINE + "\",\"actionSpec\":" + spec + "}",
@@ -133,7 +133,7 @@ class OptionsApiTest extends WorldTest {
         assertThat(optionsOf(HERO, "strike")).as("both goblins in the open").hasSizeGreaterThan(1);
 
         tx.executeWithoutResult(_ -> store.update(entity(HERO).withPosition(new Position(500.0, 500.0))));
-        waits(WorldIds.ORBITER, ORBITAL);
+        waits(TestRoom.HERMIT, SERVICE);
         assertThat(optionsOf(HERO, "strike")).as("they are only remembered").isEmpty();
         assertThat(options(NEAR, TestSupport.validToken()).statusCode()).isEqualTo(404);
     }
@@ -147,6 +147,6 @@ class OptionsApiTest extends WorldTest {
     void itNeedsATokenAndAnEntity() throws Exception {
         assertThat(options(MINE, null).statusCode()).isEqualTo(401);
         assertThat(get(port, "/api/world/options", TestSupport.validToken()).statusCode()).isEqualTo(400);
-        assertThat(options(WorldIds.AREA, TestSupport.validToken()).statusCode()).isEqualTo(404);
+        assertThat(options(TestRoom.AREA, TestSupport.validToken()).statusCode()).isEqualTo(404);
     }
 }

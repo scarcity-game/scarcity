@@ -55,7 +55,6 @@ public abstract class Entity extends Affectable {
     private Double dexterity;
     private Double intelligence;
     private String faction;
-    private String spawner;
     @JsonInclude(JsonInclude.Include.NON_EMPTY) private List<String> foes;
     @JsonProperty
     private Boolean overlap;
@@ -236,11 +235,6 @@ public abstract class Entity extends Affectable {
         return faction;
     }
 
-    /** The id of the den that made it ({@code spawn}); null on an entity no den made. */
-    public String spawner() {
-        return spawner;
-    }
-
     /** Ids of those that attacked it ({@code melee-attack}), oldest first; never null (resources.md, "Factions"). */
     public List<String> foes() {
         return foes;
@@ -321,7 +315,6 @@ public abstract class Entity extends Affectable {
 
     private void validateLabels() {
         faction = Check.of("faction").optionalText(faction);
-        spawner = spawner == null ? null : ResourceKind.ENTITY.requireId(spawner);
         foes = foes == null ? List.of() : List.copyOf(foes);
         foes.forEach(foe -> ResourceKind.ENTITY.requireId(foe));
     }
@@ -425,11 +418,6 @@ public abstract class Entity extends Affectable {
     /** The same entity on the side {@code newFaction}; null drops it. */
     public final Entity withFaction(String newFaction) {
         return validated(changed -> changed.faction = newFaction);
-    }
-
-    /** The same entity made by the den {@code newSpawner}, an entity id; null drops it. */
-    public final Entity withSpawner(String newSpawner) {
-        return validated(changed -> changed.spawner = newSpawner);
     }
 
     /** The same entity as {@code newPrototype}, one its class's {@code validate} accepts (a stage, {@link Ageable}). */

@@ -18,7 +18,7 @@ import java.util.Map;
  * {@code side}) gives the living. {@code die} triggers it, after the dead is gone, with what it needs of it. The
  * amount is its {@link Progression#worth worth}, of its level, challenge and speed; it is split among every entity in
  * the area with attributes (a player or a mob, anywhere, not only those that fought) that is hostile to the dead one
- * ({@link Factions#hostile}, under the area's game's relations, {@link AreaView#factions()}), in
+ * ({@link Factions#hostile}, under the relations of {@link AreaView#factions()}), in
  * proportion to {@link Progression#weight weight}, the exact level to the {@link Progression#SPLIT_POWER}. Each
  * share raises {@code level} by {@link Progression#advance}, carried over every whole level it crosses, and triggers
  * a {@code level-up} for each. The result lists each recipient's weight, share and level before and after. No draws.

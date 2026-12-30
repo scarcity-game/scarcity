@@ -2,8 +2,8 @@
 // long fight leaves behind. The same every time.
 import { readFileSync } from 'node:fs';
 import {
-  arenaYours,
-  arenaYoursEntities,
+  vaultYours,
+  vaultYoursEntities,
   battlefieldEntities,
   bestiaryEntities,
   graveyardEntities,
@@ -105,7 +105,7 @@ const remains = made.filter((each) => /corpse|bones/.test(String(each.prototype)
 const mobs = spread(beasts, MOBS, 4).map((mob) => ({ ...mob, maxHp: Number(mob.hp) * 1.4 }));
 
 const player = {
-  ...(arenaYoursEntities[0] as unknown as State),
+  ...(vaultYoursEntities[0] as unknown as State),
   id: idOf('entity', 7, 0),
   children: [],
   position: spot(3),
@@ -121,13 +121,13 @@ export const entities: State[] = [
 ];
 const children = [...entities, ...cells];
 export const area = {
-  ...(arenaYours as unknown as State),
+  ...(vaultYours as unknown as State),
   id: AREA,
   version: 1,
   name: 'Busy level',
   floor: level.ground,
   children: children.map((each) => each.id),
-  activeEntity: { ...(arenaYours.activeEntity as object), entity: player.id },
+  activeEntity: { ...(vaultYours.activeEntity as object), entity: player.id },
 };
 
 /** The game as it goes on: each `turn` moves some creatures there or back, as an advance of the server does. */

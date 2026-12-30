@@ -60,11 +60,12 @@ describe('stateOf: from the log', () => {
   });
 
   it('falls back to idle when the category lacks the state, then to static', () => {
-    const stone = manifest.categories.stone!.states;
-    expect(stateOf(entity(doing('throw')), false, stone)).toBe('idle');
-    expect(stateOf(entity(), true, stone)).toBe('idle');
-    const pillar = manifest.categories.pillar!.states;
-    expect(stateOf(entity(doing('step')), false, pillar)).toBe('static');
+    const { idle } = manifest.categories.humanoid!.states;
+    const onlyIdle = { idle: idle! };
+    expect(stateOf(entity(doing('throw')), false, onlyIdle)).toBe('idle');
+    expect(stateOf(entity(), true, onlyIdle)).toBe('idle');
+    const statue = manifest.categories.statue!.states;
+    expect(stateOf(entity(doing('step')), false, statue)).toBe('static');
   });
 });
 
@@ -104,7 +105,7 @@ describe('lookOf: fallback', () => {
   });
 
   it('draws an appearance of an unknown category as a neutral disc', () => {
-    const appearance = { ...appearanceFor('pebble'), category: 'no-such-category' };
+    const appearance = { ...appearanceFor('statue'), category: 'no-such-category' };
     const gap = vi.fn();
     expect(lookOf(entity({ prototype: 'ghost', appearance }), manifest, gap)).toEqual({
       kind: 'disc',

@@ -274,23 +274,23 @@ describe('describe', () => {
 describe('describe: intents and the other kinds', () => {
   const intent = {
     kind: 'intent',
-    controller: { kind: 'service', principal: 'orbital' },
+    controller: { kind: 'service', principal: 'hermit' },
     actionSpec: { type: 'throw', params: {} },
   };
   it('describes an intent as who chose what, whatever it reported', () => {
-    expect(describeFn(intent as unknown as LogEntry)).toBe('orbital chose throw');
+    expect(describeFn(intent as unknown as LogEntry)).toBe('hermit chose throw');
     expect(describeFn({ ...intent, reported: { choices: ['wait'] } } as unknown as LogEntry)).toBe(
-      'orbital chose throw',
+      'hermit chose throw',
     );
     expect(describeFn({ ...intent, reported: 'x' } as unknown as LogEntry)).toBe(
-      'orbital chose throw',
+      'hermit chose throw',
     );
     expect(
       describeFn({
         ...intent,
         reported: { draw: { dist: 'uniform', u: 0.5, value: 1 } },
       } as unknown as LogEntry),
-    ).toBe('orbital chose throw');
+    ).toBe('hermit chose throw');
   });
   it('names a user controller by the end of its id, and a missing one generically', () => {
     const user = { ...intent, controller: { kind: 'user', sub: '1111-2222-abcd' } };

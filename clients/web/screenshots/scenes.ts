@@ -5,7 +5,7 @@ import { socketControl, stuckTurn, wayControl } from './mock.ts';
 import { drunkFrame, drunkLog } from './potions.ts';
 import { busySheet } from './sheets.ts';
 import {
-  ARENA_OTHER,
+  VAULT_OTHER,
   AREA,
   BEDROCK_WALL,
   DESCENT,
@@ -50,9 +50,9 @@ const BESTIARY_PATH =
   '/games/00000000-0000-4000-8000-000000000001/areas/00000000-0000-4000-8000-000000000700';
 const GRAVEYARD_PATH =
   '/games/00000000-0000-4000-8000-000000000001/areas/00000000-0000-4000-8000-000000000500';
-const ARENA_BASE =
+const VAULT_BASE =
   '/games/00000000-0000-4000-8000-000000000001/areas/00000000-0000-4000-8000-0000000004';
-const ARENA_MOUSE = 'entity:00000000-0000-4000-8000-000000000412';
+const VAULT_MOUSE = 'entity:00000000-0000-4000-8000-000000000412';
 async function waitForWait(page: Page): Promise<void> {
   page.getByRole('button', { name: 'Wait', exact: true }).waitFor();
 }
@@ -65,16 +65,16 @@ async function turnIsStuck(page: Page, entity?: string): Promise<void> {
 async function unseenTurnIsStuck(page: Page): Promise<void> {
   const changes = [
     {
-      id: ARENA_OTHER,
+      id: VAULT_OTHER,
       resourceKind: 'area',
       version: 4,
       unset: ['activeEntity'],
-      childrenRemoved: [ARENA_MOUSE],
+      childrenRemoved: [VAULT_MOUSE],
     },
-    { id: ARENA_MOUSE, resourceKind: 'entity', deleted: true },
+    { id: VAULT_MOUSE, resourceKind: 'entity', deleted: true },
   ];
   for (const socket of socketControl.sockets)
-    socket.send(JSON.stringify({ type: 'changes', area: ARENA_OTHER, changes }));
+    socket.send(JSON.stringify({ type: 'changes', area: VAULT_OTHER, changes }));
   await turnIsStuck(page);
 }
 async function waitRefused(page: Page): Promise<void> {
@@ -173,7 +173,7 @@ async function enterReplay(page: Page): Promise<void> {
   for (let i = 0; i < 4; i += 1) await page.getByRole('button', { name: 'Next entry' }).click();
 }
 
-// The replay on the orbital's intent that starts the throw (Messages at every level, the line in view).
+// The replay on the hermit's intent that starts the throw (Messages at every level, the line in view).
 async function replayIntent(page: Page): Promise<void> {
   await openGameTab(page);
   await page.getByRole('button', { name: 'Replay', exact: true }).click();
@@ -184,7 +184,7 @@ async function replayIntent(page: Page): Promise<void> {
   await page.mouse.move(4, 700); // off the marks
 }
 
-// The replay on the last entry, where the orbiter has started to walk (its sprite shows moving).
+// The replay on the last entry, where the hermit has started to walk (its sprite shows moving).
 async function walking(page: Page): Promise<void> {
   await page.getByRole('button', { name: 'Replay', exact: true }).click();
   await page.getByRole('region', { name: 'Replay controls' }).waitFor();
@@ -219,8 +219,8 @@ async function zoomMap(page: Page): Promise<void> {
   await page.mouse.move(box.x + 4, box.y + box.height - 4); // off the marks, so no hover card
 }
 
-// Zooms the arena in with the wheel (it keeps following the own entity); then, optionally, Centre.
-async function zoomArena(page: Page, centre: boolean): Promise<void> {
+// Zooms the vault in with the wheel (it keeps following the own entity); then, optionally, Centre.
+async function zoomVault(page: Page, centre: boolean): Promise<void> {
   const box = (await page.getByRole('img', { name: 'Room' }).boundingBox())!;
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
   await page.mouse.wheel(0, -600);
@@ -237,7 +237,7 @@ async function zoomAt(page: Page, id: string): Promise<void> {
   await page.mouse.move(4, 700);
 }
 
-// Selects the orbiter and follows it: the map centres on it.
+// Selects the hermit and follows it: the map centres on it.
 async function follow(page: Page): Promise<void> {
   await mark(page, HUMANOID).click();
   await page.getByRole('button', { name: 'Follow', exact: true }).click();
@@ -349,7 +349,7 @@ async function hoverLog(page: Page): Promise<void> {
   await page.locator('.log-entry .log-name').first().hover();
 }
 
-// The replay on the entry where the walking orbiter was stopped: its sprite stands where it was stopped, the log gives the cause.
+// The replay on the entry where the walking hermit was stopped: its sprite stands where it was stopped, the log gives the cause.
 async function interrupted(page: Page): Promise<void> {
   await openGameTab(page);
   await walkingOn(page);
@@ -549,12 +549,15 @@ async function pressMouseCentre(page: Page): Promise<void> {
   await page.mouse.up();
 }
 
-// The form with no den chosen and the form's own error showing.
-async function noDens(page: Page): Promise<void> {
-  await page.getByRole('radio', { name: 'Arena' }).click();
-  await page.getByLabel(/Dens of goblin/).fill('0');
+// A name the server refuses, and the reason it gives.
+async function nameRefused(page: Page): Promise<void> {
+  const error = 'name: must have at least one letter or digit';
+  await page.route('**/api/world/games', (route) =>
+    route.fulfill({ status: 400, json: { error } }),
+  );
+  await page.getByLabel('Name (optional)').fill('--');
   await page.getByRole('button', { name: 'Create game' }).click();
-  await page.getByRole('alert').getByText('Choose at least one den.').waitFor();
+  await page.getByRole('alert').getByText(error).waitFor();
 }
 
 const DESCENT_BASE = '/games/00000000-0000-4000-8000-00000000000';
@@ -801,16 +804,6 @@ export const scenes: Scene[] = [
     },
   },
   {
-    name: 'new-game-arena',
-    path: '/games/new',
-    title: 'New game',
-    bare: true,
-    show: async (page) => {
-      await page.getByRole('radio', { name: 'Arena' }).click();
-      await page.getByLabel(/Dens of goblin/).waitFor();
-    },
-  },
-  {
     name: 'descent',
     path: `${DESCENT_BASE}1${DESCENT_AREA}`,
     title: 'Dungeon 2',
@@ -842,8 +835,8 @@ export const scenes: Scene[] = [
   },
   {
     name: 'sheet-whole',
-    path: `${ARENA_BASE}00`,
-    title: 'Arena',
+    path: `${VAULT_BASE}00`,
+    title: 'Vault',
     show: (page) => characterSheet(page),
   },
   {
@@ -1093,7 +1086,7 @@ export const scenes: Scene[] = [
   },
   { name: 'scores', path: '/scores', title: 'High scores', bare: true, show: scoresShown },
   { name: 'scores-end', path: '/scores?page=2', title: 'High scores', bare: true, show: scoresEnd },
-  { name: 'new-game-error', path: '/games/new', title: 'New game', bare: true, show: noDens },
+  { name: 'new-game-error', path: '/games/new', title: 'New game', bare: true, show: nameRefused },
   {
     name: 'new-game-dive',
     path: '/games/new',
@@ -1102,16 +1095,6 @@ export const scenes: Scene[] = [
     show: async (page) => {
       await page.getByRole('radio', { name: 'Dive' }).click();
       await page.getByText(/takes the stairs down/).waitFor();
-    },
-  },
-  {
-    name: 'new-game-orbiter',
-    path: '/games/new',
-    title: 'New game',
-    bare: true,
-    show: async (page) => {
-      await page.getByRole('radio', { name: 'Orbiter' }).click();
-      await page.getByText(/throws pebbles/).waitFor();
     },
   },
   { name: 'area', show: async () => {} },
@@ -1130,8 +1113,8 @@ export const scenes: Scene[] = [
   { name: 'messages-client-lost', show: lostConnection },
   {
     name: 'messages-client-failed',
-    path: `${ARENA_BASE}00`,
-    title: 'Arena',
+    path: `${VAULT_BASE}00`,
+    title: 'Vault',
     show: failedRequest,
   },
   { name: 'focused', show: (page) => focusMark(page, MOUSE, false) },
@@ -1200,7 +1183,7 @@ export const scenes: Scene[] = [
     title: 'Dungeon 3',
     show: (page) => noisesHover(page, FOG_JACKAL),
   },
-  { name: 'arena', path: `${ARENA_BASE}00`, title: 'Arena', show: async () => {} },
+  { name: 'vault', path: `${VAULT_BASE}00`, title: 'Vault', show: async () => {} },
   { name: 'bestiary', path: BESTIARY_PATH, title: 'Bestiary', show: async () => {} },
   {
     name: 'bestiary-zoomed',
@@ -1273,43 +1256,43 @@ export const scenes: Scene[] = [
   },
   {
     name: 'preferences',
-    path: `${ARENA_BASE}00`,
-    title: 'Arena',
+    path: `${VAULT_BASE}00`,
+    title: 'Vault',
     show: async (page) => {
       await page.getByRole('link', { name: 'Preferences' }).click();
       await page.getByRole('checkbox', { name: 'Show floor cells' }).check();
     },
   },
-  { name: 'wait-your-turn', path: `${ARENA_BASE}00`, title: 'Arena', show: waitForWait },
+  { name: 'wait-your-turn', path: `${VAULT_BASE}00`, title: 'Vault', show: waitForWait },
   {
     name: 'wait-not-your-turn',
-    path: `${ARENA_BASE}10`,
-    title: 'Arena (mouse to act)',
+    path: `${VAULT_BASE}10`,
+    title: 'Vault (mouse to act)',
     show: waitForWait,
   },
   {
     name: 'stuck-turn',
-    path: `${ARENA_BASE}10`,
-    title: 'Arena (mouse to act)',
-    show: (page) => turnIsStuck(page, ARENA_MOUSE),
+    path: `${VAULT_BASE}10`,
+    title: 'Vault (mouse to act)',
+    show: (page) => turnIsStuck(page, VAULT_MOUSE),
   },
   {
     name: 'stuck-turn-unseen',
-    path: `${ARENA_BASE}10`,
-    title: 'Arena (mouse to act)',
+    path: `${VAULT_BASE}10`,
+    title: 'Vault (mouse to act)',
     show: unseenTurnIsStuck,
   },
-  { name: 'wait-error', path: `${ARENA_BASE}00`, title: 'Arena', show: waitRefused },
+  { name: 'wait-error', path: `${VAULT_BASE}00`, title: 'Vault', show: waitRefused },
   {
     name: 'inventory',
-    path: `${ARENA_BASE}00`,
-    title: 'Arena',
+    path: `${VAULT_BASE}00`,
+    title: 'Vault',
     show: (page) => openPanel(page, 'Inventory'),
   },
   {
     name: 'equipment',
-    path: `${ARENA_BASE}00`,
-    title: 'Arena',
+    path: `${VAULT_BASE}00`,
+    title: 'Vault',
     show: (page) => openPanel(page, 'Equipment'),
   },
   { name: 'navigate-corner', path: QUIET_PATH, title: 'Dungeon 3', show: navigateCorner },
@@ -1322,16 +1305,16 @@ export const scenes: Scene[] = [
   },
   { name: 'navigate-chase', path: FOG_PATH, title: 'Dungeon 3', show: navigateChase },
   {
-    name: 'arena-zoomed',
-    path: `${ARENA_BASE}00`,
-    title: 'Arena',
-    show: (page) => zoomArena(page, false),
+    name: 'vault-zoomed',
+    path: `${VAULT_BASE}00`,
+    title: 'Vault',
+    show: (page) => zoomVault(page, false),
   },
   {
-    name: 'arena-recentred',
-    path: `${ARENA_BASE}00`,
-    title: 'Arena',
-    show: (page) => zoomArena(page, true),
+    name: 'vault-recentred',
+    path: `${VAULT_BASE}00`,
+    title: 'Vault',
+    show: (page) => zoomVault(page, true),
   },
   { name: 'dive', path: DIVE_PATH, title: 'Dive level 2', show: async () => {} },
   { name: 'following', show: follow },

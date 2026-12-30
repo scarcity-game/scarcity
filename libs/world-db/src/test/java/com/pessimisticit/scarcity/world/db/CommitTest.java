@@ -86,7 +86,7 @@ class CommitTest extends DbTest {
         assertThat(first.traceparent()).isEqualTo(TRACEPARENT);
         assertThat(first.fromLogSeq()).isEqualTo(headBefore);
         assertThat(first.logSeq()).isEqualTo(thrown.lastSeq());
-        assertThat(ids(first)).isEqualTo(concat(room.area, sorted(room.orbiter, room.pillar, room.rat), stash,
+        assertThat(ids(first)).isEqualTo(concat(room.area, sorted(room.hermit, room.pillar, room.rat), stash,
                 room.pebbles, rubble));
         Change area = first.changes().getFirst();
         assertThat(area.kind()).isEqualTo(Change.Kind.UPDATE);
@@ -113,7 +113,7 @@ class CommitTest extends DbTest {
         assertThat(second.logSeq()).isEqualTo(again.lastSeq())
                 .isEqualTo(areaLogReader.read(room.area, 0, 1, null).get("last").asLong());
         assertThat(ids(second)).as("the rubble stacks: the stash's mass grows")
-                .isEqualTo(concat(room.area, sorted(room.orbiter, room.pillar, room.rat, stash),
+                .isEqualTo(concat(room.area, sorted(room.hermit, room.pillar, room.rat, stash),
                         sorted(room.pebbles, rubble).toArray(String[]::new)));
         assertThat(change(second, rubble).kind()).isEqualTo(Change.Kind.UPDATE);
         assertThat(change(second, rubble).version()).isEqualTo(2);
@@ -131,7 +131,7 @@ class CommitTest extends DbTest {
     @Test
     void eachUpdateAppliedToWhatTheStoreHeldGivesWhatItHoldsNow() throws Exception {
         Map<String, ObjectNode> before = new HashMap<>();
-        for (String id : List.of(room.area, room.orbiter, room.pillar, room.rat, room.pebbles)) {
+        for (String id : List.of(room.area, room.hermit, room.pillar, room.rat, room.pebbles)) {
             before.put(id, (ObjectNode) WorldJson.MODEL.toTree(resourceStore.get(id).orElseThrow()));
         }
         advance(room.area, room.throwAtPillar(), Room.hitAndBreak(), T0);
@@ -177,7 +177,7 @@ class CommitTest extends DbTest {
         LogEntry engine = advanceResult.log().getFirst();
         assertThat(intent.get("kind").asText()).isEqualTo("intent");
         assertThat(intent.get("cause").isNull()).isTrue();
-        assertThat(intent.get("resource").asText()).isEqualTo(room.orbiter);
+        assertThat(intent.get("resource").asText()).isEqualTo(room.hermit);
         assertThat(intent.get("controller")).isEqualTo(engine.bodyJson().get("controller"));
         assertThat(intent.get("time").asDouble()).isEqualTo(engine.time());
         JsonNode effect = logEntries.stream()

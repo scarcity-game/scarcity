@@ -7,12 +7,12 @@ import com.pessimisticit.scarcity.world.levels.ChosenLevels;
 import com.pessimisticit.scarcity.world.levels.LevelLog;
 import com.pessimisticit.scarcity.world.model.Area;
 import com.pessimisticit.scarcity.world.model.Entity;
+import com.pessimisticit.scarcity.world.model.Mob;
 import com.pessimisticit.scarcity.world.model.Resource;
 import com.pessimisticit.scarcity.world.model.WorldJson;
 import com.pessimisticit.scarcity.world.play.Intents;
 import com.pessimisticit.scarcity.world.seed.LevelShape;
 import com.pessimisticit.scarcity.world.seed.Seeder;
-import com.pessimisticit.scarcity.world.seed.WorldIds;
 import io.micrometer.core.instrument.MeterRegistry;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -43,8 +43,8 @@ import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.node.ObjectNode;
 /**
  * The service against a real Postgres and a JWKS endpoint (TestSupport). One
- * Spring context for every subclass; each test starts from a freshly seeded
- * test area. Engine and database rules are the libs' tests; these are the
+ * Spring context for every subclass; each test starts from a fresh
+ * {@link TestRoom} and dive game. Engine and database rules are the libs' tests; these are the
  * HTTP and wiring layer.
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = {
@@ -59,11 +59,11 @@ public abstract class WorldTest {
     protected static final ObjectMapper JSON = new ObjectMapper();
     /** The sub of TestSupport's tokens. */
     protected static final String SUB = "00000000-0000-4000-8000-0000000000aa";
-    /** A user-controlled entity some tests insert; the test area has none yet. Before the orbiter by id. */
+    /** A user-controlled entity some tests insert; the test area has none yet. Before the hermit by id. */
     protected static final String HERO = "entity:00000000-0000-4000-8000-000000000000";
 
-    /** orbital's service token; the orbiter names orbital as its controller. */
-    protected static final String ORBITAL = TestSupport.serviceToken("orbital");
+    /** The service token of {@code hermit}, which the test room's hermit names as its controller. */
+    protected static final String SERVICE = TestSupport.serviceToken("hermit");
     /** The service token of a principal that controls nothing. */
     protected static final String STRANGER = TestSupport.serviceToken("stranger");
 
@@ -111,7 +111,7 @@ public abstract class WorldTest {
         if (LISTENING.add(subscriber)) {
             subscriber.addListener(BATCHES::add);
             // An area's batches come on its own channel (#378); the tests watch the test room's.
-            subscriber.listen(WorldIds.AREA).get(10, TimeUnit.SECONDS);
+            subscriber.listen(TestRoom.AREA).get(10, TimeUnit.SECONDS);
         }
         if (!subscriber.awaitListening(Duration.ofSeconds(10))) {
             throw new IllegalStateException("the subscriber isn't listening");
@@ -130,16 +130,16 @@ public abstract class WorldTest {
     }
 
     /**
-     * Seeds the test and dive games once per test JVM and copies the seeded tables aside: generating
+     * Makes the test room and seeds the dive game once per test JVM and copies the seeded tables aside: generating
      * and inserting the dive game's depth 0 takes seconds, restoring its rows milliseconds. The tables
      * have no sequences, so the copied rows are the whole seeded state.
      */
     private void seedAndSnapshot() {
         jdbc.execute("TRUNCATE " + String.join(", ", SEEDED_TABLES));
+        tx.executeWithoutResult(_ -> TestRoom.create(store));
         // A fixed seed, not the service's shared source: the dive game's depth 0 is generated.
         new Seeder(store, tx, new Seeder.Recipe(new SplittableRandom(42), worldBuildProperties.sha(),
                 LevelShape.Ranges.FULL, MiceOnly.TABLE), levelLog::start).seed();
-        removeTheMice();
         jdbc.execute("DROP SCHEMA IF EXISTS " + SNAPSHOT_SCHEMA + " CASCADE");
         jdbc.execute("CREATE SCHEMA " + SNAPSHOT_SCHEMA);
         for (String table : SEEDED_TABLES) {
@@ -148,20 +148,8 @@ public abstract class WorldTest {
     }
 
     /**
-     * Takes the test room's three mice (#287) out again, with the queue entries, and puts the area's version back
-     * to 3: these tests are about the orbiter alone, and a pending mouse would be up as soon as it acts. The seed
-     * itself is tested in libs/world-seed.
-     */
-    private void removeTheMice() {
-        jdbc.update("DELETE FROM resources WHERE id IN (?, ?, ?)",
-                WorldIds.MOUSE_1, WorldIds.MOUSE_2, WorldIds.MOUSE_3);
-        jdbc.update("UPDATE resources SET version = 3, state = jsonb_set(state, '{pending}', '[]'::jsonb) WHERE id = ?",
-                WorldIds.AREA);
-    }
-
-    /**
      * Adds {@link #HERO}: idle, can step and wait, controlled by {@link #SUB}. Its id is below the
-     * orbiter's, so with both idle from 0 the hero is up and the orbiter pending
+     * hermit's, so with both idle from 0 the hero is up and the hermit pending
      * (docs/actions.md, "Turns").
      */
     protected void insertHero() throws Exception {
@@ -171,12 +159,21 @@ public abstract class WorldTest {
                 + "\"actions\":[\"step\",\"wait\"],"
                 + "\"controller\":{\"kind\":\"user\",\"sub\":\"" + SUB + "\"}}");
         Entity hero = WorldJson.MODEL.fromJson(state, Entity.class).withId(HERO);
-        tx.executeWithoutResult(transaction -> store.create(hero, WorldIds.AREA));
+        tx.executeWithoutResult(transaction -> store.create(hero, TestRoom.AREA));
     }
 
-    /** An arena body for {@link #postGame}: two goblin dens and a wild dog's. */
-    protected static final String ARENA = "{\"profile\":\"arena\",\"options\":{\"dens\":["
-            + "{\"prototype\":\"goblin\",\"count\":2},{\"prototype\":\"wild-dog\",\"count\":1}]}}";
+    /** A body for {@link #postGame}: a descent with the default character. */
+    protected static final String DESCENT = "{\"profile\":\"descent\",\"options\":{}}";
+
+    /** Takes the mobs of the new area {@code areaId} out, so its player's turns come one after the other. */
+    protected void withoutMobs(String areaId) {
+        List<String> mobs = children(areaId).stream().filter(Mob.class::isInstance).map(Entity::id).toList();
+        tx.executeWithoutResult(_ -> {
+            store.applyChildren(areaId, List.of(), mobs, null);
+            Area area = (Area) resource(areaId);
+            store.update(area.withQueue(area.queue().stream().filter(turn -> !mobs.contains(turn.entity())).toList()));
+        });
+    }
 
     protected HttpResponse<String> postGame(String body, String token) throws Exception {
         HttpRequest.Builder requestBuilder = HttpRequest
@@ -238,7 +235,7 @@ public abstract class WorldTest {
     }
 
     protected Area area() {
-        return (Area) resource(WorldIds.AREA);
+        return (Area) resource(TestRoom.AREA);
     }
 
     protected Entity entity(String id) {

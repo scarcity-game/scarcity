@@ -1,6 +1,6 @@
 // Draws the combat gear overlays (the hands, legs and boots, the weapon families) and the quality marks into overlays.svg, and their `overlays` and `qualities`
 // entries in sprites.json: `node scripts/draw/gear.mjs`. The older overlays (dagger, short-sword, great-club,
-// buckler, leather-cap, leather-armour, cloak, lantern, hood, chevrons) are not drawn here; this only adds their
+// buckler, leather-cap, leather-armour, cloak, lantern, chevrons) are not drawn here; this only adds their
 // `mark`. Each symbol is replaced when it exists, so a redraw changes only these.
 //
 // An equipment overlay is drawn at rest in its symbol, then moved (and turned) from `at` to the frame's anchor
@@ -157,7 +157,7 @@ const QUALITIES = {
   },
 };
 
-/** The marks of the older overlays (everything but the lantern, hood and chevrons, which no item wears). */
+/** The marks of the older overlays (everything but the lantern and chevrons, which no item wears). */
 const MARKS = {
   dagger: [5.5, 0], 'short-sword': [7, 0], 'great-club': [9, 0], buckler: [0, 0],
   'leather-cap': [0, -0.8], 'leather-armour': [0.5, -0.4], cloak: [-1, 5],

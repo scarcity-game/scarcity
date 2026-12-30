@@ -28,12 +28,12 @@ public final class StubWorld implements AutoCloseable {
     public static final String KEY = Fixtures.KEY;
     private static final String CHILDREN = "/children";
     public static final String AREA = "area:00000000-0000-4000-8000-000000000002";
-    public static final String ORBITER = "entity:00000000-0000-4000-8000-000000000004";
+    public static final String HERMIT = "entity:00000000-0000-4000-8000-000000000004";
     public static final String PILLAR = "entity:00000000-0000-4000-8000-000000000003";
-    public static final String IDLE_ORBITER = "{\"entityKind\":\"npc\",\"prototype\":\"orbiter\",\"name\":\"orbiter\","
+    public static final String IDLE_HERMIT = "{\"entityKind\":\"npc\",\"prototype\":\"hermit\",\"name\":\"hermit\","
             + "\"position\":{\"x\":8.0,\"y\":4.0},"
             + "\"speed\":0.5,\"actions\":[\"step\",\"wait\",\"throw\"],"
-            + "\"controller\":{\"kind\":\"service\",\"principal\":\"orbital\"}}";
+            + "\"controller\":{\"kind\":\"service\",\"principal\":\"hermit\"}}";
     public static final String PILLAR_STATE =
             "{\"entityKind\":\"fixed\",\"prototype\":\"pillar\",\"name\":\"pillar\",\"position\":{\"x\":5.0,\"y\":4.0},"
                     + "\"radius\":0.5,\"hp\":100.0,\"damageable\":true}";
@@ -84,7 +84,7 @@ public final class StubWorld implements AutoCloseable {
         server.createContext("/api/world/intents", this::intent);
         server.createContext("/api/auth/service-token", this::token);
         server.start();
-        entity(ORBITER, 1, IDLE_ORBITER);
+        entity(HERMIT, 1, IDLE_HERMIT);
         entity(PILLAR, 1, PILLAR_STATE);
     }
 

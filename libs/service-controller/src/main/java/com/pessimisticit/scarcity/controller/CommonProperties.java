@@ -33,7 +33,7 @@ public record CommonProperties(
 
     /** How the service is told its turns ({@code controller.mode}). */
     public enum Mode {
-        /** It holds a WebSocket to subscriptions and posts intents to world (npc services: orbital, diver). */
+        /** It holds a WebSocket to subscriptions and posts intents to world (npc services: diver). */
         SOCKET,
         /** world POSTs it each turn, and the response is the intent (intelligence services: microbe). */
         ENDPOINT

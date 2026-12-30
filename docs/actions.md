@@ -83,7 +83,7 @@ Stairs lead to another area. An entity takes them by the `traverse` action.
   area's `activeEntity`, the rest are its `pending`:
 
   ```json
-  "activeEntity": {"entity": "entity:…0004", "controller": {"kind": "service", "principal": "orbital"}, "since": 12.0},
+  "activeEntity": {"entity": "entity:…0004", "controller": {"kind": "service", "principal": "diver"}, "since": 12.0},
   "pending": [{"entity": "entity:…000a", "controller": {"kind": "user", "sub": "<uuid>"}, "since": 12.0}]
   ```
 
@@ -229,7 +229,7 @@ controlled resource is idle from that time, and queues with that `since`.
 A **controller** says who decides what a resource does next:
 
 ```json
-"controller": {"kind": "service", "principal": "orbital"}   // a service plays it
+"controller": {"kind": "service", "principal": "diver"}   // a service plays it
 "controller": {"kind": "user", "sub": "<user uuid>"}        // a player plays it
 ```
 
@@ -242,7 +242,7 @@ A **controller** says who decides what a resource does next:
 - A `service` controller is a JWT with `kind=service` whose `sub` is the
   principal (root `AGENTS.md`, "Auth"). A `user` controller is a user JWT whose
   `sub` matches.
-- **Npc services** (`orbital`, `diver`) simulate players: they hear their turns
+- **Npc services** (`diver`) simulate players: they hear their turns
   from the turn feed (`websocket.md`) and post intents. Mobs are played by the
   **intelligence service** their species names.
 - A service puts the `choices` it drew from, and why others were infeasible
@@ -281,10 +281,10 @@ the context it needs, and the response carries the chosen action.
   - Resources are in their full JSON, as the resource API returns them. Walls
     name their cell, unresolved. `items` is absent for a mob that carries nothing.
     What others carry isn't sent, only what shows on them (`wearing`, `wielding`).
-  - `factions` is the relations of the area's game (`creatures.md`,
+  - `factions` is the faction relations (`creatures.md`,
     "Factions"). `passage` is the area's (`areas.md`, "Too big for an area"),
     absent when it has none.
-  - Entities with `overlap: true` (blood, corpses, stashes, dens) are sent only
+  - Entities with `overlap: true` (blood, corpses, stashes) are sent only
     to a service registered with `overlapping: true`, because they pile up.
     Stairs that `self` perceives are sent to every service, for "Pursuit", and so
     is a stash with a `prize` (`items.md`, "The prize").

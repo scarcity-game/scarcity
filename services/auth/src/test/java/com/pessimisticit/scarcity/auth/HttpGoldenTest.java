@@ -45,7 +45,7 @@ class HttpGoldenTest {
     private static String keysDir() {
         try {
             Path dir = Files.createTempDirectory("service-api-keys");
-            Files.writeString(dir.resolve("orbital"), SERVICE_KEY + "\n");
+            Files.writeString(dir.resolve("hermit"), SERVICE_KEY + "\n");
             return dir.toString();
         } catch (IOException e) {
             throw new UncheckedIOException(e);

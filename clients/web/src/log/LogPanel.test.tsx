@@ -8,7 +8,7 @@ import { showEveryMessage } from '../test/showEveryMessage.ts';
 
 beforeEach(showEveryMessage);
 
-const ORBITER = 'entity:00000000-0000-4000-8000-000000000004';
+const HERMIT = 'entity:00000000-0000-4000-8000-000000000004';
 const PILLAR = 'entity:00000000-0000-4000-8000-000000000003';
 const PEBBLE = 'entity:11111111-0000-4000-8000-0000000000aa';
 
@@ -45,11 +45,11 @@ const damage: LogDraw = {
 const throwTree: LogEntry[] = [
   entry(100, 'action-start', null, {
     root: 100,
-    resource: ORBITER,
+    resource: HERMIT,
     actionInProgress: { type: 'throw', seq: 100 },
   }),
   entry(101, 'effect', 100, {
-    loggedEffect: { type: 'line-attack', params: { source: ORBITER } },
+    loggedEffect: { type: 'line-attack', params: { source: HERMIT } },
     result: { hit: PILLAR },
   }),
   entry(102, 'effect', 101, {
@@ -81,27 +81,27 @@ function resource(id: string, name: string): Resource {
   };
 }
 const resources = new Map<string, Resource>([
-  [ORBITER, resource(ORBITER, 'orbiter')],
+  [HERMIT, resource(HERMIT, 'hermit')],
   [PILLAR, resource(PILLAR, 'pillar')],
 ]);
 
 const interruptions: LogEntry[] = [
   entry(200, 'effect', null, {
-    loggedEffect: { type: 'damage', params: { target: ORBITER } },
+    loggedEffect: { type: 'damage', params: { target: HERMIT } },
     actedUpon: [
-      { resource: ORBITER, interrupted: true },
+      { resource: HERMIT, interrupted: true },
       { resource: PILLAR, interrupted: false },
     ],
   }),
   entry(201, 'action-interrupted', 200, {
-    resource: ORBITER,
+    resource: HERMIT,
     actionInProgress: { type: 'step' },
     result: { reached: false, stoppedAt: { x: 3, y: 2 } },
   }),
-  entry(202, 'contact', null, { resource: ORBITER, result: { resources: [ORBITER, PILLAR] } }),
-  entry(203, 'action-interrupted', 202, { resource: ORBITER, actionInProgress: { type: 'step' } }),
-  entry(204, 'contact', null, { resource: ORBITER, result: { resources: [ORBITER, 'boundary'] } }),
-  entry(205, 'action-interrupted', 204, { resource: ORBITER, actionInProgress: { type: 'step' } }),
+  entry(202, 'contact', null, { resource: HERMIT, result: { resources: [HERMIT, PILLAR] } }),
+  entry(203, 'action-interrupted', 202, { resource: HERMIT, actionInProgress: { type: 'step' } }),
+  entry(204, 'contact', null, { resource: HERMIT, result: { resources: [HERMIT, 'boundary'] } }),
+  entry(205, 'action-interrupted', 204, { resource: HERMIT, actionInProgress: { type: 'step' } }),
 ];
 
 describe('LogPanel interruptions', () => {
@@ -113,7 +113,7 @@ describe('LogPanel interruptions', () => {
     expect(text(201)).toContain('interrupted step at (3, 2) m by the damage effect');
     expect(text(203)).toContain('by contact with pillar');
     expect(text(205)).toContain("by contact with the area's boundary");
-    expect(text(200)).toContain('acted upon: orbiter, action interrupted');
+    expect(text(200)).toContain('acted upon: hermit, action interrupted');
     expect(text(200)).toContain('acted upon: pillar, in recovery, not interrupted');
   });
 });
@@ -135,7 +135,7 @@ describe('LogPanel', () => {
     ]);
     expect(container.querySelector('.log-entry .log-entry')).toBeNull();
     const start = container.querySelector('[data-seq="100"]') as HTMLElement;
-    expect(within(start).getAllByText('orbiter')[0]).toBeInTheDocument();
+    expect(within(start).getAllByText('hermit')[0]).toBeInTheDocument();
     expect(start.querySelector('.log-what')).toHaveTextContent('start throw');
   });
 
@@ -273,8 +273,8 @@ describe('LogPanel', () => {
   describe('intent entries', () => {
     function intent(extra: Partial<LogEntry>) {
       return entry(1, 'intent', null, {
-        resource: ORBITER,
-        controller: { kind: 'service', principal: 'orbital' },
+        resource: HERMIT,
+        controller: { kind: 'service', principal: 'hermit' },
         actionSpec: { type: 'throw', params: {} },
         ...extra,
       });
@@ -288,8 +288,8 @@ describe('LogPanel', () => {
         <LogPanel entries={[intent({ reported })]} resources={resources} />,
       );
       const line = container.querySelector('[data-seq="1"]')!;
-      expect(line.querySelector('.log-name')).toHaveTextContent('orbiter');
-      expect(line.querySelector('.log-what')).toHaveTextContent('orbital chose throw');
+      expect(line.querySelector('.log-name')).toHaveTextContent('hermit');
+      expect(line.querySelector('.log-what')).toHaveTextContent('hermit chose throw');
       expect(line.querySelector('.log-draws')).toBeNull();
     });
 
@@ -298,7 +298,7 @@ describe('LogPanel', () => {
         <LogPanel entries={[intent({})]} resources={resources} />,
       );
       const line = container.querySelector('[data-seq="1"]')!;
-      expect(line.querySelector('.log-what')).toHaveTextContent('orbital chose throw');
+      expect(line.querySelector('.log-what')).toHaveTextContent('hermit chose throw');
       expect(line.querySelector('.log-what')).not.toHaveTextContent('reported');
       expect(line.querySelector('.log-draws')).toBeNull();
     });
@@ -308,12 +308,12 @@ describe('LogPanel', () => {
         intent({ seq: 1, actionSpec: { type: 'wait', params: {} } }),
         entry(2, 'action-start', 1, {
           root: 1,
-          resource: ORBITER,
+          resource: HERMIT,
           actionInProgress: { type: 'wait', seq: 2 },
         }),
         entry(3, 'action-end', 2, {
           root: 1,
-          resource: ORBITER,
+          resource: HERMIT,
           actionInProgress: { type: 'wait', seq: 2 },
         }),
       ];

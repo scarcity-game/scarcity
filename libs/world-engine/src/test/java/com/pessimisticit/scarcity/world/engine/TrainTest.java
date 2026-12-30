@@ -22,7 +22,7 @@ class TrainTest {
     private static final String WAITING = "entity:00000000-0000-4000-8000-000000000002";
     private static final String TRAINEE = "entity:00000000-0000-4000-8000-000000000003";
     private static final Controller PLAYER = new Controller.User("user-1");
-    private static final Controller OTHER = new Controller.Service("orbital");
+    private static final Controller OTHER = new Controller.Service("hermit");
 
     private static Entity trainee() {
         return Prototypes.standard().get("goblin").withPosition(new Position(0.0, 0.0))

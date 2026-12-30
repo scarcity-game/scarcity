@@ -29,7 +29,7 @@ class TurnsTest {
 
         ScriptedPlayer() {
             super(null, null, Fixtures.props("http://unused", "ws://unused", "k"),
-                    new OutcomeCounters("orbital", new SimpleMeterRegistry(), new TestClock()));
+                    new OutcomeCounters("hermit", new SimpleMeterRegistry(), new TestClock()));
             this.played = new CopyOnWriteArrayList<>();
             this.playedAt = new CopyOnWriteArrayList<>();
             this.script = new ConcurrentLinkedQueue<>();
@@ -73,17 +73,17 @@ class TurnsTest {
     @Test
     void aTurnIsPlayedOnceHoweverOftenItIsRepeated() throws InterruptedException {
         for (int i = 0; i < 5; i++) {
-            turns.offer(turn(StubWorld.ORBITER, 3));
+            turns.offer(turn(StubWorld.HERMIT, 3));
         }
         settle();
-        turns.offer(turn(StubWorld.ORBITER, 3));
+        turns.offer(turn(StubWorld.HERMIT, 3));
         settle();
-        assertThat(scriptedPlayer.played).containsExactly(turn(StubWorld.ORBITER, 3));
+        assertThat(scriptedPlayer.played).containsExactly(turn(StubWorld.HERMIT, 3));
 
-        turns.offer(turn(StubWorld.ORBITER, 4));
+        turns.offer(turn(StubWorld.HERMIT, 4));
         turns.offer(turn(OTHER, 3));
         settle();
-        assertThat(scriptedPlayer.played).containsExactly(turn(StubWorld.ORBITER, 3), turn(StubWorld.ORBITER, 4),
+        assertThat(scriptedPlayer.played).containsExactly(turn(StubWorld.HERMIT, 3), turn(StubWorld.HERMIT, 4),
                 turn(OTHER, 3));
     }
 
@@ -94,24 +94,24 @@ class TurnsTest {
         appender.start();
         logger.addAppender(appender);
         try {
-            turns.offer(turn(StubWorld.ORBITER, 5));
+            turns.offer(turn(StubWorld.HERMIT, 5));
             settle();
-            turns.offer(turn(StubWorld.ORBITER, 5));
+            turns.offer(turn(StubWorld.HERMIT, 5));
             settle();
-            assertThat(scriptedPlayer.played).containsExactly(turn(StubWorld.ORBITER, 5));
+            assertThat(scriptedPlayer.played).containsExactly(turn(StubWorld.HERMIT, 5));
             assertThat(appender.list).isEmpty();
 
-            turns.offer(turn(StubWorld.ORBITER, 1));
+            turns.offer(turn(StubWorld.HERMIT, 1));
             settle();
-            assertThat(scriptedPlayer.played).containsExactly(turn(StubWorld.ORBITER, 5), turn(StubWorld.ORBITER, 1));
+            assertThat(scriptedPlayer.played).containsExactly(turn(StubWorld.HERMIT, 5), turn(StubWorld.HERMIT, 1));
             assertThat(appender.list).hasSize(1);
             assertThat(appender.list.get(0).getLevel()).isEqualTo(Level.WARN);
             assertThat(appender.list.get(0).getFormattedMessage())
-                    .contains(StubWorld.ORBITER, "went down", "5", "1");
+                    .contains(StubWorld.HERMIT, "went down", "5", "1");
 
-            turns.offer(turn(StubWorld.ORBITER, 6));
+            turns.offer(turn(StubWorld.HERMIT, 6));
             settle();
-            assertThat(scriptedPlayer.played).hasSize(3).endsWith(turn(StubWorld.ORBITER, 6));
+            assertThat(scriptedPlayer.played).hasSize(3).endsWith(turn(StubWorld.HERMIT, 6));
         } finally {
             logger.detachAppender(appender);
         }
@@ -122,36 +122,36 @@ class TurnsTest {
         scriptedPlayer.script.add(Outcome.UNREACHABLE);
         scriptedPlayer.script.add(Outcome.INVALID);
         for (int i = 0; i < 3; i++) {
-            turns.offer(turn(StubWorld.ORBITER, 3));
+            turns.offer(turn(StubWorld.HERMIT, 3));
             settle();
         }
-        turns.offer(turn(StubWorld.ORBITER, 3)); // the third ended OK
+        turns.offer(turn(StubWorld.HERMIT, 3)); // the third ended OK
         settle();
-        assertThat(scriptedPlayer.played).hasSize(3).containsOnly(turn(StubWorld.ORBITER, 3));
+        assertThat(scriptedPlayer.played).hasSize(3).containsOnly(turn(StubWorld.HERMIT, 3));
     }
 
     @Test
     void aFallbackWaitSettlesTheTurn() throws InterruptedException {
         scriptedPlayer.script.add(Outcome.FALLBACK);
         for (int i = 0; i < 3; i++) {
-            turns.offer(turn(StubWorld.ORBITER, 3));
+            turns.offer(turn(StubWorld.HERMIT, 3));
             settle();
         }
-        assertThat(scriptedPlayer.played).containsExactly(turn(StubWorld.ORBITER, 3));
+        assertThat(scriptedPlayer.played).containsExactly(turn(StubWorld.HERMIT, 3));
     }
 
     @Test
     void aConflictOrStaleTurnIsNotPlayedAgain() throws InterruptedException {
         scriptedPlayer.script.add(Outcome.CONFLICT);
         scriptedPlayer.script.add(Outcome.STALE);
-        turns.offer(turn(StubWorld.ORBITER, 3));
+        turns.offer(turn(StubWorld.HERMIT, 3));
         settle();
-        turns.offer(turn(StubWorld.ORBITER, 3));
+        turns.offer(turn(StubWorld.HERMIT, 3));
         turns.offer(turn(OTHER, 1));
         settle();
         turns.offer(turn(OTHER, 1));
         settle();
-        assertThat(scriptedPlayer.played).containsExactly(turn(StubWorld.ORBITER, 3), turn(OTHER, 1));
+        assertThat(scriptedPlayer.played).containsExactly(turn(StubWorld.HERMIT, 3), turn(OTHER, 1));
     }
 
     @Test
@@ -159,7 +159,7 @@ class TurnsTest {
         turns.stop();
         turns = turns(Duration.ofMillis(300));
         long offered = System.nanoTime();
-        turns.offer(turn(StubWorld.ORBITER, 3));
+        turns.offer(turn(StubWorld.HERMIT, 3));
         Thread.sleep(150);
         assertThat(scriptedPlayer.played).isEmpty();
         Thread.sleep(400);
