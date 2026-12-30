@@ -185,7 +185,7 @@
       "additionalProperties": false,
       "required": ["kind", "file", "fallbackColor", "slots", "states"],
       "properties": {
-        "kind": { "enum": ["static", "animated", "decal"], "description": "`static`: one frame; `animated`: a creature's states; `decal`: a mark on the floor or a wall, a few `splat` frames the client picks one of." },
+        "kind": { "enum": ["static", "animated", "decal"], "description": "`static`: one still frame, or a few the client picks one of by the entity's id; `animated`: a creature's states; `decal`: a mark on the floor or a wall, a few `splat` frames the client picks one of." },
         "file": { "type": "string", "pattern": "^categories/[a-z][a-z-]*\\.svg$" },
         "fallbackColor": { "$ref": "#/definitions/colour" },
         "slots": {
@@ -211,7 +211,7 @@
       "required": ["frames", "frameMs"],
       "properties": {
         "frames": { "type": "array", "minItems": 1, "maxItems": 4, "uniqueItems": true, "items": { "$ref": "#/definitions/symbolId" } },
-        "frameMs": { "type": "number", "minimum": 0, "description": "Frame duration in ms; 0 for a static sprite, for the remains states (`dead`, `bones`) and for a decal's `splat`, whose frames are poses the client picks one of, not an animation." },
+        "frameMs": { "type": "number", "minimum": 0, "description": "Frame duration in ms; 0 for a static sprite, for the remains states (`dead`, `bones`) and for a decal's `splat`: their frames are shapes the client picks one of by the entity's id, not an animation." },
         "anchors": {
           "type": "array",
           "description": "One per frame: the named points of that frame (impact, head, hand.main, ...).",

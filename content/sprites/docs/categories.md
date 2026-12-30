@@ -80,6 +80,28 @@ Slots, anchors and sample colours are in `../sprites.json`, motion in
   the left.
 - **`reeds`**: upright stems, two with brown heads.
 
+## Marks on the ground
+Flat, with no outline, seen from above, three shapes each.
+- **`floor-stain`**: a dark blot dried in a paler ring. Apart from `splatter` (red,
+  fingers, drops) and `puddle` (no shine).
+- **`mould`**: ragged pale tufts with dark spores and strays. Apart from `lichen` (a
+  crust with an edge) and `ooze` (no outline, no dome).
+- **`scorch`**: soot thinning outwards in faint tongues, flecks of ash.
+- **`scuffs`**: a few pale scrapes side by side or crossed.
+- **`floor-crack`**: a dark jagged line with branches and a lit lip.
+- **`weeds`**: thin blades round a few roots. **`fern`**: a few curling, toothed fronds.
+- **`puddle`**: dark water, a damp edge, a dull shine on two sides. Apart from
+  `hot-pool` (no rim, no steam).
+- **`pebbles`**: a scatter of dull little stones. Apart from `stone` (one, outlined).
+
+## On a wall's face
+- **`gargoyle`**: a grey horned face, winged or on a roundel, its top to the wall. Apart
+  from `demon` (only a head, one colour of stone).
+- **`wall-altar`**: an arched niche with a ledge, a candle, an idol or two candles in it.
+- **`wall-crack`**: a crack that opens at the wall's face, crumbs at its foot.
+- **`damp`**: a dark patch on the wall that runs down onto the floor, specks of mould.
+- **`ivy`**: a stem along the wall with three-pointed leaves.
+
 ## Not drawn
 Elementals and vortices, golems, worms, centaurs and nagas, merfolk and fish. Most
 can borrow a category until they have one.

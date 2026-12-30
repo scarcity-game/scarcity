@@ -25,6 +25,10 @@ function firstHref(container: Element) {
   return container.querySelector('use')?.getAttribute('href');
 }
 
+function hrefs(container: Element) {
+  return [...container.querySelectorAll('use')].map((use) => use.getAttribute('href'));
+}
+
 describe('EntitySprite', () => {
   it('draws one use of the frame, with its colours, scaled to the radius', () => {
     const testEntity = entity({ ...drawnAs('pillar') });
@@ -181,6 +185,40 @@ describe('animated frames', () => {
       seen.add(firstHref(container));
     }
     expect(seen.size).toBe(manifest.categories.rodent!.states.moving!.frames.length);
+  });
+});
+
+describe('scenery with several shapes', () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+
+  it('shows one of them by its id, the same one as time passes and in its icon', () => {
+    let wall = 0;
+    const clock = new SpriteClock(() => wall);
+    clock.configure({ running: true, rate: 1 });
+    const stains = Array.from({ length: 20 }, (_, i) =>
+      entity({ ...drawnAs('floor-stain'), id: `entity:${i}` }),
+    );
+    const { container } = render(
+      <SpriteClockContext.Provider value={clock}>
+        <svg>
+          {stains.map((stain) => (
+            <EntitySprite key={stain.id} entity={stain} x={0} y={0} />
+          ))}
+        </svg>
+      </SpriteClockContext.Provider>,
+    );
+    const shown = hrefs(container);
+    act(() => {
+      wall += 1000;
+      vi.advanceTimersByTime(1000);
+    });
+
+    expect(hrefs(container)).toEqual(shown);
+    const icons = render(stains.map((stain) => <SpriteIcon key={stain.id} entity={stain} />));
+    expect(hrefs(icons.container)).toEqual(shown);
+    const { frames } = manifest.categories['floor-stain']!.states.static!;
+    expect(new Set(shown)).toEqual(new Set(frames.map((frame) => `#${frame}`)));
   });
 });
 

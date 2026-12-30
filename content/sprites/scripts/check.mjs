@@ -29,6 +29,8 @@ const REMAINS_RULES = { dead: [2, 3], bones: [2, 3] };
 const REMAINS_SLOTS = new Set(['bone', 'outline']);
 /** A decal (a stain's splats) has one state, `splat`, of 3-4 frames the client picks one of (frameMs 0). */
 const SPLAT_FRAMES = [3, 4];
+/** A static category has one state, `static`: one frame, or shapes the client picks one of (frameMs 0). */
+const STATIC_FRAMES = [1, 4];
 /** The game's item qualities: `qualities` has a mark for each, and each equipment overlay a `mark` point for it. */
 const QUALITY_WORDS = 'libs/world-model/src/main/java/com/pessimisticit/scarcity/world/model/Quality.java';
 /** The game's blood colours: the stains' `bloodColors` covers every one. */
@@ -170,7 +172,11 @@ function parseAll() {
 function checkStates(name, category) {
   const states = Object.keys(category.states);
   if (category.kind === 'static') {
-    if (states.join() !== 'static' || category.states.static.frames.length !== 1) fail(`category ${name}: a static category has one state "static" with one frame`);
+    const still = category.states.static;
+    const [min, max] = STATIC_FRAMES;
+    if (states.join() !== 'static' || still.frames.length < min || still.frames.length > max || still.frameMs !== 0) {
+      fail(`category ${name}: a static category has one state "static" of ${min}-${max} frames, frameMs 0`);
+    }
     return;
   }
   if (category.kind === 'decal') {
