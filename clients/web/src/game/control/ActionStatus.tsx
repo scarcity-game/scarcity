@@ -1,12 +1,7 @@
 import { exactQuantity, formatQuantity, formatRoughQuantity } from '../../format/units.ts';
 import type { Resource } from '../../resources/cache.ts';
 import { resourceName } from '../../resources/resourceName.ts';
-import { ActionError } from './ActionError.tsx';
-import { StopAtSelect } from './StopAtSelect.tsx';
-import { KEY_STEP } from './steps.ts';
 import type { Navigation, Outlook } from './useNavigation.ts';
-
-const HELP = `Click the map to go there, round walls, or a creature to go up to it, and after it if it runs. With a mob in sight, a click on the floor is one step. The arrow keys always step ${formatQuantity(KEY_STEP, 'length')}.`;
 
 interface Hint {
   text: string;
@@ -51,8 +46,8 @@ function previewOf(outlook: Outlook, mobInSight: boolean): string {
   return aim ? `${resourceName(aim)} is near enough` : invitation(mobInSight);
 }
 
-/** What Navigate tells beside its button. */
-export function hintOf(navigation: Navigation, myTurn: boolean): Hint {
+/** What there is to say of going somewhere. */
+function hintOf(navigation: Navigation, myTurn: boolean): Hint {
   const { walking, stopped, mobInSight, outlook } = navigation;
   if (walking) return progressOf(outlook);
   if (stopped !== null) return { text: `Stopped: ${stopped}` };
@@ -60,31 +55,30 @@ export function hintOf(navigation: Navigation, myTurn: boolean): Hint {
   return { text: previewOf(outlook, mobInSight) };
 }
 
-/** The action bar's `step`: Navigate turns going where the map is clicked on and off. */
-export function NavigateAction(props: {
+interface ActionStatusProps {
   entity: Resource;
   myTurn: boolean;
   navigation: Navigation;
-}) {
-  const { entity, myTurn, navigation } = props;
-  const hint = hintOf(navigation, myTurn);
+  /** Why the last rest stopped. */
+  rested: string | null;
+  /** The server's refusal of the last action. */
+  error: string | null;
+}
+
+/** One place for what the actions have to tell: a refusal, why something stopped, the way. It is there when empty too. */
+export function ActionStatus({ entity, myTurn, navigation, rested, error }: ActionStatusProps) {
+  const refusal = error ?? navigation.error;
+  const isGoing = navigation.active || navigation.walking;
+  const hint = isGoing ? hintOf(navigation, myTurn) : { text: rested ? `Stopped: ${rested}` : '' };
+  if (refusal !== null)
+    return (
+      <p className="action-status form-error" role="alert">
+        {resourceName(entity)}: {refusal}
+      </p>
+    );
   return (
-    <div className="navigate-control" role="group" aria-label="Navigate">
-      <button
-        type="button"
-        aria-pressed={navigation.active}
-        title={HELP}
-        onClick={navigation.toggle}
-      >
-        Navigate
-      </button>
-      {navigation.active && <StopAtSelect />}
-      {navigation.active && (
-        <span className="navigate-hint" role="status" title={hint.title}>
-          {hint.text}
-        </span>
-      )}
-      <ActionError entity={entity} error={navigation.error} />
-    </div>
+    <p className="action-status" role="status" title={hint.title}>
+      {hint.text}
+    </p>
   );
 }

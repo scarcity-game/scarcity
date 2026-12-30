@@ -23,7 +23,7 @@ describe('resting', () => {
     const world = walkWorld({ me: { actions } });
     const { svg } = await openMap();
     expect(screen.queryByRole('button', { name: 'Wait' })).toBeNull();
-    fireEvent.change(screen.getByLabelText('for'), { target: { value: '15' } });
+    fireEvent.change(screen.getByLabelText('Rest for'), { target: { value: '15' } });
     fireEvent.click(screen.getByRole('button', { name: 'Rest' }));
     await waitFor(() => expect(world.otherActions).toHaveLength(1));
     arrives(world, 6, 25, 10);

@@ -191,17 +191,6 @@ function posts(api: ReturnType<typeof mockWorld>) {
   return api.requests.filter((request) => request.path === '/api/world/intents');
 }
 
-describe('the action bar', () => {
-  it('has no button of its own for the item actions', async () => {
-    mockWorld();
-    await openPanel('Inventory');
-    const bar = screen.getByRole('toolbar', { name: 'Actions' });
-    for (const label of ['Pick up', 'Drop', 'Equip', 'Unequip']) {
-      expect(within(bar).queryByRole('button', { name: label })).toBeNull();
-    }
-  });
-});
-
 describe('the inventory panel', () => {
   it('offers Equip, Unequip and Drop for what is carried, with the equipped slots', async () => {
     mockWorld();

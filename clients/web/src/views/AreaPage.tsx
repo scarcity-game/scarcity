@@ -3,7 +3,7 @@ import { Link } from 'react-router';
 import { useAuth } from '../auth/AuthProvider.tsx';
 import { GameTimeReadout } from '../components/GameTimeReadout.tsx';
 import type { MaterialPatterns } from '../components/materials.ts';
-import { OwnControls, OwnPanels } from '../game/control/OwnControls.tsx';
+import { OwnControls, OwnViews } from '../game/control/OwnControls.tsx';
 import { useNavigation } from '../game/control/useNavigation.ts';
 import { useOptions } from '../game/control/useOptions.ts';
 import { useOwnEntity } from '../game/control/useOwnEntity.ts';
@@ -138,29 +138,34 @@ interface AreaControlsProps {
 }
 
 /** The controls for the user's own entity, when they have one here, or how the game went once it is over. */
-function AreaControls({ control, scene, following, selection }: AreaControlsProps) {
+function AreaControls({ control, scene, selection }: Omit<AreaControlsProps, 'following'>) {
   const { own, options, navigation, result } = control;
   if (result) return <GameResultPanel result={result} />;
   if (own === null) return null;
-  const id = own.entity.id;
   return (
     <OwnControls
       {...{ own, options, navigation }}
-      view={scene.view}
-      now={scene.now}
-      centred={following.followedId === id}
-      onCentre={() => following.follow(id)}
+      {...{ view: scene.view, now: scene.now }}
       selectedId={selection.selectedId}
       onSelect={selection.select}
     />
   );
 }
 
-/** What the user's own entity carries, wears and knows. */
-function AreaPanels({ control, scene }: Pick<AreaControlsProps, 'control' | 'scene'>) {
+/** What the user's own entity carries, wears and knows, and the camera on it. */
+function AreaViews({ control, scene, following, selection }: AreaControlsProps) {
   const { own, options, result } = control;
   if (own === null || result) return null;
-  return <OwnPanels {...{ own, options }} view={scene.view} />;
+  const id = own.entity.id;
+  return (
+    <OwnViews
+      {...{ own, options, view: scene.view }}
+      selectedId={selection.selectedId}
+      onSelect={selection.select}
+      centred={following.followedId === id}
+      onCentre={() => following.follow(id)}
+    />
+  );
 }
 
 interface AreaRoomProps {
@@ -334,12 +339,12 @@ function useAreaPage({ gameId, scene, replay, store, following, animation }: Are
 type Page = ReturnType<typeof useAreaPage>;
 
 function LeftColumn({ page, ...props }: AreaPageProps & { page: Page }) {
-  const { scene, replay, logStore, logEntries, following } = props;
+  const { scene, replay, logStore, logEntries } = props;
   const { selection, control, setHighlightId } = page;
   return (
     <>
       <ReplaySection replay={replay} />
-      <AreaControls {...{ control, scene, following, selection }} />
+      <AreaControls {...{ control, scene, selection }} />
       <LogSection
         {...{ logStore, logEntries, replay, scene, selection }}
         onHighlight={setHighlightId}
@@ -353,7 +358,7 @@ function RightColumn({ page, ...props }: AreaPageProps & { page: Page }) {
   const { selection, control, isStale } = page;
   return (
     <>
-      <AreaPanels {...{ scene, control }} />
+      <AreaViews {...{ control, scene, following, selection }} />
       <AreaInspector {...{ gameId, scene, selection, following, isStale }} />
     </>
   );

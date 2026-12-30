@@ -82,17 +82,18 @@ describe('the controls for my entity: the frame and the bar', () => {
     expect(within(frame).queryByText('HP')).toBeNull();
   });
 
-  it('has a control per action, in the entity order, and the item panels', async () => {
+  it('has a button per action it can do, and those of what it carries', async () => {
     await openArea();
     const bar = screen.getByRole('toolbar', { name: 'Actions' });
-    expect(within(bar).getByRole('button', { name: 'Navigate' })).toHaveAttribute(
+    expect(within(bar).getByRole('button', { name: 'Go to' })).toHaveAttribute(
       'aria-pressed',
       'false',
     );
-    expect(within(bar).getByRole('button', { name: 'Wait' })).toBeEnabled();
-    const things = screen.getByRole('group', { name: 'Your things' });
-    expect(within(things).getByRole('button', { name: 'Inventory' })).toBeInTheDocument();
-    expect(within(things).getByRole('button', { name: 'Equipment' })).toBeInTheDocument();
+    expect(within(bar).queryByRole('button', { name: 'Strike' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Wait' })).toBeEnabled();
+    const views = screen.getByRole('toolbar', { name: 'View' });
+    expect(within(views).getByRole('button', { name: 'Inventory' })).toBeInTheDocument();
+    expect(within(views).getByRole('button', { name: 'Equipment' })).toBeInTheDocument();
   });
 
   it('opens one item panel at a time, and closes it again', async () => {

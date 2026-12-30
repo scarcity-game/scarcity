@@ -54,7 +54,6 @@
   margin: 0;
 }
 
-.attack-control,
 .wait-control {
   display: flex;
   flex-wrap: wrap;

@@ -31,7 +31,15 @@ export function startable(choices: readonly Choice[]): Choice[] {
   return choices.filter(({ option }) => option.refusal === undefined);
 }
 
-/** The one aimed at `id`, else the nearest. */
-export function chosenOf(choices: readonly Choice[], id: string | null): Choice | undefined {
-  return choices.find(({ aim }) => aim.id === id) ?? choices[0];
+/** The option of `type` with exactly these ids among its params; none when the server lists none. */
+export function optionOf(
+  options: readonly Option[],
+  type: string,
+  params: Readonly<Record<string, string | undefined>>,
+): Option | undefined {
+  return options.find(
+    (option) =>
+      option.type === type &&
+      Object.entries(params).every(([key, id]) => id !== undefined && option.params[key] === id),
+  );
 }

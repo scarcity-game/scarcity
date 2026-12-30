@@ -10,6 +10,7 @@ import { wallTurnAt } from '../sprites/stain.ts';
 import { stashLookOf, type StashLook } from '../sprites/stashLook.ts';
 import { FloorCells, floorCellsOf } from './FloorCells.tsx';
 import { HealthBars } from './HealthBars.tsx';
+import { CommandButton } from '../keys/CommandButton.tsx';
 import { PREFS } from '../prefs/catalogue.ts';
 import { usePreference } from '../prefs/store.ts';
 import { SleepMarks } from './SleepMarks.tsx';
@@ -233,7 +234,7 @@ export function RoomSvg(props: RoomSvgProps) {
         className={navigation ? 'room-svg navigating' : 'room-svg'}
         role="img"
         aria-label="Room"
-        aria-keyshortcuts={arrowsPan ? 'ArrowLeft ArrowRight ArrowUp ArrowDown + - 0' : '+ - 0'}
+        aria-keyshortcuts={arrowsPan ? 'ArrowLeft ArrowRight ArrowUp ArrowDown' : undefined}
         tabIndex={0}
         viewBox={view.viewBox}
         preserveAspectRatio="xMidYMid meet"
@@ -583,15 +584,9 @@ function MoveArrow({ id, a, b, markerId }: { id: string; a: Point; b: Point; mar
 function MapControls({ view }: { view: ReturnType<typeof useMapView> }) {
   return (
     <div className="map-controls" role="group" aria-label="Map view">
-      <button type="button" aria-label="Zoom in" onClick={view.zoomIn}>
-        +
-      </button>
-      <button type="button" aria-label="Zoom out" onClick={view.zoomOut}>
-        −
-      </button>
-      <button type="button" onClick={view.fit} disabled={view.isFitted}>
-        Fit
-      </button>
+      <CommandButton command="zoom-in" onAct={view.zoomIn} />
+      <CommandButton command="zoom-out" onAct={view.zoomOut} />
+      <CommandButton command="fit" onAct={view.isFitted ? null : view.fit} />
     </div>
   );
 }

@@ -16,7 +16,7 @@ describe('the arrow keys, with a character of mine here', () => {
     fireEvent.keyDown(svg, { key: 'ArrowUp' });
     await waitFor(() => expect(world.steps).toEqual([{ x: 20, y: 21 }]));
     expect(screen.getByRole('button', { name: 'Centre' })).toHaveAttribute('aria-pressed', 'true');
-    expect(svg).toHaveAttribute('aria-keyshortcuts', '+ - 0');
+    expect(svg).not.toHaveAttribute('aria-keyshortcuts');
   });
 
   it('post once for a turn, however fast they come', async () => {

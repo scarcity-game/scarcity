@@ -12,9 +12,6 @@ interface Props {
   myTurn: boolean;
   /** The area's game time. */
   now: number | undefined;
-  /** The map is centred on this entity. */
-  centred: boolean;
-  onCentre: () => void;
   /** Shows the entity in the inspector. */
   onShow: (entityId: string) => void;
 }
@@ -137,7 +134,7 @@ function Stats({ entity, now }: Pick<Props, 'entity' | 'now'>) {
 }
 
 /** The entity the signed-in user controls: its sprite, name, whose turn it is and its numbers. */
-export function UnitFrame({ entity, myTurn, now, centred, onCentre, onShow }: Props) {
+export function UnitFrame({ entity, myTurn, now, onShow }: Props) {
   return (
     <section
       className="unit-frame"
@@ -155,9 +152,6 @@ export function UnitFrame({ entity, myTurn, now, centred, onCentre, onShow }: Pr
         <Stats entity={entity} now={now} />
         <Working entity={entity} now={now} />
       </div>
-      <button type="button" aria-pressed={centred} onClick={onCentre}>
-        Centre
-      </button>
     </section>
   );
 }

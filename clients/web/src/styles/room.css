@@ -15,7 +15,16 @@
   left: 0;
   display: flex;
   gap: 0.25rem;
-  padding: 0.25rem 0.5rem;
+  padding: 0.35rem;
+}
+
+.map-controls .command {
+  background: Canvas;
+}
+
+/* Their keys say enough. */
+.map-controls .command[aria-label^='Zoom'] .command-name {
+  display: none;
 }
 
 .entity-mark {
@@ -304,37 +313,132 @@
   border-radius: 4px;
 }
 
-.action-bar {
+.target-card {
+  min-height: 3rem;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+  border-radius: 6px;
+}
+
+.target-card p {
+  margin: 0;
+  opacity: 0.7;
+}
+
+.target-title {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.25rem 0.75rem;
+  gap: 0.75rem;
 }
 
-.own-panels {
-  display: flex;
-  gap: 0.25rem;
-}
-
-.navigate-control {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.25rem 0.5rem;
-}
-
-.navigate-control button[aria-pressed='true'] {
-  background: Highlight;
-  color: HighlightText;
-}
-
-.navigate-hint {
+.target-title span {
   opacity: 0.8;
+}
+
+.target-title .target-distance {
+  margin-left: auto;
   font-variant-numeric: tabular-nums;
 }
 
-.rest-hint {
-  opacity: 0.8;
+.action-grid,
+.view-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.35rem;
+}
+
+/* A name, its key at the end of the line, and under them what it would do now. */
+.command {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0 0.25rem;
+  padding: 0.2rem 0.4rem;
+  border: 1px solid color-mix(in srgb, currentColor 45%, transparent);
+  border-radius: 6px;
+  background: color-mix(in srgb, currentColor 8%, transparent);
+  color: inherit;
+  font: inherit;
+  font-size: 0.9rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.command:hover:enabled {
+  background: color-mix(in srgb, currentColor 16%, transparent);
+}
+
+.command:focus-visible {
+  outline: 2px solid Highlight;
+  outline-offset: 1px;
+}
+
+.command:disabled {
+  border-color: color-mix(in srgb, currentColor 20%, transparent);
+  background: none;
+  cursor: default;
+}
+
+.command:disabled > * {
+  opacity: 0.5;
+}
+
+.command[aria-pressed='true'],
+.command[aria-expanded='true'] {
+  border-color: Highlight;
+  box-shadow: inset 0 0 0 1px Highlight;
+}
+
+.command-name {
+  font-weight: 600;
+}
+
+.command-name,
+.command-hint {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.command-hint {
+  grid-column: 1 / -1;
+  min-height: 1.4em;
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+kbd {
+  padding: 0 0.3rem;
+  border: 1px solid color-mix(in srgb, currentColor 40%, transparent);
+  border-radius: 4px;
+  font-size: 0.75rem;
+}
+
+.action-settings {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.25rem 0.75rem;
+  font-size: 0.85rem;
+}
+
+.action-settings label {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  white-space: nowrap;
+}
+
+.action-settings select {
+  flex: 1;
+  min-width: 0;
+}
+
+/* It keeps its room when there is nothing to say: what is under it must not move. */
+.action-status {
+  min-height: 2.6em;
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
 }
 
 .items-panel {
