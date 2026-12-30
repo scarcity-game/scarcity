@@ -39,7 +39,21 @@ public final class Prototypes {
             Map.entry(Scenery.HOT_POOL, Scenery.class),
             Map.entry(Scenery.LAVA, Scenery.class),
             Map.entry(Scenery.ORE_CART, Scenery.class),
-            Map.entry(Scenery.SARCOPHAGUS, Scenery.class));
+            Map.entry(Scenery.SARCOPHAGUS, Scenery.class),
+            Map.entry(Scenery.FLOOR_STAIN, Scenery.class),
+            Map.entry(Scenery.MOULD, Scenery.class),
+            Map.entry(Scenery.SCORCH, Scenery.class),
+            Map.entry(Scenery.SCUFFS, Scenery.class),
+            Map.entry(Scenery.FLOOR_CRACK, Scenery.class),
+            Map.entry(Scenery.WEEDS, Scenery.class),
+            Map.entry(Scenery.FERN, Scenery.class),
+            Map.entry(Scenery.PUDDLE, Scenery.class),
+            Map.entry(Scenery.PEBBLES, Scenery.class),
+            Map.entry(Scenery.GARGOYLE, Scenery.class),
+            Map.entry(Scenery.WALL_ALTAR, Scenery.class),
+            Map.entry(Scenery.WALL_CRACK, Scenery.class),
+            Map.entry(Scenery.DAMP, Scenery.class),
+            Map.entry(Scenery.IVY, Scenery.class));
 
     private static final Prototypes STANDARD = new Prototypes();
 

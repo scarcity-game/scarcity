@@ -13,5 +13,10 @@
   {"name": "iron", "density": 7870000.0, "weight": 0.5, "patterns": ["setts", "carved"]},
   {"name": "steel", "density": 7850000.0, "weight": 0.25, "patterns": ["setts", "ashlar"]},
   {"name": "ice", "density": 917000.0, "weight": 0.5, "patterns": ["cave-rock", "carved"]},
-  {"name": "bedrock", "density": 3000000.0, "weight": 0.0, "patterns": ["bedrock"]}
+  {"name": "bedrock", "density": 3000000.0, "weight": 0.0, "patterns": ["bedrock"]},
+  {"name": "rough granite", "density": 2700000.0, "weight": 50.0, "patterns": ["cave-rock", "crag", "boulders"]},
+  {"name": "rough limestone", "density": 2500000.0, "weight": 30.0, "patterns": ["strata", "boulders", "crag"]},
+  {"name": "rough slate", "density": 2800000.0, "weight": 30.0, "patterns": ["strata", "crag", "cave-rock"]},
+  {"name": "rough basalt", "density": 3000000.0, "weight": 25.0, "patterns": ["basalt", "crag", "cave-rock"]},
+  {"name": "rough sandstone", "density": 2300000.0, "weight": 15.0, "patterns": ["strata", "boulders", "cave-rock"]}
 ]}
