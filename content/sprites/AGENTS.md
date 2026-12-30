@@ -98,7 +98,7 @@ shapes must make a mess.
 - Same element and colour rules as sprites, with the generic four slots. No
   `<pattern>` element: the client wraps the symbol.
 - Keep a tile under its byte cap by grouping runs of one fill in a `<g fill>`.
-- Stone greys and earth browns; the deeper the level, the stranger the pattern. Teal or
+- Stone greys and earth browns; the deeper the floor, the stranger the pattern. Teal or
   violet only for magic.
 - **`bedrock` marks the walls on an area's outline.** It is no rock, so keep it
   unlike every rock pattern: very dark, cross-hatched and banded.

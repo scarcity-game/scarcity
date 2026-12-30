@@ -160,7 +160,7 @@ class WayApiTest extends WorldTest {
     }
 
     @Test
-    void onALevelOnlySeenFloorHasAWayAndUnseenFloorAnswersAsRock() throws Exception {
+    void inAnAreaOnlySeenFloorHasAWayAndUnseenFloorAnswersAsRock() throws Exception {
         JsonNode made = json(postGame("{\"profile\":\"descent\",\"options\":{\"character\":{\"race\":\"human\","
                 + "\"characterClass\":\"fighter\",\"background\":\"adventurer\"}}}", TestSupport.userToken(SUB)));
         String player = made.path("entity").asString();
@@ -172,7 +172,7 @@ class WayApiTest extends WorldTest {
                 .sorted(Comparator.comparingDouble(cell -> cell.position().distanceTo(start))).toList();
         int hidden = 0;
         int reached = 0;
-        // From next to the character to the far end of the level.
+        // From next to the character to the far end of the area.
         for (int i = 0; i < floor.size(); i += floor.size() / 20) {
             Cell cell = floor.get(i);
             Position middle = cell.position();

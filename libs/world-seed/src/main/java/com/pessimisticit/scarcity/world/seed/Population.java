@@ -22,28 +22,28 @@ import java.util.Map;
 import java.util.random.RandomGenerator;
 
 /**
- * The mobs a level is made with (#1507): the {@code variants}, drawn from {@code spawnTable} before the level is laid
+ * The mobs an area is made with (#1507): the {@code variants}, drawn from {@code spawnTable} before the area is laid
  * out, so its cells are sized for the biggest of them (#1519), then each made and put on one of
  * the layout's spawns ({@link #settle}). Every draw is unlogged.
  */
 record Population(SpawnTable spawnTable, int depth, List<Variant> variants) {
 
-    /** The fewest cells a level sized for a mob bigger than a person is across, so there is room to lay it out. */
+    /** The fewest cells an area sized for a mob bigger than a person is across, so there is room to lay it out. */
     static final double CELLS_ACROSS = 16.0;
 
     /** What the biggest species' least cell side is taken times, so the drawn side has room to vary above it. */
     private static final double ROOM = 1.05;
 
     /**
-     * The factor on a species' radius a level allows for: a creature's radius is varied about it ({@link Draws#vary},
+     * The factor on a species' radius an area allows for: a creature's radius is varied about it ({@link Draws#vary},
      * sd {@link Draws#VARIATION}), and one more than three sd above it has probability 0.13%.
      */
     private static final double RADIUS_BOUND = 1.0 + 3.0 * Draws.VARIATION;
 
-    /** The sd of how many mobs, or finds, a level has, as a share of the mean. */
+    /** The sd of how many mobs, or finds, an area has, as a share of the mean. */
     static final double COUNT_SD = 0.2;
 
-    /** How far from every stairs a traveller may arrive by a mob starts, in metres, on a level with room for it. */
+    /** How far from every stairs a traveller may arrive by a mob starts, in metres, in an area with room for it. */
     static final double ARRIVAL_CLEAR = 5.0;
 
     Population {
@@ -51,10 +51,10 @@ record Population(SpawnTable spawnTable, int depth, List<Variant> variants) {
     }
 
     /**
-     * The mobs of a level at {@code depth}: as many as a level in the box {@code counted} has ({@link #count}), each
+     * The mobs of an area at {@code depth}: as many as an area in the box {@code counted} has ({@link #count}), each
      * by the table's weights, among those of radius {@code maxRadius} or less.
      */
-    static Population draw(SpawnTable spawnTable, int depth, LevelShape.Box counted, double maxRadius,
+    static Population draw(SpawnTable spawnTable, int depth, AreaShape.Box counted, double maxRadius,
             RandomGenerator rng) {
         int count = count(counted, spawnTable.dungeonBranch().squareMetresPerMob(), rng);
         List<Variant> variants = new ArrayList<>();
@@ -65,22 +65,22 @@ record Population(SpawnTable spawnTable, int depth, List<Variant> variants) {
     }
 
     /** The widest species {@code box} has room for: a box of cells it passes through is {@link #CELLS_ACROSS} wide. */
-    static double maxRadius(LevelShape.Box box, LevelShape.Ranges ranges) {
+    static double maxRadius(AreaShape.Box box, AreaShape.Ranges ranges) {
         double widestCell = Math.min(box.width(), box.height()) / CELLS_ACROSS / (ROOM * ranges.sideMin());
         return widestCell * WorldGen.FILL / 2 / RADIUS_BOUND;
     }
 
     /**
-     * How many of a thing a level in {@code box} has, one to so many {@code squareMetres}: a gaussian about the box's
+     * How many of a thing an area in {@code box} has, one to so many {@code squareMetres}: a gaussian about the box's
      * area over them, rounded, at least one.
      */
-    static int count(LevelShape.Box box, double squareMetres, RandomGenerator rng) {
+    static int count(AreaShape.Box box, double squareMetres, RandomGenerator rng) {
         double mean = box.width() * box.height() / squareMetres;
         return (int) Math.max(1, Math.round(new Draws(rng).truncatedGaussian(mean, COUNT_SD * mean, 0.0, 2 * mean)
                 .value()));
     }
 
-    /** The radius the level's passages must let through: its biggest mob's, varied, and at least {@code least}. */
+    /** The radius the area's passages must let through: its biggest mob's, varied, and at least {@code least}. */
     double passerRadius(double least) {
         return Math.max(least, RADIUS_BOUND
                 * variants.stream().mapToDouble(Variant::radius).max().orElseThrow());

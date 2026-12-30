@@ -382,7 +382,7 @@ function prototypesOnDisk() {
   for (const { dir, file, json } of prototypeFiles) {
     const proto = json.prototype;
     // A fixed entity with no radius is a polygon (a wall), drawn with its material's pattern, not a
-    // sprite (docs/areas.md, "Walls"; #297); its material comes from the level, not the prototype.
+    // sprite (docs/areas.md, "Walls"; #297); its material comes from the area, not the prototype.
     // A placeholder has no radius either, and is excepted by NO_SPRITE; the remains (corpse, rotten-corpse,
     // bones) take the dead creature's radius and are drawn from its appearance (`remains`).
     if (json.radius === undefined && json.entityKind === 'fixed' && proto !== 'placeholder') continue;

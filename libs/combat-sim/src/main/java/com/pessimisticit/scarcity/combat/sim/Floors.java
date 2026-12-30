@@ -30,8 +30,8 @@ import java.util.stream.IntStream;
  */
 record Floors(Dungeon dungeon, Roster roster, int floors, int fights, long seed) {
 
-    /** The area of an average area's box, in square metres: 52 by 44 m (libs/world-seed, {@code LevelShape}). */
-    private static final double LEVEL_AREA = 52.0 * 44.0;
+    /** The area of an average area's box, in square metres: 52 by 44 m (libs/world-seed, {@code AreaShape}). */
+    private static final double BOX_AREA = 52.0 * 44.0;
 
     /** The chance from which a species is listed by name. */
     private static final double LISTED = 0.03;
@@ -130,7 +130,7 @@ record Floors(Dungeon dungeon, Roster roster, int floors, int fights, long seed)
                 | floor | fighter | mobs | mob level | wins | danger | mobs of 3%% or more | the rest |
                 |---|---|---|---|---|---|---|---|
                 """, fights, seed, roster.characterName(), DANGER));
-        double mobs = LEVEL_AREA / dungeon.main().dungeonBranch().squareMetresPerMob();
+        double mobs = BOX_AREA / dungeon.main().dungeonBranch().squareMetresPerMob();
         List<Reached> route = reached(mobs);
         route.forEach(reached -> text.append(row(reached, mobs)));
         return text.append(wings(route)).append(crafted(route))

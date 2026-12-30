@@ -53,9 +53,9 @@ class FootingTest {
     }
 
     @Test
-    void anyPointOfALevelsFloorIsWalkedToWithoutATouch() {
+    void anyPointOfAnAreasFloorIsWalkedToWithoutATouch() {
         Layout layout = CellPathTest.squares(7);
-        AreaView view = CellPathTest.level(layout);
+        AreaView view = CellPathTest.viewOf(layout);
         SplittableRandom random = new SplittableRandom(3);
         List<Cell> floor = layout.cells().stream().filter(cell -> cell.kind().open()).toList();
         for (int i = 0; i < 200; i++) {

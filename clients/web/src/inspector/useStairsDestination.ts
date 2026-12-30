@@ -6,7 +6,7 @@ import { getResource } from '../resources/worldApi.ts';
 
 /** Where a pair of stairs leads, as far as the client has found out. */
 export type Destination =
-  /** The paired stairs don't exist yet (`toArea` is null): no level there. */
+  /** The paired stairs don't exist yet (`toArea` is null): no area there. */
   | { status: 'none' }
   | { status: 'loading' }
   | { status: 'found'; area: Resource }
@@ -29,7 +29,7 @@ export function useStairsDestination(stairs: Resource): Destination {
       .then((area): Destination =>
         area
           ? { status: 'found', area }
-          : { status: 'error', message: 'The level these stairs lead to was not found.' },
+          : { status: 'error', message: 'The area these stairs lead to was not found.' },
       )
       .catch((error: unknown): Destination | null =>
         isAbortError(error) ? null : { status: 'error', message: errorMessage(error) },

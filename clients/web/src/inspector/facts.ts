@@ -91,7 +91,7 @@ export interface Surroundings {
   resources?: CellLookup;
   /** The area's game time, for how long an action still takes. */
   now?: number;
-  /** For stairs: the name of the level they lead to. */
+  /** For stairs: the name of the area they lead to. */
   leadsTo?: string;
 }
 
@@ -215,7 +215,7 @@ export function stairsFacts(entity: Resource, read?: string): Fact[] {
   return [
     {
       label: 'leads',
-      value: leadsTo ? `${direction} to ${leadsTo}` : `${direction} (to another level)`,
+      value: leadsTo ? `${direction} to ${leadsTo}` : `${direction} (to another area)`,
     },
   ];
 }

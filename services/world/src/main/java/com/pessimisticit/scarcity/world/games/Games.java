@@ -1,7 +1,7 @@
 package com.pessimisticit.scarcity.world.games;
 
 import com.pessimisticit.scarcity.world.WorldBuildProperties;
-import com.pessimisticit.scarcity.world.levels.LevelMaker;
+import com.pessimisticit.scarcity.world.areas.AreaMaker;
 import com.pessimisticit.scarcity.world.model.Owner;
 import com.pessimisticit.scarcity.world.model.character.Characters;
 import com.pessimisticit.scarcity.world.seed.DescentGame;
@@ -23,27 +23,27 @@ public class Games {
     private final GameStore gameStore;
     private final RandomGenerator rng;
     private final WorldBuildProperties worldBuildProperties;
-    private final LevelMaker levelMaker;
+    private final AreaMaker areaMaker;
     private final Characters characters;
 
-    Games(GameStore gameStore, RandomGenerator rng, WorldBuildProperties worldBuildProperties, LevelMaker levelMaker,
+    Games(GameStore gameStore, RandomGenerator rng, WorldBuildProperties worldBuildProperties, AreaMaker areaMaker,
             Characters characters) {
         this.gameStore = gameStore;
         this.rng = rng;
         this.worldBuildProperties = worldBuildProperties;
-        this.levelMaker = levelMaker;
+        this.areaMaker = areaMaker;
         this.characters = characters;
     }
 
     /**
      * A descent made by {@code owner} (#1508), who plays a character of their choice in it: depth 0 made as a crossing
-     * makes a level, the character up on its stairs up with its starting gear.
+     * makes an area, the character up on its stairs up with its starting gear.
      *
      * @throws IllegalArgumentException if the options' character names a race, class or background there isn't
      */
     Made descent(DescentGame.Options options, Owner owner) {
         DungeonStart start = new DescentGame(characters)
-                .make(options, owner, levelMaker.first(), rng, worldBuildProperties.sha());
+                .make(options, owner, areaMaker.first(), rng, worldBuildProperties.sha());
         gameStore.dungeon(start);
         return new Made(start.game().id(), start.area().id(), start.traveller().creature().id());
     }

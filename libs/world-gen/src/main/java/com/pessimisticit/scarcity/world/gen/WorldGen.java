@@ -20,7 +20,7 @@ public final class WorldGen {
     private final Tessellation tessellation;
     private final Generator generator;
 
-    /** Levels of any tessellation with any generator (#386). */
+    /** Areas of any tessellation with any generator (#386). */
     public WorldGen(Tessellation tessellation, Generator generator) {
         this.tessellation = tessellation;
         this.generator = generator;
@@ -38,8 +38,8 @@ public final class WorldGen {
     public static final double MARGIN = 0.1;
 
     /**
-     * How many stairs a level is to have: {@code ups} up, and down a number drawn uniformly from
-     * {@code [minDowns, maxDowns]}. A level with too little room gets fewer than it is asked for, but one of each.
+     * How many stairs an area is to have: {@code ups} up, and down a number drawn uniformly from
+     * {@code [minDowns, maxDowns]}. An area with too little room gets fewer than it is asked for, but one of each.
      */
     public record StairCount(int ups, int minDowns, int maxDowns) {
 
@@ -53,7 +53,7 @@ public final class WorldGen {
         }
     }
 
-    /** The box, the cell side and the outline of a level (#395, #387). */
+    /** The box, the cell side and the outline of an area (#395, #387). */
     public record Frame(double width, double height, double side, Outline outline) {
     }
 
@@ -65,7 +65,7 @@ public final class WorldGen {
     }
 
     /**
-     * A level over the {@code frame}'s box from (0, 0): its outline is drawn first, then the
+     * An area over the {@code frame}'s box from (0, 0): its outline is drawn first, then the
      * tessellation over the whole box, with cells of mean area {@code side²}, of which only the
      * cells whose centroid is inside the outline are kept, and of those the most that are joined
      * edge to edge ({@link CellGraph#within}); then the generator's plan for a disc of radius

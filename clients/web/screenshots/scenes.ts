@@ -534,7 +534,7 @@ async function stairsSelected(page: Page, id: string, way: 'link' | 'none'): Pro
   const target =
     way === 'link'
       ? page.getByRole('link', { name: /^Go to / })
-      : page.getByText(/No level there yet/);
+      : page.getByText(/No area there yet/);
   await target.scrollIntoViewIfNeeded();
   await page.mouse.move(4, 700);
 }
@@ -1119,7 +1119,7 @@ export const scenes: Scene[] = [
   { name: 'select-mouse-centre', show: pressMouseCentre },
   { name: 'stairs-selected', show: (page) => stairsSelected(page, STAIRS, 'link') },
   {
-    name: 'stairs-no-level',
+    name: 'stairs-no-area',
     path: DUNGEON_PATH,
     title: 'Dungeon 3',
     show: (page) => stairsSelected(page, DUNGEON_STAIRS, 'none'),

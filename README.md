@@ -7,7 +7,7 @@
 
 An online, turn-based, permadeath roguelike in the tradition of
 [Dungeon Crawl Stone Soup](https://github.com/crawl/crawl). It has procedurally
-generated levels, items and structure, and every action costs time.
+generated areas, items and structure, and every action costs time.
 
 Live at **https://scarcity.pessimistic-it.com**.
 
@@ -33,7 +33,7 @@ This is a monorepo. Each top-level group holds **modules**. A module is a librar
 ```
 services/      independently deployed microservices (Java 25 / Spring Boot 4 by default)
   auth/        users, bcrypt passwords, JWT minting + JWKS
-libs/          shared libraries (e.g. the game rules, level generation, the resource model)
+libs/          shared libraries (e.g. the game rules, area generation, the resource model)
 content/       art and other content (the sprites)
 clients/       game clients
   web/         React + Vite browser client, for desktop

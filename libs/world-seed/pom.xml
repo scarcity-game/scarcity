@@ -13,7 +13,7 @@
 
   <artifactId>world-seed</artifactId>
   <name>world-seed</name>
-  <description>New games, and the levels they are played on.</description>
+  <description>New games, and the areas they are played on.</description>
 
   <dependencies>
     <dependency>

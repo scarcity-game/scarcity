@@ -3,15 +3,15 @@ package com.pessimisticit.scarcity.world.gen;
 import java.util.SplittableRandom;
 
 /**
- * Maze levels on one tiling (#422), held to what every cave level is (a disc can go between the
+ * Maze areas on one tiling (#422), held to what every cave area is (a disc can go between the
  * stairs, the walls leave no gap, the stairs are clear of them): the tessellation is the
- * subclass's, {@link SquaresMazeTest} and {@link RhombilleMazeTest} the two that levels use.
+ * subclass's, {@link SquaresMazeTest} and {@link RhombilleMazeTest} the two that areas use.
  */
-abstract class MazeLevelContract extends CaveLevelContract {
+abstract class MazeAreaContract extends CaveAreaContract {
 
     private final Tessellation tessellation;
 
-    MazeLevelContract(Tessellation tessellation) {
+    MazeAreaContract(Tessellation tessellation) {
         this.tessellation = tessellation;
     }
 

@@ -13,10 +13,10 @@ import java.util.Map;
  */
 public interface Outline {
 
-    /** Its name in a level's log ({@code outline.type}). */
+    /** Its name in an area's log ({@code outline.type}). */
     String type();
 
-    /** Its settings as a level's log gives them ({@code outline.params}). */
+    /** Its settings as an area's log gives them ({@code outline.params}). */
     Map<String, Object> params();
 
     /**

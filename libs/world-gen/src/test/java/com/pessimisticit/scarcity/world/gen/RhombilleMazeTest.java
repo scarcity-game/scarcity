@@ -1,7 +1,7 @@
 package com.pessimisticit.scarcity.world.gen;
 
 /** {@link Tessellation.Rhombille} with a maze (#422). */
-class RhombilleMazeTest extends MazeLevelContract {
+class RhombilleMazeTest extends MazeAreaContract {
 
     RhombilleMazeTest() {
         super(new Tessellation.Rhombille());

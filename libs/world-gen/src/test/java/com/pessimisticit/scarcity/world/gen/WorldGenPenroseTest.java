@@ -6,9 +6,9 @@ import java.util.SplittableRandom;
 import org.junit.jupiter.api.Test;
 
 /**
- * {@link Tessellation.Penrose}: an aperiodic Penrose rhomb tiling with caves in it, held to what every cave level is.
+ * {@link Tessellation.Penrose}: an aperiodic Penrose rhomb tiling with caves in it, held to what every cave area is.
  */
-class WorldGenPenroseTest extends CaveLevelContract {
+class WorldGenPenroseTest extends CaveAreaContract {
 
     @Override
     CellGraph graph(Chance chance) {

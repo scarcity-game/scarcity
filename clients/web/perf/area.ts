@@ -1,4 +1,4 @@
-// A busy level for the measurements: the floor and walls of a generated one, many creatures and what a
+// A busy area for the measurements: the floor and walls of a generated one, many creatures and what a
 // long fight leaves behind. The same every time.
 import { readFileSync } from 'node:fs';
 import {
@@ -22,14 +22,16 @@ const REMAINS = 40;
 /** Creatures that move in each turn. */
 const MOVING = 15;
 
-interface Level {
+interface GeneratedArea {
   /** What the floor is made of. */
   ground: string;
   floor: number[][];
   walls: { polygon: number[]; material: string }[];
   scenery: Record<string, unknown>[];
 }
-const level: Level = JSON.parse(readFileSync(new URL('./level.json', import.meta.url), 'utf8'));
+const generated: GeneratedArea = JSON.parse(
+  readFileSync(new URL('./area.json', import.meta.url), 'utf8'),
+);
 
 export const AREA = 'area:00000000-0000-4000-8000-00000000be00';
 
@@ -53,20 +55,20 @@ function middleOf(points: readonly Point[]): Point {
   return { x: sum.x / points.length, y: sum.y / points.length };
 }
 
-const cells: State[] = level.floor.map((flat, i) => {
+const cells: State[] = generated.floor.map((flat, i) => {
   const polygon = pointsOf(flat);
   const id = idOf('cell', 1, i);
   const position = middleOf(polygon);
   return { id, version: 1, children: [], resourceKind: 'cell', kind: 'floor', polygon, position };
 });
 
-/** The middle of some floor cell: another one for each `ordinal`, spread over the level. */
+/** The middle of some floor cell: another one for each `ordinal`, spread over the area. */
 function spot(ordinal: number): Point {
   return cells[(ordinal * 97) % cells.length]!.position as Point;
 }
 
 const base = { version: 1, children: [], resourceKind: 'entity' };
-const walls: State[] = level.walls.map(({ polygon, material }, i) => ({
+const walls: State[] = generated.walls.map(({ polygon, material }, i) => ({
   ...base,
   id: idOf('entity', 2, i),
   entityKind: 'fixed',
@@ -77,7 +79,7 @@ const walls: State[] = level.walls.map(({ polygon, material }, i) => ({
   material,
   polygon: pointsOf(polygon),
 }));
-const scenery: State[] = level.scenery.map((state, i) => ({
+const scenery: State[] = generated.scenery.map((state, i) => ({
   ...base,
   ...state,
   id: idOf('entity', 3, i),
@@ -124,8 +126,8 @@ export const area = {
   ...(vaultYours as unknown as State),
   id: AREA,
   version: 1,
-  name: 'Busy level',
-  floor: level.ground,
+  name: 'Busy area',
+  floor: generated.ground,
   children: children.map((each) => each.id),
   activeEntity: { ...(vaultYours.activeEntity as object), entity: player.id },
 };

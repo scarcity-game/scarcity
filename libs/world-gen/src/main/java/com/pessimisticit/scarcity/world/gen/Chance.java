@@ -9,7 +9,7 @@ import java.util.random.RandomGenerator;
 
 /**
  * Every random choice a generator makes, drawn from one source in order (AGENTS.md, "Randomness"), so a
- * seed makes the same level again. The draws are not logged.
+ * seed makes the same area again. The draws are not logged.
  */
 public final class Chance {
 
@@ -47,7 +47,7 @@ public final class Chance {
     }
 
     /**
-     * A level's wall material (docs/areas.md, "Materials"): a categorical over the {@link Materials} catalogue
+     * An area's wall material (docs/areas.md, "Materials"): a categorical over the {@link Materials} catalogue
      * in its order by each material's {@code weight}, leaving out the materials with weight 0 (bedrock), which
      * changes neither the weights nor their order. A game's material patterns are drawn from its seed instead
      * ({@code MaterialPatterns}, libs/world-model).
@@ -61,7 +61,7 @@ public final class Chance {
     }
 
     /**
-     * A fresh cell id from the same source. A level draws them after all its choices, so a seed's choices are
+     * A fresh cell id from the same source. An area draws them after all its choices, so a seed's choices are
      * the same with or without them.
      */
     public String newCellId() {

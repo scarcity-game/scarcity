@@ -7,7 +7,7 @@ from this file.
 Low fantasy, underground. A delve into an old, deep dungeon where everything is
 scarce: light, food, health, time. The tone is grim and practical, a little wry
 (DCSS rather than high epic). Magic exists, but it is costly and physical, like
-a thrown stone. The deeper the level, the older and stranger it gets.
+a thrown stone. The deeper the floor, the older and stranger it gets.
 
 ## Palette direction
 - **The world:** dungeon stone greys and earth browns.
@@ -45,7 +45,7 @@ a new silhouette is a new category. Drawing rules:
 [`content/sprites/AGENTS.md`](../content/sprites/AGENTS.md).
 
 ## Walls
-Dressed stone, brick and timber belong to built halls and the upper levels, raw rock
+Dressed stone, brick and timber belong to built halls and the upper floors, raw rock
 to natural caverns, basalt and carved blocks to the deep. What each pattern stands for is
 its `description` in `content/sprites/sprites.json`.
 

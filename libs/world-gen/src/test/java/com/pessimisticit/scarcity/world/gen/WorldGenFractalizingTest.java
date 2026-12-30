@@ -1,6 +1,6 @@
 package com.pessimisticit.scarcity.world.gen;
 
-/** {@link Tessellation.Fractalizing} with caves, held to what every cave level is (#596). */
+/** {@link Tessellation.Fractalizing} with caves, held to what every cave area is (#596). */
 class WorldGenFractalizingTest extends LatticeCaveContract {
 
     WorldGenFractalizingTest() {

@@ -97,7 +97,7 @@ function option(type: string, params: Record<string, string>, distance: number, 
 
 function mockWorld() {
   const area = {
-    ...{ id: AREA, resourceKind: 'area', version: 3, children, name: 'Level 1', time: 10 },
+    ...{ id: AREA, resourceKind: 'area', version: 3, children, name: 'Dungeon 1', time: 10 },
     activeEntity: { entity: PLAYER, controller: mine, since: 0 },
   };
   return mockApi({

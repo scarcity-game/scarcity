@@ -9,7 +9,7 @@ A **user** is a login account (the `auth` service). A **character** is a
 | key | meaning |
 |---|---|
 | `name` | text |
-| `seed` | `{"value", "build"}`, on every game. `value` is an integer in [0, 2^53), exact in JavaScript; `build` is the git sha of the server that made it (`unknown` from a local build). It gives the game's `materialPatterns` and nothing else: levels are drawn from world's own random source, so **a seed doesn't remake a game**. Another build may draw other patterns from the same value |
+| `seed` | `{"value", "build"}`, on every game. `value` is an integer in [0, 2^53), exact in JavaScript; `build` is the git sha of the server that made it (`unknown` from a local build). It gives the game's `materialPatterns` and nothing else: areas are drawn from world's own random source, so **a seed doesn't remake a game**. Another build may draw other patterns from the same value |
 | `materialPatterns` | `areas.md`, "Materials" |
 | `status` | "Game status"; a new game is `open`, and absent reads as `open` |
 | `statusAt` | the wall time (ISO 8601, UTC) the status was set, on an `archived` game when it was closed; absent: since the game was made |

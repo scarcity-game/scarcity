@@ -13,7 +13,7 @@ import java.util.Optional;
 public final class Materials {
 
     /**
-     * The marker material of the walls on an area's outline (weight 0: never drawn as a level's
+     * The marker material of the walls on an area's outline (weight 0: never drawn as an area's
      * material, and not in a game's {@code materialPatterns}); it is always drawn with its own pattern.
      */
     public static final String BEDROCK = "bedrock";

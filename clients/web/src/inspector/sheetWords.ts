@@ -167,7 +167,7 @@ const ACTION_EFFECT_WORDS: Record<string, string> = {
   wait: 'Lets game time pass, for as long as it chooses.',
   rest: 'Lets game time pass until something happens: a noise, a blow, or a mob that comes into sight.',
   sleep: 'Sleeps until a noise or a blow wakes it.',
-  depart: 'Takes the stairs to the next level, with all it carries.',
+  depart: 'Takes the stairs to the next area, with all it carries.',
   take: 'Takes the item up.',
   drop: 'Puts the item down where it stands.',
   equip: 'Puts the item on, and takes off what was in its place.',

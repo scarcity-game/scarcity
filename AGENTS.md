@@ -21,7 +21,7 @@ needs** of the contracts:
 
 ## The game, in brief
 Scarcity is an online-only, turn-based, permadeath roguelike in the tradition
-of DCSS: procedurally generated levels and items, and actions that take game
+of DCSS: procedurally generated areas and items, and actions that take game
 time.
 - **Floats, not integers.** Positions, distances, stats, HP and probabilities
   are floating point. Don't quantise to a grid unless a module says so. The

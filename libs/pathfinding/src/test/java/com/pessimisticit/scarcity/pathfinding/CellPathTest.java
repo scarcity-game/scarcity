@@ -35,13 +35,13 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 
-/** A* over floor cells (#355): generated levels, passages a grid would get wrong, the budget, other movers. */
+/** A* over floor cells (#355): generated areas, passages a grid would get wrong, the budget, other movers. */
 class CellPathTest {
 
     private static final double RADIUS = 0.3;
 
-    /** A generated level's walls (naming their cells) and cells, with the mover at the stairs up. */
-    static AreaView level(Layout layout, Entity... others) {
+    /** A generated area's walls (naming their cells) and cells, with the mover at the stairs up. */
+    static AreaView viewOf(Layout layout, Entity... others) {
         SplittableRandom ids = new SplittableRandom(1);
         Map<String, Entity> entities = new HashMap<>();
         for (Entity w : layout.cellWalls(Materials.standard().get("granite"))) {
@@ -53,7 +53,7 @@ class CellPathTest {
         entities.put(MOVER, moverAt(layout.up().x(), layout.up().y()));
         Map<String, Cell> cells = new HashMap<>();
         layout.cells().forEach(cell -> cells.put(cell.id(), cell));
-        return AreaView.of(AREA, new Area("level", 0.0), entities, cells);
+        return AreaView.of(AREA, new Area("area", 0.0), entities, cells);
     }
 
     static Layout voronoi(double width, double height, long seed) {
@@ -82,9 +82,9 @@ class CellPathTest {
 
     @ParameterizedTest
     @MethodSource("seeds")
-    void onEveryGeneratedLevelTheMoverReachesTheStairsDownByLegsItCanTake(long seed) {
+    void onEveryGeneratedAreaTheMoverReachesTheStairsDownByLegsItCanTake(long seed) {
         for (Layout layout : List.of(voronoi(24.0, 18.0, seed), squares(seed))) {
-            AreaView view = level(layout);
+            AreaView view = viewOf(layout);
             Pathfinder.Plan plan = new Pathfinder(view, MOVER).plan(layout.down());
             List<Position> path = plan.path().orElseThrow(() -> new AssertionError("no path, seed " + seed));
             assertThat(path.getLast()).isEqualTo(layout.down());
@@ -94,12 +94,12 @@ class CellPathTest {
     }
 
     @Test
-    void theStuckMoversLevelOf345IsCrossedOverCells() {
-        // A squares level like area:cb43883c… (24 x 18 m, rooms and corridors, 205 walls; with the
+    void theStuckMoversAreaOf345IsCrossedOverCells() {
+        // A squares area like area:cb43883c… (24 x 18 m, rooms and corridors, 205 walls; with the
         // mover, mouse and stairs, 209 entities), where the mover planned through walls it hadn't
         // read: here it has them all, and their cells.
         Layout layout = squares(64);
-        AreaView view = level(layout);
+        AreaView view = viewOf(layout);
         assertThat(view.entities()).as("205 walls and the mover").hasSize(206);
 
         Pathfinder.Plan plan = new Pathfinder(view, MOVER).plan(layout.down());
@@ -157,7 +157,7 @@ class CellPathTest {
     @Test
     void whenTheBudgetRunsOutThereIsNoPath() {
         Layout layout = voronoi(24.0, 18.0, 3);
-        AreaView view = level(layout);
+        AreaView view = viewOf(layout);
         Pathfinder.Settings few = new Pathfinder.Settings(10, 3, 2.0);
 
         Pathfinder.Plan plan = new Pathfinder(view, MOVER, few).plan(layout.down());
@@ -180,7 +180,7 @@ class CellPathTest {
     @MethodSource("seeds")
     void statuesOnTheWayChangeNothingOfItAsTheWalkGetsNearThem(long seed) {
         for (Layout layout : List.of(voronoi(24.0, 18.0, seed), squares(seed))) {
-            AreaView view = level(layout, statues(layout, seed));
+            AreaView view = viewOf(layout, statues(layout, seed));
             double planned = Double.NaN;
             double walked = 0.0;
             for (int step = 0; step < 200 && !at(view).equals(layout.down()); step++) {
@@ -213,9 +213,9 @@ class CellPathTest {
                 continue;
             }
             Position from = layout.up();
-            assertThat(new Pathfinder(level(layout, moverAt(there.x(), there.y())), MOVER).path(there))
+            assertThat(new Pathfinder(viewOf(layout, moverAt(there.x(), there.y())), MOVER).path(there))
                     .as("from %s to %s", from, there)
-                    .isEqualTo(new Pathfinder(level(layout), MOVER).path(there));
+                    .isEqualTo(new Pathfinder(viewOf(layout), MOVER).path(there));
         }
     }
 
@@ -226,7 +226,7 @@ class CellPathTest {
     private static AreaView moved(AreaView view, Position to) {
         Map<String, Entity> entities = new HashMap<>(view.entities());
         entities.put(MOVER, view.peek(MOVER).withPosition(to));
-        return AreaView.of(AREA, new Area("level", 0.0), entities, view.cells());
+        return AreaView.of(AREA, new Area("area", 0.0), entities, view.cells());
     }
 
     private static double length(Position from, List<Position> way) {
@@ -258,16 +258,16 @@ class CellPathTest {
     /** Whether the stairs down can be walked to with every cell a statue is in or beside shut, from the start. */
     private static boolean reachable(Layout layout, List<Entity> statues) {
         Pathfinder.Settings strict = new Pathfinder.Settings(5000, Integer.MAX_VALUE, 2.0);
-        return new Pathfinder(level(layout, statues.toArray(Entity[]::new)), MOVER, strict).path(layout.down())
+        return new Pathfinder(viewOf(layout, statues.toArray(Entity[]::new)), MOVER, strict).path(layout.down())
                 .isPresent();
     }
 
     @Test
-    void aLargeVoronoiLevelIsPlannedInBoundedTimeAndMemory() {
-        // 48 x 36 m: four times a live level's area, 2,700 cells. Bigger levels take world-gen
+    void aLargeVoronoiAreaIsPlannedInBoundedTimeAndMemory() {
+        // 48 x 36 m: four times a live area's area, 2,700 cells. Bigger areas take world-gen
         // minutes to make (its passages check is superlinear), not the search.
         Layout layout = voronoi(48.0, 36.0, 11);
-        AreaView view = level(layout);
+        AreaView view = viewOf(layout);
         new Pathfinder(view, MOVER).plan(layout.down());
 
         ThreadMXBean threads = (ThreadMXBean) ManagementFactory.getThreadMXBean();

@@ -7,7 +7,7 @@ import com.pessimisticit.scarcity.world.engine.AreaSnapshot;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.rules.Arrive;
 import com.pessimisticit.scarcity.world.model.rules.Departure;
-import com.pessimisticit.scarcity.world.seed.Levels;
+import com.pessimisticit.scarcity.world.seed.GeneratedAreas.GeneratedArea;
 import java.util.LinkedHashSet;
 import java.util.Optional;
 import java.util.Set;
@@ -16,7 +16,7 @@ import org.springframework.stereotype.Component;
 /**
  * Carries an entity that left an area by stairs to the area it arrives in
  * (docs/actions.md, "Crossing areas"), in the advance's transaction: makes
- * the level on a first crossing, puts the entity's placeholder there, and, for
+ * the area on a first crossing, puts the entity's placeholder there, and, for
  * a player or npc, runs the new area up to the time it left. A mob that followed one arrives
  * when that area gets to the time the mob left, as far behind as it was. The arrival area is then published as
  * a reload, not as deltas (docs/resources.md, "Reload"): its resources are
@@ -57,7 +57,7 @@ class Crossing {
      * Puts the departed in the area it goes to; the warm-up's advance, empty when there was none or nothing happened.
      */
     private Optional<AdvanceResult> enter(String fromArea, AdvanceResult result, Departure departure) {
-        Levels.Level level = departure.made() ? arrivalStore.make(fromArea, result, departure) : null;
+        GeneratedArea generated = departure.made() ? arrivalStore.make(fromArea, result, departure) : null;
         String toArea = departure.toArea();
         areaStorage.begin(toArea);
         AreaSnapshot snapshot = areaStorage.load(toArea);
@@ -72,9 +72,9 @@ class Crossing {
         Entity placeholder = new Arrive.Params(duration).placeholder(departure.arriving(arrives), departure.items(),
                 stairs.position());
         arrivalStore.place(placeholder, toArea);
-        if (level != null) {
-            // The made level's log begins with how it was made, the placeholder already in it.
-            arrivalStore.begin(toArea, level);
+        if (generated != null) {
+            // The made area's log begins with how it was made, the placeholder already in it.
+            arrivalStore.begin(toArea, generated);
         }
         return leads ? warmUp(toArea, areaStorage.begin(toArea), arrives) : Optional.empty();
     }

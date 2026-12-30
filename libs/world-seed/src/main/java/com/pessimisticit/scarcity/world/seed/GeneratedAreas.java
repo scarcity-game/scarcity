@@ -31,40 +31,40 @@ import java.util.random.RandomGenerator;
 import java.util.stream.Stream;
 
 /**
- * Makes a level (#172, #311, #312) with {@code libs/world-gen}, sized for
+ * Makes an area (#172, #311, #312) with {@code libs/world-gen}, sized for
  * a person and the biggest of its mobs: squares with rooms and corridors, or a Voronoi tessellation or an
  * aperiodic Penrose rhomb tiling, hexagons or the rhombille tiling with caves, or squares or the rhombille
- * tiling with a maze (#422), or a Voronoi tessellation with a drunkard's walk (#423), drawn per level
+ * tiling with a maze (#422), or a Voronoi tessellation with a drunkard's walk (#423), drawn per area
  * (a categorical over {@link #STRATEGIES} by {@link #STRATEGY_WEIGHTS}, half of them Voronoi;
- * each is possible at every depth; choosing by depth is #418's; a Voronoi level
+ * each is possible at every depth; choosing by depth is #418's; a Voronoi area
  * draws its relaxation rounds, #424). The stairs back up are at the layout's up point (where a
  * traveller arrives), the stairs down at its down point and its mobs ({@link Population}, #1507) at drawn
- * spawn points. Every level, depth 0 included, is made this
- * way; a level is a function of its depth and the draws from the random source
+ * spawn points. Every area, depth 0 included, is made this
+ * way; an area is a function of its depth and the draws from the random source
  * it is given.
  */
-public final class Levels {
+public final class GeneratedAreas {
 
     /**
-     * The least radius that must pass every corridor: about a person's. A level with bigger mobs is made for them.
+     * The least radius that must pass every corridor: about a person's. An area with bigger mobs is made for them.
      */
     public static final double PASSER_RADIUS = 0.3;
 
     /**
-     * How open a level is, drawn per level (#395) as a truncated gaussian centred on the old fixed value
-     * (the constants are {@link LevelShape}'s), and what it makes of the generator.
+     * How open an area is, drawn per area (#395) as a truncated gaussian centred on the old fixed value
+     * (the constants are {@link AreaShape}'s), and what it makes of the generator.
      */
     private record Openness(double mean, double min, double max, GeneratorOf generator) {
 
         double draw(Chance chance) {
-            return chance.truncatedGaussian(mean, LevelShape.OPENNESS_SD * mean, min, max);
+            return chance.truncatedGaussian(mean, AreaShape.OPENNESS_SD * mean, min, max);
         }
     }
 
-    /** The generator for a drawn openness value, a level's shape and the least share of its box the outline covers. */
+    /** The generator for a drawn openness value, an area's shape and the least share of its box the outline covers. */
     @FunctionalInterface
     private interface GeneratorOf {
-        Generator of(double openness, LevelShape shape, double share);
+        Generator of(double openness, AreaShape shape, double share);
     }
 
     /**
@@ -72,7 +72,7 @@ public final class Levels {
      * {@link #ROOM_CELLS} cells across (a room a cell or two across cannot be made), the largest at least half as
      * big again as the smallest.
      */
-    private static RoomsAndCorridors rooms(double factor, LevelShape shape) {
+    private static RoomsAndCorridors rooms(double factor, AreaShape shape) {
         RoomsAndCorridors.Settings base = RoomsAndCorridors.Settings.DEFAULT;
         double min = Math.max(base.minSide() * factor, ROOM_CELLS * shape.cellSide());
         double max = Math.max(base.maxSide() * factor, 1.5 * min);
@@ -85,10 +85,10 @@ public final class Levels {
 
     /**
      * Caves: the drawn {@code fill}, and {@code minRoomy}, the cells a disc must reach, kept to
-     * {@link #ROOMY_SHARE} of the level's cells (at most today's 40), since a small level has few cells to ask for:
+     * {@link #ROOMY_SHARE} of the area's cells (at most today's 40), since a small area has few cells to ask for:
      * the cells of the least {@code share} of its box the outline may cover ({@link Outline#leastShare}).
      */
-    private static CaveGenerator caves(double fill, LevelShape shape, double share) {
+    private static CaveGenerator caves(double fill, AreaShape shape, double share) {
         CaveGenerator.Settings base = CaveGenerator.Settings.DEFAULT;
         double cells = share * shape.width() * shape.height() / (shape.cellSide() * shape.cellSide());
         int roomy = (int) Math.max(1, Math.min(base.minRoomy(), Math.floor(ROOMY_SHARE * cells)));
@@ -97,28 +97,28 @@ public final class Levels {
     }
 
     /**
-     * How often a room that touches another is drawn again: today's 20 times five, as rooms are big for a small level.
+     * How often a room that touches another is drawn again: today's 20 times five, as rooms are big for a small area.
      */
     private static final int ROOM_ATTEMPTS = 100;
 
     /**
-     * How often a cave is drawn again before giving up: today's 10 times four, as a level with few cells fails a draw
+     * How often a cave is drawn again before giving up: today's 10 times four, as an area with few cells fails a draw
      * more often.
      */
     private static final int CAVE_ATTEMPTS = 40;
 
-    /** The share of a level's cells a cave must have a disc-sized way through; today's 40 of 675 is 6%. */
+    /** The share of an area's cells a cave must have a disc-sized way through; today's 40 of 675 is 6%. */
     private static final double ROOMY_SHARE = 0.06;
 
-    private static final Openness ROOMS_OPENNESS = new Openness(LevelShape.ROOMS_MEAN, LevelShape.ROOMS_MIN,
-            LevelShape.ROOMS_MAX, (factor, shape, _) -> rooms(factor, shape));
-    private static final Openness CAVES_OPENNESS = new Openness(LevelShape.FILL_MEAN,
-            LevelShape.FILL_MIN, LevelShape.FILL_MAX, Levels::caves);
-    private static final Openness MAZE_OPENNESS = new Openness(LevelShape.LOOPS_MEAN,
-            LevelShape.LOOPS_MIN, LevelShape.LOOPS_MAX, (loops, _, _) -> maze(loops));
+    private static final Openness ROOMS_OPENNESS = new Openness(AreaShape.ROOMS_MEAN, AreaShape.ROOMS_MIN,
+            AreaShape.ROOMS_MAX, (factor, shape, _) -> rooms(factor, shape));
+    private static final Openness CAVES_OPENNESS = new Openness(AreaShape.FILL_MEAN,
+            AreaShape.FILL_MIN, AreaShape.FILL_MAX, GeneratedAreas::caves);
+    private static final Openness MAZE_OPENNESS = new Openness(AreaShape.LOOPS_MEAN,
+            AreaShape.LOOPS_MIN, AreaShape.LOOPS_MAX, (loops, _, _) -> maze(loops));
 
-    private static final Openness WALK_OPENNESS = new Openness(LevelShape.WALK_MEAN,
-            LevelShape.WALK_MIN, LevelShape.WALK_MAX, (open, _, _) -> walk(open));
+    private static final Openness WALK_OPENNESS = new Openness(AreaShape.WALK_MEAN,
+            AreaShape.WALK_MIN, AreaShape.WALK_MAX, (open, _, _) -> walk(open));
 
     /** A drunkard's walk (#423) that opens {@code open} of the area it could. */
     private static DrunkardsWalkGenerator walk(double open) {
@@ -132,17 +132,17 @@ public final class Levels {
         return new MazeGenerator(new MazeGenerator.Settings(MazeGenerator.Settings.DEFAULT.chamber(), loops));
     }
 
-    /** A level's tessellation, with any of its parameters that are drawn per level drawn from {@code chance}. */
+    /** An area's tessellation, with any of its parameters that are drawn per area drawn from {@code chance}. */
     @FunctionalInterface
     private interface TessellationOf {
         Tessellation of(Chance chance);
     }
 
     /**
-     * How likely each number of Lloyd relaxation rounds is for a Voronoi level (#424), indexed by the
+     * How likely each number of Lloyd relaxation rounds is for a Voronoi area (#424), indexed by the
      * rounds, 0 to 5: none leaves the raw Voronoi of uniform sites, chaotic, with many thin cells; more
      * rounds make the cells rounder and more even, near hexagonal. The most likely is 3, the rounds of
-     * the levels that played well ({@link Tessellation.Voronoi#DEFAULT}).
+     * the areas that played well ({@link Tessellation.Voronoi#DEFAULT}).
      */
     public static final List<Double> RELAXATION_WEIGHTS = List.of(1.0, 1.0, 2.0, 3.0, 2.0, 1.0);
 
@@ -152,9 +152,9 @@ public final class Levels {
     }
 
     /**
-     * A way a level is made (#386): a tessellation, drawn after the openness ({@code tessellation}), and, from its
+     * A way an area is made (#386): a tessellation, drawn after the openness ({@code tessellation}), and, from its
      * openness draw, a generator; named by the tessellation's type ({@code name}), or with the generator's after it
-     * when the tessellation has another way ({@code squares-maze}, {@code voronoi-drunkards-walk}). The level's log
+     * when the tessellation has another way ({@code squares-maze}, {@code voronoi-drunkards-walk}). The area's log
      * describes both as {@code {type, params}}, from them.
      */
     private record Strategy(String name, TessellationOf tessellation, Openness openness, double weight) {
@@ -170,16 +170,17 @@ public final class Levels {
         }
     }
 
-    /** The ways a level is made, in the order the strategy draw indexes them. */
+    /** The ways an area is made, in the order the strategy draw indexes them. */
     private static final List<Strategy> WAYS = List.of(
             Strategy.fixed(new Tessellation.Squares(), ROOMS_OPENNESS, 1.0),
-            new Strategy(Tessellation.Voronoi.DEFAULT.type(), Levels::voronoi, CAVES_OPENNESS, 4.0),
+            new Strategy(Tessellation.Voronoi.DEFAULT.type(), GeneratedAreas::voronoi, CAVES_OPENNESS, 4.0),
             Strategy.fixed(Tessellation.Penrose.DEFAULT, CAVES_OPENNESS, 1.0),
             Strategy.fixed(new Tessellation.Hexagons(), CAVES_OPENNESS, 1.0),
             Strategy.fixed(new Tessellation.Rhombille(), CAVES_OPENNESS, 1.0),
             Strategy.maze(new Tessellation.Squares(), 1.0),
             Strategy.maze(new Tessellation.Rhombille(), 1.0),
-            new Strategy(Tessellation.Voronoi.DEFAULT.type() + "-drunkards-walk", Levels::voronoi, WALK_OPENNESS, 2.0));
+            new Strategy(Tessellation.Voronoi.DEFAULT.type() + "-drunkards-walk", GeneratedAreas::voronoi,
+                    WALK_OPENNESS, 2.0));
 
     /** The ways' names, in the order the strategy draw indexes them. */
     public static final List<String> STRATEGIES = WAYS.stream().map(Strategy::name).toList();
@@ -188,25 +189,25 @@ public final class Levels {
     public static final List<Double> STRATEGY_WEIGHTS = WAYS.stream().map(Strategy::weight).toList();
 
     /**
-     * The shapes a level may have (#387), in the order the outline draw indexes them:
+     * The shapes an area may have (#387), in the order the outline draw indexes them:
      * a regular polygon of 3 to 8 sides stretched to its box (4 sides is the whole box), or a
      * star-shaped polygon in it, mostly not convex. The walls on its edge are
      * bedrock ({@link Materials#BEDROCK}).
      */
     private static final List<Outline> OUTLINES = List.of(Outline.Polygon.DEFAULT, Outline.Star.DEFAULT);
 
-    private final LevelShape.Ranges ranges;
+    private final AreaShape.Ranges ranges;
     private final SpawnTable spawnTable;
     private final Map<Strategy, Double> ways;
 
-    /** Levels sized from {@code ranges}, their mobs and finds from {@code spawnTable}. */
-    public Levels(LevelShape.Ranges ranges, SpawnTable spawnTable) {
+    /** Areas sized from {@code ranges}, their mobs and finds from {@code spawnTable}. */
+    public GeneratedAreas(AreaShape.Ranges ranges, SpawnTable spawnTable) {
         this.ranges = ranges;
         this.spawnTable = spawnTable;
         this.ways = waysOf(spawnTable.dungeonBranch());
     }
 
-    /** The ways a level of {@code branch} may be made, by how likely, in the draw's order. */
+    /** The ways an area of {@code branch} may be made, by how likely, in the draw's order. */
     private static Map<Strategy, Double> waysOf(DungeonBranch branch) {
         if (!STRATEGIES.containsAll(branch.ways().keySet())) {
             throw new IllegalArgumentException("ways: " + branch.ways().keySet() + " are not all in " + STRATEGIES);
@@ -221,30 +222,30 @@ public final class Levels {
         return ways;
     }
 
-    /** The main dungeon's levels, its mobs and items, at full size. */
-    public static Levels mainDungeon() {
-        return new Levels(LevelShape.Ranges.FULL, SpawnTable.of(SpawnTable.DUNGEON));
+    /** The main dungeon's areas, its mobs and items, at full size. */
+    public static GeneratedAreas mainDungeon() {
+        return new GeneratedAreas(AreaShape.Ranges.FULL, SpawnTable.of(SpawnTable.DUNGEON));
     }
 
     /**
-     * A generated level: its {@code width} and {@code height} (the box [0, width) x [0, height), in metres) and
+     * A generated area: its {@code width} and {@code height} (the box [0, width) x [0, height), in metres) and
      * {@code cellSide} (#395), the {@code passage} its ways were made for ({@link Area#passage}), the
      * {@code material} its walls are made of, its walls (without ids), its
      * {@code cells} (with their ids; the walls keep their own polygons until the client draws cells, #354), the
-     * stairs up (where a traveller arrives), leading nowhere yet, and down, which say where they lead but have no level
+     * stairs up (where a traveller arrives), leading nowhere yet, and down, which say where they lead but have no area
      * there until someone takes them (all without ids), its mobs (without ids),
      * the {@code finds} on its floor (their stashes without ids), its {@code scenery} (without ids), and how it was
      * made: the {@code tessellation} and
      * {@code generator}, each {@code {type, params}} (docs/log.md, {@code snapshot}), the {@code floor}, and the area's
      * {@code name} and {@code branch}.
      */
-    public record Level(int depth, double width, double height, double cellSide, double passage, Material material,
-            List<Entity> walls, List<Cell> cells, List<Stairs> stairsUp,
+    public record GeneratedArea(int depth, double width, double height, double cellSide, double passage,
+            Material material, List<Entity> walls, List<Cell> cells, List<Stairs> stairsUp,
             List<Stairs> stairsDown, List<Inhabitant> mobs, List<FilledStash> finds, List<Entity> scenery,
             Map<String, Object> tessellation, Map<String, Object> generator, Map<String, Object> outline,
             Floor floor, String name, String branch) {
 
-        public Level {
+        public GeneratedArea {
             walls = List.copyOf(walls);
             cells = List.copyOf(cells);
             stairsUp = List.copyOf(stairsUp);
@@ -254,7 +255,7 @@ public final class Levels {
             scenery = List.copyOf(scenery);
         }
 
-        /** The level's area, at area time 0, with no one to act. */
+        /** The {@code area} resource, at area time 0, with no one to act. */
         public Area area() {
             return new Area(name, 0.0, depth, null, List.of()).withPassage(passage)
                     .withFloor(floor).withBranch(branch);
@@ -264,29 +265,39 @@ public final class Levels {
         public Position up() {
             return stairsUp.getFirst().position();
         }
+
+        /** How it was made, as the first snapshot of its log says it (docs/log.md, {@code snapshot}). */
+        public Map<String, Object> generation() {
+            Map<String, Object> generation = new LinkedHashMap<>();
+            generation.put("tessellation", tessellation);
+            generation.put("generator", generator);
+            generation.put("outline", outline);
+            return generation;
+        }
     }
 
-    /** The level at {@code depth} with one stairs up, as a game's first has. */
-    public Level make(int depth, RandomGenerator rng) {
+    /** The area at {@code depth} with one stairs up, as a game's first has. */
+    public GeneratedArea make(int depth, RandomGenerator rng) {
         return make(depth, 1, List.of(), List.of(), rng);
     }
 
     /**
-     * The level at {@code depth}, every choice drawn from {@code rng}, none logged: the way it is
+     * The area at {@code depth}, every choice drawn from {@code rng}, none logged: the way it is
      * made and its wall material ({@link Chance#wallMaterial}), its {@link Ground}, where in their cells its stairs are
      * ({@link OpenFloor}), their masses, and each mob
      * made and placed ({@link Population#settle}), its floor, the finds that
      * lie on it ({@link Finds#lie}), and last its scenery ({@link Furnishing}). A crafted floor is made from its plan
-     * instead ({@link PlannedLevel}), with one stairs up.
+     * instead ({@link PlannedArea}), with one stairs up.
      *
      * @param ups   how many stairs up it has: as many as lead down to it
      * @param wings the wings it has an entrance to, a stairs down each
      * @param promises the enchanted items it has whatever else lies there
      */
-    public Level make(int depth, int ups, List<DungeonBranch> wings, List<Promise> promises, RandomGenerator rng) {
+    public GeneratedArea make(int depth, int ups, List<DungeonBranch> wings, List<Promise> promises,
+            RandomGenerator rng) {
         DungeonBranch branch = spawnTable.dungeonBranch();
         if (branch.plan() != null) {
-            return new PlannedLevel(spawnTable, depth).make(rng);
+            return new PlannedArea(spawnTable, depth).make(rng);
         }
         Chance chance = new Chance(rng);
         Strategy way = List.copyOf(ways.keySet()).get(chance.categorical(List.copyOf(ways.values())));
@@ -294,7 +305,7 @@ public final class Levels {
         Ground ground = roomyGround(way, depth, branch.isBottom(depth) ? new WorldGen.StairCount(ups, 1, 1)
                 : new WorldGen.StairCount(ups, branch.minStairsDown() + wings.size(),
                         branch.maxStairsDown() + wings.size()), 1 + wings.size(), rng);
-        LevelShape shape = ground.shape();
+        AreaShape shape = ground.shape();
         Layout layout = new OpenFloor(ground.layout()).withStairsAnywhere(
                 new OpenFloor.Need(Math.max(STAIRS_CLEAR, ground.passerRadius() + WorldGen.MARGIN), Finds.APART), rng);
         List<Stairs> up = layout.ups().stream().map(at -> varied(rng, Stairs.up("stairs up"), at)).toList();
@@ -306,8 +317,8 @@ public final class Levels {
                 finds.stream().map(FilledStash::stash)).toList();
         List<Entity> scenery = new Furnishing(spawnTable, ground.passerRadius())
                 .furnish(ground.box(), layout, there, rng);
-        return new Level(depth, shape.width(), shape.height(), shape.cellSide(), ground.passerRadius(), material,
-                layout.cellWalls(material, Materials.standard().get(Materials.BEDROCK)),
+        return new GeneratedArea(depth, shape.width(), shape.height(), shape.cellSide(), ground.passerRadius(),
+                material, layout.cellWalls(material, Materials.standard().get(Materials.BEDROCK)),
                 layout.cells(), up, down, mobs, finds, scenery,
                 typed(ground.tessellation().type(),
                         ground.tessellation().params(shape.width(), shape.height(), shape.cellSide())),
@@ -335,8 +346,8 @@ public final class Levels {
     private static final double STAIRS_CLEAR = 0.5;
 
     /**
-     * How many grounds are drawn for a level before the roomiest of them is taken, short of the branch's least floor
-     * or not: so small {@link LevelShape.Ranges}, which may hardly ever reach it, still make a level.
+     * How many grounds are drawn for an area before the roomiest of them is taken, short of the branch's least floor
+     * or not: so small {@link AreaShape.Ranges}, which may hardly ever reach it, still make an area.
      */
     private static final int GROUND_ATTEMPTS = 10;
 
@@ -360,7 +371,7 @@ public final class Levels {
             }
         }
         if (roomiest == null) {
-            throw new IllegalStateException("level at depth " + depth + ": no room for " + stairs.ups()
+            throw new IllegalStateException("area at depth " + depth + ": no room for " + stairs.ups()
                     + " stairs up and " + leastDowns + " down in " + GROUND_ATTEMPTS + " attempts");
         }
         return roomiest;
@@ -368,19 +379,19 @@ public final class Levels {
 
     /**
      * A ground of {@code way}, drawn in this order: its width and height, the species of its mobs
-     * ({@link Population#draw}), its cell side for the biggest of them ({@link LevelShape}), its outline and
-     * openness, a Voronoi level's relaxation rounds, then the layout. An extra large first floor has the mobs of an
+     * ({@link Population#draw}), its cell side for the biggest of them ({@link AreaShape}), its outline and
+     * openness, a Voronoi area's relaxation rounds, then the layout. An extra large first floor has the mobs of an
      * ordinary one, whose size is drawn after its own: a new character is as weak in a bigger one.
      */
     private Ground ground(Strategy way, int depth, WorldGen.StairCount stairs, RandomGenerator rng) {
         Chance chance = new Chance(rng);
         DungeonBranch branch = spawnTable.dungeonBranch();
         boolean large = branch.extraLargeDepths().contains(depth);
-        LevelShape.Box box = (large ? ranges.extraLarge() : ranges).box(chance);
-        LevelShape.Box counted = large && depth == 0 ? ranges.box(chance) : box;
+        AreaShape.Box box = (large ? ranges.extraLarge() : ranges).box(chance);
+        AreaShape.Box counted = large && depth == 0 ? ranges.box(chance) : box;
         Population population = Population.draw(spawnTable, depth, counted, Population.maxRadius(box, ranges), rng);
         double passerRadius = population.passerRadius(PASSER_RADIUS);
-        LevelShape shape = box.shape(chance, passerRadius, ranges);
+        AreaShape shape = box.shape(chance, passerRadius, ranges);
         Outline outline = OUTLINES.get(chance.index(OUTLINES.size()));
         Generator generator = way.openness().generator().of(way.openness().draw(chance), shape,
                 outline.leastShare());
@@ -391,13 +402,13 @@ public final class Levels {
         return new Ground(box, population, passerRadius, shape, outline, generator, tessellation, layout);
     }
 
-    /** A level laid out, with nothing on it yet: its {@code layout}, what made it, and who will live there. */
-    private record Ground(LevelShape.Box box, Population population, double passerRadius, LevelShape shape,
+    /** An area laid out, with nothing on it yet: its {@code layout}, what made it, and who will live there. */
+    private record Ground(AreaShape.Box box, Population population, double passerRadius, AreaShape shape,
             Outline outline, Generator generator, Tessellation tessellation, Layout layout) {
 
         /** Its open floor, in square metres. */
         double floorArea() {
-            return Levels.floorArea(layout.cells());
+            return GeneratedAreas.floorArea(layout.cells());
         }
     }
 

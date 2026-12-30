@@ -9,7 +9,7 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 /**
- * #438: the live mover of area:5f0e96a2-1a5b-42b5-a36c-345d06735769 (level 1259) that stepped between two
+ * #438: the live mover of area:5f0e96a2-1a5b-42b5-a36c-345d06735769 that stepped between two
  * points 0.23 m apart for ever: an opening 0.622 m wide, between a wall's corner and the cells'
  * floor-only vertex, passed the search (2r = 0.6) but not {@link Erosion} (no stretch of it 0.33 m
  * from the wall), so its middle, 0.155 m from the corner, became a waypoint, and the {@link Refiner}

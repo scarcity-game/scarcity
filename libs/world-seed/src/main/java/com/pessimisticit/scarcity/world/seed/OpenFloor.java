@@ -13,7 +13,7 @@ import java.util.random.RandomGenerator;
 
 /**
  * The open floor of a layout, to put things anywhere on it: on the middles of its cells they would show the tiling the
- * level was made of.
+ * area was made of.
  */
 final class OpenFloor {
 

@@ -16,12 +16,12 @@ import java.util.Set;
 import java.util.random.RandomGenerator;
 
 /**
- * The items lying on the floor of a level as it is made (#1627): each find in a stash of its own, anywhere on
+ * The items lying on the floor of an area as it is made (#1627): each find in a stash of its own, anywhere on
  * the floor that a character can walk to from the stairs up. A layout's spawns won't do: a few are out of reach
  * (#1606), and they are only part of the floor. Every draw is unlogged.
  *
  * @param spawnTable what they are drawn from
- * @param depth      the level's
+ * @param depth      the area's
  */
 record Finds(SpawnTable spawnTable, int depth, List<Promise> promises) {
 
@@ -33,13 +33,13 @@ record Finds(SpawnTable spawnTable, int depth, List<Promise> promises) {
     static final double APART = 1.0;
 
     /** Where a find lies: a character can stand on it. */
-    private static final OpenFloor.Need NEED = new OpenFloor.Need(Levels.PASSER_RADIUS, APART);
+    private static final OpenFloor.Need NEED = new OpenFloor.Need(GeneratedAreas.PASSER_RADIUS, APART);
 
     /**
-     * The finds of the level laid out as {@code layout} in {@code box} ({@link #scatter}), then at the branch's bottom
+     * The finds of the area laid out as {@code layout} in {@code box} ({@link #scatter}), then at the branch's bottom
      * its prize or its hoard, where the generator put stairs down: the farthest from the first stairs up.
      */
-    List<FilledStash> lie(LevelShape.Box box, Layout layout, RandomGenerator rng) {
+    List<FilledStash> lie(AreaShape.Box box, Layout layout, RandomGenerator rng) {
         List<FilledStash> finds = new ArrayList<>(scatter(box, layout, rng));
         DungeonBranch branch = spawnTable.dungeonBranch();
         List<Item> treasure = new ArrayList<>();
@@ -57,12 +57,12 @@ record Finds(SpawnTable spawnTable, int depth, List<Promise> promises) {
     }
 
     /**
-     * The finds of the level laid out as {@code layout} in {@code box}: how many, as {@link Population#count}, and
+     * The finds of the area laid out as {@code layout} in {@code box}: how many, as {@link Population#count}, and
      * those promised first beside them ({@link SpawnTable#promised}); then for each the item
      * ({@link SpawnTable#find}), its id, and its spot, any of the free ones alike. None once there is no spot left.
      * The stashes have no ids.
      */
-    private List<FilledStash> scatter(LevelShape.Box box, Layout layout, RandomGenerator rng) {
+    private List<FilledStash> scatter(AreaShape.Box box, Layout layout, RandomGenerator rng) {
         if (spawnTable.dungeonBranch().finds().isEmpty()) {
             return List.of();
         }
@@ -86,7 +86,7 @@ record Finds(SpawnTable spawnTable, int depth, List<Promise> promises) {
 
     /** The cells in reach whose middles are {@link #APART} from every stairs, in the layout's order. */
     private static List<Cell> spots(Layout layout) {
-        Set<String> reached = new Reach(layout).cells(Levels.PASSER_RADIUS, Set.of());
+        Set<String> reached = new Reach(layout).cells(GeneratedAreas.PASSER_RADIUS, Set.of());
         List<Cell> spots = new ArrayList<>();
         for (Cell cell : layout.cells()) {
             Position middle = cell.position();

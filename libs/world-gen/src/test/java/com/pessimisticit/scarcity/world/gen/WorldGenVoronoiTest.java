@@ -7,8 +7,8 @@ import java.lang.management.ThreadMXBean;
 import java.util.SplittableRandom;
 import org.junit.jupiter.api.Test;
 
-/** {@link Tessellation.Voronoi}: a Voronoi tessellation with caves in it (#312), and what every cave level is. */
-class WorldGenVoronoiTest extends CaveLevelContract {
+/** {@link Tessellation.Voronoi}: a Voronoi tessellation with caves in it (#312), and what every cave area is. */
+class WorldGenVoronoiTest extends CaveAreaContract {
 
     @Override
     CellGraph graph(Chance chance) {
@@ -29,11 +29,11 @@ class WorldGenVoronoiTest extends CaveLevelContract {
     }
 
     @Test
-    void aLevelSixteenTimesTheAreaIsMadeInSeconds() {
+    void anAreaSixteenTimesTheSizeIsMadeInSeconds() {
         // 96 x 72 m, about 10,800 cells (#371): it once took minutes, and its caves need more than
         // a hundred rounds of joining passages. It takes about 4 s on one core, run alone. The bound
         // is on this thread's CPU time, not the wall clock, so a loaded machine (other tests run in
-        // parallel, other builds) does not fail it (#553); making levels uses no other thread.
+        // parallel, other builds) does not fail it (#553); making areas uses no other thread.
         ThreadMXBean threads = ManagementFactory.getThreadMXBean();
         long start = threads.getCurrentThreadCpuTime();
         Layout big = new WorldGen(Tessellation.Voronoi.DEFAULT, generator()).make(Frames.box(96.0, 72.0, MOVER), MOVER,

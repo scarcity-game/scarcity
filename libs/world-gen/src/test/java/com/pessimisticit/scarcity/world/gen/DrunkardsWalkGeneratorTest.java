@@ -114,7 +114,7 @@ class DrunkardsWalkGeneratorTest {
         assertThat(walked).isLessThan(0.85 * caved);
     }
 
-    /** The mean distance from an open cell's centroid to the nearest wall in a level of ordinary size. */
+    /** The mean distance from an open cell's centroid to the nearest wall in an area of ordinary size. */
     private static double meanClearance(Generator generator, long seed) {
         Chance chance = new Chance(new SplittableRandom(seed));
         CellGraph graph = Tessellation.Voronoi.DEFAULT.make(52.0, 44.0, 1.0, chance);

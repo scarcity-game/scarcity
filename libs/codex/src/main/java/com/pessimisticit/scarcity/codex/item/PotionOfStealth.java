@@ -4,7 +4,7 @@ import com.pessimisticit.scarcity.codex.effect.Effects;
 import com.pessimisticit.scarcity.world.model.item.Potion;
 import com.pessimisticit.scarcity.world.model.rules.Draught;
 
-/** A potion of stealth: steps heard from a third as far, long enough to cross a level. */
+/** A potion of stealth: steps heard from a third as far, long enough to cross an area. */
 public final class PotionOfStealth extends Potion {
 
     /** Its prototype's name. */

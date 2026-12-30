@@ -92,7 +92,7 @@ const stairsState = {
   radius: 0.4,
   overlap: true,
 };
-// The test room's stairs lead to the dungeon level's stairs (a level below); those lead nowhere yet (`to` null).
+// The test room's stairs lead to the dungeon area's stairs (an area below); those lead nowhere yet (`to` null).
 export const DUNGEON_STAIRS = 'entity:00000000-0000-4000-8000-000000000316';
 
 type Box = [number, number, number, number];
@@ -393,7 +393,7 @@ export const bobsGame = {
   owner: { sub: '0d6f0c1e-2222-4c2e-9a77-000000000002', username: 'bob' },
 };
 
-// A dungeon level as world generates it (#311): libs/world-seed `Levels.make(1, new SplittableRandom(311))`, rounded to
+// A dungeon area as world generates it (#311): libs/world-seed `GeneratedAreas.make(1, new SplittableRandom(311))`, rounded to
 // mm. Squares of 0.8 m with rooms and corridors in a 24 x 18 m box; the hermit on the stairs up, the stairs down, a mouse.
 export const DUNGEON = 'area:00000000-0000-4000-8000-000000000300';
 const dungeonWalls = wallsOf(
@@ -1511,8 +1511,8 @@ export const bestiary = {
   ...{ name: 'Bestiary', time: 900, depth: 1 },
 };
 
-// Fog of war: a generated descent level as the server serves it to a player who has walked through part of it: what is
-// in sight now, and what was seen before (`remembered`). fogView.json is the output of world-engine's `Fog` for a level
+// Fog of war: a generated descent area as the server serves it to a player who has walked through part of it: what is
+// in sight now, and what was seen before (`remembered`). fogView.json is the output of world-engine's `Fog` for an area
 // of world-seed's, not drawn by hand, so the scene shows the server's own line of sight.
 export const FOG = 'area:00000000-0000-4000-8000-000000000900';
 export const FOG_PLAYER = 'entity:00000000-0000-4000-8000-000000000901';
@@ -1571,7 +1571,7 @@ export const fogEntities = [
   },
 ];
 export const fogCells = fogView.cells;
-/** The same level with no mob in sight, so the player can navigate. */
+/** The same area with no mob in sight, so the player can navigate. */
 export const QUIET = 'area:00000000-0000-4000-8000-000000000910';
 export const quietEntities = fogEntities.filter(
   (each) => !('entityKind' in each && each.entityKind === 'mob' && !('remembered' in each)),

@@ -1,6 +1,6 @@
 package com.pessimisticit.scarcity.world.gen;
 
-/** The {@link WorldGen.Frame} of a level filling its box, as the tests mostly make them. */
+/** The {@link WorldGen.Frame} of an area filling its box, as the tests mostly make them. */
 final class Frames {
 
     private Frames() {

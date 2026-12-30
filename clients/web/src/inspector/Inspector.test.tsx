@@ -8,7 +8,7 @@ const area: Resource = {
   resourceKind: 'area',
   version: 1,
   children: ['entity:2'],
-  name: 'Level 3',
+  name: 'Dungeon 3',
   depth: 3,
   time: 0,
 };
@@ -38,7 +38,7 @@ describe('Inspector of stairs', () => {
         isStale={() => false}
       />,
     );
-    expect(screen.getByText('up (to another level)')).toBeInTheDocument();
+    expect(screen.getByText('up (to another area)')).toBeInTheDocument();
     expect(screen.queryByText(/entity:/)).toBeNull();
     expect(screen.queryByRole('button', { name: /^Show/ })).toBeNull();
   });

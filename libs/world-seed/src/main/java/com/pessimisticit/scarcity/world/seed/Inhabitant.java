@@ -12,7 +12,7 @@ import java.util.Comparator;
 import java.util.List;
 
 /**
- * A mob a level is made with (#1507): the {@code creature}, which wears and wields what it does of its {@code items},
+ * A mob an area is made with (#1507): the {@code creature}, which wears and wields what it does of its {@code items},
  * and those items, with their ids.
  */
 public record Inhabitant(Creature creature, List<Item> items) {

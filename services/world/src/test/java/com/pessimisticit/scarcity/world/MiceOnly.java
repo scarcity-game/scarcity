@@ -12,7 +12,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Primary;
 
 /**
- * Generated levels with one mouse each, which acts only when a test plays it, and one find, some pebbles: these tests
+ * Generated areas with one mouse each, which acts only when a test plays it, and one find, some pebbles: these tests
  * are about crossings, turns and the wire. What lives on a floor is libs/world-seed's and libs/codex's to test.
  */
 @TestConfiguration(proxyBeanMethods = false)

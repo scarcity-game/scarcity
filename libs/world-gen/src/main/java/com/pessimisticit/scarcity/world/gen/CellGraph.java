@@ -46,7 +46,7 @@ public interface CellGraph {
      * that touches an open cell (shares an edge or a vertex with it), its polygon the cell's own
      * (docs/areas.md, "Walls"). They leave no gap between the open cells and the outside.
      * Rock deeper in has no wall: nothing reaches it, and a wall's size and shape mustn't tell a
-     * player how far the rock goes. They have no material and no mass yet: the level gives them
+     * player how far the rock goes. They have no material and no mass yet: the area gives them
      * its material ({@code Layout.cellWalls(material)}).
      */
     default List<Entity> walls(BitSet open) {
