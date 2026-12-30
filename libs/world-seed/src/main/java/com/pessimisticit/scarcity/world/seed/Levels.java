@@ -35,7 +35,7 @@ import java.util.stream.Stream;
  * a person and the biggest of its mobs: squares with rooms and corridors, or a Voronoi tessellation or an
  * aperiodic Penrose rhomb tiling, hexagons or the rhombille tiling with caves, or squares or the rhombille
  * tiling with a maze (#422), or a Voronoi tessellation with a drunkard's walk (#423), drawn per level
- * (a categorical over {@link #STRATEGIES} by {@link #STRATEGY_WEIGHTS}, mostly Voronoi;
+ * (a categorical over {@link #STRATEGIES} by {@link #STRATEGY_WEIGHTS}, half of them Voronoi;
  * each is possible at every depth; choosing by depth is #418's; a Voronoi level
  * draws its relaxation rounds, #424). The stairs back up are at the layout's up point (where a
  * traveller arrives), the stairs down at its down point and its mobs ({@link Population}, #1507) at drawn
@@ -173,18 +173,18 @@ public final class Levels {
     /** The ways a level is made, in the order the strategy draw indexes them. */
     private static final List<Strategy> WAYS = List.of(
             Strategy.fixed(new Tessellation.Squares(), ROOMS_OPENNESS, 1.0),
-            new Strategy(Tessellation.Voronoi.DEFAULT.type(), Levels::voronoi, CAVES_OPENNESS, 9.0),
+            new Strategy(Tessellation.Voronoi.DEFAULT.type(), Levels::voronoi, CAVES_OPENNESS, 4.0),
             Strategy.fixed(Tessellation.Penrose.DEFAULT, CAVES_OPENNESS, 1.0),
             Strategy.fixed(new Tessellation.Hexagons(), CAVES_OPENNESS, 1.0),
             Strategy.fixed(new Tessellation.Rhombille(), CAVES_OPENNESS, 1.0),
             Strategy.maze(new Tessellation.Squares(), 1.0),
             Strategy.maze(new Tessellation.Rhombille(), 1.0),
-            new Strategy(Tessellation.Voronoi.DEFAULT.type() + "-drunkards-walk", Levels::voronoi, WALK_OPENNESS, 5.0));
+            new Strategy(Tessellation.Voronoi.DEFAULT.type() + "-drunkards-walk", Levels::voronoi, WALK_OPENNESS, 2.0));
 
     /** The ways' names, in the order the strategy draw indexes them. */
     public static final List<String> STRATEGIES = WAYS.stream().map(Strategy::name).toList();
 
-    /** How likely each way is, in the order of {@link #STRATEGIES}: 7 in 10 are Voronoi, the best liked. */
+    /** How likely each way is, in the order of {@link #STRATEGIES}: half are Voronoi, the best liked. */
     public static final List<Double> STRATEGY_WEIGHTS = WAYS.stream().map(Strategy::weight).toList();
 
     /**
