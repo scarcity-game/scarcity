@@ -49,6 +49,11 @@ public record Layout(
         return downs.getFirst();
     }
 
+    /** The same layout with its stairs at {@code newUps} and {@code newDowns}. */
+    public Layout withStairs(List<Position> newUps, List<Position> newDowns) {
+        return new Layout(walls, cells, outer, openCells, newUps, newDowns, spawns);
+    }
+
     /** Where all the stairs go, up and down. */
     public List<Position> stairs() {
         return Stream.concat(ups.stream(), downs.stream()).toList();

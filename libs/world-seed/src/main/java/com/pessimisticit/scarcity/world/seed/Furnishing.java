@@ -9,6 +9,7 @@ import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Scenery;
 import com.pessimisticit.scarcity.world.model.Segment;
+import com.pessimisticit.scarcity.world.model.rules.DungeonBranch;
 import com.pessimisticit.scarcity.world.model.rules.SpawnTable;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -21,6 +22,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.random.RandomGenerator;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * The scenery of a level as it is made (docs/areas.md, "Scenery"), put where nothing else is. Every draw is unlogged.
@@ -39,47 +41,111 @@ record Furnishing(SpawnTable spawnTable, double widest) {
     /** What is left free between a solid piece and a wall, or a mover that passes it, in metres. */
     private static final double SPARE = 0.05;
 
-    /** How many spots are tried for a solid piece before it is left out. */
+    /** How many spots are tried for a piece before it is left out. */
     private static final int ATTEMPTS = 30;
+
+    /** The least distance between two marks of wear, and from one to what is there already, in metres. */
+    private static final double MARKS_APART = 0.6;
+
+    /** The least share of its size a mark has: it is made smaller to fit beside a wall. */
+    private static final double SMALLEST = 0.5;
 
     /** A place for a piece: {@code clearance} metres from the nearest wall, on one that faces {@code direction}. */
     private record Spot(Position position, double clearance, double direction) {
     }
 
+    /** A wall's face before a floor cell, which faces {@code direction}. */
+    private record Face(Segment edge, double direction) {
+
+        /** Just off the wall, {@code share} of the way along. */
+        Spot at(double share) {
+            Position from = edge.from();
+            Position on = from.toward(from.angleTo(edge.to()), share * from.distanceTo(edge.to()));
+            return new Spot(on.toward(direction, OFF_WALL), 0.0, direction);
+        }
+
+        /** Anywhere a piece of {@code radius} doesn't stick out past an end; the middle of a face too short for it. */
+        Spot anywhere(double radius, RandomGenerator rng) {
+            double end = Math.min(0.5, radius / edge.from().distanceTo(edge.to()));
+            return at(new Draws(rng).uniform(end, 1.0 - end).value());
+        }
+    }
+
+    /** A level being furnished: where there is room, and what is {@code taken}. */
+    private final class Place {
+
+        private final OpenFloor openFloor;
+        private final List<Face> faces;
+        private final List<Position> taken;
+        private final Ways ways;
+        private final RandomGenerator rng;
+
+        Place(Layout layout, List<Entity> there, RandomGenerator rng) {
+            this.openFloor = new OpenFloor(layout);
+            this.faces = faces(layout);
+            this.taken = new ArrayList<>(layout.stairs());
+            there.forEach(entity -> taken.add(entity.position()));
+            this.ways = new Ways(layout, taken);
+            this.rng = rng;
+        }
+
+        /** {@code piece} put somewhere {@code apart} metres from all there is; empty if there is no room. */
+        Optional<Entity> put(Scenery piece, double apart) {
+            Optional<Spot> drawn = piece.mounted() ? onWall(piece, apart)
+                    : onFloor(piece, new OpenFloor.Need(piece.overlap() ? SMALLEST * piece.radius()
+                            : piece.radius() + SPARE, apart));
+            return drawn.map(spot -> {
+                taken.add(spot.position());
+                if (!piece.overlap()) {
+                    ways.shut(spot.position(), piece.radius());
+                }
+                return placed(piece, spot, rng);
+            });
+        }
+
+        private Optional<Spot> onWall(Scenery piece, double apart) {
+            for (int attempt = 0; attempt < ATTEMPTS && !faces.isEmpty(); attempt++) {
+                Spot spot = faces.get(new Chance(rng).index(faces.size())).anywhere(piece.radius(), rng);
+                if (taken.stream().allMatch(other -> other.distanceTo(spot.position()) >= apart)) {
+                    return Optional.of(spot);
+                }
+            }
+            return Optional.empty();
+        }
+
+        private Optional<Spot> onFloor(Scenery piece, OpenFloor.Need need) {
+            List<Cell> cells = openFloor.cells();
+            for (int attempt = 0; attempt < ATTEMPTS; attempt++) {
+                Optional<Position> at = openFloor.in(cells.get(new Chance(rng).index(cells.size())), need, taken, rng);
+                if (at.isPresent() && (piece.overlap() || ways.shutsNoWay(at.get(), piece.radius()))) {
+                    return Optional.of(new Spot(at.get(), openFloor.clearance(at.get()), 0.0));
+                }
+            }
+            return Optional.empty();
+        }
+    }
+
     /**
-     * The scenery of the level laid out as {@code layout} in {@code box}, without ids: how many, as
-     * {@link Population#count}, then for each which ({@link SpawnTable#scenery}), its spot, any of the free ones
-     * alike, and its size and turn. One with no spot left is not made.
+     * The scenery of the level laid out as {@code layout} in {@code box}, without ids: first the pieces
+     * ({@link SpawnTable#scenery}), then the marks of wear ({@link SpawnTable#mark}). How many of each, as
+     * {@link Population#count}, then for each which, its spot, anywhere there is room, and its size and turn. One
+     * there is no room for is not made.
      *
      * @param there what stands or lies on the level already
      */
     List<Entity> furnish(LevelShape.Box box, Layout layout, List<Entity> there, RandomGenerator rng) {
-        if (spawnTable.dungeonBranch().scenery().isEmpty()) {
-            return List.of();
-        }
-        int count = Population.count(box, spawnTable.dungeonBranch().squareMetresPerScenery(), rng);
-        List<Spot> onFloor = floor(layout);
-        List<Spot> onWalls = faces(layout);
-        List<Position> taken = new ArrayList<>(layout.stairs());
-        there.forEach(entity -> taken.add(entity.position()));
-        Ways ways = new Ways(layout, taken);
+        DungeonBranch branch = spawnTable.dungeonBranch();
+        Place place = new Place(layout, there, rng);
         List<Entity> made = new ArrayList<>();
-        for (int each = 0; each < count; each++) {
-            Scenery piece = spawnTable.scenery(rng);
-            List<Spot> free = (piece.mounted() ? onWalls : onFloor).stream()
-                    .filter(spot -> taken.stream().allMatch(other -> other.distanceTo(spot.position()) >= APART))
-                    .toList();
-            Optional<Spot> drawn = piece.overlap() ? any(free, rng) : ways.beside(piece, free, rng);
-            drawn.ifPresent(spot -> {
-                taken.add(spot.position());
-                made.add(placed(piece, spot, rng));
-            });
+        int pieces = branch.scenery().isEmpty() ? 0 : Population.count(box, branch.squareMetresPerScenery(), rng);
+        for (int each = 0; each < pieces; each++) {
+            place.put(spawnTable.scenery(rng), APART).ifPresent(made::add);
+        }
+        int marks = branch.marks().isEmpty() ? 0 : Population.count(box, branch.squareMetresPerMark(), rng);
+        for (int each = 0; each < marks; each++) {
+            place.put(spawnTable.mark(rng), MARKS_APART).ifPresent(made::add);
         }
         return made;
-    }
-
-    private static Optional<Spot> any(List<Spot> spots, RandomGenerator rng) {
-        return spots.isEmpty() ? Optional.empty() : Optional.of(spots.get(new Chance(rng).index(spots.size())));
     }
 
     /**
@@ -98,27 +164,19 @@ record Furnishing(SpawnTable spawnTable, double widest) {
         Ways(Layout layout, List<Position> taken) {
             this.open = layout.cells().stream().filter(cell -> cell.kind().open()).toList();
             this.reach = new Reach(layout);
-            this.used = taken.stream().map(at -> Reach.at(open, at).id()).collect(Collectors.toSet());
+            this.used = taken.stream().map(at -> OpenFloor.at(open, at).id()).collect(Collectors.toSet());
             this.shut = new HashMap<>();
             shut.put(Levels.PASSER_RADIUS, Set.of());
             shut.put(widest, Set.of());
         }
 
-        /** One of {@code free} where the solid {@code piece} shuts no way, drawn; empty if none tried would do. */
-        Optional<Spot> beside(Scenery piece, List<Spot> free, RandomGenerator rng) {
-            List<Spot> left = new ArrayList<>(free);
-            left.removeIf(spot -> spot.clearance() < piece.radius() + SPARE);
-            for (int attempt = 0; attempt < ATTEMPTS && !left.isEmpty(); attempt++) {
-                Spot spot = left.remove(new Chance(rng).index(left.size()));
-                if (shutsNoWay(spot.position(), piece.radius())) {
-                    shut.replaceAll((radius, _) -> shutBy(spot.position(), piece.radius(), radius));
-                    return Optional.of(spot);
-                }
-            }
-            return Optional.empty();
+        /** Notes that a solid piece of {@code pieceRadius} stands {@code at} there. */
+        void shut(Position at, double pieceRadius) {
+            shut.replaceAll((radius, _) -> shutBy(at, pieceRadius, radius));
         }
 
-        private boolean shutsNoWay(Position at, double pieceRadius) {
+        /** Whether a solid piece of {@code pieceRadius} may stand {@code at} there. */
+        boolean shutsNoWay(Position at, double pieceRadius) {
             return shut.keySet().stream().allMatch(radius -> {
                 Set<String> now = shutBy(at, pieceRadius, radius);
                 Set<String> wanted = reach.cells(radius, shut.get(radius));
@@ -138,7 +196,7 @@ record Furnishing(SpawnTable spawnTable, double widest) {
 
     /** {@code piece} at {@code position} in {@code layout}, or on the nearest wall's face if it belongs on one. */
     Entity at(Scenery piece, Layout layout, Position position, RandomGenerator rng) {
-        Spot nearest = (piece.mounted() ? faces(layout) : floor(layout)).stream()
+        Spot nearest = (piece.mounted() ? faces(layout).stream().map(face -> face.at(0.5)) : middles(layout))
                 .min(Comparator.<Spot>comparingDouble(spot -> spot.position().distanceTo(position))
                         .thenComparingDouble(Spot::direction)).orElseThrow();
         return placed(piece, nearest, rng);
@@ -158,34 +216,27 @@ record Furnishing(SpawnTable spawnTable, double widest) {
         return ((Scenery) at.withRadius(radius)).pointing(draws.uniform(0.0, 2 * Math.PI).value());
     }
 
-    /** The middles of the floor cells, in the layout's order. */
-    private static List<Spot> floor(Layout layout) {
+    /** The middles of the floor cells: what is drawn by hand stands on them. */
+    private static Stream<Spot> middles(Layout layout) {
         return layout.cells().stream().filter(cell -> cell.kind().open())
-                .map(cell -> new Spot(cell.position(), cell.clearance(), 0.0)).toList();
+                .map(cell -> new Spot(cell.position(), cell.clearance(), 0.0));
     }
 
-    /** The middles of the walls' faces, each just off its wall and facing the floor before it. */
-    private static List<Spot> faces(Layout layout) {
+    /** The walls' faces: edges of the floor cells before them, to whose left the floor lies. */
+    private static List<Face> faces(Layout layout) {
         Map<String, Cell> cells = new HashMap<>();
         layout.cells().forEach(cell -> cells.put(cell.id(), cell));
-        List<Spot> faces = new ArrayList<>();
+        List<Face> faces = new ArrayList<>();
         for (Cell cell : layout.cells()) {
             ConvexOutline outline = new ConvexOutline(cell.polygon());
-            for (int edge = 0; cell.kind().open() && edge < cell.neighbours().size(); edge++) {
-                Cell across = cells.get(cell.neighbours().get(edge).cell());
+            for (int each = 0; cell.kind().open() && each < cell.neighbours().size(); each++) {
+                Cell across = cells.get(cell.neighbours().get(each).cell());
                 if (across != null && across.kind() == Cell.Kind.WALL) {
-                    faces.add(face(outline.edge(edge)));
+                    Segment edge = outline.edge(each);
+                    faces.add(new Face(edge, edge.from().angleTo(edge.to()) + Math.PI / 2));
                 }
             }
         }
         return faces;
-    }
-
-    /** On an edge of a floor cell, which lies to its left: cells go counter-clockwise. */
-    private static Spot face(Segment edge) {
-        Position from = edge.from();
-        Position to = edge.to();
-        double inward = from.angleTo(to) + Math.PI / 2;
-        return new Spot(from.midpoint(to).toward(inward, OFF_WALL), 0.0, inward);
     }
 }

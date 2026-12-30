@@ -2,7 +2,6 @@ package com.pessimisticit.scarcity.world.seed;
 
 import com.pessimisticit.scarcity.world.gen.Layout;
 import com.pessimisticit.scarcity.world.model.Cell;
-import com.pessimisticit.scarcity.world.model.Position;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.HashMap;
@@ -14,21 +13,13 @@ import java.util.Set;
 /** Where one can go from a layout's first stairs up, by the rule a way is planned with (docs/areas.md, "Cells"). */
 final class Reach {
 
-    /** How far apart, in metres, the two ways of computing one cell's centroid may put it. */
-    private static final double SAME = 1e-6;
-
     private final Map<String, Cell> cells;
     private final Cell start;
 
     Reach(Layout layout) {
         this.cells = new HashMap<>();
         layout.cells().forEach(cell -> cells.put(cell.id(), cell));
-        this.start = at(layout.cells(), layout.up());
-    }
-
-    /** The one of {@code cells} whose middle is {@code middle}. */
-    static Cell at(List<Cell> cells, Position middle) {
-        return cells.stream().filter(cell -> cell.position().distanceTo(middle) < SAME).findFirst().orElseThrow();
+        this.start = OpenFloor.at(new OpenFloor(layout).cells(), layout.up());
     }
 
     /** The ids of the cells a mover of {@code radius} can go to without entering one of {@code shut}. */

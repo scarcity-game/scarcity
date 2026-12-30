@@ -55,6 +55,14 @@ public final class Graveyard extends Wing {
     }
 
     @Override
+    public Map<Rarity, List<String>> marks() {
+        return Map.of(
+                Rarity.COMMON, List.of(Scenery.WEEDS, Scenery.FLOOR_CRACK, Scenery.WALL_CRACK),
+                Rarity.UNCOMMON, List.of(Scenery.IVY, Scenery.MOULD, Scenery.WALL_ALTAR, Scenery.GARGOYLE),
+                Rarity.RARE, List.of(Scenery.FERN, Scenery.PUDDLE));
+    }
+
+    @Override
     public Map<Rarity, List<String>> scenery() {
         return Map.of(
                 Rarity.COMMON, List.of(Scenery.GRAVESTONE),

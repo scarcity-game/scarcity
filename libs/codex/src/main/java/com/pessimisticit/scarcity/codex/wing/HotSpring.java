@@ -53,6 +53,14 @@ public final class HotSpring extends Wing {
     }
 
     @Override
+    public Map<Rarity, List<String>> marks() {
+        return Map.of(
+                Rarity.COMMON, List.of(Scenery.PUDDLE, Scenery.DAMP, Scenery.PEBBLES),
+                Rarity.UNCOMMON, List.of(Scenery.FLOOR_CRACK, Scenery.WALL_CRACK, Scenery.FERN),
+                Rarity.RARE, List.of(Scenery.MOULD, Scenery.WEEDS));
+    }
+
+    @Override
     public Map<Rarity, List<String>> scenery() {
         return Map.of(
                 Rarity.COMMON, List.of(Scenery.HOT_POOL),

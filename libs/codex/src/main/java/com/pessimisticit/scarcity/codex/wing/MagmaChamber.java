@@ -54,6 +54,14 @@ public final class MagmaChamber extends Wing {
     }
 
     @Override
+    public Map<Rarity, List<String>> marks() {
+        return Map.of(
+                Rarity.COMMON, List.of(Scenery.SCORCH, Scenery.FLOOR_CRACK, Scenery.WALL_CRACK),
+                Rarity.UNCOMMON, List.of(Scenery.PEBBLES),
+                Rarity.RARE, List.of(Scenery.FLOOR_STAIN, Scenery.GARGOYLE));
+    }
+
+    @Override
     public Map<Rarity, List<String>> scenery() {
         return Map.of(
                 Rarity.COMMON, List.of(Scenery.LAVA),
