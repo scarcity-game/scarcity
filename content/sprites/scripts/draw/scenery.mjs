@@ -469,8 +469,8 @@ const ivy = shapes([10, 22, 35], (rng, { body, accent, detail, outline }, i) => 
   return flat(shade, outline, 0.4) + flat(stem, detail, 0.9) + flat(some(leaves.filter(([, , , tone]) => tone)), body, 0.95) + flat(some(leaves.filter(([, , , tone]) => !tone)), accent, 0.85);
 });
 
-// Reliefs: carved into the wall, so all of it lies left of the face, in no colour but the wall's own, darker where it
-// is sunk and lighter where it stands out. Each is the same on both sides of the x axis, as it is seen from any side.
+// Reliefs: carved into the wall, in no colour but the wall's own, darker where it is sunk and lighter where it stands
+// out. Each is the same on both sides of the x axis, as it is seen from any side.
 
 /** The outline of a shape, given its half [across, down], as it lies folded down from the wall, its top to the left. */
 const middlePiece = (half) => straight([...half, ...half.map(([across, down]) => [-across, down]).reverse()].map(([across, down]) => [down, across]));
@@ -502,6 +502,12 @@ const wallAltar = (fills) => {
     relief(fills, middlePiece([[7.4, -12.4], [6.6, -1.8]]), slab + middlePiece([[1.6, -11], [2.8, -9.4], [2.8, -4]]), middlePiece([[1.4, -8.2], [1.4, -6.8]])),
   ];
 };
+
+/**
+ * `draw`, moved `by` away from the wall. The client hangs a piece by the origin half way up the face, so its middle
+ * belongs there: one drawn from the wall's edge (x = -1.8) toward the wall's top would reach over the rim.
+ */
+const outward = (by, draw) => (fills) => [draw(fills)].flat().map((inner) => `<g transform="translate(${by} 0)">${inner}</g>`);
 
 const GENERIC = {
   body: { paints: 'the main mass', large: true },
@@ -546,11 +552,11 @@ const SCENERY = {
   fern: { draw: fern, fallbackColor: '#56694a', mark: true },
   puddle: { draw: puddle, fallbackColor: '#2c3337', mark: true },
   pebbles: { draw: pebbles, fallbackColor: '#6a6056', mark: true },
-  gargoyle: { draw: gargoyle, fallbackColor: '#0d0a08', mark: true },
-  'wall-altar': { draw: wallAltar, fallbackColor: '#0d0a08', mark: true },
-  'wall-crack': { draw: wallCrack, fallbackColor: '#15110e', mark: true },
-  damp: { draw: damp, fallbackColor: '#2c322c', mark: true },
-  ivy: { draw: ivy, fallbackColor: '#4e6238', mark: true },
+  gargoyle: { draw: outward(8, gargoyle), fallbackColor: '#0d0a08', mark: true },
+  'wall-altar': { draw: outward(8, wallAltar), fallbackColor: '#0d0a08', mark: true },
+  'wall-crack': { draw: outward(4, wallCrack), fallbackColor: '#15110e', mark: true },
+  damp: { draw: outward(3, damp), fallbackColor: '#2c322c', mark: true },
+  ivy: { draw: outward(5, ivy), fallbackColor: '#4e6238', mark: true },
 };
 
 const manifestPath = join(root, 'sprites.json');
