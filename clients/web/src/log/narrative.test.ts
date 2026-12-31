@@ -86,6 +86,42 @@ describe('drinking', () => {
   });
 });
 
+describe('an amulet that answers damage', () => {
+  const theirs = { source: GOBLIN, target: ME };
+  const mine = { source: ME, target: GOBLIN };
+  /** The damage to me that sets my amulet off, and the blow it strikes. */
+  function swung(result: Keys): LogEntry[] {
+    const hurt = { hpBefore: 5, hpAfter: 4, taken: 1, answers: ['swing-back'] };
+    const blow = effect(3, 'melee-attack', mine, result);
+    return [effect(2, 'damage', { target: ME }, hurt), { ...blow, cause: 2 }];
+  }
+
+  it('saves your life, or a goblin its own', () => {
+    const saved = { hpBefore: 2, hpAfter: 2, taken: 9, answers: ['save-soul'] };
+    expect(after(effect(2, 'damage', { target: ME }, saved))).toEqual(['your amulet saves you!']);
+    expect(after(effect(2, 'damage', { target: GOBLIN }, saved))).toEqual([
+      "the goblin's amulet saves it!",
+    ]);
+  });
+
+  it('swings back, whether the blow lands, misses or is dodged', () => {
+    const lines = [{ hit: true }, { hit: false }, { dodged: true }].map(
+      (result) => after(...swung(result))[1],
+    );
+    expect(lines).toEqual([
+      'you swing back at the goblin and hit!',
+      'you swing back at the goblin and miss!',
+      'you swing back at the goblin: the goblin dodges your blow!',
+    ]);
+  });
+
+  it('leaves a blow that damage did not set off as it is told', () => {
+    expect(after(effect(2, 'melee-attack', theirs, { hit: true }))).toEqual([
+      'the goblin hits you!',
+    ]);
+  });
+});
+
 describe('a fight', () => {
   const mine = { source: ME, target: GOBLIN };
   const its = { source: GOBLIN, target: ME };

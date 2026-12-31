@@ -171,6 +171,7 @@ spell. (What it wears works as long as it does: `items.md`, "Enchantments".)
 | `cleave` | when a strike of its hits and there is more than one enemy in reach (`cleave` in `action-types.md`) |
 | `absorb` | for each hp of physical damage its armour lets through, which it doesn't lose |
 | `land` | when an attack of its lands |
+| `swing-back`, `save-soul` | when an amulet answers damage (`action-types.md`, "Answers to damage") |
 
 - **`span`** ends an effect at `until`, or sooner once it is used up. With `least` it
   goes on until then even so. Without `until` it ends once the creature is whole, but not

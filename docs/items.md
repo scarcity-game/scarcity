@@ -184,7 +184,7 @@ does something for whoever wears or wields it, for as long as it does:
   content (`Enchantments` in `libs/codex`), not a rule, and there is nothing to identify:
   the item's name and its numbers tell everyone.
 - **`charges`** fill up evenly, in `refill` seconds from nothing. Of what is spent one at
-  a time (`dodge`, `cleave`, `land`) only whole ones count.
+  a time (`dodge`, `cleave`, `land`, `swing-back`, `save-soul`) only whole ones count.
 - **The wearer keeps the charge, and it starts empty when the item is put on.** Otherwise
   one could swap a spent item for a full one in the middle of a fight. The item itself
   never changes.
@@ -199,10 +199,34 @@ does something for whoever wears or wields it, for as long as it does:
   it both ways: otherwise taking the item off and on would heal.
 - There is one kind for each attribute and each skill. A weapon's skill gets its kind by
   itself.
+- **An amulet's enchantment answers damage, and only an amulet's does** (`action-types.md`,
+  "Answers to damage"). Each comes in one level, with one charge: **swing back** (`refill`
+  60 s) strikes back at whoever hurts the wearer in melee, **save soul** (600 s, the rarer)
+  negates a deadly blow.
 - An item has one at most. It costs nothing in weight or slots.
 - They are weaker than the potion of the same name, as they never end.
 
-Which finds are enchanted is in `areas.md`, "What lies on a floor". Kits never are.
+Which kinds an item may have goes by its first slot:
+
+| slot | kinds |
+|---|---|
+| `hand.main` | cleaving, accuracy |
+| `hand.off` | stone shell, evasion, mitigation, shields skill |
+| `head` | mitigation, intelligence, keen ears, eagle eyes, armour skill, listening skill |
+| `neck` | swing back, save soul |
+| `body` | regeneration, stone shell, evasion, mitigation, armour skill, toughness skill |
+| `cloak` | dodging, evasion, stealth |
+| `bracelet` | stone shell, strength, toughness skill, weapon skills |
+| `ring` | regeneration, dodging, accuracy, evasion, mitigation, strength, dexterity, intelligence, dodging skill, weapon skills |
+| `hands` | accuracy, mitigation, strength, dexterity, weapon skills |
+| `legs` | dodging, stone shell, evasion, mitigation, dodging skill, armour skill |
+| `boots` | dexterity, speed, stealth, dodging skill |
+| `barding` | stone shell, mitigation |
+
+(Weapon skills: one for each kind of weapon, `unarmed` and `throwing`.)
+
+**Jewellery is never plain,** found or worn by a mob. Which other finds are enchanted is in
+`areas.md`, "What lies on a floor"; the other gear of a kit never is.
 
 ## Quality
 A weapon, armour or shield may have a **`quality`**: `crude`, `fine` or

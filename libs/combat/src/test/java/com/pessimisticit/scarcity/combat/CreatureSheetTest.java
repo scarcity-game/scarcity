@@ -373,7 +373,7 @@ class CreatureSheetTest {
             FakeContext struck = armed((Creature) creature.withMaxHp(1000.0).withHp(1000.0), 15.0);
             // The draw is 3 sd above its mean: 9 + 3 x 1/3.
             Damage.INSTANCE.run(new Damage.Params(SELF, new Position(1.0, 1.0), mitigation.blow() - 1.0, 1.0 / 3,
-                    1.0 / 3, 0.0, Double.MAX_VALUE, types), struck);
+                    1.0 / 3, 0.0, Double.MAX_VALUE, types, null), struck);
             double taken = ((Damage.Result) struck.result).taken();
             assertThat(mitigation.stopped().value()).isCloseTo(mitigation.blow() - taken, within(1e-9)).isPositive();
         }

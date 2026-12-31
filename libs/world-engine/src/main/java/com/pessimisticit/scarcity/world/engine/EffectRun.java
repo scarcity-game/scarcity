@@ -289,6 +289,11 @@ final class EffectRun implements EffectContext {
     }
 
     @Override
+    public void triggerAs(String entity, EffectCall<?> call) {
+        followUps.add(new Work.RunEffect(call, new Work.Origin(self.time(), self.cause(), self.root(), entity)));
+    }
+
+    @Override
     public void result(Record record) {
         this.result = record == null ? null : WorldJson.MODEL.toObject(record);
     }

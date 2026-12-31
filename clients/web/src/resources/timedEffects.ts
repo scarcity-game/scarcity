@@ -11,8 +11,11 @@ export interface TimedEffect {
   changes: Change[];
   /** The levels it adds to each skill. */
   skills?: Change[];
-  /** What uses it up, how much of it is left, and the most there is of one that comes back; else none. */
-  uses?: { use: string; left: number; most?: number } | undefined;
+  /**
+   * What uses it up, how much of it is left, and for one that comes back the most there is and the seconds it fills up
+   * in; else none.
+   */
+  uses?: { use: string; left: number; most?: number; refill?: number } | undefined;
   /** The game time it ends at; one that works until the creature is whole has none. */
   until?: number | undefined;
   /** An enchantment, which has no end: the id of the item it comes from, or `own` for a mob's own. */
@@ -67,11 +70,11 @@ function chargeOf(worn: unknown, maxHp: number, time: number): TimedEffect['uses
   const use = field<unknown>(charges, 'use');
   if (typeof use !== 'string') return undefined;
   const charge = field<unknown>(worn, 'charge');
-  const filled =
-    Math.max(0, time - (numberField(charge, 'at') ?? time)) / (numberField(charges, 'refill') ?? 1);
+  const refill = numberField(charges, 'refill') ?? 1;
+  const filled = Math.max(0, time - (numberField(charge, 'at') ?? time)) / refill;
   const most = amountOf(field(charges, 'amount'), maxHp);
   const left = Math.min(1, (numberField(charge, 'share') ?? 0) + filled) * most;
-  return { use, left: use === 'absorb' ? left : Math.floor(left + ROUNDING), most };
+  return { use, left: use === 'absorb' ? left : Math.floor(left + ROUNDING), most, refill };
 }
 
 /** One entry of `enchantments`, as it works at `time`. */

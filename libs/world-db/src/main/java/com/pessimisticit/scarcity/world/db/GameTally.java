@@ -14,6 +14,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.SortedMap;
 import java.util.TreeMap;
+import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.ObjectNode;
 
 /**
@@ -60,9 +61,15 @@ final class GameTally {
         Entity target = entities.get(effect.loggedEffect().params().path("target").asString());
         if (own(target)) {
             add("damageTaken", lost);
-        } else if (target instanceof Creature && own(actor(effect))) {
+        } else if (target instanceof Creature && own(dealer(effect))) {
             add("damageDealt", lost);
         }
+    }
+
+    /** A melee blow's striker, who may be answering another's action; else whose action caused {@code effect}. */
+    private Entity dealer(EffectEntry effect) {
+        JsonNode striker = effect.loggedEffect().params().get("striker");
+        return striker == null ? actor(effect) : entities.get(striker.asString());
     }
 
     /** Whose action caused {@code effect}, which is in the same advance; null if it is gone. */

@@ -130,7 +130,26 @@ function cleave(entry: LogEntry, cast: Cast): Part[] | null {
   );
 }
 
+/** Whether the damage of `result` set off, or was negated by, the amulet charge called `name`. */
+function answered(result: unknown, name: string): boolean {
+  return listField(result, 'answers').includes(name);
+}
+
+/** "you swing back at the goblin and hit!": the blow an amulet strikes for whoever was just hurt. */
+function swingBack(entry: LogEntry, cast: Cast): Part[] | null {
+  const source = param(entry, 'source');
+  const target = param(entry, 'target');
+  const swings = verb(cast, source, 'swing', 'swings');
+  const start = say`${cast.the(source)} ${swings} back at ${cast.the(target)}`;
+  if (field(entry.result, 'dodged') === true)
+    return ifSeen(cast, [source, target], say`${start}: ${dodge(cast, target, source)}`);
+  const hits = field(entry.result, 'hit') === true;
+  const does = hits ? verb(cast, source, 'hit', 'hits') : verb(cast, source, 'miss', 'misses');
+  return ifSeen(cast, [source, target], say`${start} and ${does}${withLuck(entry.result)}!`);
+}
+
 function blow(entry: LogEntry, cast: Cast): Part[] | null {
+  if (answered(cast.causeOf(entry)?.result, 'swing-back')) return swingBack(entry, cast);
   const source = param(entry, 'source');
   const target = param(entry, 'target');
   if (field(entry.result, 'dodged') === true)
@@ -170,11 +189,17 @@ function shot(entry: LogEntry, cast: Cast): Part[] | null {
   );
 }
 
+/** "your amulet saves you!": a deadly blow that did nothing. */
+function saved(cast: Cast, id: unknown): Part[] | null {
+  return ifSeen(cast, [id], say`${whose(cast, id)} amulet saves ${verb(cast, id, 'you', 'it')}!`);
+}
+
 function damage(entry: LogEntry, cast: Cast): Part[] | null {
   const target = param(entry, 'target');
   const before = numberField(entry.result, 'hpBefore');
   const after = numberField(entry.result, 'hpAfter');
   if (before === undefined || after === undefined) return null;
+  if (answered(entry.result, 'save-soul')) return saved(cast, target);
   const absorbed = numberField(entry.result, 'absorbed') ?? 0;
   const lost = (numberField(entry.result, 'taken') ?? before - after) - absorbed;
   const takes = verb(cast, target, 'take', 'takes');

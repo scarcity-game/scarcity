@@ -112,6 +112,9 @@ controllers of different intelligence, all through the same intents API.
 - **Combat rules are their own library,** wired in one explicit call
   (`Combat.standard()`), not found by `ServiceLoader`.
 
+- **An amulet's bonuses answer damage and nothing else does** (#1762), so that each slot
+  has a role of its own and an amulet is not one more ring.
+
 ## Areas, walls and paths
 - **Only walls block.** An area is open floor enclosed by walls, and no rule
   tests whether a mover is inside the floor. Rejected: solid by default with

@@ -24,6 +24,14 @@ describe('the enchantments of what is worn', () => {
     expect(effectState(workingOn(entity, 110)[0]!, 110).value).toBe('2 of 3 cleaves');
   });
 
+  it('say what an amulet does on its wearer, with its charge', () => {
+    const charges = { use: 'save-soul', amount: { flat: 1, share: 0 }, refill: 600 };
+    const entity = { maxHp: 40, enchantments: [worn('amulet', { charges })] };
+    expect(effectState(workingOn(entity, 100)[0]!, 100).value).toBe(
+      'saves its wearer from a deadly blow, once in 10 minutes, 0 of 1 soul saves',
+    );
+  });
+
   it('give a shell its hp bit by bit, a share of max hp', () => {
     const charges = { use: 'absorb', amount: share(0.2), refill: 100 };
     const entity = { maxHp: 40, enchantments: [worn('shield', { charges })] };

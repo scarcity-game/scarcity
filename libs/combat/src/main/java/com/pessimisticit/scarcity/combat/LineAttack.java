@@ -41,7 +41,7 @@ public final class LineAttack implements Effect<LineAttack.Params> {
 
     public LineAttack(Effect<Damage.Params> damage, Effect<DiscoverSkill.Params> discoverSkill,
             Effect<Settle.Params> settle, Effect<Break.Params> breakEffect, Effect<Noise.Params> noise) {
-        this.attack = new Attack(damage, discoverSkill, Procs.STANDARD);
+        this.attack = new Attack(damage, discoverSkill, Procs.STANDARD, false);
         this.settle = settle;
         this.breakEffect = breakEffect;
         this.noise = noise;
