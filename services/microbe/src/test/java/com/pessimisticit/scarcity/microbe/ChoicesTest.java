@@ -3,13 +3,13 @@ package com.pessimisticit.scarcity.microbe;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.data.Offset.offset;
 
+import com.pessimisticit.scarcity.behaviour.Intelligence;
+import com.pessimisticit.scarcity.behaviour.TestBehaviours;
 import com.pessimisticit.scarcity.combat.Arms;
 import com.pessimisticit.scarcity.combat.Strike;
 import com.pessimisticit.scarcity.controller.Choice.Plan;
 import com.pessimisticit.scarcity.controller.Choice.Situation;
 import com.pessimisticit.scarcity.controller.TurnFrame;
-import com.pessimisticit.scarcity.hunting.Intelligence;
-import com.pessimisticit.scarcity.hunting.TestBehaviours;
 import com.pessimisticit.scarcity.world.model.Area;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Materials;

@@ -26,7 +26,7 @@
     <!-- The behaviours it is made of. -->
     <dependency>
       <groupId>com.pessimistic-it.scarcity</groupId>
-      <artifactId>hunting</artifactId>
+      <artifactId>behaviour</artifactId>
       <version>${project.version}</version>
     </dependency>
 
@@ -73,7 +73,7 @@
     <!-- TestBehaviours: the service's own settings, without starting it. -->
     <dependency>
       <groupId>com.pessimistic-it.scarcity</groupId>
-      <artifactId>hunting</artifactId>
+      <artifactId>behaviour</artifactId>
       <version>${project.version}</version>
       <type>test-jar</type>
       <scope>test</scope>

@@ -2,10 +2,10 @@ package com.pessimisticit.scarcity.grazer;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.pessimisticit.scarcity.behaviour.TestBehaviours;
 import com.pessimisticit.scarcity.controller.Choice.Plan;
 import com.pessimisticit.scarcity.controller.Choice.Situation;
 import com.pessimisticit.scarcity.controller.TurnFrame;
-import com.pessimisticit.scarcity.hunting.TestBehaviours;
 import com.pessimisticit.scarcity.world.model.Area;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Factions;

@@ -4,7 +4,7 @@ Plays the hunting beasts. It is an **intelligence service**
 ([`docs/actions.md`](../../docs/actions.md), "Intelligence services"): world POSTs it
 each turn and it answers with an action. What it does, in what order, is
 `Predator.java`; its numbers are in `src/main/resources/application.yml`; the behaviours
-are [`libs/hunting`](../../libs/hunting/AGENTS.md)'s; the endpoint, token check and
+are [`libs/behaviour`](../../libs/behaviour/AGENTS.md)'s; the endpoint, token check and
 planning are [`libs/service-controller`](../../libs/service-controller/AGENTS.md)'s.
 
 - Each species says who plays it (`Species.intelligence()`, `libs/codex`). Never list

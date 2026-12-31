@@ -205,14 +205,14 @@ modules:
     deploy: false
 
   # The behaviours every intelligence service is made of: sleep, yell, flee, fight, follow, search, roam, pause.
-  - name: hunting
+  - name: behaviour
     kind: library
-    path: libs/hunting
+    path: libs/behaviour
     paths: [pom.xml, .mvn, config/lint, libs/world-model, libs/codex, libs/combat, libs/pathfinding, libs/service-controller, libs/world-engine, libs/world-gen]
     toolchain: java
     test: |
-      mvn -B -ntp -q -f ../../pom.xml -pl libs/hunting -am install -Dtest=NoSuchTest -Dsurefire.failIfNoSpecifiedTests=false -Dcheckstyle.skip -Dpmd.skip
-      mvn -B -ntp -q -f ../../pom.xml -pl libs/hunting verify
+      mvn -B -ntp -q -f ../../pom.xml -pl libs/behaviour -am install -Dtest=NoSuchTest -Dsurefire.failIfNoSpecifiedTests=false -Dcheckstyle.skip -Dpmd.skip
+      mvn -B -ntp -q -f ../../pom.xml -pl libs/behaviour verify
     deploy: false
 
   # The game server: resources, log and intents over HTTP, and the turns of intelligence services.
@@ -248,7 +248,7 @@ modules:
   - name: microbe
     kind: service
     path: services/microbe
-    paths: [pom.xml, .mvn, config/lint, libs/observability, libs/service-controller, libs/world-model, libs/codex, libs/combat, libs/pathfinding, libs/hunting, libs/world-engine, libs/world-gen]
+    paths: [pom.xml, .mvn, config/lint, libs/observability, libs/service-controller, libs/world-model, libs/codex, libs/combat, libs/pathfinding, libs/behaviour, libs/world-engine, libs/world-gen]
     toolchain: java
     test: |
       mvn -B -ntp -q -f ../../pom.xml -pl services/microbe -am install -Dtest=NoSuchTest -Dsurefire.failIfNoSpecifiedTests=false -Dcheckstyle.skip -Dpmd.skip
@@ -263,7 +263,7 @@ modules:
   - name: brawler
     kind: service
     path: services/brawler
-    paths: [pom.xml, .mvn, config/lint, libs/observability, libs/service-controller, libs/world-model, libs/codex, libs/combat, libs/pathfinding, libs/hunting, libs/world-engine, libs/world-gen]
+    paths: [pom.xml, .mvn, config/lint, libs/observability, libs/service-controller, libs/world-model, libs/codex, libs/combat, libs/pathfinding, libs/behaviour, libs/world-engine, libs/world-gen]
     toolchain: java
     test: |
       mvn -B -ntp -q -f ../../pom.xml -pl services/brawler -am install -Dtest=NoSuchTest -Dsurefire.failIfNoSpecifiedTests=false -Dcheckstyle.skip -Dpmd.skip
@@ -278,7 +278,7 @@ modules:
   - name: predator
     kind: service
     path: services/predator
-    paths: [pom.xml, .mvn, config/lint, libs/observability, libs/service-controller, libs/world-model, libs/codex, libs/combat, libs/pathfinding, libs/hunting, libs/world-engine, libs/world-gen]
+    paths: [pom.xml, .mvn, config/lint, libs/observability, libs/service-controller, libs/world-model, libs/codex, libs/combat, libs/pathfinding, libs/behaviour, libs/world-engine, libs/world-gen]
     toolchain: java
     test: |
       mvn -B -ntp -q -f ../../pom.xml -pl services/predator -am install -Dtest=NoSuchTest -Dsurefire.failIfNoSpecifiedTests=false -Dcheckstyle.skip -Dpmd.skip
@@ -293,7 +293,7 @@ modules:
   - name: grazer
     kind: service
     path: services/grazer
-    paths: [pom.xml, .mvn, config/lint, libs/observability, libs/service-controller, libs/world-model, libs/codex, libs/combat, libs/pathfinding, libs/hunting, libs/world-engine, libs/world-gen]
+    paths: [pom.xml, .mvn, config/lint, libs/observability, libs/service-controller, libs/world-model, libs/codex, libs/combat, libs/pathfinding, libs/behaviour, libs/world-engine, libs/world-gen]
     toolchain: java
     test: |
       mvn -B -ntp -q -f ../../pom.xml -pl services/grazer -am install -Dtest=NoSuchTest -Dsurefire.failIfNoSpecifiedTests=false -Dcheckstyle.skip -Dpmd.skip

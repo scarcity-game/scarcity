@@ -2,9 +2,9 @@ package com.pessimisticit.scarcity.microbe;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.pessimisticit.scarcity.behaviour.BehaviourSettings;
 import com.pessimisticit.scarcity.controller.CommonProperties;
 import com.pessimisticit.scarcity.controller.EndpointProperties;
-import com.pessimisticit.scarcity.hunting.BehaviourSettings;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;

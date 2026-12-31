@@ -43,7 +43,7 @@ controller:
     step: 3.0
     wait: 1.0
 
-# The numbers of its behaviours, each under its name in Microbe.java (libs/hunting, BehaviourSettings). Times are game
+# The numbers of its behaviours, each under its name in Microbe.java (libs/behaviour, BehaviourSettings). Times are game
 # seconds, distances metres.
 behaviours:
   # Any step: at most this far (less for a creature too slow for it).

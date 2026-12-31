@@ -2,12 +2,12 @@ package com.pessimisticit.scarcity.microbe;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.pessimisticit.scarcity.behaviour.BehaviourAutoConfiguration;
 import com.pessimisticit.scarcity.controller.Choice.Situation;
 import com.pessimisticit.scarcity.controller.Chooser;
 import com.pessimisticit.scarcity.controller.CommonProperties;
 import com.pessimisticit.scarcity.controller.Planner;
 import com.pessimisticit.scarcity.controller.TurnFrame;
-import com.pessimisticit.scarcity.hunting.HuntingAutoConfiguration;
 import com.pessimisticit.scarcity.world.model.Area;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Factions;
@@ -37,7 +37,7 @@ class SleepTest {
     /** Its beans and settings, with no server. */
     @Configuration(proxyBeanMethods = false)
     @EnableConfigurationProperties(CommonProperties.class)
-    @Import({Microbe.class, HuntingAutoConfiguration.class, Chooser.class})
+    @Import({Microbe.class, BehaviourAutoConfiguration.class, Chooser.class})
     static class Beans {
 
         @Bean

@@ -44,7 +44,7 @@ controller:
     step: 1.0
     wait: 1.0
 
-# The numbers of its behaviours, each under its name in Grazer.java (libs/hunting, BehaviourSettings). Times are game
+# The numbers of its behaviours, each under its name in Grazer.java (libs/behaviour, BehaviourSettings). Times are game
 # seconds, distances metres. How near is too near, and who flees, is the species' (Species.confrontedWithin, timid).
 behaviours:
   # Any step at a foe or away from one: at most this far.
