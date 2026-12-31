@@ -15,6 +15,16 @@ const AREA_PATH =
   '/games/00000000-0000-4000-8000-000000000001/areas/00000000-0000-4000-8000-000000000002';
 const SHEET = `GET /api/world/sheet?entity=${enc(HERO)}`;
 const MOUSE_SHEET = `GET /api/world/sheet?entity=${enc(MOUSE)}`;
+function rings() {
+  return [...document.querySelectorAll('.range-rings circle')].map((circle) => ({
+    range: circle.getAttribute('data-range'),
+    r: Number(circle.getAttribute('r')),
+    cx: Number(circle.getAttribute('cx')),
+  }));
+}
+function centres() {
+  return rings().map(({ cx }) => cx);
+}
 function odds(striker: string, target: string) {
   return `GET /api/world/odds/strike?striker=${enc(striker)}&target=${enc(target)}`;
 }
@@ -297,6 +307,53 @@ describe('the sheet of my character', () => {
     picture.focus();
     expect(picture).toHaveFocus();
     expect(picture).toHaveAttribute('type', 'button');
+  });
+});
+
+/** `sheetOf` with a sword that reaches 0.8 m, a shield 0.5 m and something to throw 6 m. */
+function armedSheet(): CreatureSheet {
+  const sheet = sheetOf(3);
+  const strike = sheet.actions[0]!.description;
+  function armed(action: string, reach: number, needs: string[] = strike.needs) {
+    const facts = [{ fact: 'reach', unit: 'm' as const, breakdown: given(reach) }];
+    return { action, description: { ...strike, needs, facts } };
+  }
+  const actions = [armed('strike', 0.8), armed('bash', 0.5), armed('throw', 6, ['throwable-item'])];
+  return { ...sheet, actions };
+}
+
+describe('the ranges on the map', () => {
+  it('rings the selected creature: sight from its centre, a blow and a throw from its edge', async () => {
+    const { container, reads } = await openArea(() => json(200, armedSheet()));
+    expect(rings()).toEqual([]);
+    expect(reads()).toBe(0);
+
+    fireEvent.click(container.querySelector(`[data-entity-id="${HERO}"]`)!);
+    await waitFor(() => expect(rings()).toHaveLength(3));
+    expect(rings()).toEqual([
+      { range: 'sight', r: 15, cx: 20 },
+      { range: 'attack', r: 0.8 + 0.3, cx: 20 },
+      { range: 'throw', r: 6 + 0.3, cx: 20 },
+    ]);
+    expect(screen.getByRole('list', { name: 'Circles on the map' })).toHaveTextContent(
+      'SightAttack reachThrow range',
+    );
+    // The panel and the map share the reading.
+    expect(reads()).toBe(1);
+
+    frame([{ id: HERO, resourceKind: 'entity', version: 6, set: { position: { x: 23, y: 20 } } }]);
+    await waitFor(() => expect(centres()).toEqual([23, 23, 23]));
+
+    fireEvent.click(screen.getByRole('img', { name: 'Room' }));
+    expect(rings()).toEqual([]);
+    expect(screen.queryByRole('list', { name: 'Circles on the map' })).toBeNull();
+  });
+
+  it('rings nothing round one out of sight', async () => {
+    const { container } = await openArea(() => json(200, armedSheet()));
+    fireEvent.click(container.querySelector(`[data-entity-id="${RAT}"]`)!);
+    await inspector('Selected').findByText('Last seen here; out of sight now');
+    expect(rings()).toEqual([]);
   });
 });
 

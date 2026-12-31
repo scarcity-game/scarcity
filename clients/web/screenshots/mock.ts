@@ -70,6 +70,7 @@ import {
   SOLO_GAME,
   soloGame,
   USER,
+  FOG_KOBOLD,
   FOG_PLAYER,
 } from './fixtures.ts';
 
@@ -356,6 +357,7 @@ const SHEETS = new Map<string, unknown>([
   [DESCENT_GOBLIN, goblinSheet],
   [vaultYoursEntities[0]!.id, wholeSheet],
   [FOG_PLAYER, listenersSheet],
+  [FOG_KOBOLD, goblinSheet],
 ]);
 
 /** What the server says of a stuck turn: a scene sets it. */

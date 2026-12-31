@@ -139,6 +139,61 @@
   pointer-events: none;
 }
 
+/* How far the selected creature sees and attacks: quieter than the selection ring, told apart by their lines. */
+.range-rings {
+  pointer-events: none;
+}
+
+.range-ring {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.25;
+  vector-effect: non-scaling-stroke;
+  opacity: 0.6;
+}
+
+.range-ring[data-range='sight'] {
+  stroke-dasharray: 10 7;
+}
+
+/* A wide band: it shows on both sides of the selection ring when a short reach ends where that runs. */
+.range-ring[data-range='attack'] {
+  stroke: var(--flame);
+  stroke-width: 4;
+  opacity: 0.6;
+}
+
+.range-ring[data-range='throw'] {
+  stroke: var(--flame);
+  stroke-width: 2;
+  stroke-dasharray: 1 6;
+  stroke-linecap: round;
+  opacity: 0.85;
+}
+
+.range-legend {
+  position: absolute;
+  z-index: 1;
+  bottom: 0;
+  left: 0;
+  margin: 0.35rem;
+  padding: 0.2rem 0.45rem;
+  list-style: none;
+  color-scheme: dark;
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+  border-radius: 6px;
+  font-size: 0.8rem;
+  pointer-events: none;
+}
+
+.range-legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
 .move-arrows {
   pointer-events: none;
   opacity: 0.55;
