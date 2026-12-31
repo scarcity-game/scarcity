@@ -65,6 +65,7 @@ public final class MushroomStash extends Wing {
     public Map<Rarity, List<String>> scenery() {
         return Map.of(
                 Rarity.COMMON, List.of(Scenery.GIANT_MUSHROOM),
-                Rarity.UNCOMMON, List.of(Scenery.LICHEN));
+                Rarity.UNCOMMON, List.of(Scenery.LICHEN),
+                Rarity.RARE, List.of(Scenery.GLOWING_OOZE, Scenery.GLOW_WORMS));
     }
 }

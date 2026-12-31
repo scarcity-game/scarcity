@@ -56,7 +56,7 @@ public final class Castle extends Wing {
     @Override
     public Map<Rarity, List<String>> scenery() {
         return Map.of(
-                Rarity.COMMON, List.of(Scenery.BANNER, Scenery.WALL_LAMP),
+                Rarity.COMMON, List.of(Scenery.BANNER, Scenery.WALL_TORCH),
                 Rarity.UNCOMMON, List.of(Scenery.STATUE, Scenery.BRAZIER));
     }
 }

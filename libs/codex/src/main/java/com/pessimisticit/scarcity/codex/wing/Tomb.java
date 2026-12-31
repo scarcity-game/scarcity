@@ -57,6 +57,7 @@ public final class Tomb extends Wing {
     public Map<Rarity, List<String>> scenery() {
         return Map.of(
                 Rarity.COMMON, List.of(Scenery.SARCOPHAGUS),
-                Rarity.UNCOMMON, List.of(Scenery.STATUE, Scenery.BRAZIER));
+                Rarity.UNCOMMON, List.of(Scenery.STATUE, Scenery.BRAZIER),
+                Rarity.RARE, List.of(Scenery.SKULL_CANDLE));
     }
 }

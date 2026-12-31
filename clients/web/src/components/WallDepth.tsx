@@ -1,5 +1,6 @@
-// What a wall looks like (docs/decisions.md, "Walls lean from the middle of the view"): faces, then tops, drawn over
-// the footprints' plan. None of it takes the pointer: the footprint is what is selected, the floor stays clickable.
+// What a wall looks like (docs/decisions.md, "Walls lean from the middle of the view"): faces, then what hangs on them,
+// then tops, drawn over the footprints' plan. Faces and tops take no pointer: the footprint is what is selected, the
+// floor stays clickable.
 import { useCallback, useMemo, useRef, type ReactNode } from 'react';
 import { isRemembered, type Resource } from '../resources/cache.ts';
 import { facePath, outerEdges, type LeanView, type WallEdge } from './lean.ts';
@@ -160,7 +161,7 @@ function Raised({ children }: { children: ReactNode }) {
     }, []),
   );
   return (
-    <g ref={group} className="wall-tops">
+    <g ref={group} className="wall-tops" pointerEvents="none" aria-hidden="true">
       {children}
     </g>
   );
@@ -235,39 +236,57 @@ interface WallDepthProps {
   materialPatterns?: MaterialPatterns;
 }
 
-export function WallDepth(props: WallDepthProps & PickedWalls) {
+interface Between {
+  children: ReactNode;
+}
+
+/** `children` go between the faces and the tops: a top covers what of them is behind it. */
+export function WallDepth({ children, ...props }: WallDepthProps & PickedWalls & Between) {
   const { faces, tops, outlines } = useLayer(props);
-  if (tops.length === 0) return null;
   return (
-    <g className="wall-depth" pointerEvents="none" aria-hidden="true">
-      {faces.map((each) => (
-        <FacePath key={each.key} faces={each} />
-      ))}
+    <>
+      <g className="wall-faces" pointerEvents="none" aria-hidden="true">
+        {faces.map((each) => (
+          <FacePath key={each.key} faces={each} />
+        ))}
+      </g>
+      {children}
       <Raised>
         {tops.map((each) => (
           <TopPath key={each.key} tops={each} />
         ))}
         <Rings outlines={outlines} picked={props} />
       </Raised>
-    </g>
+    </>
   );
 }
 
-/** What hangs on a wall at `at`: drawn as ever, on the rim of the wall's top, and moving with it. */
-export function OnRim({ at, children }: { at: Point; children: ReactNode }) {
+/**
+ * What is on a wall at `at`: drawn as ever, then moved by what a point `height` of the way up the wall is (1: with
+ * the top).
+ */
+export function OnWall({
+  at,
+  height,
+  children,
+}: {
+  at: Point;
+  height: number;
+  children: ReactNode;
+}) {
   const group = useRef<SVGGElement>(null);
   const { x, y } = at;
   useLeaning(
     useCallback(
       ({ c, s }: LeanView) => {
-        const moved = `translate(${(x - c.x) * (s - 1)} ${(y - c.y) * (s - 1)})`;
-        group.current!.setAttribute('transform', moved);
+        const by = (s - 1) * height;
+        group.current!.setAttribute('transform', `translate(${(x - c.x) * by} ${(y - c.y) * by})`);
       },
-      [x, y],
+      [x, y, height],
     ),
   );
   return (
-    <g ref={group} className="on-rim">
+    <g ref={group} className="on-wall">
       {children}
     </g>
   );

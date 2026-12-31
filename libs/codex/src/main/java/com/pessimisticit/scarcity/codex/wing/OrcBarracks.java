@@ -56,7 +56,7 @@ public final class OrcBarracks extends Wing {
     @Override
     public Map<Rarity, List<String>> scenery() {
         return Map.of(
-                Rarity.COMMON, List.of(Scenery.WALL_LAMP, Scenery.BANNER),
+                Rarity.COMMON, List.of(Scenery.WALL_TORCH, Scenery.BANNER),
                 Rarity.UNCOMMON, List.of(Scenery.BRAZIER));
     }
 }

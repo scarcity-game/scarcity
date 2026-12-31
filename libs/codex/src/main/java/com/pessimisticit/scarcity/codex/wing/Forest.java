@@ -66,6 +66,7 @@ public final class Forest extends Wing {
     public Map<Rarity, List<String>> scenery() {
         return Map.of(
                 Rarity.COMMON, List.of(Scenery.TREE),
-                Rarity.UNCOMMON, List.of(Scenery.LICHEN, Scenery.REEDS));
+                Rarity.UNCOMMON, List.of(Scenery.LICHEN, Scenery.REEDS),
+                Rarity.RARE, List.of(Scenery.GLOW_WORMS));
     }
 }

@@ -67,6 +67,6 @@ public final class Graveyard extends Wing {
         return Map.of(
                 Rarity.COMMON, List.of(Scenery.GRAVESTONE),
                 Rarity.UNCOMMON, List.of(Scenery.LICHEN, Scenery.STATUE),
-                Rarity.RARE, List.of(Scenery.WALL_LAMP));
+                Rarity.RARE, List.of(Scenery.SKULL_CANDLE));
     }
 }

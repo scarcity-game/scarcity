@@ -60,8 +60,9 @@ controllers of different intelligence, all through the same intents API.
 - **Floors have a texture, none of them grey:** otherwise unseen, remembered and
   seen floor look alike.
 - **Walls lean from the middle of the view** (one-point perspective from above,
-  in the web client only). It gives them depth without hiding anything: only
-  walls rise, all else is drawn flat over them. It costs no clicks either: the
+  in the web client only). It gives them depth without hiding anything on the
+  ground: only walls rise, and what hangs on one is half way up its face, behind
+  its top where the face is turned away; all else is drawn flat. It costs no clicks either: the
   ground stays a true plan, the tops take no pointer and the footprint is what
   is clicked, so reach and distances read as before. A projection with things
   standing upright would hide what is behind a wall and move where a click lands.

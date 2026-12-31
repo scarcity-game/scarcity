@@ -57,7 +57,7 @@ public final class Mine extends Wing {
     @Override
     public Map<Rarity, List<String>> scenery() {
         return Map.of(
-                Rarity.COMMON, List.of(Scenery.WALL_LAMP),
+                Rarity.COMMON, List.of(Scenery.LANTERN),
                 Rarity.UNCOMMON, List.of(Scenery.ORE_CART, Scenery.STALAGMITE));
     }
 }

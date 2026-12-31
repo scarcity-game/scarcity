@@ -265,7 +265,7 @@ how a theme gets its look**. Depth doesn't matter.
 
 | prototype | where |
 |---|---|
-| `wall-lamp` | on a wall's face. It sheds no light: there is no darkness |
+| `wall-lamp`, `wall-torch`, `candles`, `glowing-ooze`, `lantern`, `glow-worms`, `skull-candle`, `witch-light` | wall lights, on a wall's face. None sheds light: there is no darkness. `witch-light` is the one magic one. Natural caves have only the living ones, `glow-worms` and `glowing-ooze` |
 | `lichen` | on the ground |
 | `statue`, `tree`, `bookcase` | on the ground, solid |
 | `gravestone`, `stalagmite`, `brazier`, `giant-mushroom`, `ore-cart`, `sarcophagus` | on the ground, solid, seen over. A brazier burns nobody |

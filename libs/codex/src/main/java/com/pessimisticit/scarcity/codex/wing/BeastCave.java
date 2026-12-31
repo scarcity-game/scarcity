@@ -59,6 +59,7 @@ public final class BeastCave extends Wing {
     @Override
     public Map<Rarity, List<String>> scenery() {
         return Map.of(
-                Rarity.COMMON, List.of(Scenery.STALAGMITE, Scenery.LICHEN));
+                Rarity.COMMON, List.of(Scenery.STALAGMITE, Scenery.LICHEN),
+                Rarity.RARE, List.of(Scenery.GLOW_WORMS));
     }
 }

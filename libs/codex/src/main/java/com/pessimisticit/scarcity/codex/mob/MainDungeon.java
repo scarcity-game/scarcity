@@ -193,8 +193,9 @@ public final class MainDungeon implements DungeonBranch {
     @Override
     public Map<Rarity, List<String>> scenery() {
         return Map.of(
-                Rarity.COMMON, List.of(Scenery.WALL_LAMP, Scenery.LICHEN),
-                Rarity.UNCOMMON, List.of(Scenery.STATUE));
+                Rarity.COMMON, List.of(Scenery.LICHEN),
+                Rarity.UNCOMMON, List.of(Scenery.STATUE, Scenery.WALL_TORCH, Scenery.WALL_LAMP, Scenery.CANDLES),
+                Rarity.RARE, List.of(Scenery.GLOW_WORMS, Scenery.GLOWING_OOZE, Scenery.SKULL_CANDLE));
     }
 
     @Override

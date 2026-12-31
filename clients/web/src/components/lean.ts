@@ -5,6 +5,9 @@ import { pixelsPerUnit, type Box, type Point } from './viewport.ts';
 /** How far a wall's top leans at the edge of the view, in metres. */
 export const LEAN_M = 1.4;
 
+/** The share of a wall's height at which what hangs on it sits. */
+export const HUNG_HEIGHT = 0.5;
+
 /** What the lean is worked out from: the view's middle and how much a top is magnified about it. */
 export interface LeanView {
   c: Point;

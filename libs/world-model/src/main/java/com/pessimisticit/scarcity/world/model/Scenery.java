@@ -16,6 +16,27 @@ public final class Scenery extends Fixed {
     /** The prototype of a lamp on a wall, in {@link Prototypes}. */
     public static final String WALL_LAMP = "wall-lamp";
 
+    /** The prototype of a torch in an iron ring on a wall. */
+    public static final String WALL_TORCH = "wall-torch";
+
+    /** The prototype of candles on iron arms on a wall. */
+    public static final String CANDLES = "candles";
+
+    /** The prototype of faintly glowing slime that clings to a wall's edge. It is no ooze (the creature). */
+    public static final String GLOWING_OOZE = "glowing-ooze";
+
+    /** The prototype of a miner's lantern on a hook. */
+    public static final String LANTERN = "lantern";
+
+    /** The prototype of glow worms hanging from a wall. */
+    public static final String GLOW_WORMS = "glow-worms";
+
+    /** The prototype of a skull with a candle stub on it, on a ledge of a wall. */
+    public static final String SKULL_CANDLE = "skull-candle";
+
+    /** The prototype of a cold magic light on a wall. */
+    public static final String WITCH_LIGHT = "witch-light";
+
     /** The prototype of lichen on the ground. */
     public static final String LICHEN = "lichen";
 
