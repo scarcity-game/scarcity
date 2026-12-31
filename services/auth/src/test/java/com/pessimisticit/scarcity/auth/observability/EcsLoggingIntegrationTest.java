@@ -11,10 +11,14 @@ import io.opentelemetry.api.trace.SpanKind;
 import io.opentelemetry.sdk.testing.exporter.InMemorySpanExporter;
 import io.opentelemetry.sdk.trace.SdkTracerProvider;
 import io.opentelemetry.sdk.trace.data.SpanData;
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.Duration;
 import java.util.List;
 import java.util.Map;
@@ -31,6 +35,8 @@ import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.node.ObjectNode;
@@ -53,6 +59,23 @@ import tools.jackson.databind.node.ObjectNode;
 class EcsLoggingIntegrationTest {
 
     private static final String SECRET_PASSWORD = "Sup3r-Secret-Pa55";
+
+    private static final String SERVICE_KEY = "hermit-ecs-key-8b1d47c0a2e9";
+
+    @DynamicPropertySource
+    static void serviceKeys(DynamicPropertyRegistry registry) {
+        registry.add("auth.service-token.keys-dir", EcsLoggingIntegrationTest::keysDir);
+    }
+
+    private static String keysDir() {
+        try {
+            Path dir = Files.createTempDirectory("service-api-keys");
+            Files.writeString(dir.resolve("hermit"), SERVICE_KEY);
+            return dir.toString();
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
 
     @LocalServerPort
     int port;
@@ -231,6 +254,29 @@ class EcsLoggingIntegrationTest {
         }
         // An example line, for the record.
         System.err.println("example audit lines:\n" + lineOf[2] + "\n" + lineOf[4]);
+    }
+
+    @Test
+    void theAuditLineOfAGrantedServiceTokenNamesThePrincipal(CapturedOutput output) throws Exception {
+        int from = output.getAll().length();
+        HttpResponse<String> response = send(HttpRequest.newBuilder(
+                URI.create("http://localhost:" + port + "/api/auth/service-token"))
+                .header("X-Api-Key", SERVICE_KEY)
+                .POST(HttpRequest.BodyPublishers.noBody()));
+        assertThat(response.statusCode()).as(response.body()).isEqualTo(200);
+        String token = json.readTree(response.body()).get("token").asText();
+
+        List<JsonNode> audit = jsonLines(output, from).stream()
+                .filter(logLine -> AUDIT_LOGGER.equals(logLine.at("/log/logger").asText())).toList();
+        assertThat(audit).as(output.getAll().substring(from)).hasSize(1);
+        JsonNode line = audit.getFirst();
+        assertThat(line.get("message").asText()).isEqualTo("service-token issued for principal hermit");
+        assertThat(line.at("/event/action").asText()).isEqualTo("service_token");
+        assertThat(line.at("/event/outcome").asText()).isEqualTo("success");
+        assertThat(line.at("/principal").asText()).isEqualTo("hermit");
+        assertThat(line.has("user")).isFalse();
+        assertThat(line.at("/service/name").asText()).isEqualTo("auth");
+        assertThat(output.getAll()).doesNotContain(SERVICE_KEY).doesNotContain(token);
     }
 
     private static JsonNode withoutVaryingFields(JsonNode line) {

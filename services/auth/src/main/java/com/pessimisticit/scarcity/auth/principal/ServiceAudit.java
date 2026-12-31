@@ -22,7 +22,7 @@ class ServiceAudit {
         log.atInfo()
                 .addKeyValue("event.action", "service_token")
                 .addKeyValue("event.outcome", "success")
-                .addKeyValue("service.principal", principal)
+                .addKeyValue("principal", principal)
                 .log("service-token issued for principal {}", principal);
     }
 
