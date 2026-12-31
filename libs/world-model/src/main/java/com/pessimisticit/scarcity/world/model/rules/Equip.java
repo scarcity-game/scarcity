@@ -25,17 +25,22 @@ public final class Equip extends HeldItemEffect {
 
     @Override
     void apply(String id, String holder, EffectContext ctx) {
-        Item item = ctx.peekItem(id);
+        ctx.result(wear(id, holder, ctx, ctx::updateItem));
+    }
+
+    /** What it does, to whatever {@code update} writes to: the area, or a copy of the items ({@link Refit}). */
+    Result wear(String id, String holder, AreaView areaView, ItemUpdate update) {
+        Item item = areaView.peekItem(id);
         List<String> unequipped = new ArrayList<>();
-        for (String other : ctx.itemsIn(holder)) {
-            Item worn = ctx.peekItem(other);
+        for (String other : areaView.itemsIn(holder)) {
+            Item worn = areaView.peekItem(other);
             if (!other.equals(id) && worn.equipped() && worn.sharesSlot(item)) {
-                ctx.updateItem(other, worn.withEquipped(false));
+                update.updateItem(other, worn.withEquipped(false));
                 unequipped.add(other);
             }
         }
-        ctx.updateItem(id, item.withEquipped(true));
-        ctx.result(new Result(item.slots(), unequipped));
+        update.updateItem(id, item.withEquipped(true));
+        return new Result(item.slots(), unequipped);
     }
 
     /** {@code slots} by their names, for a message: {@code hand.main, hand.off}, or {@code none}. */

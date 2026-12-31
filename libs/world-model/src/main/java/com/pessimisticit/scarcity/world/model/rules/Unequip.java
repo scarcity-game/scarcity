@@ -1,5 +1,6 @@
 package com.pessimisticit.scarcity.world.model.rules;
 
+
 /**
  * {@code unequip}: the creature that carries {@code item} takes it off; it stays carried (docs/items.md,
  * "Equipment").
@@ -14,6 +15,11 @@ public final class Unequip extends HeldItemEffect {
 
     @Override
     void apply(String item, String holder, EffectContext ctx) {
-        ctx.updateItem(item, ctx.peekItem(item).withEquipped(false));
+        takeOff(item, ctx, ctx::updateItem);
+    }
+
+    /** What it does, to whatever {@code update} writes to: the area, or a copy of the items ({@link Refit}). */
+    void takeOff(String item, AreaView areaView, ItemUpdate update) {
+        update.updateItem(item, areaView.peekItem(item).withEquipped(false));
     }
 }

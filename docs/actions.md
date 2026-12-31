@@ -515,6 +515,12 @@ now: its health, level, defence, what each stat affects and what it can do
 (`CreatureSheet`, `libs/combat`). Like the odds, it is worked out by the rules
 themselves, draws and changes nothing, and is as of the area's `time`.
 
+- `&equip=<item>` or `&unequip=<item>`, at most one, previews: the sheet of the creature as
+  it would be right after that at `time`, by the `equip` or `unequip` effect and the refresh
+  the engine does, on a copy. It has `unequipped` too, the ids of the items that would come
+  off. Nothing is written, drawn or logged. `400` for both, for an item the entity doesn't
+  carry (the same whether or not there is one), and for one whose action couldn't start.
+
 - **Nothing in it is rounded.** The client rounds what it shows.
 - **A derived number is a breakdown:** `{"value", "steps", "sources"}`. The steps go on from
   each other's `result`, starting from a `base`, and end at the value:
