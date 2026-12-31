@@ -591,6 +591,39 @@ async function windowExpanded(page: Page): Promise<void> {
   await page.getByRole('button', { name: 'Put Equipment back' }).hover();
 }
 
+// What is carried and worn, both windows at once.
+async function itemLists(page: Page): Promise<void> {
+  await openPanel(page, 'Inventory');
+  await openPanel(page, 'Equipment');
+}
+
+// The window of one carried item, opened by its name in the Inventory.
+async function carriedItem(page: Page, name: string): Promise<void> {
+  await openPanel(page, 'Inventory');
+  const inventory = page.getByRole('region', { name: 'Inventory' });
+  await inventory.getByRole('button', { name, exact: true }).click();
+  await inventory.getByRole('button', { name: 'Close Inventory' }).click();
+  await page
+    .getByRole('region', { name, exact: true })
+    .getByRole('heading')
+    .scrollIntoViewIfNeeded();
+  await page.mouse.move(4, 700);
+}
+
+// The window of an item that lies in the vault's stash, opened from the stash's.
+async function stashedItem(page: Page): Promise<void> {
+  await page.getByRole('button', { name: 'stash', exact: true }).first().click();
+  await page.getByRole('button', { name: 'Keep' }).click();
+  await page.getByRole('button', { name: 'cloak', exact: true }).first().click();
+  await page.mouse.move(4, 700);
+}
+
+// The window of a stash with a single thing in it.
+async function singleStash(page: Page): Promise<void> {
+  await page.getByRole('button', { name: 'dart (6)', exact: true }).first().click();
+  await page.mouse.move(4, 700);
+}
+
 async function loginPage(page: Page): Promise<void> {
   await page.getByRole('button', { name: 'Log out' }).click();
   await page.getByRole('link', { name: 'Log in' }).first().click();
@@ -965,6 +998,26 @@ export const scenes: Scene[] = [
     path: `${DESCENT_BASE}1${DESCENT_AREA}`,
     title: 'Dungeon 2',
     show: (page) => openPanel(page, 'Inventory'),
+  },
+  { name: 'item-lists', path: `${VAULT_BASE}00`, title: 'Vault', show: itemLists },
+  {
+    name: 'item-weapon',
+    path: `${VAULT_BASE}00`,
+    title: 'Vault',
+    show: (page) => carriedItem(page, 'fine short sword of cleaving (3)'),
+  },
+  {
+    name: 'item-shield',
+    path: `${VAULT_BASE}00`,
+    title: 'Vault',
+    show: (page) => carriedItem(page, 'buckler'),
+  },
+  { name: 'item-stashed', path: `${VAULT_BASE}00`, title: 'Vault', show: stashedItem },
+  {
+    name: 'item-single-stash',
+    path: `${DESCENT_BASE}1${DESCENT_AREA}`,
+    title: 'Dungeon 2',
+    show: singleStash,
   },
   {
     name: 'potions-drunk',

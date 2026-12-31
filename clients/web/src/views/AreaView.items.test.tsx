@@ -283,7 +283,9 @@ describe('the inventory panel', () => {
     mockWorld(spectator(), { entity: NEAR, controller: { kind: 'service' }, since: 0 });
     const panel = await openPanel('Inventory');
     const body = panel.querySelector<HTMLElement>('.window-body')!;
-    const buttons = within(body).getAllByRole('button');
+    const buttons = within(body).getAllByRole('button', {
+      name: /^(Pick up|Drink|Equip|Unequip|Drop) /,
+    });
     for (const each of buttons) expect(each).toBeDisabled();
   });
 
@@ -303,6 +305,34 @@ describe('the inventory panel', () => {
     expect(await within(panel).findByRole('alert')).toHaveTextContent(
       'the item is not within reach',
     );
+  });
+});
+
+describe("an item's name", () => {
+  it('opens its own window, from the inventory', async () => {
+    mockWorld();
+    const panel = await openPanel('Inventory');
+    fireEvent.click(button(panel, 'leather cap'));
+    const shown = await screen.findByRole('region', { name: 'leather cap' });
+    expect(within(shown).getByText('Head')).toBeInTheDocument();
+    expect(within(shown).getByText('1 kg')).toHaveAttribute('title', '1000 g');
+  });
+
+  it('opens its own window, from the equipment', async () => {
+    mockWorld();
+    const panel = await openPanel('Equipment');
+    fireEvent.click(button(panel, 'short sword'));
+    const shown = await screen.findByRole('region', { name: 'short sword' });
+    expect(within(shown).getByText('equipped')).toBeInTheDocument();
+  });
+
+  it('is in the window of a stash of only it, with its numbers', async () => {
+    mockWorld();
+    await openPanel('Inventory');
+    const nearby = screen.getByRole('region', { name: 'Nearby' });
+    fireEvent.click(within(nearby).getByRole('button', { name: 'buckler' }));
+    const selected = await screen.findByRole('region', { name: 'Selected' });
+    expect(within(selected).getByText('Off hand')).toBeInTheDocument();
   });
 });
 
