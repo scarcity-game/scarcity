@@ -58,7 +58,7 @@ Stairs lead to another area. An entity takes them by the `traverse` action.
 - A warm-up stops at the turn of a mob whose service is down, and the arrival
   waits for it.
 - The player sees the old area until the new one has caught up, and the new
-  one only from arrival. There is no wait screen.
+  one only from arrival; the web client shows a loading screen meanwhile.
 - **One player per game, for now.** Two players in areas on different clocks
   is not settled.
 

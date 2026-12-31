@@ -43,6 +43,7 @@ function entity(id: string, entityKind: string) {
     name: id === HERMIT ? 'hermit' : 'mouse',
     position: { x: 1, y: 1 },
     ...(id === WALL ? WALL_SHAPE : {}),
+    ...(id === STAIRS ? STAIRS_DOWN : {}),
     ...(id === HERMIT && hermitIsMine ? { controller: { kind: 'user', sub: ALICE.id } } : {}),
   };
 }
@@ -52,9 +53,23 @@ function page(items: unknown[]) {
 /** Where each entity is now: area id, or null while it is on its way to depth 1. */
 type Where = Record<string, string | null>;
 const EMPTY_LOG = { entries: [], first: null, last: null };
+const SNAPSHOT = {
+  ...{ seq: 1, time: 0, kind: 'snapshot', resource: null, cause: null, root: 1 },
+  changes: [{ id: AREA_A, type: 'area', op: 'snapshot', version: 1, state: { name: 'Depth 0' } }],
+};
+const SNAPSHOT_LOG = { entries: [SNAPSHOT], first: 1, last: 1 };
+const STAIRS = `entity:${uuidPadded(18)}`;
+const STAIRS_DOWN = { prototype: 'stairs-down', name: 'stairs down', leadsTo: 'Depth 1' };
 
-/** `place` answers where the hermit is, as the server knows it; by default as `where` says. */
-function mockWorld(where: Where, place?: () => Response) {
+/**
+ * `place` answers where the hermit is, as the server knows it; by default as `where` says. `areaB`, when given, answers
+ * the read of depth 1.
+ */
+function mockWorld(
+  where: Where,
+  place?: () => Response,
+  areaB?: (body: () => Response) => Response | Promise<Response>,
+) {
   function held(areaId: string) {
     return Object.keys(where).filter((id) => where[id] === areaId);
   }
@@ -64,7 +79,7 @@ function mockWorld(where: Where, place?: () => Response) {
       children: [...held(id), WALL],
     };
   }
-  const routes: Record<string, () => Response> = {
+  const routes: Record<string, () => Response | Promise<Response>> = {
     'GET /api/auth/me': () => json(200, ALICE),
     [`GET /api/world/resources/${enc(GAME)}`]: () =>
       json(200, { id: GAME, resourceKind: 'game', version: 1, children: [AREA_A, AREA_B] }),
@@ -84,6 +99,14 @@ function mockWorld(where: Where, place?: () => Response) {
       );
     routes[`GET /api/world/log?area=${enc(id)}&after=0&limit=1`] = () => json(200, EMPTY_LOG);
     routes[`GET /api/world/log?area=${enc(id)}&after=0&limit=500`] = () => json(200, EMPTY_LOG);
+    routes[`GET /api/world/log?area=${enc(id)}&after=0&limit=5&kind=snapshot`] = () =>
+      json(200, SNAPSHOT_LOG);
+    routes[`GET /api/world/log?area=${enc(id)}&after=1&limit=500`] = () => json(200, EMPTY_LOG);
+  }
+  if (areaB) {
+    const key = `GET /api/world/resources/${enc(AREA_B)}`;
+    const body = routes[key] as () => Response;
+    routes[key] = () => areaB(body);
   }
   return mockApi(routes);
 }
@@ -102,7 +125,7 @@ function markOf(id: string) {
 }
 
 async function openDepthZero() {
-  renderAt(pathOf(uuidPadded(12)));
+  const view = renderAt(pathOf(uuidPadded(12)));
   const heading = await screen.findByRole(
     'heading',
     { level: 1, name: 'Depth 0' },
@@ -112,6 +135,7 @@ async function openDepthZero() {
   await waitFor(() => expect(markOf(HERMIT)).not.toBeNull());
   act(() => StubWebSocket.last.open());
   act(() => StubWebSocket.last.receive({ type: 'ready', user: ALICE.id, username: 'alice' }));
+  return view;
 }
 
 /** The hermit is gone from depth 0 (its list and a deleted change). */
@@ -282,5 +306,167 @@ describe('a player', () => {
     renderAt(pathOf(uuidPadded(12)));
     await waitFor(() => expect(markOf(MOUSE)).not.toBeNull());
     expect(currentLocation()).toBe(pathOf(uuidPadded(12)));
+  });
+});
+
+function screenText() {
+  return screen.queryByText(/^(Going (up|down) to|Taking the stairs)/);
+}
+
+/** The picture behind those words. */
+function scene() {
+  return document.querySelector('.stairs-screen img')?.getAttribute('src');
+}
+
+/** The user's hermit beside the stairs down of depth 0, which it then takes. */
+function playerWorld(place?: () => Response, areaB?: Parameters<typeof mockWorld>[2]) {
+  hermitIsMine = true;
+  const where: Where = { [HERMIT]: AREA_A, [STAIRS]: AREA_A, [MOUSE]: AREA_A };
+  mockWorld(where, place, areaB);
+  return where;
+}
+
+/** Reads of depth 1 that answer only once `load` is called. */
+function held() {
+  const waiting: (() => void)[] = [];
+  let loaded = false;
+  function areaB(body: () => Response) {
+    return new Promise<Response>((resolve) => {
+      if (loaded) resolve(body());
+      else waiting.push(() => resolve(body()));
+    });
+  }
+  function load() {
+    loaded = true;
+    for (const answer of waiting.splice(0)) answer();
+  }
+  return { areaB, load };
+}
+
+/** The server puts the hermit into depth 1, and the socket says so. */
+function arrive(where: Where) {
+  where[HERMIT] = AREA_B;
+  act(() => StubWebSocket.last.open());
+  act(() => StubWebSocket.last.receive({ type: 'ready', user: ALICE.id, username: 'alice' }));
+  act(() => StubWebSocket.last.receive({ type: 'reload', area: AREA_B }));
+}
+
+/** Lets `ms` pass on the fake clock. */
+function pass(ms: number) {
+  return act(() => vi.advanceTimersByTimeAsync(ms));
+}
+
+describe('the loading screen on the stairs', () => {
+  afterEach(() => vi.useRealTimers());
+
+  it('stays from the departure, across the change of page, until the arrival', async () => {
+    const slow = held();
+    const where = playerWorld(undefined, slow.areaB);
+    await openDepthZero();
+    where[HERMIT] = null;
+    hermitLeavesDepthZero();
+    await waitFor(() => expect(currentLocation()).toBe(pathOf(uuidPadded(13))));
+    expect(screenText()).toHaveTextContent('Going down to Depth 1…');
+    expect(screenText()?.closest('[role="status"]')).not.toBeNull();
+    expect(screen.queryByText('Loading area…')).toBeNull();
+
+    await act(async () => slow.load());
+    expect(await screen.findByRole('heading', { level: 1, name: 'Depth 1' })).toBeInTheDocument();
+    expect(screenText()).not.toBeNull();
+
+    arrive(where);
+    await waitFor(() => expect(markOf(HERMIT)).not.toBeNull());
+    expect(screenText()).toBeNull();
+  });
+
+  it('keeps one scene all the way, and takes another the next time', async () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+    async function cross() {
+      const slow = held();
+      const where = playerWorld(undefined, slow.areaB);
+      const view = await openDepthZero();
+      where[HERMIT] = null;
+      hermitLeavesDepthZero();
+      await waitFor(() => expect(currentLocation()).toBe(pathOf(uuidPadded(13))));
+      const departing = scene();
+      await act(async () => slow.load());
+      await screen.findByRole('heading', { level: 1, name: 'Depth 1' });
+      expect(scene()).toBe(departing);
+      view.unmount();
+      return departing;
+    }
+    const first = await cross();
+    expect(first).toMatch(/\.svg/);
+    expect(await cross()).not.toBe(first);
+  });
+
+  it('goes when the character does not arrive', async () => {
+    const where = playerWorld();
+    await openDepthZero();
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    where[HERMIT] = null;
+    hermitLeavesDepthZero();
+    await pass(1_000);
+    expect(screenText()).not.toBeNull();
+    await pass(10_000);
+    expect(screenText()).toBeNull();
+  });
+
+  it('goes when the character is given up as lost on the page it left', async () => {
+    playerWorld(() => json(503, { error: 'down' }));
+    await openDepthZero();
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    hermitLeavesDepthZero();
+    await pass(200);
+    expect(screenText()).toBeNull();
+    await pass(200);
+    expect(screenText()).not.toBeNull();
+    await pass(10_000);
+    expect(screenText()).toBeNull();
+  });
+
+  it('does not show when the server knows of no place it went to, as after a death', async () => {
+    const place = vi.fn(() => json(404, { error: 'unknown entity' }));
+    playerWorld(place);
+    await openDepthZero();
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    hermitLeavesDepthZero();
+    await pass(1_000);
+    expect(place).toHaveBeenCalledOnce();
+    expect(screenText()).toBeNull();
+  });
+
+  it('gives way when the area cannot be loaded', async () => {
+    const where = playerWorld(undefined, () => json(500, { error: 'boom' }));
+    await openDepthZero();
+    where[HERMIT] = null;
+    hermitLeavesDepthZero();
+    await waitFor(() => expect(document.querySelector('.form-error')).not.toBeNull());
+    expect(currentLocation()).toBe(pathOf(uuidPadded(13)));
+    expect(screenText()).toBeNull();
+  });
+
+  it('does not show for a spectator who follows another creature', async () => {
+    const where: Where = { [HERMIT]: AREA_A, [STAIRS]: AREA_A, [MOUSE]: AREA_A };
+    mockWorld(where);
+    await openDepthZero();
+    followHermit();
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    where[HERMIT] = null;
+    hermitLeavesDepthZero();
+    await pass(1_000);
+    expect(currentLocation()).toBe(pathOf(uuidPadded(13)));
+    expect(screenText()).toBeNull();
+  });
+
+  it('does not show in a replay', async () => {
+    playerWorld(() => json(503, { error: 'down' }));
+    await openDepthZero();
+    fireEvent.click(screen.getByRole('button', { name: 'Replay' }));
+    await screen.findByRole('region', { name: 'Replay controls' });
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    hermitLeavesDepthZero();
+    await pass(1_000);
+    expect(screenText()).toBeNull();
   });
 });

@@ -34,6 +34,8 @@ import { AnimatedRoom } from './AnimatedRoom.tsx';
 import type { AreaScene } from './areaScene.ts';
 import { AreaWindows } from './AreaWindows.tsx';
 import { GameResultPanel } from './GameResultPanel.tsx';
+import { HeldPlace } from './HeldPlace.tsx';
+import { StairsScreen } from './StairsScreen.tsx';
 import { useAwaited } from './useAwaited.ts';
 import type { Following } from './useFollowing.ts';
 import { useGame } from './useGame.ts';
@@ -151,36 +153,45 @@ interface AreaControlsProps {
 }
 
 /** The controls for the user's own entity, when they have one here, or how the game went once it is over. */
-function AreaControls(props: Omit<AreaControlsProps, 'following'> & { windows: Windows }) {
+function AreaControls(props: AreaControlsProps & { windows: Windows }) {
   const { control, scene, selection, windows } = props;
   const { own, options, actions, result } = control;
   if (result) return <GameResultPanel result={result} />;
-  if (own === null) return null;
   return (
-    <OwnControls
-      {...{ own, options, actions }}
-      {...{ view: scene.view, now: scene.now }}
-      selectedId={selection.selectedId}
-      onShow={() => windows.show({ kind: 'character' })}
-    />
+    <HeldPlace {...heldFor(props)} part="controls">
+      {own && (
+        <OwnControls
+          {...{ own, options, actions }}
+          {...{ view: scene.view, now: scene.now }}
+          selectedId={selection.selectedId}
+          onShow={() => windows.show({ kind: 'character' })}
+        />
+      )}
+    </HeldPlace>
   );
+}
+
+/** A column keeps the room of what the user's own entity had there while it is on the stairs; never in a replay. */
+function heldFor({ scene, following }: Pick<AreaControlsProps, 'scene' | 'following'>) {
+  return { heights: following.heights, holding: scene.live && following.crossing !== null };
 }
 
 /** The windows of the user's own things, the next target, and the camera. */
 function AreaViews(props: AreaControlsProps & { windows: Windows; log: LogPlace }) {
   const { control, scene, following, selection, windows, log } = props;
   const { own } = control;
-  if (own === null) return null;
-  const { entity } = own;
-  const { id } = entity;
   return (
-    <OwnViews
-      {...{ entity, view: scene.view, windows, log }}
-      selectedId={selection.selectedId}
-      onSelect={selection.select}
-      centred={following.followedId === id}
-      onCentre={() => following.follow(id)}
-    />
+    <HeldPlace {...heldFor(props)} part="views">
+      {own && (
+        <OwnViews
+          {...{ entity: own.entity, view: scene.view, windows, log }}
+          selectedId={selection.selectedId}
+          onSelect={selection.select}
+          centred={following.followedId === own.entity.id}
+          onCentre={() => following.follow(own.entity.id)}
+        />
+      )}
+    </HeldPlace>
   );
 }
 
@@ -233,7 +244,14 @@ function mapActs({ own, actions }: AreaControl) {
   };
 }
 
+/** The crossing the loading screen is up for: not in a replay, and not over what says why there is no arriving. */
+function stairsCrossing({ following, replaying, loadError, control }: AreaRoomProps) {
+  if (replaying || loadError || control.result) return null;
+  return following.crossing?.shown ? following.crossing : null;
+}
+
 function AreaRoom(props: AreaRoomProps) {
+  const crossing = stairsCrossing(props);
   const { scene, control, replaying, loadError, selection, following, animation } = props;
   const { waiting, materialPatterns } = control;
   return (
@@ -251,8 +269,9 @@ function AreaRoom(props: AreaRoomProps) {
           {...mapActs(control)}
         />
       ) : (
-        !loadError && <p>Loading area…</p>
+        !loadError && !crossing && <p>Loading area…</p>
       )}
+      {crossing && <StairsScreen words={crossing.words} art={crossing.art} />}
       <AreaHoverCard {...{ scene, selection, control }} />
       <StuckTurnNotice gameId={props.gameId} waiting={waiting} view={scene.view} />
     </div>
@@ -373,13 +392,13 @@ function useAreaPage(props: AreaPageProps) {
 type Page = ReturnType<typeof useAreaPage>;
 
 function LeftColumn({ page, ...props }: AreaPageProps & { page: Page }) {
-  const { scene, replay, logStore } = props;
+  const { scene, following, replay, logStore } = props;
   const { selection, windows, control, log, logPlace } = page;
   const logError = useLogError(logStore);
   return (
     <>
       <ReplaySection replay={replay} />
-      <AreaControls {...{ control, scene, selection, windows }} />
+      <AreaControls {...{ control, scene, following, selection, windows }} />
       <LogDock place={logPlace} log={log} error={logError} />
     </>
   );
