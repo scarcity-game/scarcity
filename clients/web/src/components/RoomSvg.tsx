@@ -3,6 +3,8 @@ import {
   useEffect,
   useId,
   useRef,
+  useState,
+  type FocusEvent,
   type KeyboardEvent,
   type MouseEvent,
   type PointerEvent,
@@ -23,9 +25,12 @@ import { PREFS } from '../prefs/catalogue.ts';
 import { usePreference } from '../prefs/store.ts';
 import { SleepMarks } from './SleepMarks.tsx';
 import { markState } from './markState.ts';
-import { fillOf, materialLook, patternId, type MaterialPatterns } from './materials.ts';
+import { materialLook, patternId, type MaterialPatterns } from './materials.ts';
 import { boundsOfShapes, polygonOf, entityPoint, svgBoxOf, toSvg, type Cells } from './shapes.ts';
 import { useMapView } from './useMapView.ts';
+import { withRoomForTops } from './lean.ts';
+import { LeanContext, useLeanStore } from './useLean.ts';
+import { OnRim, WallDepth } from './WallDepth.tsx';
 import { actionInProgressOf, field, pointOf, type Point } from '../resources/fields.ts';
 import { WayOverlay } from './WayOverlay.tsx';
 
@@ -234,6 +239,7 @@ export function RoomSvg({ onRest, onAct, ...props }: RoomSvgProps) {
   const pointer = useMapPointer(view, { onSelect: props.onSelect, onRest, onAct });
   const scope = useId();
   const [cellsShown] = usePreference(PREFS.showFloorCells);
+  const lean = useLeanStore(view.svgProps.ref, view.box);
   return (
     <>
       <svg
@@ -247,7 +253,9 @@ export function RoomSvg({ onRest, onAct, ...props }: RoomSvgProps) {
         {...view.svgProps}
         {...pointer}
       >
-        <RoomLayers scope={scope} cellsShown={cellsShown} {...props} />
+        <LeanContext.Provider value={lean}>
+          <RoomLayers scope={scope} cellsShown={cellsShown} {...props} />
+        </LeanContext.Provider>
       </svg>
       <MapControls view={view} />
     </>
@@ -257,8 +265,9 @@ export function RoomSvg({ onRest, onAct, ...props }: RoomSvgProps) {
 type LayerProps = Omit<RoomSvgProps, 'onRest' | 'onAct'> & { scope: string; cellsShown: boolean };
 
 /**
- * What the map draws, bottom to top: the floor (its cells outlined by the "Show floor cells" preference), walls, moves,
- * the way, marks, health bars, who sleeps. A pan or zoom draws none of them anew, nor does the way.
+ * What the map draws, bottom to top: the floor (its cells outlined by the "Show floor cells" preference), walls (their
+ * faces, then their tops), moves, the way, marks, health bars, who sleeps. A pan or zoom draws none of them anew, nor
+ * does the way.
  */
 function RoomLayers({ way, ...props }: LayerProps) {
   return (
@@ -283,11 +292,28 @@ const Ground = memo(function Ground(props: LayerProps) {
         onSelect={props.onSelect}
         onHover={props.onHover}
       />
-      <PolygonMarks {...props} />
+      <Walls {...props} />
       <MoveArrows entities={props.entities} />
     </>
   );
 });
+
+/** The walls as drawn, and over their footprints the marks that are pointed at. */
+function Walls(props: LayerProps) {
+  const [focusedId, setFocusedId] = useState<string | null>(null);
+  function onFocus({ target }: FocusEvent<SVGGElement>) {
+    // Not after a click, as CSS `:focus-visible` has it.
+    setFocusedId(target.matches(':focus-visible') ? (target.dataset.entityId ?? null) : null);
+  }
+  return (
+    <>
+      <WallDepth {...props} focusedId={focusedId} />
+      <g className="wall-footprints" onFocus={onFocus} onBlur={() => setFocusedId(null)}>
+        <PolygonMarks {...props} />
+      </g>
+    </>
+  );
+}
 
 const Marks = memo(function Marks(props: LayerProps) {
   return (
@@ -346,7 +372,7 @@ function useMapPointer(view: ReturnType<typeof useMapView>, events: PointerEvent
   };
 }
 
-/** The view that fits the loaded shapes (a room with none shows a unit square). */
+/** The view that fits the loaded shapes and the walls' tops (a room with none shows a unit square). */
 function roomBox({ entities, cells }: RoomSvgProps) {
   const bounds = boundsOfShapes([...entities, ...floorCellsOf(cells)], cells) ?? {
     minX: 0,
@@ -354,7 +380,9 @@ function roomBox({ entities, cells }: RoomSvgProps) {
     maxX: 1,
     maxY: 1,
   };
-  return svgBoxOf(bounds, PAD);
+  const box = svgBoxOf(bounds, PAD);
+  const walled = entities.some((entity) => polygonOf(entity, cells));
+  return walled ? withRoomForTops(box, PAD) : box;
 }
 
 /**
@@ -399,9 +427,12 @@ function PatternTile({ name, scope }: { name: string; scope: string }) {
   );
 }
 
-/** Entities with a polygon, drawn first so the circle entities are above them. Keyed on the shape, never on a kind. */
-function PolygonMarks(props: RoomSvgProps & { scope: string }) {
-  const { entities, cells, onSelect, onHover, scope } = props;
+/**
+ * The footprints of the entities with a polygon: unpainted, and what selects them. Below the circle entities. Keyed on
+ * the shape, never on a kind.
+ */
+function PolygonMarks(props: RoomSvgProps) {
+  const { entities, cells, onSelect, onHover } = props;
   return entities.map((entity) => {
     const polygon = polygonOf(entity, cells);
     if (!polygon) return null;
@@ -410,7 +441,6 @@ function PolygonMarks(props: RoomSvgProps & { scope: string }) {
         key={entity.id}
         entity={entity}
         points={pointsText(polygon)}
-        fill={fillOf(materialLook(entity.material, props.materialPatterns), scope)}
         {...flagsOf(entity.id, props)}
         {...{ onSelect, onHover }}
       />
@@ -428,43 +458,10 @@ function pointsText(polygon: readonly Point[]): string {
 interface PolygonMarkProps extends RingFlags, RoomEvents {
   entity: Resource;
   points: string;
-  fill: string;
-}
-
-function PolygonOutline({ points, ...flags }: { points: string } & RingFlags) {
-  return (
-    <>
-      <polygon
-        className="focus-ring"
-        points={points}
-        fill="none"
-        stroke="currentColor"
-        strokeWidth={2}
-        vectorEffect="non-scaling-stroke"
-      />
-      {(flags.selected || flags.highlighted) && (
-        <PolygonRing points={points} selected={flags.selected} />
-      )}
-    </>
-  );
-}
-
-function PolygonRing({ points, selected }: { points: string; selected: boolean }) {
-  return (
-    <polygon
-      className={selected ? 'selected-ring' : 'highlight-ring'}
-      points={points}
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={3}
-      strokeDasharray={selected ? undefined : '4 3'}
-      vectorEffect="non-scaling-stroke"
-    />
-  );
 }
 
 const PolygonMark = memo(function PolygonMark(props: PolygonMarkProps) {
-  const { entity, points, fill, highlighted, selected } = props;
+  const { entity, points, highlighted, selected } = props;
   return (
     <g
       data-entity-id={entity.id}
@@ -477,15 +474,7 @@ const PolygonMark = memo(function PolygonMark(props: PolygonMarkProps) {
       {...markState(entity, selected)}
       {...markHandlers(entity.id, props)}
     >
-      <polygon
-        className="polygon-shape"
-        points={points}
-        fill={fill}
-        stroke="#2b2d31"
-        strokeWidth={1}
-        vectorEffect="non-scaling-stroke"
-      />
-      <PolygonOutline {...{ points, highlighted, selected }} />
+      <polygon className="polygon-shape" points={points} fill="transparent" />
     </g>
   );
 });
@@ -528,26 +517,40 @@ function wallTurnOf(
 }
 
 function RoomMarks(props: RoomSvgProps) {
-  const { entities, resources, cells, actedUpon, onSelect, onHover } = props;
-  const byId = new Map(entities.map((entity) => [entity.id, entity]));
-  return underFirst(entities).map((entity) => {
-    const pos = entityPoint(entity);
-    // A wall is its cell's polygon: never a disc, even while its cell is not loaded.
-    if (!pos || polygonOf(entity, cells) || typeof entity.cell === 'string') return null;
-    const stash = stashLookOf(entity, resources);
-    return (
-      <EntityMark
-        key={entity.id}
-        entity={entity}
-        stashItem={stash?.item}
-        stashMore={stash?.more}
-        effect={actedUpon?.get(entity.id)}
-        wallTurn={wallTurnOf(entity, pos, byId, cells)}
-        {...flagsOf(entity.id, props)}
-        {...{ onSelect, onHover }}
-      />
-    );
-  });
+  const byId = new Map(props.entities.map((entity) => [entity.id, entity]));
+  return underFirst(props.entities).map((entity) => markOf(entity, byId, props));
+}
+
+/** What hangs on a wall, and a stain on one: it goes with the wall's top. */
+function isOnWall(entity: Resource, wallTurn: number | undefined): boolean {
+  return entity.mounted === true || wallTurn !== undefined;
+}
+
+function markOf(entity: Resource, byId: ReadonlyMap<string, Resource>, props: RoomSvgProps) {
+  const { resources, cells, actedUpon, onSelect, onHover } = props;
+  const pos = entityPoint(entity);
+  // A wall is its cell's polygon: never a disc, even while its cell is not loaded.
+  if (!pos || polygonOf(entity, cells) || typeof entity.cell === 'string') return null;
+  const stash = stashLookOf(entity, resources);
+  const wallTurn = wallTurnOf(entity, pos, byId, cells);
+  const mark = (
+    <EntityMark
+      key={entity.id}
+      entity={entity}
+      stashItem={stash?.item}
+      stashMore={stash?.more}
+      effect={actedUpon?.get(entity.id)}
+      wallTurn={wallTurn}
+      {...flagsOf(entity.id, props)}
+      {...{ onSelect, onHover }}
+    />
+  );
+  if (!isOnWall(entity, wallTurn)) return mark;
+  return (
+    <OnRim key={entity.id} at={toSvg(pos)}>
+      {mark}
+    </OnRim>
+  );
 }
 
 /**

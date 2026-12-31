@@ -15,22 +15,26 @@ function mouse(x: number, y: number): Resource {
   };
 }
 
-/** A wall box round x 0..10, y 0..8: the shapes the view fits to. */
-const room10x8: Resource = {
-  id: 'entity:wall',
-  resourceKind: 'entity',
-  version: 1,
-  children: [],
-  entityKind: 'fixed',
-  prototype: 'stone-wall',
-  polygon: [
-    { x: 0, y: 0 },
-    { x: 10, y: 0 },
-    { x: 10, y: 8 },
-    { x: 0, y: 8 },
+/** A floor cell round x 0..10, y 0..8: the shapes the view fits to (no wall, whose top would need room too). */
+const floor10x8 = new Map<string, Resource>([
+  [
+    'cell:floor',
+    {
+      id: 'cell:floor',
+      resourceKind: 'cell',
+      version: 1,
+      children: [],
+      kind: 'floor',
+      polygon: [
+        { x: 0, y: 0 },
+        { x: 10, y: 0 },
+        { x: 10, y: 8 },
+        { x: 0, y: 8 },
+      ],
+      position: { x: 5, y: 4 },
+    },
   ],
-  position: { x: 5, y: 4 },
-};
+]);
 
 function viewBoxOf(svg: Element): [number, number, number, number] {
   const [x = NaN, y = NaN, width = NaN, height = NaN] = (svg.getAttribute('viewBox') ?? '')
@@ -49,7 +53,12 @@ function renderRoom(position: [number, number], followedId: string | null = 'ent
   const onStopFollow = vi.fn();
   function room(at: [number, number], id: string | null) {
     return (
-      <RoomSvg entities={[room10x8, mouse(...at)]} followedId={id} onStopFollow={onStopFollow} />
+      <RoomSvg
+        entities={[mouse(...at)]}
+        cells={floor10x8}
+        followedId={id}
+        onStopFollow={onStopFollow}
+      />
     );
   }
   const { rerender } = render(room(position, followedId));
@@ -98,7 +107,7 @@ describe('RoomSvg centres the followed entity', () => {
 
   it('frames its vision: a square of twice the radius, centred on it', () => {
     const seer = { ...mouse(2, 3), vision: 3 };
-    render(<RoomSvg entities={[room10x8, seer]} followedId="entity:m" />);
+    render(<RoomSvg entities={[seer]} cells={floor10x8} followedId="entity:m" />);
     const svg = screen.getByRole('img', { name: 'Room' });
     expect(viewBoxOf(svg)).toEqual([-1, -6, 6, 6]);
   });
@@ -106,7 +115,14 @@ describe('RoomSvg centres the followed entity', () => {
   it('drops the user zoom and frames its vision again when following restarts (Centre)', () => {
     const seer = { ...mouse(2, 3), vision: 3 };
     function room(framing: number) {
-      return <RoomSvg entities={[room10x8, seer]} followedId="entity:m" followFraming={framing} />;
+      return (
+        <RoomSvg
+          entities={[seer]}
+          cells={floor10x8}
+          followedId="entity:m"
+          followFraming={framing}
+        />
+      );
     }
     const { rerender } = render(room(1));
     const svg = screen.getByRole('img', { name: 'Room' });

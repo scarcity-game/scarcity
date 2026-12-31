@@ -45,7 +45,9 @@ describe('RoomSvg walls from cells', () => {
     );
     const polygon = container.querySelector('[data-entity-id="entity:wall"] polygon');
     expect(polygon).toHaveAttribute('points', '0,0 1,0 1,-1 0,-1');
-    expect(polygon?.getAttribute('fill')).toMatch(/^url\(#.+-ashlar\)$/);
+    const top = container.querySelector('.wall-top');
+    expect(top).toHaveAttribute('d', 'M0,0 1,0 1,-1 0,-1z');
+    expect(top?.getAttribute('fill')).toMatch(/^url\(#.+-ashlar\)$/);
   });
 
   it('draws nothing for a wall whose cell is not loaded, not a disc', () => {
@@ -58,7 +60,8 @@ describe('RoomSvg walls from cells', () => {
     const [x, , width] = (container.querySelector('svg')?.getAttribute('viewBox') ?? '')
       .split(' ')
       .map(Number);
-    expect([x, width]).toEqual([-0.5, 3]);
+    // Half a metre round the walls, and room for the 1.4 m their tops may lean.
+    expect([x, width]).toEqual([-1.9, 5.8]);
   });
 });
 

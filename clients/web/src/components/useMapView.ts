@@ -169,6 +169,8 @@ export function useMapView(base: Box, follow: MapFollow | null = null, arrowKeys
     if (arrowKeys && panKey(event.key, box, actions)) event.preventDefault();
   }
   return {
+    /** What the viewBox is made of. */
+    box,
     viewBox: boxString(box),
     /** The point under a client (screen) position, in the SVG's user units. */
     unitAt: (client: Point) => unitAt(rectOf(), box, client),

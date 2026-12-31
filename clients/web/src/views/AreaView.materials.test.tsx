@@ -61,7 +61,7 @@ describe('area view wall materials', () => {
     await waitFor(() => expect(container.querySelector('pattern use')).not.toBeNull());
     expect(container.querySelector('pattern use')).toHaveAttribute('href', '#pattern.timber');
     const id = container.querySelector('pattern')?.id;
-    expect(container.querySelector('.polygon-shape')).toHaveAttribute('fill', `url(#${id})`);
+    expect(container.querySelector('.wall-top')).toHaveAttribute('fill', `url(#${id})`);
     expect(container.querySelector('symbol[id="pattern.timber"]')).not.toBeNull();
   });
 
