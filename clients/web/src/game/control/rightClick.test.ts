@@ -66,6 +66,12 @@ describe('a right click on a stash', () => {
     expect(orderOn(stashOf('dagger'), means([]))).toEqual(there);
   });
 
+  it('goes to one that is too far to pick up from, however much lies there', () => {
+    const far = means(['dagger', 'pebble'].map((item) => option('pick-up', { item }, 'too-far')));
+    expect(orderOn(stashOf('dagger'), far)).toEqual(there);
+    expect(orderOn(stashOf('dagger', 'pebble'), far)).toEqual(there);
+  });
+
   it('lets choose among several', () => {
     const near = means(['dagger', 'pebble'].map((item) => option('pick-up', { item })));
     const stash = stashOf('dagger', 'pebble');

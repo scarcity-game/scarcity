@@ -31,6 +31,14 @@ export function startable(choices: readonly Choice[]): Choice[] {
   return choices.filter(({ option }) => option.refusal === undefined);
 }
 
+/** What lies in `stash` that can be picked up from where the entity stands: the server also lists what is too far. */
+export function takeableFrom(stash: Resource, options: readonly Option[]): Option[] {
+  return stash.children.flatMap((item) => {
+    const option = optionOf(options, 'pick-up', { item });
+    return option !== undefined && option.refusal === undefined ? [option] : [];
+  });
+}
+
 /** The option of `type` with exactly these ids among its params; none when the server lists none. */
 export function optionOf(
   options: readonly Option[],

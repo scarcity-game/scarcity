@@ -4,7 +4,7 @@ import { isFixture } from '../../inspector/childOrder.ts';
 import type { Resource } from '../../resources/cache.ts';
 import { resourceName } from '../../resources/resourceName.ts';
 import { goalOf, isCreature } from './approach.ts';
-import { optionOf } from './choices.ts';
+import { optionOf, takeableFrom } from './choices.ts';
 import type { Order } from './rightClick.ts';
 
 /** The param that names the thing in the options of each action, in the order of the buttons. */
@@ -45,18 +45,11 @@ function goingTo(thing: Resource, near: boolean): Order[] {
   return goal ? [{ words: isCreature(thing) ? 'Approach' : 'Go there', goal }] : [];
 }
 
-/** Whether what lies in `stash` can be taken from here. */
-function inReach(stash: Resource, options: readonly Option[]): boolean {
-  return stash.children.some((item) => {
-    const option = optionOf(options, 'pick-up', { item });
-    return option !== undefined && option.refusal === undefined;
-  });
-}
-
 /** What a click on each button of `thing` orders; nothing for what is only part of the place. */
 export function actsOn(thing: Resource, around: Around): Order[] {
   if (isFixture(thing)) return [];
   const acts = doable(thing, around);
-  const near = !isCreature(thing) && (acts.length > 0 || inReach(thing, around.options));
+  const near =
+    !isCreature(thing) && (acts.length > 0 || takeableFrom(thing, around.options).length > 0);
   return [...acts, ...goingTo(thing, near)];
 }
