@@ -1,5 +1,7 @@
 import { useAuth } from '../auth/AuthProvider.tsx';
 import type { Option } from '../api/options.ts';
+import { optionOf } from '../game/control/choices.ts';
+import type { Picked } from '../game/control/EquipmentPanel.tsx';
 import { ItemsPanel } from '../game/control/ItemsPanel.tsx';
 import { SettingsWindow, type Means } from '../game/control/SettingsWindow.tsx';
 import { SkillsPanel } from '../game/control/SkillsPanel.tsx';
@@ -52,12 +54,20 @@ function useOwnResource({ area, view }: AreaScene): Resource | undefined {
   return user === null ? undefined : ownEntity(area, view, user.id)?.entity;
 }
 
+/** Opens the Equipment window with `item` picked, when the user's entity could put it on or take it off. */
+function equipmentFor({ own, options, windows }: AreaWindowsProps, item: string) {
+  const change = (['equip', 'unequip'] as const).find((type) => optionOf(options, type, { item }));
+  if (own === null || change === undefined) return undefined;
+  return { change, open: () => windows.show({ kind: 'equipment', picked: { item } }) };
+}
+
 function ThingBody({ shown, ...props }: AreaWindowsProps & { shown: Resource }) {
   const { gameId, scene, selection, following, isStale } = props;
   const own = useOwnResource(scene);
   return (
     <Inspector
       {...{ shown, gameId, own, isStale }}
+      equipment={equipmentFor(props, shown.id)}
       resources={scene.view}
       onSelect={selection.select}
       following={own === undefined ? following : undefined}
@@ -83,15 +93,19 @@ function OwnBody({ spec, own, ...props }: AreaWindowsProps & { spec: OwnSpec; ow
   function onOpen(id: string) {
     props.windows.show({ kind: 'thing', id });
   }
-  const acting = { entity, myTurn, options, view: scene.view, onOpen };
+  function onPick(picked: Picked | undefined) {
+    props.windows.show({ kind: 'equipment', picked });
+  }
+  const acting = { entity, myTurn, options, view: scene.view, onOpen, onPick };
   switch (spec.kind) {
     case 'character':
       return <ThingBody {...props} own={own} shown={entity} />;
     case 'skills':
       return <SkillsPanel entity={entity} myTurn={myTurn} />;
     case 'inventory':
+      return <ItemsPanel {...acting} kind="inventory" />;
     case 'equipment':
-      return <ItemsPanel {...acting} kind={spec.kind} />;
+      return <ItemsPanel {...acting} kind="equipment" picked={spec.picked} />;
     case 'stash':
       return <ItemsPanel {...acting} kind="stash" stash={scene.view.get(spec.id)} />;
   }

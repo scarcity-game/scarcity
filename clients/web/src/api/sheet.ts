@@ -169,3 +169,24 @@ export function getSheet(
     signal,
   });
 }
+
+/** What is previewed: putting a carried item on, or taking it off. */
+export interface GearChange {
+  type: 'equip' | 'unequip';
+  item: string;
+}
+
+/** The sheet as it would be right after a change, and the ids of the items that would come off. */
+export interface SheetPreview extends CreatureSheet {
+  unequipped: string[];
+}
+
+export function getSheetPreview(
+  request: Request,
+  entity: string,
+  { type, item }: GearChange,
+  signal?: AbortSignal,
+): Promise<SheetPreview> {
+  const query = `entity=${encodeURIComponent(entity)}&${type}=${encodeURIComponent(item)}`;
+  return request<SheetPreview>(`/api/world/sheet?${query}`, { signal });
+}

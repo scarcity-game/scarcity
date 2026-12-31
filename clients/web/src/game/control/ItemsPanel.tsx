@@ -11,7 +11,9 @@ import type { ItemActionType } from '../../api/intents.ts';
 import type { Option } from '../../api/options.ts';
 import { ActionError } from './ActionError.tsx';
 import { choicesOf, startable } from './choices.ts';
-import { carriedItems, filling, isEquipped, slotLabel, slotsOf, textList } from './itemRules.ts';
+import { EquipmentPanel, type Picked } from './EquipmentPanel.tsx';
+import { ItemName } from './ItemName.tsx';
+import { carriedItems, isEquipped, slotLabel, textList } from './itemRules.ts';
 import { useActionPost } from './useActionPost.ts';
 
 interface Props {
@@ -24,6 +26,9 @@ interface Props {
   myTurn: boolean;
   /** Opens an item's own window. */
   onOpen: (id: string) => void;
+  /** Of the equipment: what is previewed, and picking another. */
+  picked?: Picked;
+  onPick: (picked: Picked | undefined) => void;
 }
 
 /** What the buttons of a panel need: may the entity do it now, and post it; an item's name opens it. */
@@ -56,14 +61,6 @@ function Amount({ item }: { item: Resource }) {
   );
 }
 
-function ItemName({ item, doing }: { item: Resource; doing: Doing }) {
-  return (
-    <button type="button" className="item-name" onClick={() => doing.open(item.id)}>
-      {resourceName(item)}
-    </button>
-  );
-}
-
 function ActionButton(props: {
   doing: Doing;
   type: ItemActionType;
@@ -87,8 +84,6 @@ function ActionButton(props: {
 const ITEM_ACTIONS: readonly { type: ItemActionType; label: string }[] = [
   { type: 'pick-up', label: 'Pick up' },
   { type: 'drink', label: 'Drink' },
-  { type: 'equip', label: 'Equip' },
-  { type: 'unequip', label: 'Unequip' },
   { type: 'drop', label: 'Drop' },
 ];
 
@@ -108,7 +103,7 @@ function ItemRow({ item, doing }: { item: Resource; doing: Doing }) {
     .join(', ');
   return (
     <li>
-      <Amount item={item} /> <ItemName item={item} doing={doing} />
+      <Amount item={item} /> <ItemName item={item} onOpen={doing.open} />
       {isEquipped(item) && <span className="item-equipped"> equipped: {slots}</span>}
       <Does words={draughtWords(item) ?? enchantmentWords(item)} />
       <Does words={procWords(item)} />
@@ -152,33 +147,6 @@ function Inventory(props: Pick<Props, 'entity' | 'view'> & { doing: Doing }) {
   );
 }
 
-function Equipment(props: Pick<Props, 'entity' | 'view'> & { doing: Doing }) {
-  const { entity, view, doing } = props;
-  const slots = slotsOf(entity);
-  if (slots.length === 0) return <p className="items-empty">This creature can wear nothing.</p>;
-  const carried = carriedItems(entity, view);
-  return (
-    <ul className="items-list equipment-slots">
-      {slots.map((slot) => {
-        const item = filling(slot, carried);
-        return (
-          <li key={slot}>
-            <span className="slot-label">{slotLabel(slot)}</span>{' '}
-            {item ? (
-              <>
-                <ItemName item={item} doing={doing} />{' '}
-                <ActionButton doing={doing} type="unequip" item={item} label="Unequip" />
-              </>
-            ) : (
-              <span className="items-empty">empty</span>
-            )}
-          </li>
-        );
-      })}
-    </ul>
-  );
-}
-
 /** What lies in a stash, each to take when it is in reach. */
 function Stash({
   stash,
@@ -201,7 +169,8 @@ function Stash({
 }
 
 /** What the entity carries and what lies within reach, what it wears, or what is in a stash; the buttons post the item actions. */
-export function ItemsPanel({ kind, stash, entity, view, options, myTurn, onOpen }: Props) {
+export function ItemsPanel(props: Props) {
+  const { kind, stash, entity, view, options, myTurn, onOpen, picked, onPick } = props;
   const actions = useActionPost(entity, myTurn);
   const doing: Doing = {
     open: onOpen,
@@ -212,7 +181,9 @@ export function ItemsPanel({ kind, stash, entity, view, options, myTurn, onOpen 
   return (
     <div className="items-panel">
       {kind === 'inventory' && <Inventory entity={entity} view={view} doing={doing} />}
-      {kind === 'equipment' && <Equipment entity={entity} view={view} doing={doing} />}
+      {kind === 'equipment' && (
+        <EquipmentPanel {...{ entity, view, picked, onPick, onOpen, ...doing }} />
+      )}
       {kind === 'stash' && <Stash stash={stash} view={view} doing={doing} />}
       <ActionError entity={entity} error={actions.error} />
     </div>
