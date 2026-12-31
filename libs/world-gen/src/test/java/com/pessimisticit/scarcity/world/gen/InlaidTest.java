@@ -46,6 +46,8 @@ class InlaidTest {
                         new Nesting(Tessellation.Voronoi.DEFAULT, new Tessellation.Hexagons()))),
                 Arguments.of(Named.of("rhombille in penrose",
                         new Nesting(Tessellation.Penrose.DEFAULT, new Tessellation.Rhombille()))),
+                Arguments.of(Named.of("rhombitrihexagonal in voronoi",
+                        new Nesting(Tessellation.Voronoi.DEFAULT, new Tessellation.Rhombitrihexagonal()))),
                 Arguments.of(Named.of("squares in hexagons",
                         new Nesting(new Tessellation.Hexagons(), new Tessellation.Squares()))));
     }

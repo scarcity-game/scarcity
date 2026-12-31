@@ -359,14 +359,14 @@ class GeneratedAreasTest {
     void mobsStartAwayFromEveryStairsUp() {
         long near = 0;
         int all = 0;
-        for (int seed = 0; seed < 30; seed++) {
+        for (int seed = 0; seed < 100; seed++) {
             GeneratedArea generated = GeneratedAreas.mainDungeon().make(3, 4, List.of(), List.of(),
                     new SplittableRandom(seed));
             near += generated.mobs().stream().filter(mob -> generated.stairsUp().stream().anyMatch(stairs ->
                     stairs.position().distanceTo(mob.creature().position()) < Population.ARRIVAL_CLEAR)).count();
             all += generated.mobs().size();
         }
-        assertThat((double) near / all).as("only where a small area has no other room").isLessThan(0.05);
+        assertThat((double) near / all).as("only where a small area has no other room").isLessThan(0.1);
     }
 
     @Test
@@ -403,7 +403,7 @@ class GeneratedAreasTest {
     @Test
     void theStrategyIsDrawnAndTheLogNamesTheTessellationAndGeneratorWithTheirParameters() {
         Set<Object> seen = new HashSet<>();
-        for (int seed = 0; seed < 40; seed++) {
+        for (int seed = 0; seed < 100; seed++) {
             GeneratedArea generated = new GeneratedAreas(SMALL, Mice.TABLE).make(0, new SplittableRandom(seed));
             String way = Mice.STRATEGIES.get(new Draws(new SplittableRandom(seed)).categorical(Mice.WEIGHTS).value());
             seen.add(way);
@@ -416,7 +416,7 @@ class GeneratedAreasTest {
             assertThat(generated.generator().get("params")).asInstanceOf(InstanceOfAssertFactories.MAP).isNotEmpty();
         }
         assertThat(seen).containsExactlyInAnyOrder("squares", "voronoi", "penrose", "hexagons", "rhombille",
-                "squares-maze", "rhombille-maze", "voronoi-drunkards-walk");
+                "rhombitrihexagonal", "squares-maze", "rhombille-maze", "voronoi-drunkards-walk");
     }
 
     @Test

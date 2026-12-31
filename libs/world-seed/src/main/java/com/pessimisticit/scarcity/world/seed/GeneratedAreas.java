@@ -33,9 +33,9 @@ import java.util.stream.Stream;
 /**
  * Makes an area (#172, #311, #312) with {@code libs/world-gen}, sized for
  * a person and the biggest of its mobs: squares with rooms and corridors, or a Voronoi tessellation or an
- * aperiodic Penrose rhomb tiling, hexagons or the rhombille tiling with caves, or squares or the rhombille
- * tiling with a maze (#422), or a Voronoi tessellation with a drunkard's walk (#423), drawn per area
- * (a categorical over {@link #STRATEGIES} by {@link #STRATEGY_WEIGHTS}, half of them Voronoi;
+ * aperiodic Penrose rhomb tiling, hexagons, the rhombille or the rhombitrihexagonal tiling with caves, or
+ * squares or the rhombille tiling with a maze (#422), or a Voronoi tessellation with a drunkard's walk (#423),
+ * drawn per area (a categorical over {@link #STRATEGIES} by {@link #STRATEGY_WEIGHTS}, about half of them Voronoi;
  * each is possible at every depth; choosing by depth is #418's; a Voronoi area
  * draws its relaxation rounds, #424). The stairs back up are at the layout's up point (where a
  * traveller arrives), the stairs down at its down point and its mobs ({@link Population}, #1507) at drawn
@@ -183,7 +183,7 @@ public final class GeneratedAreas {
      * that has altar fixtures. An area with no room for one is a {@link #VORONOI} one.
      */
     private static final Strategy ALTAR =
-            new Strategy(VORONOI.name() + "-altar", GeneratedAreas::voronoi, CAVES_OPENNESS, 4.0 / 3);
+            new Strategy(VORONOI.name() + "-altar", GeneratedAreas::voronoi, CAVES_OPENNESS, 13.0 / 9);
 
     /** The ways an area is made, in the order the strategy draw indexes them. */
     private static final List<Strategy> WAYS = List.of(
@@ -196,12 +196,13 @@ public final class GeneratedAreas {
             Strategy.maze(new Tessellation.Rhombille(), 1.0),
             new Strategy(Tessellation.Voronoi.DEFAULT.type() + "-drunkards-walk", GeneratedAreas::voronoi,
                     WALK_OPENNESS, 2.0),
+            Strategy.fixed(new Tessellation.Rhombitrihexagonal(), CAVES_OPENNESS, 1.0),
             ALTAR);
 
     /** The ways' names, in the order the strategy draw indexes them. */
     public static final List<String> STRATEGIES = WAYS.stream().map(Strategy::name).toList();
 
-    /** How likely each way is, in the order of {@link #STRATEGIES}: half are Voronoi, the best liked. */
+    /** How likely each way is, in the order of {@link #STRATEGIES}: about half are Voronoi, the best liked. */
     public static final List<Double> STRATEGY_WEIGHTS = WAYS.stream().map(Strategy::weight).toList();
 
     /**
