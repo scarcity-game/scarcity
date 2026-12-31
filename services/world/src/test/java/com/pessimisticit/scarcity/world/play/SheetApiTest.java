@@ -9,9 +9,13 @@ import com.pessimisticit.scarcity.world.model.Attributes;
 import com.pessimisticit.scarcity.world.model.Controller;
 import com.pessimisticit.scarcity.world.model.Creature;
 import com.pessimisticit.scarcity.world.model.Entity;
+import com.pessimisticit.scarcity.world.model.Item;
+import com.pessimisticit.scarcity.world.model.ItemPrototypes;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Prototypes;
+import com.pessimisticit.scarcity.world.model.item.Equippable;
 import java.net.http.HttpResponse;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.JsonNode;
 
@@ -22,6 +26,11 @@ class SheetApiTest extends WorldTest {
     /** One that the hero sees only once it has gone there. */
     private static final String NEAR = "entity:00000000-0000-4000-8000-0000000000e2";
 
+    private static final String CAP = "item:00000000-0000-4000-8000-0000000000e8";
+    private static final String SWORD = "item:00000000-0000-4000-8000-0000000000e5";
+    private static final String PEBBLE = "item:00000000-0000-4000-8000-0000000000e6";
+    private static final String THEIRS = "item:00000000-0000-4000-8000-0000000000e7";
+
     private HttpResponse<String> sheet(String entity, String token) throws Exception {
         return get(port, "/api/world/sheet?entity=" + entity, token);
     }
@@ -30,7 +39,8 @@ class SheetApiTest extends WorldTest {
     private Creature insertStruckGoblin() {
         Entity goblin = ((Creature) Prototypes.standard().get("goblin").withPosition(new Position(2.0, 2.0))
                 .withAttributes(new Attributes(1.5, 4.0, 5.0, 1.0))).struck(1.0, -5.0)
-                .withController(new Controller.User(SUB)).withId(HERO);
+                .withController(new Controller.User(SUB))
+                .withActions(List.of("step", "wait", "strike", "equip", "unequip")).withId(HERO);
         tx.executeWithoutResult(transaction -> store.create(goblin, TestRoom.AREA));
         return (Creature) goblin;
     }
@@ -52,6 +62,57 @@ class SheetApiTest extends WorldTest {
         assertThat(body.path("defence").path("mitigation")).hasSize(3);
         assertThat(resource(HERO).version()).isEqualTo(1);
         assertThat(BATCHES).isEmpty();
+    }
+
+    private void insertItem(String prototype, String id, String holder) {
+        Item item = ItemPrototypes.standard().get(prototype).withId(id);
+        tx.executeWithoutResult(_ -> store.create(item, holder));
+    }
+
+    private HttpResponse<String> preview(String query) throws Exception {
+        return get(port, "/api/world/sheet?entity=" + HERO + "&" + query, TestSupport.validToken());
+    }
+
+    @Test
+    void aPreviewIsTheSheetWithTheItemOnOrOffAndStoresNothing() throws Exception {
+        insertStruckGoblin();
+        insertItem("short-sword", SWORD, HERO);
+        long holding = resource(HERO).version();
+        BATCHES.clear();
+        JsonNode on = json(preview("equip=" + SWORD));
+        assertThat(on.path("unequipped")).isEmpty();
+        assertThat(on.has("unequipped")).isTrue();
+        assertThat(on.toString()).contains("short sword");
+        assertThat(json(sheet(HERO, TestSupport.validToken())).has("unequipped")).isFalse();
+        assertThat(resource(SWORD).version()).isEqualTo(1);
+        assertThat(resource(HERO).version()).isEqualTo(holding);
+        assertThat(BATCHES).isEmpty();
+
+        Item cap = (Item) ((Equippable) ItemPrototypes.standard().get("leather-cap")).withEquipped(true);
+        tx.executeWithoutResult(_ -> store.create(cap.withId(CAP), HERO));
+        JsonNode off = json(preview("unequip=" + CAP));
+        assertThat(off.path("unequipped").get(0).asString()).isEqualTo(CAP);
+    }
+
+    @Test
+    void whatCannotBePreviewedIsRefused() throws Exception {
+        insertStruckGoblin();
+        insertMob(GOBLIN, new Position(3.0, 2.0));
+        insertItem("short-sword", SWORD, HERO);
+        insertItem("pebble", PEBBLE, HERO);
+        insertItem("short-sword", THEIRS, GOBLIN);
+        String unknown = "item:00000000-0000-4000-8000-0000000000fe";
+
+        assertThat(preview("equip=" + SWORD + "&unequip=" + SWORD).statusCode()).isEqualTo(400);
+        assertThat(preview("equip=" + PEBBLE).statusCode()).as("goes in no slot").isEqualTo(400);
+        assertThat(preview("unequip=" + SWORD).statusCode()).as("not worn").isEqualTo(400);
+        for (String item : List.of(THEIRS, unknown)) {
+            HttpResponse<String> refused = preview("equip=" + item);
+            assertThat(refused.statusCode()).isEqualTo(400);
+            assertThat(json(refused).path("error").asString()).isEqualTo("item: it carries no item " + item);
+        }
+        assertThat(get(port, "/api/world/sheet?entity=" + NEAR + "&equip=" + SWORD, TestSupport.validToken())
+                .statusCode()).isEqualTo(404);
     }
 
     @Test

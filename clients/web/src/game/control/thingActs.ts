@@ -15,8 +15,6 @@ const ACTIONS: readonly { type: string; key: string; label: string }[] = [
   { type: 'traverse', key: 'stairs', label: 'Take stairs' },
   { type: 'pick-up', key: 'item', label: 'Pick up' },
   { type: 'drink', key: 'item', label: 'Drink' },
-  { type: 'equip', key: 'item', label: 'Equip' },
-  { type: 'unequip', key: 'item', label: 'Unequip' },
   { type: 'drop', key: 'item', label: 'Drop' },
 ];
 

@@ -588,6 +588,70 @@ kbd {
   min-width: 6rem;
 }
 
+.slot-candidates {
+  flex-basis: 100%;
+  margin: 0;
+  padding: 0 0 0 6.5rem;
+  list-style: none;
+}
+
+/* A long name wraps beside its button, not the button below the name. */
+.equipment-slots .item-name {
+  flex: 1;
+  min-width: 0;
+}
+
+.gear-compare {
+  margin-left: auto;
+}
+
+.gear-compare[aria-pressed='true'] {
+  font-weight: 600;
+}
+
+.gear-preview {
+  flex-basis: 100%;
+  margin: 0.25rem 0 0.5rem;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+  border-radius: 0.25rem;
+}
+
+.gear-preview p {
+  margin: 0.25rem 0;
+}
+
+.gear-differences {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.equipment-slots .gear-difference {
+  display: grid;
+  grid-template-columns: 1fr auto 4rem;
+  column-gap: 0.4rem;
+  align-items: baseline;
+}
+
+.gear-values {
+  text-align: right;
+}
+
+.gear-verdict {
+  grid-column: 3;
+  font-size: 0.8rem;
+}
+
+.gear-difference[data-verdict='better'] .gear-verdict {
+  color: #2e7d32;
+}
+
+.gear-difference[data-verdict='worse'] .gear-verdict {
+  color: #c62828;
+}
+
 .item-buttons {
   display: inline-flex;
   gap: 0.25rem;

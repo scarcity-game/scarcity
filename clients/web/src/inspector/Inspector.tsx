@@ -64,6 +64,8 @@ interface InspectorProps {
   own?: Resource;
   resources: ReadonlyMap<string, Resource>;
   onSelect: (id: string | null) => void;
+  /** For an item the user's entity could put on or take off: the way to the Equipment window with it. */
+  equipment?: { change: 'equip' | 'unequip'; open: () => void };
   isStale: (id: string) => boolean;
 }
 
@@ -78,6 +80,26 @@ function ShownPanel({ shown, gameId, resources, isStale, now, live, own }: Inspe
   if (live && isCreature(shown) && !isRemembered(shown))
     return <CreatureSheet entity={shown} own={own} {...around} />;
   return <EntityPanel resource={shown} {...around} />;
+}
+
+/** Leads to where it is equipped or taken off, after a look at what would change. */
+function EquipmentButton({
+  name,
+  change,
+  open,
+}: { name: string } & NonNullable<InspectorProps['equipment']>) {
+  const words = change === 'equip' ? 'Equip…' : 'Unequip…';
+  return (
+    <button
+      type="button"
+      className="inspector-equipment"
+      title="Opens Equipment, which shows what would change first"
+      aria-label={`${words} ${name}`}
+      onClick={open}
+    >
+      {words}
+    </button>
+  );
 }
 
 /** The numbers of the one item of a stash, in the stash's window: that goes by the item's name. */
@@ -103,6 +125,7 @@ export function Inspector(props: InspectorProps) {
         </button>
       )}
       <ThingActs thing={shown} />
+      {props.equipment && <EquipmentButton name={resourceName(shown)} {...props.equipment} />}
       <ShownPanel {...props} />
       <OnlyItemFacts {...{ shown, resources }} />
       {following && shown.resourceKind === 'entity' && (

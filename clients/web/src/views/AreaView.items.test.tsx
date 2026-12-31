@@ -18,6 +18,8 @@ const CLUB = itemUuid(3);
 const BUCKLER = itemUuid(4);
 const AMULET = itemUuid(5);
 const POTION = itemUuid(6);
+const GREATSWORD = itemUuid(7);
+const SHIELD = itemUuid(8);
 const enc = encodeURIComponent;
 const AREA_PATH =
   '/games/00000000-0000-4000-8000-000000000001/areas/00000000-0000-4000-8000-000000000002';
@@ -95,6 +97,8 @@ const items = [
   item(CLUB, 'great club', { slots: ['hand.main', 'hand.off'], equipped: true }),
   item(BUCKLER, 'buckler', { slots: ['hand.off'], mass: 1234.567 }),
   item(AMULET, 'amulet', { slots: ['neck'] }),
+  item(GREATSWORD, 'greatsword', { slots: ['hand.main', 'hand.off'] }),
+  item(SHIELD, 'kite shield', { slots: ['hand.off'], equipped: true }),
   item(POTION, 'potion of healing', {
     ...{ measure: 'count', count: 2, mass: 400 },
     draught: {
@@ -104,6 +108,45 @@ const items = [
     },
   }),
 ];
+
+function number(value: number) {
+  return { value, steps: [], sources: [] };
+}
+/** A sheet of a creature that strikes for `damage` in `time` seconds. */
+function sheet(damage: number, time: number) {
+  const blow = {
+    ...{ skill: 'swords', damageTypes: { slashing: 1, piercing: 0, bludgeoning: 0 } },
+    ...{ accuracy: number(1), crushing: 0.1, procs: [] },
+    damageDraw: { mean: number(damage) },
+  };
+  function lasting(seconds: number) {
+    return { fact: 'duration', unit: 's', breakdown: number(seconds) };
+  }
+  return {
+    ...{ time: 10, stats: [], skills: [] },
+    actions: [
+      { action: 'strike', description: { facts: [lasting(time)], blow } },
+      { action: 'equip', description: { facts: [lasting(1.25)] } },
+      { action: 'unequip', description: { facts: [lasting(1.25)] } },
+    ],
+    defence: { evasion: number(1.5), pieces: [], mitigation: [] },
+    senses: { hearing: number(1) },
+  };
+}
+function sheetOf(change: string, body: unknown) {
+  return {
+    [`GET /api/world/sheet?entity=${enc(SPECTATOR)}${change}`]: () => json(200, body),
+  };
+}
+const previews = {
+  ...sheetOf('', sheet(2, 1)),
+  ...sheetOf(`&equip=${enc(GREATSWORD)}`, {
+    ...sheet(4.123456, 1.5),
+    unequipped: [SWORD, SHIELD],
+  }),
+  ...sheetOf(`&equip=${enc(CAP)}`, { ...sheet(2, 1), unequipped: [] }),
+  ...sheetOf(`&unequip=${enc(SWORD)}`, { ...sheet(1, 1), unequipped: [SWORD] }),
+};
 
 function page(list: unknown[]) {
   return json(200, { items: list, page: 0, size: 200, total: list.length });
@@ -160,6 +203,7 @@ function mockWorld(own = spectator(), active: unknown = myTurn, intent = accepte
     ...pageOf(SPECTATOR, byId(...own.children)),
     ...pageOf(NEAR, byId(...lyingNear)),
     ...pageOf(FAR, byId(AMULET)),
+    ...previews,
     [INTENTS]: intent,
     'GET /api/world/options': () => json(200, { time: 10, options: offered }),
   });
@@ -227,15 +271,12 @@ describe('the window of what lies on the ground', () => {
 });
 
 describe('the inventory panel', () => {
-  it('offers Equip, Unequip and Drop for what is carried, with the equipped slots', async () => {
+  it('offers Drop for what is carried, with the equipped slots, and no equipping', async () => {
     mockWorld();
     const panel = await openPanel('Inventory');
     expect(within(panel).getByText('equipped: Main hand')).toBeInTheDocument();
     expect(within(panel).getByText('equipped: Main hand, Off hand')).toBeInTheDocument();
-    expect(button(panel, 'Unequip short sword')).toBeEnabled();
-    expect(within(panel).queryByRole('button', { name: 'Equip short sword' })).toBeNull();
-    expect(button(panel, 'Equip leather cap')).toBeEnabled();
-    expect(within(panel).queryByRole('button', { name: 'Unequip leather cap' })).toBeNull();
+    expect(within(panel).queryByRole('button', { name: /^(Equip|Unequip) / })).toBeNull();
     expect(button(panel, 'Drop leather cap')).toBeEnabled();
   });
 
@@ -265,17 +306,13 @@ describe('the inventory panel', () => {
     });
   });
 
-  it.each([
-    ['Equip leather cap', 'equip', CAP],
-    ['Unequip short sword', 'unequip', SWORD],
-    ['Drop leather cap', 'drop', CAP],
-  ])('%s posts %s', async (label, type, target) => {
+  it('posts a drop', async () => {
     const api = mockWorld();
     const panel = await openPanel('Inventory');
-    fireEvent.click(button(panel, label));
+    fireEvent.click(button(panel, 'Drop leather cap'));
     await waitFor(() => expect(posts(api)).toHaveLength(1));
     expect(posts(api)[0]!.body).toMatchObject({
-      actionSpec: { type, params: { item: target } },
+      actionSpec: { type: 'drop', params: { item: CAP } },
     });
   });
 
@@ -294,7 +331,6 @@ describe('the inventory panel', () => {
     mockWorld();
     const panel = await openPanel('Inventory');
     expect(button(panel, 'Drop leather cap')).toBeEnabled();
-    expect(within(panel).queryByRole('button', { name: 'Equip leather cap' })).toBeNull();
     expect(within(panel).queryByRole('button', { name: 'Drop short sword' })).toBeNull();
   });
 
@@ -379,31 +415,81 @@ describe('a potion', () => {
 });
 
 describe('the equipment panel', () => {
-  it('has a row per slot in order, a two-handed item in both hands, and empty slots', async () => {
-    mockWorld(spectator({ children: [SWORD, CAP] }));
+  function rowsOf(panel: HTMLElement) {
+    return [...panel.querySelectorAll('.equipment-slots > li')];
+  }
+  /** A sword and a shield worn, a greatsword and a cap carried. */
+  const armed = spectator({ children: [SWORD, SHIELD, GREATSWORD, CAP] });
+  beforeEach(() => {
+    offered = offers(
+      ['unequip', SWORD],
+      ['unequip', SHIELD],
+      ['equip', GREATSWORD],
+      ['equip', CAP],
+      ['pick-up', BUCKLER],
+    );
+  });
+
+  it('has a row per slot in order, with what is worn and the carried items that fit', async () => {
+    mockWorld(armed);
     const panel = await openPanel('Equipment');
-    const rows = within(panel)
-      .getAllByRole('listitem')
-      .map((li) => li.textContent);
-    expect(rows).toEqual([
-      'Main hand short sword Unequip',
-      'Off hand empty',
-      'Head empty',
-      'Neck empty',
-      'Body empty',
+    await within(panel).findAllByRole('button', { name: 'Compare with greatsword' });
+    expect(rowsOf(panel).map((li) => li.textContent)).toEqual([
+      'Main handshort swordComparegreatswordCompare',
+      'Off handkite shieldComparegreatswordCompare',
+      'Heademptyleather capCompare',
+      'Neckempty',
+      'Bodyempty',
     ]);
   });
 
-  it('shows a two-handed item in both hand rows and Unequip posts it', async () => {
-    const api = mockWorld(spectator({ children: [CLUB] }));
+  it('shows what a two-handed weapon would change and take off, posting nothing', async () => {
+    const api = mockWorld(armed);
     const panel = await openPanel('Equipment');
-    const rows = within(panel).getAllByRole('listitem');
-    expect(rows[0]).toHaveTextContent('Main hand great club');
-    expect(rows[1]).toHaveTextContent('Off hand great club');
-    fireEvent.click(within(rows[1]!).getByRole('button', { name: 'Unequip great club' }));
+    const [pick] = await within(panel).findAllByRole('button', { name: 'Compare with greatsword' });
+    fireEvent.click(pick!);
+    const preview = within(await within(panel).findByRole('group', { name: 'Equip greatsword' }));
+    expect(await preview.findByText('Takes off: short sword, kite shield')).toBeInTheDocument();
+    const rows = preview.getAllByRole('listitem').map((row) => row.textContent);
+    expect(rows).toEqual([
+      'Strike: damage2 hp → 4.123 hp▲ better',
+      'Strike: time it takes1 s → 1.5 s▼ worse',
+    ]);
+    expect(preview.getByText('4.123 hp')).toHaveAttribute('title', '4.123456 hp');
+    expect(preview.getByText('1.25 s')).toBeInTheDocument();
+    expect(posts(api)).toHaveLength(0);
+  });
+
+  it.each([
+    ['Compare with greatsword', 'Equip greatsword', 'equip', GREATSWORD],
+    ['Compare without short sword', 'Unequip short sword', 'unequip', SWORD],
+  ])('after %s, %s posts it', async (compare, act, type, target) => {
+    const api = mockWorld(armed);
+    const panel = await openPanel('Equipment');
+    fireEvent.click((await within(panel).findAllByRole('button', { name: compare }))[0]!);
+    fireEvent.click(await within(panel).findByRole('button', { name: act }));
     await waitFor(() => expect(posts(api)).toHaveLength(1));
     expect(posts(api)[0]!.body).toMatchObject({
-      actionSpec: { type: 'unequip', params: { item: CLUB } },
+      actionSpec: { type, params: { item: target } },
     });
+  });
+
+  it('says so when nothing differs', async () => {
+    mockWorld(armed);
+    const panel = await openPanel('Equipment');
+    fireEvent.click(await within(panel).findByRole('button', { name: 'Compare with leather cap' }));
+    expect(await within(panel).findByText('None of your numbers would change.')).toBeVisible();
+  });
+
+  it("is where an item's window leads, with the item picked", async () => {
+    const api = mockWorld(armed);
+    const inventory = await openPanel('Inventory');
+    fireEvent.click(button(inventory, 'greatsword'));
+    fireEvent.click(await screen.findByRole('button', { name: 'Equip… greatsword' }));
+    const panel = await screen.findByRole('region', { name: 'Equipment' });
+    expect(
+      await within(panel).findByRole('group', { name: 'Equip greatsword' }),
+    ).toBeInTheDocument();
+    expect(posts(api)).toHaveLength(0);
   });
 });

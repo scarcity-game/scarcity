@@ -23,7 +23,7 @@ export interface SheetNumber {
   stepwise?: boolean;
 }
 
-const QUANTITIES: Partial<Record<Unit, Quantity>> = {
+export const QUANTITIES: Partial<Record<Unit, Quantity>> = {
   s: 'time',
   m: 'length',
   'm/s': 'speed',

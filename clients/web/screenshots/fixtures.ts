@@ -619,8 +619,15 @@ const ring = item('item:00000000-0000-4000-8000-000000004108', 'copper ring', {
   ...{ name: 'copper ring of regeneration (2)', mass: 5, slots: ['ring'], equipped: true },
   enchantment: REGENERATION,
 });
+/** Carried, not worn: what the Equipment window offers instead. */
+const greatsword = item('item:00000000-0000-4000-8000-000000004109', 'greatsword', {
+  ...{ mass: 3200, slots: ['hand.main', 'hand.off'] },
+});
+const plate = item('item:00000000-0000-4000-8000-000000004110', 'plate armour', {
+  ...{ mass: 20000, slots: ['body'] },
+});
 export const vaultYoursItems: VaultItems = {
-  carried: [sword, ...plainRest, ring],
+  carried: [sword, ...plainRest, ring, greatsword, plate],
   stashed: plainItems.stashed.map((each) =>
     each.prototype === 'amulet'
       ? { ...each, name: 'amulet of eagle eyes (1)', enchantment: EAGLE_EYES }

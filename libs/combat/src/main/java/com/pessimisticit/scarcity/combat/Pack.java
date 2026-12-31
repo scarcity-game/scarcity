@@ -4,13 +4,13 @@ import com.pessimisticit.scarcity.world.model.ActionSpec;
 import com.pessimisticit.scarcity.world.model.Amount;
 import com.pessimisticit.scarcity.world.model.Creature;
 import com.pessimisticit.scarcity.world.model.EffectTemplate;
-import com.pessimisticit.scarcity.world.model.Equipment;
 import com.pessimisticit.scarcity.world.model.Item;
 import com.pessimisticit.scarcity.world.model.item.Potion;
 import com.pessimisticit.scarcity.world.model.rules.AreaView;
 import com.pessimisticit.scarcity.world.model.rules.Draught;
 import com.pessimisticit.scarcity.world.model.rules.DrinkAction;
 import com.pessimisticit.scarcity.world.model.rules.EquipAction;
+import com.pessimisticit.scarcity.world.model.rules.Refit;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
@@ -38,18 +38,13 @@ record Pack(AreaView areaView, Creature owner) {
     Stream<Readying> readyings() {
         List<Item> items = items();
         Stream<Readying> equipping = items.stream().filter(item -> !item.slots().isEmpty() && !item.equipped())
-                .map(item -> new Readying(EquipAction.specFor(item.id()), EquipAction.DURATION, wearing(item, items)));
+                .map(item -> new Readying(EquipAction.specFor(item.id()), EquipAction.DURATION,
+                        new Refit(areaView, owner).equipped(item.id()).areaView()));
         Stream<Readying> drinking = items.stream().filter(Potion.class::isInstance).map(Potion.class::cast)
                 .flatMap(potion -> drunk(potion.draught()).stream()
                         .map(after -> new Readying(DrinkAction.specFor(potion.id()), DrinkAction.DURATION,
                                 areaView.holding(after, items))));
         return Stream.concat(equipping, drinking);
-    }
-
-    private AreaView wearing(Item piece, List<Item> items) {
-        List<Item> after = items.stream().map(item -> item.id().equals(piece.id()) ? item.withEquipped(true)
-                : item.withEquipped(item.equipped() && !item.sharesSlot(piece))).toList();
-        return areaView.holding(new Equipment(owner, after).refreshed(areaView.time()), after);
     }
 
     /** What {@code draught} makes of it; empty for one that would be wasted, or is no help in a fight. */

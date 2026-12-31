@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useState } from 'react';
+import type { Picked } from '../game/control/EquipmentPanel.tsx';
 import type { ConfiguredCommand } from '../keys/commands.ts';
 import { usePopups, type Popups } from './usePopups.ts';
 import { type Preference, readPreference, writePreference } from '../prefs/store.ts';
@@ -15,7 +16,10 @@ export interface SettingsSpec {
 
 /** What the user has and is, or a stash they are at. */
 export type OwnSpec =
-  { kind: 'character' | 'inventory' | 'equipment' | 'skills' } | { kind: 'stash'; id: string };
+  | { kind: 'character' | 'inventory' | 'skills' }
+  /** With the item whose change it previews. */
+  | { kind: 'equipment'; picked?: Picked }
+  | { kind: 'stash'; id: string };
 
 /** One part of a creature's sheet (`sheetParts.ts`), or the curve behind the share one `source` has of it. */
 export interface PartSpec {
@@ -71,7 +75,7 @@ export function keyOfWindow(spec: WindowSpec): string {
 export interface Windows extends Pick<Popups, 'popupOf' | 'popOut' | 'focus'> {
   /** In the order they were opened. */
   open: readonly WindowSpec[];
-  /** Opens it, or brings it to the front. */
+  /** Opens it, or brings it to the front; one that is open shows what `spec` says now. */
   show: (spec: WindowSpec) => void;
   close: (key: string) => void;
   /** Opens or closes it; one in a browser window comes to the front instead. */
@@ -120,6 +124,13 @@ function useLayers() {
   );
 }
 
+/** `open` with `spec`, in the place of the one of its key when there is one. */
+function withWindow(open: readonly WindowSpec[], spec: WindowSpec): readonly WindowSpec[] {
+  const key = keyOfWindow(spec);
+  if (!open.some((each) => keyOfWindow(each) === key)) return [...open, spec];
+  return open.map((each) => (keyOfWindow(each) === key ? spec : each));
+}
+
 /** The open windows of an area page, where they float, and which is in front. */
 export function useWindows(): Windows {
   const [open, setOpen] = useState<readonly WindowSpec[]>([]);
@@ -131,7 +142,7 @@ export function useWindows(): Windows {
       return open.some((each) => keyOfWindow(each) === keyOfWindow(spec));
     }
     function show(spec: WindowSpec) {
-      if (!isOpen(spec)) setOpen([...open, spec]);
+      setOpen(withWindow(open, spec));
       layers.raise(keyOfWindow(spec));
       popups.focus(keyOfWindow(spec));
     }

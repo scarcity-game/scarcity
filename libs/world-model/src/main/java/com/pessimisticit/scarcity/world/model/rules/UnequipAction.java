@@ -1,7 +1,9 @@
 package com.pessimisticit.scarcity.world.model.rules;
 
+import com.pessimisticit.scarcity.world.model.ActionSpec;
 import com.pessimisticit.scarcity.world.model.InvalidAction;
 import com.pessimisticit.scarcity.world.model.Item;
+import com.pessimisticit.scarcity.world.model.WorldJson;
 
 /**
  * {@code unequip}: takes off {@code params.item}, which the entity carries and has equipped. It takes
@@ -19,6 +21,11 @@ public final class UnequipAction extends ItemAction {
     public UnequipAction(Effect<HeldItemEffect.Params> unequip) {
         super(NAME, DURATION);
         this.unequip = unequip;
+    }
+
+    /** The spec of taking {@code item} off, which needs no collaborators: what a controller sends. */
+    public static ActionSpec specFor(String item) {
+        return new ActionSpec(NAME, WorldJson.MODEL.toObject(new Params(item)));
     }
 
     @Override
