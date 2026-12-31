@@ -198,6 +198,14 @@ public final class MainDungeon implements DungeonBranch {
     }
 
     @Override
+    public Map<Rarity, List<String>> altarFixtures() {
+        return Map.of(
+                Rarity.COMMON, List.of(Scenery.BRAZIER, Scenery.CANDLE_STAND, Scenery.OFFERING_BOWL),
+                Rarity.UNCOMMON, List.of(Scenery.STANDARD, Scenery.KNEELING_STONE),
+                Rarity.RARE, List.of(Scenery.STATUE));
+    }
+
+    @Override
     public Map<Rarity, List<Find>> finds() {
         return MainDungeonFinds.FINDS;
     }

@@ -164,6 +164,15 @@ public interface DungeonBranch {
         return Map.of();
     }
 
+    /**
+     * What stands round the altar of one of its floors (docs/areas.md, "Altars"), by prototype name ({@code Scenery}),
+     * each under one rarity: none of them on a wall, and both solid ones and ones walked over among them. None, and
+     * its floors have no altar.
+     */
+    default Map<Rarity, List<String>> altarFixtures() {
+        return Map.of();
+    }
+
     /** The floor space per mark of wear, on average. */
     default double squareMetresPerMark() {
         return 30.0;

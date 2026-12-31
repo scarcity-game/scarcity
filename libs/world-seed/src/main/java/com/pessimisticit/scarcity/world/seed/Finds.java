@@ -36,11 +36,12 @@ record Finds(SpawnTable spawnTable, int depth, List<Promise> promises) {
     private static final OpenFloor.Need NEED = new OpenFloor.Need(GeneratedAreas.PASSER_RADIUS, APART);
 
     /**
-     * The finds of the area laid out as {@code layout} in {@code box} ({@link #scatter}), then at the branch's bottom
+     * The finds of the area laid out as {@code layout} in {@code box} ({@link #scatter}), none in an altar's patch
+     * ({@code altarSite}, null without one), then at the branch's bottom
      * its prize or its hoard, where the generator put stairs down: the farthest from the first stairs up.
      */
-    List<FilledStash> lie(AreaShape.Box box, Layout layout, RandomGenerator rng) {
-        List<FilledStash> finds = new ArrayList<>(scatter(box, layout, rng));
+    List<FilledStash> lie(AreaShape.Box box, Layout layout, AltarSite altarSite, RandomGenerator rng) {
+        List<FilledStash> finds = new ArrayList<>(scatter(box, layout, altarSite, rng));
         DungeonBranch branch = spawnTable.dungeonBranch();
         List<Item> treasure = new ArrayList<>();
         if (branch.isBottom(depth)) {
@@ -62,13 +63,16 @@ record Finds(SpawnTable spawnTable, int depth, List<Promise> promises) {
      * ({@link SpawnTable#find}), its id, and its spot, any of the free ones alike. None once there is no spot left.
      * The stashes have no ids.
      */
-    private List<FilledStash> scatter(AreaShape.Box box, Layout layout, RandomGenerator rng) {
+    private List<FilledStash> scatter(AreaShape.Box box, Layout layout, AltarSite altarSite, RandomGenerator rng) {
         if (spawnTable.dungeonBranch().finds().isEmpty()) {
             return List.of();
         }
         int count = promises.size() + Population.count(box, spawnTable.dungeonBranch().squareMetresPerFind(), rng);
         OpenFloor openFloor = new OpenFloor(layout);
         List<Cell> spots = spots(layout);
+        if (altarSite != null) {
+            spots.removeIf(cell -> altarSite.patch().covers(cell.position()));
+        }
         List<Position> taken = new ArrayList<>(layout.stairs());
         Chance chance = new Chance(rng);
         List<FilledStash> finds = new ArrayList<>();

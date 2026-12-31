@@ -44,6 +44,12 @@ final class Mice {
         }
     });
 
+    /** The ways an area of mice may be made, all but the last: it has no altar. */
+    static final List<String> STRATEGIES = GeneratedAreas.STRATEGIES.subList(0, GeneratedAreas.STRATEGIES.size() - 1);
+
+    /** How likely each of them is. */
+    static final List<Double> WEIGHTS = GeneratedAreas.STRATEGY_WEIGHTS.subList(0, STRATEGIES.size());
+
     private Mice() {
     }
 }

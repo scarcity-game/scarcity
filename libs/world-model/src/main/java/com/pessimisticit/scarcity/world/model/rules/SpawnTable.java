@@ -3,6 +3,7 @@ package com.pessimisticit.scarcity.world.model.rules;
 import com.pessimisticit.scarcity.world.model.Check;
 import com.pessimisticit.scarcity.world.model.Content;
 import com.pessimisticit.scarcity.world.model.Draws;
+import com.pessimisticit.scarcity.world.model.Factions;
 import com.pessimisticit.scarcity.world.model.Item;
 import com.pessimisticit.scarcity.world.model.ItemPrototypes;
 import com.pessimisticit.scarcity.world.model.ItemTemplate;
@@ -15,6 +16,7 @@ import com.pessimisticit.scarcity.world.model.mob.Mobs;
 import com.pessimisticit.scarcity.world.model.mob.Species;
 import com.pessimisticit.scarcity.world.model.mob.Variant;
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -71,6 +73,19 @@ public record SpawnTable(DungeonBranch dungeonBranch) {
         dungeonBranch.scenery().values().forEach(pieces -> pieces.forEach(Scenery::of));
         Check.of("squareMetresPerMark").positive(dungeonBranch.squareMetresPerMark());
         dungeonBranch.marks().values().forEach(marks -> marks.forEach(SpawnTable::checkMark));
+        checkFixtures(dungeonBranch);
+    }
+
+    private static void checkFixtures(DungeonBranch dungeonBranch) {
+        List<Scenery> fixtures = dungeonBranch.altarFixtures().values().stream().flatMap(List::stream)
+                .map(Scenery::of).toList();
+        if (fixtures.stream().anyMatch(Scenery::mounted)) {
+            throw new IllegalArgumentException("altarFixtures: none may be on a wall, an altar has none near");
+        }
+        if (!fixtures.isEmpty() && (fixtures.stream().allMatch(Scenery::overlap)
+                || fixtures.stream().noneMatch(Scenery::overlap))) {
+            throw new IllegalArgumentException("altarFixtures: need both solid ones and ones walked over");
+        }
     }
 
     private static void checkMark(String name) {
@@ -174,9 +189,38 @@ public record SpawnTable(DungeonBranch dungeonBranch) {
      * small.
      */
     public Variant draw(RandomGenerator rng, int depth, double maxRadius) {
-        Species species = Mobs.standard().prototype(pick(rng, weights(depth, maxRadius))).orElseThrow();
-        return Variant.draw(rng, species, dungeonBranch.mobLevel(depth), maxRadius,
-                dungeonBranch.enchantedMobs(depth));
+        return variant(rng, pick(rng, weights(depth, maxRadius)), depth, maxRadius);
+    }
+
+    /**
+     * {@code size} mobs of one faction for the floor at {@code depth}, as an altar's guards are, unlogged: the faction
+     * first, by the summed {@link #weights} of its species among those that attack players, then each of them as
+     * {@link #draw} does, among that faction's. The table must have such a species of radius {@code maxRadius} or less.
+     */
+    public List<Variant> band(RandomGenerator rng, int size, int depth, double maxRadius) {
+        Map<String, Double> species = weights(depth, maxRadius);
+        Map<String, Double> factions = new LinkedHashMap<>();
+        species.forEach((name, weight) -> {
+            if (Factions.standard().attacksPlayers(factionOf(name))) {
+                factions.merge(factionOf(name), weight, Double::sum);
+            }
+        });
+        String faction = pick(rng, factions);
+        species.keySet().removeIf(name -> !faction.equals(factionOf(name)));
+        List<Variant> band = new ArrayList<>(size);
+        for (int each = 0; each < size; each++) {
+            band.add(variant(rng, pick(rng, species), depth, maxRadius));
+        }
+        return band;
+    }
+
+    private static String factionOf(String species) {
+        return Mobs.standard().prototype(species).orElseThrow().faction();
+    }
+
+    private Variant variant(RandomGenerator rng, String species, int depth, double maxRadius) {
+        return Variant.draw(rng, Mobs.standard().prototype(species).orElseThrow(), dungeonBranch.mobLevel(depth),
+                maxRadius, dungeonBranch.enchantedMobs(depth));
     }
 
     /**
@@ -262,6 +306,17 @@ public record SpawnTable(DungeonBranch dungeonBranch) {
     /** One mark of wear, likewise. */
     public Scenery mark(RandomGenerator rng) {
         return piece(rng, dungeonBranch.marks());
+    }
+
+    /**
+     * One of what stands round an altar, likewise: one walked over if {@code overlap}, else a solid one. The branch
+     * must have some.
+     */
+    public Scenery altarFixture(RandomGenerator rng, boolean overlap) {
+        Map<Rarity, List<String>> pieces = new EnumMap<>(Rarity.class);
+        dungeonBranch.altarFixtures().forEach((rarity, names) -> pieces.put(rarity,
+                names.stream().filter(name -> Scenery.of(name).overlap() == overlap).toList()));
+        return piece(rng, pieces);
     }
 
     private static Scenery piece(RandomGenerator rng, Map<Rarity, List<String>> pieces) {

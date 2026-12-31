@@ -53,7 +53,12 @@ public final class Prototypes {
             Map.entry(Scenery.WALL_ALTAR, Scenery.class),
             Map.entry(Scenery.WALL_CRACK, Scenery.class),
             Map.entry(Scenery.DAMP, Scenery.class),
-            Map.entry(Scenery.IVY, Scenery.class));
+            Map.entry(Scenery.IVY, Scenery.class),
+            Map.entry(Scenery.ALTAR, Scenery.class),
+            Map.entry(Scenery.CANDLE_STAND, Scenery.class),
+            Map.entry(Scenery.STANDARD, Scenery.class),
+            Map.entry(Scenery.OFFERING_BOWL, Scenery.class),
+            Map.entry(Scenery.KNEELING_STONE, Scenery.class));
 
     private static final Prototypes STANDARD = new Prototypes();
 

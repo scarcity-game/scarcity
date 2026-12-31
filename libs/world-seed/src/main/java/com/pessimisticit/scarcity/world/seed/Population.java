@@ -19,14 +19,17 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.random.RandomGenerator;
+import java.util.stream.Stream;
 
 /**
  * The mobs an area is made with (#1507): the {@code variants}, drawn from {@code spawnTable} before the area is laid
  * out, so its cells are sized for the biggest of them (#1519), then each made and put on one of
- * the layout's spawns ({@link #settle}). Every draw is unlogged.
+ * the layout's spawns ({@link #settle}). The {@code guards} of an altar are some of them, put round it instead
+ * ({@link AltarSite#post}). Every draw is unlogged.
  */
-record Population(SpawnTable spawnTable, int depth, List<Variant> variants) {
+record Population(SpawnTable spawnTable, int depth, List<Variant> variants, List<Variant> guards) {
 
     /** The fewest cells an area sized for a mob bigger than a person is across, so there is room to lay it out. */
     static final double CELLS_ACROSS = 16.0;
@@ -48,6 +51,12 @@ record Population(SpawnTable spawnTable, int depth, List<Variant> variants) {
 
     Population {
         variants = List.copyOf(variants);
+        guards = List.copyOf(guards);
+    }
+
+    /** Mobs with no altar to guard. */
+    Population(SpawnTable spawnTable, int depth, List<Variant> variants) {
+        this(spawnTable, depth, variants, List.of());
     }
 
     /**
@@ -62,6 +71,18 @@ record Population(SpawnTable spawnTable, int depth, List<Variant> variants) {
             variants.add(spawnTable.draw(rng, depth, maxRadius));
         }
         return new Population(spawnTable, depth, variants);
+    }
+
+    /**
+     * As many mobs, {@code size} of them replaced by guards of one faction ({@link SpawnTable#band}); empty when it has
+     * fewer than that.
+     */
+    Optional<Population> guarded(int size, double maxRadius, RandomGenerator rng) {
+        if (variants.size() < size) {
+            return Optional.empty();
+        }
+        return Optional.of(new Population(spawnTable, depth, variants.subList(size, variants.size()),
+                spawnTable.band(rng, size, depth, maxRadius)));
     }
 
     /** The widest species {@code box} has room for: a box of cells it passes through is {@link #CELLS_ACROSS} wide. */
@@ -82,12 +103,12 @@ record Population(SpawnTable spawnTable, int depth, List<Variant> variants) {
 
     /** The radius the area's passages must let through: its biggest mob's, varied, and at least {@code least}. */
     double passerRadius(double least) {
-        return Math.max(least, RADIUS_BOUND
-                * variants.stream().mapToDouble(Variant::radius).max().orElseThrow());
+        return Math.max(least, RADIUS_BOUND * Stream.concat(variants.stream(), guards.stream())
+                .mapToDouble(Variant::radius).max().orElseThrow());
     }
 
     /**
-     * Each of the variants made and placed, in order. For a mob its radius is varied; its spot
+     * Each of the variants but the guards made and placed, in order. For a mob its radius is varied; its spot
      * drawn from the spawns it is clear of the walls and of everyone on, {@link #ARRIVAL_CLEAR} from every stairs up if
      * any such is; the rest of it varied ({@link Spawned#varied}); then its kit, of the floor's qualities
      * ({@link SpawnTable#kit}), and for each item its enchantment if it is jewellery

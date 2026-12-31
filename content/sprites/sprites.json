@@ -8510,6 +8510,146 @@
           "frameMs": 0
         }
       }
+    },
+    "altar": {
+      "kind": "static",
+      "file": "categories/altar.svg",
+      "fallbackColor": "#c4bdae",
+      "slots": {
+        "body": {
+          "paints": "the main mass",
+          "large": true
+        },
+        "accent": {
+          "paints": "the bright bit"
+        },
+        "detail": {
+          "paints": "shade or a second colour"
+        },
+        "outline": {
+          "paints": "the dark edge"
+        }
+      },
+      "states": {
+        "static": {
+          "frames": [
+            "altar.static.0"
+          ],
+          "frameMs": 0
+        }
+      }
+    },
+    "candle-stand": {
+      "kind": "static",
+      "file": "categories/candle-stand.svg",
+      "fallbackColor": "#5a5a62",
+      "slots": {
+        "body": {
+          "paints": "the main mass",
+          "large": true
+        },
+        "accent": {
+          "paints": "the bright bit"
+        },
+        "detail": {
+          "paints": "shade or a second colour"
+        },
+        "outline": {
+          "paints": "the dark edge"
+        }
+      },
+      "states": {
+        "static": {
+          "frames": [
+            "candle-stand.static.0"
+          ],
+          "frameMs": 0
+        }
+      }
+    },
+    "standard": {
+      "kind": "static",
+      "file": "categories/standard.svg",
+      "fallbackColor": "#7a2a44",
+      "slots": {
+        "body": {
+          "paints": "the main mass",
+          "large": true
+        },
+        "accent": {
+          "paints": "the bright bit"
+        },
+        "detail": {
+          "paints": "shade or a second colour"
+        },
+        "outline": {
+          "paints": "the dark edge"
+        }
+      },
+      "states": {
+        "static": {
+          "frames": [
+            "standard.static.0"
+          ],
+          "frameMs": 0
+        }
+      }
+    },
+    "offering-bowl": {
+      "kind": "static",
+      "file": "categories/offering-bowl.svg",
+      "fallbackColor": "#8a6a3a",
+      "slots": {
+        "body": {
+          "paints": "the main mass",
+          "large": true
+        },
+        "accent": {
+          "paints": "the bright bit"
+        },
+        "detail": {
+          "paints": "shade or a second colour"
+        },
+        "outline": {
+          "paints": "the dark edge"
+        }
+      },
+      "states": {
+        "static": {
+          "frames": [
+            "offering-bowl.static.0"
+          ],
+          "frameMs": 0
+        }
+      }
+    },
+    "kneeling-stone": {
+      "kind": "static",
+      "file": "categories/kneeling-stone.svg",
+      "fallbackColor": "#77736b",
+      "slots": {
+        "body": {
+          "paints": "the main mass",
+          "large": true
+        },
+        "accent": {
+          "paints": "the bright bit"
+        },
+        "detail": {
+          "paints": "shade or a second colour"
+        },
+        "outline": {
+          "paints": "the dark edge"
+        }
+      },
+      "states": {
+        "static": {
+          "frames": [
+            "kneeling-stone.static.0"
+          ],
+          "frameMs": 0
+        }
+      }
     }
   },
   "overlays": {

@@ -100,6 +100,21 @@ public final class Scenery extends Fixed {
     /** The prototype of ivy on a wall. */
     public static final String IVY = "ivy";
 
+    /** The prototype of the altar in the middle of a cave's patch of worked floor. Nobody hears prayers at it. */
+    public static final String ALTAR = "altar";
+
+    /** The prototype of an iron stand of candles, as solid as a brazier. */
+    public static final String CANDLE_STAND = "candle-stand";
+
+    /** The prototype of a cloth hung from a pole that stands on the floor, as solid as a brazier. */
+    public static final String STANDARD = "standard";
+
+    /** The prototype of bowls of offerings on the floor, which one walks over. */
+    public static final String OFFERING_BOWL = "offering-bowl";
+
+    /** The prototype of a stone worn hollow by knees, which one walks over. */
+    public static final String KNEELING_STONE = "kneeling-stone";
+
     /** The corners of the outline an opaque one hides things with, on the circle it is. */
     private static final int CORNERS = 8;
 

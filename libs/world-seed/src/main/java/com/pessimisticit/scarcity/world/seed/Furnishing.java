@@ -22,6 +22,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.random.RandomGenerator;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 /**
@@ -39,7 +40,7 @@ record Furnishing(SpawnTable spawnTable, double widest) {
     static final double OFF_WALL = 0.05;
 
     /** What is left free between a solid piece and a wall, or a mover that passes it, in metres. */
-    private static final double SPARE = 0.05;
+    static final double SPARE = 0.05;
 
     /** How many spots are tried for a piece before it is left out. */
     private static final int ATTEMPTS = 30;
@@ -71,6 +72,21 @@ record Furnishing(SpawnTable spawnTable, double widest) {
         }
     }
 
+    /** How many solid fixtures an altar may have, twice this and up. */
+    private static final int LEAST_PAIRS = 2;
+    private static final int MOST_PAIRS = 4;
+
+    /** How many turns of a ring of fixtures are tried, within the step between two of them, before one has fewer. */
+    private static final int TURNS = 12;
+
+    /** How far from the altar's side the middle of what lies at its foot is, beyond its radius, in metres. */
+    private static final double FOOT_GAP = 0.1;
+
+    /** Where a piece may be put. */
+    private interface Allowed {
+        boolean at(Position position);
+    }
+
     /** An area being furnished: where there is room, and what is {@code taken}. */
     private final class Place {
 
@@ -79,7 +95,6 @@ record Furnishing(SpawnTable spawnTable, double widest) {
         private final List<Position> taken;
         private final Ways ways;
         private final RandomGenerator rng;
-
         Place(Layout layout, List<Entity> there, RandomGenerator rng) {
             this.openFloor = new OpenFloor(layout);
             this.faces = faces(layout);
@@ -89,35 +104,80 @@ record Furnishing(SpawnTable spawnTable, double widest) {
             this.rng = rng;
         }
 
-        /** {@code piece} put somewhere {@code apart} metres from all there is; empty if there is no room. */
-        Optional<Entity> put(Scenery piece, double apart) {
-            Optional<Spot> drawn = piece.mounted() ? onWall(piece, apart)
+        /** {@code piece} put somewhere it {@code may} be, {@code apart} metres from all there is; empty if no room. */
+        Optional<Entity> put(Scenery piece, double apart, Allowed may) {
+            Optional<Spot> drawn = piece.mounted() ? onWall(piece, apart, may)
                     : onFloor(piece, new OpenFloor.Need(piece.overlap() ? SMALLEST * piece.radius()
-                            : piece.radius() + SPARE, apart));
-            return drawn.map(spot -> {
-                taken.add(spot.position());
-                if (!piece.overlap()) {
-                    ways.shut(spot.position(), piece.radius());
-                }
-                return placed(piece, spot, rng);
-            });
+                            : piece.radius() + SPARE, apart), may);
+            return drawn.map(spot -> take(piece, spot));
         }
 
-        private Optional<Spot> onWall(Scenery piece, double apart) {
+        private Entity take(Scenery piece, Spot spot) {
+            taken.add(spot.position());
+            if (!piece.overlap()) {
+                ways.shut(spot.position(), piece.radius());
+            }
+            return placed(piece, spot, rng);
+        }
+
+        /**
+         * The altar in the middle of its patch, solid fixtures of two kinds by turns evenly round it, and two or four
+         * of what lies at its foot, turned to it.
+         */
+        List<Entity> altar(AltarSite site) {
+            Chance chance = new Chance(rng);
+            List<Entity> made = new ArrayList<>();
+            made.add(take(Scenery.of(Scenery.ALTAR), new Spot(site.middle(), site.inradius(), 0.0)));
+            List<Scenery> kinds = List.of(spawnTable.altarFixture(rng, false), spawnTable.altarFixture(rng, false));
+            int count = 2 * (LEAST_PAIRS + chance.index(MOST_PAIRS - LEAST_PAIRS + 1));
+            made.addAll(ringed(site, kinds, count, chance.uniform(0.0, 2 * Math.PI)));
+            made.addAll(atFoot(site, spawnTable.altarFixture(rng, true), 2 * (1 + chance.index(2)), chance));
+            return made;
+        }
+
+        /**
+         * {@code count} fixtures of {@code kinds} by turns, evenly round the altar and turned so that none shuts a way;
+         * two fewer where no turn of so many does.
+         */
+        private List<Entity> ringed(AltarSite site, List<Scenery> kinds, int count, double angle) {
+            for (int pieces = count; pieces > 0; pieces -= 2) {
+                for (int turn = 0; turn < TURNS; turn++) {
+                    List<Position> round = site.ring(pieces, site.fixtureRing(),
+                            angle + turn * 2 * Math.PI / pieces / TURNS);
+                    if (ways.leaveOpen(round, kinds)) {
+                        return IntStream.range(0, round.size()).mapToObj(each -> take(kinds.get(each % kinds.size()),
+                                new Spot(round.get(each), site.inradius() - site.fixtureRing(), 0.0))).toList();
+                    }
+                }
+            }
+            return List.of();
+        }
+
+        private List<Entity> atFoot(AltarSite site, Scenery piece, int count, Chance chance) {
+            double out = AltarSite.altarRadius() + piece.radius() + FOOT_GAP;
+            List<Position> places = site.ring(count, out, chance.uniform(0.0, 2 * Math.PI));
+            taken.addAll(places);
+            return places.stream()
+                    .<Entity>map(at -> ((Scenery) piece.withPosition(at)).pointing(at.angleTo(site.middle())))
+                    .toList();
+        }
+
+        private Optional<Spot> onWall(Scenery piece, double apart, Allowed may) {
             for (int attempt = 0; attempt < ATTEMPTS && !faces.isEmpty(); attempt++) {
                 Spot spot = faces.get(new Chance(rng).index(faces.size())).anywhere(piece.radius(), rng);
-                if (taken.stream().allMatch(other -> other.distanceTo(spot.position()) >= apart)) {
+                if (may.at(spot.position())
+                        && taken.stream().allMatch(other -> other.distanceTo(spot.position()) >= apart)) {
                     return Optional.of(spot);
                 }
             }
             return Optional.empty();
         }
 
-        private Optional<Spot> onFloor(Scenery piece, OpenFloor.Need need) {
+        private Optional<Spot> onFloor(Scenery piece, OpenFloor.Need need, Allowed may) {
             List<Cell> cells = openFloor.cells();
             for (int attempt = 0; attempt < ATTEMPTS; attempt++) {
                 Optional<Position> at = openFloor.in(cells.get(new Chance(rng).index(cells.size())), need, taken, rng);
-                if (at.isPresent() && (piece.overlap() || ways.shutsNoWay(at.get(), piece.radius()))) {
+                if (at.filter(may::at).isPresent() && (piece.overlap() || ways.shutsNoWay(at.get(), piece.radius()))) {
                     return Optional.of(new Spot(at.get(), openFloor.clearance(at.get()), 0.0));
                 }
             }
@@ -131,19 +191,25 @@ record Furnishing(SpawnTable spawnTable, double widest) {
      * {@link Population#count}, then for each which, its spot, anywhere there is room, and its size and turn. One
      * there is no room for is not made.
      *
-     * @param there what stands or lies in the area already
+     * @param there     what stands or lies in the area already, but an altar's guards, who may move from where they are
+     * @param altarSite where its altar is, furnished first ({@link SpawnTable#altarFixture}); null without one
      */
-    List<Entity> furnish(AreaShape.Box box, Layout layout, List<Entity> there, RandomGenerator rng) {
+    List<Entity> furnish(AreaShape.Box box, Layout layout, List<Entity> there, AltarSite altarSite,
+            RandomGenerator rng) {
         DungeonBranch branch = spawnTable.dungeonBranch();
         Place place = new Place(layout, there, rng);
-        List<Entity> made = new ArrayList<>();
+        // Furnishing keeps out of an altar's patch; a mark, only from under the altar itself.
+        Allowed offPatch = at -> altarSite == null || !altarSite.patch().covers(at);
+        List<Entity> made = new ArrayList<>(altarSite == null ? List.of() : place.altar(altarSite));
         int pieces = branch.scenery().isEmpty() ? 0 : Population.count(box, branch.squareMetresPerScenery(), rng);
         for (int each = 0; each < pieces; each++) {
-            place.put(spawnTable.scenery(rng), APART).ifPresent(made::add);
+            place.put(spawnTable.scenery(rng), APART, offPatch).ifPresent(made::add);
         }
         int marks = branch.marks().isEmpty() ? 0 : Population.count(box, branch.squareMetresPerMark(), rng);
         for (int each = 0; each < marks; each++) {
-            place.put(spawnTable.mark(rng), MARKS_APART).ifPresent(made::add);
+            Scenery mark = spawnTable.mark(rng);
+            place.put(mark, MARKS_APART, at -> altarSite == null || !altarSite.covered(at, mark.radius()))
+                    .ifPresent(made::add);
         }
         return made;
     }
@@ -175,6 +241,19 @@ record Furnishing(SpawnTable spawnTable, double widest) {
             shut.replaceAll((radius, _) -> shutBy(at, pieceRadius, radius));
         }
 
+        /** Whether pieces of {@code kinds} by turns may stand at all of {@code places}. */
+        boolean leaveOpen(List<Position> places, List<Scenery> kinds) {
+            Map<Double, Set<String>> before = new HashMap<>(shut);
+            boolean open = true;
+            for (int each = 0; open && each < places.size(); each++) {
+                double pieceRadius = kinds.get(each % kinds.size()).radius();
+                open = shutsNoWay(places.get(each), pieceRadius);
+                shut(places.get(each), pieceRadius);
+            }
+            shut.putAll(before);
+            return open;
+        }
+
         /** Whether a solid piece of {@code pieceRadius} may stand {@code at} there. */
         boolean shutsNoWay(Position at, double pieceRadius) {
             return shut.keySet().stream().allMatch(radius -> {
@@ -188,8 +267,7 @@ record Furnishing(SpawnTable spawnTable, double widest) {
         /** The cells shut to a mover of {@code radius} with a piece of {@code pieceRadius} there too. */
         private Set<String> shutBy(Position at, double pieceRadius, double radius) {
             Set<String> all = new HashSet<>(shut.get(radius));
-            open.stream().filter(cell -> cell.distanceTo(at) <= pieceRadius + radius + SPARE)
-                    .forEach(cell -> all.add(cell.id()));
+            all.addAll(reach.shutBy(at, pieceRadius, radius));
             return all;
         }
     }
