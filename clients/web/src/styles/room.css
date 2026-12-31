@@ -48,6 +48,12 @@
   display: inline;
 }
 
+/* A wall's, drawn round its top: there only while its footprint has the focus. */
+.wall-focus-ring {
+  stroke-dasharray: 1 3;
+  stroke-linecap: round;
+}
+
 .selected-ring {
   pointer-events: none;
 }

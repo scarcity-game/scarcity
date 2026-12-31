@@ -170,6 +170,13 @@ else the manifest's `materials`, else a flat neutral fill. `bedrock` marks an
 area's outline and is never in a game's map. Patterns are sized in metres from
 the world's origin, so they line up across walls and scale with zoom.
 
+Walls lean from the middle of the view (`components/lean.ts`,
+[`docs/decisions.md`](../../docs/decisions.md)): faces, then tops, one path for each
+look, none of which takes the pointer. The footprint is the plan, unpainted, and
+is what selects. Only what hangs or lies on a wall moves with its top; all else
+is drawn flat over the walls. A pan, zoom or resize sets DOM nodes
+(`useLean.ts`) and draws nothing anew.
+
 ## Animation
 
 Presentation only: the server's state is the truth and the animation shows what

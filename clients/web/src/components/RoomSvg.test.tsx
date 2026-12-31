@@ -53,7 +53,9 @@ describe('RoomSvg', () => {
       position: { x: 5, y: 4 },
     });
     const { container } = render(<RoomSvg entities={[wall]} />);
-    expect(container.querySelector('svg')?.getAttribute('viewBox')).toBe('-0.5 -8.5 11 9');
+    // Half a metre round the shapes, and the 1.4 m a wall's top may lean, in proportion on each axis.
+    const box = container.querySelector('svg')?.getAttribute('viewBox')?.split(' ').map(Number);
+    expect(box?.map((value) => Number(value.toFixed(2)))).toEqual([-1.9, -9.62, 13.8, 11.24]);
     expect(container.querySelector('.room-border')).toBeNull();
   });
 });

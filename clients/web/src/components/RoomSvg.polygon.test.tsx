@@ -35,7 +35,9 @@ describe('RoomSvg polygon entities', () => {
     );
     const polygon = container.querySelector('[data-entity-id="entity:wall"] polygon');
     expect(polygon).toHaveAttribute('points', '0,0 20,0 20,-1 0,-1');
-    expect(polygon?.getAttribute('fill')).toMatch(/^url\(#.+-ashlar\)$/);
+    const top = container.querySelector('.wall-top');
+    expect(top).toHaveAttribute('d', 'M0,0 20,0 20,-1 0,-1z');
+    expect(top?.getAttribute('fill')).toMatch(/^url\(#.+-ashlar\)$/);
     const marks = [...container.querySelectorAll('[data-entity-id]')].map((element) =>
       element.getAttribute('data-entity-id'),
     );
@@ -54,18 +56,16 @@ describe('RoomSvg polygon entities', () => {
     expect(patterns[0]).toHaveAttribute('width', '1.6');
     expect(patterns[0]?.querySelector('rect')).toHaveAttribute('fill', '#6f7176');
     expect(patterns[0]?.querySelector('use')).toHaveAttribute('href', '#pattern.setts');
-    const fills = [...container.querySelectorAll('.polygon-shape')].map((polygon) =>
-      polygon.getAttribute('fill'),
-    );
-    expect(fills[0]).toBe(fills[1]);
-    expect(fills[0]).toBe(`url(#${patterns[0]?.id})`);
+    const tops = container.querySelectorAll('.wall-top');
+    expect(tops).toHaveLength(1); // one shape for one look
+    expect(tops[0]).toHaveAttribute('fill', `url(#${patterns[0]?.id})`);
   });
 
   it('draws a wall of an unknown material flat grey, with no pattern', () => {
     const odd = { ...wall, material: 'unobtainium' };
     const { container } = render(<RoomSvg entities={[odd]} />);
     expect(container.querySelector('defs pattern')).toBeNull();
-    expect(container.querySelector('.polygon-shape')).toHaveAttribute('fill', '#8a8a8a');
+    expect(container.querySelector('.wall-top')).toHaveAttribute('fill', '#8a8a8a');
   });
 
   it('fits the view to the shapes, without a width or height', () => {
@@ -73,9 +73,9 @@ describe('RoomSvg polygon entities', () => {
     const [x, y, width, height] = (container.querySelector('svg')?.getAttribute('viewBox') ?? '')
       .split(' ')
       .map(Number);
-    expect([x, width]).toEqual([-0.5, 21]);
-    expect(y).toBeCloseTo(-4.54);
-    expect(height).toBeCloseTo(5.04);
+    expect([x, width]).toEqual([-1.9, 23.8]);
+    expect(y).toBeCloseTo(-4.82);
+    expect(height).toBeCloseTo(5.61, 1);
     expect(container.querySelector('.room-border')).toBeNull();
   });
 

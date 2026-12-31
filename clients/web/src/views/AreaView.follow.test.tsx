@@ -280,9 +280,9 @@ describe('a spectator who follows an entity', () => {
     function viewBox() {
       return document.querySelector('.room-svg')?.getAttribute('viewBox');
     }
-    expect(viewBox()).toBe('-0.5 -8.5 11 9');
+    const fitted = viewBox();
     followHermit();
-    expect(viewBox()).not.toBe('-0.5 -8.5 11 9');
+    expect(viewBox()).not.toBe(fitted);
   });
 });
 
