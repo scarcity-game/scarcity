@@ -62,9 +62,12 @@ down service looks the same from here. A creature that isn't in sight isn't name
   page along** when it changes area, and the map follows it again there.
 - When the followed entity leaves an area it was seen in, the view goes where the server says it
   is (`docs/actions.md`, "Where an entity is"). When it doesn't say, following stops after a while.
-- A loading screen covers the map while the user's own entity is between areas, after a moment's
-  delay. Its state lives above the area page, which is remounted. It gives way to a load error, a
-  result, a replay, a place the server doesn't know (a death), and after as long as following waits.
+- A loading screen covers the map from when the user's own entity is sent to take stairs until it is
+  in the next area, after a moment's delay. It can't wait for the departure: the server says so only
+  once the next area is made and warmed up, which is most of the wait. Its state lives above the
+  area page, which is remounted. It gives way to a refusal, an interruption, a load error, a result,
+  a replay, a place the server doesn't know (a death), and, once it has left, after as long as
+  following waits.
 - Behind its words is a scene of `src/views/stairsArt/`, one per crossing and never the last one
   shown. A scene is a wide SVG sliced to the panel: what matters stays in the middle square, the
   low middle stays dark for the words, it has one light source or none, the candle holder of the

@@ -44,7 +44,9 @@ function entity(id: string, entityKind: string) {
     position: { x: 1, y: 1 },
     ...(id === WALL ? WALL_SHAPE : {}),
     ...(id === STAIRS ? STAIRS_DOWN : {}),
-    ...(id === HERMIT && hermitIsMine ? { controller: { kind: 'user', sub: ALICE.id } } : {}),
+    ...(id === HERMIT && hermitIsMine
+      ? { controller: { kind: 'user', sub: ALICE.id }, actions: ['traverse'] }
+      : {}),
   };
 }
 function page(items: unknown[]) {
@@ -69,6 +71,7 @@ function mockWorld(
   where: Where,
   place?: () => Response,
   areaB?: (body: () => Response) => Response | Promise<Response>,
+  more: Record<string, () => Response | Promise<Response>> = {},
 ) {
   function held(areaId: string) {
     return Object.keys(where).filter((id) => where[id] === areaId);
@@ -77,6 +80,7 @@ function mockWorld(
     return {
       ...{ id, resourceKind: 'area', version: 1, name, time: 0 },
       children: [...held(id), WALL],
+      ...(hermitIsMine && where[HERMIT] === id ? { activeEntity: { entity: HERMIT } } : {}),
     };
   }
   const routes: Record<string, () => Response | Promise<Response>> = {
@@ -85,6 +89,7 @@ function mockWorld(
       json(200, { id: GAME, resourceKind: 'game', version: 1, children: [AREA_A, AREA_B] }),
     [`GET /api/world/where?entity=${enc(HERMIT)}&from=${enc(AREA_A)}`]:
       place ?? (() => json(200, { game: GAME, area: where[HERMIT] ?? AREA_B })),
+    ...more,
   };
   for (const [id, name] of [
     [AREA_A, 'Depth 0'],
@@ -351,6 +356,27 @@ function arrive(where: Where) {
   act(() => StubWebSocket.last.receive({ type: 'reload', area: AREA_B }));
 }
 
+/** The user's hermit is sent down the stairs of depth 0, on the fake clock; `answer` is what the server says to it. */
+async function takeStairs() {
+  hermitIsMine = true;
+  const where: Where = { [HERMIT]: AREA_A, [STAIRS]: AREA_A, [MOUSE]: AREA_A };
+  const asked: ((response: Response) => void)[] = [];
+  mockWorld(where, undefined, undefined, {
+    'GET /api/world/options': () =>
+      json(200, {
+        time: 0,
+        options: [{ type: 'traverse', params: { stairs: STAIRS }, distance: 0, reach: 1 }],
+      }),
+    'POST /api/world/intents': () => new Promise<Response>((resolve) => asked.push(resolve)),
+  });
+  await openDepthZero();
+  const button = await screen.findByRole('button', { name: 'Take stairs' });
+  await waitFor(() => expect(button).toBeEnabled());
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+  fireEvent.click(button);
+  return { where, answer: (response: Response) => asked[0]!(response) };
+}
+
 /** Lets `ms` pass on the fake clock. */
 function pass(ms: number) {
   return act(() => vi.advanceTimersByTimeAsync(ms));
@@ -376,6 +402,48 @@ describe('the loading screen on the stairs', () => {
 
     arrive(where);
     await waitFor(() => expect(markOf(HERMIT)).not.toBeNull());
+    expect(screenText()).toBeNull();
+  });
+
+  it('is up while the server makes the next area, before it says that the character left', async () => {
+    const { where, answer } = await takeStairs();
+    await pass(200);
+    expect(screenText()).toBeNull();
+    await pass(200);
+    expect(screenText()).toHaveTextContent('Going down to Depth 1…');
+    const first = scene();
+    await pass(30_000);
+    expect(screenText()).not.toBeNull();
+
+    where[HERMIT] = null;
+    await act(async () => answer(json(200, { area: AREA_A, time: 1, logSeq: 2, version: 2 })));
+    expect(screenText()).not.toBeNull();
+    hermitLeavesDepthZero();
+    await pass(100);
+    expect(currentLocation()).toBe(pathOf(uuidPadded(13)));
+    expect(scene()).toBe(first);
+  });
+
+  it('goes when the server refuses the stairs', async () => {
+    const { answer } = await takeStairs();
+    await pass(1_000);
+    expect(screenText()).not.toBeNull();
+    await act(async () => answer(json(409, { error: 'too far' })));
+    expect(screenText()).toBeNull();
+  });
+
+  it('goes when something kept the character from leaving', async () => {
+    const { answer } = await takeStairs();
+    await pass(1_000);
+    await act(async () => answer(json(200, { area: AREA_A, time: 1, logSeq: 2, version: 2 })));
+    expect(screenText()).not.toBeNull();
+    act(() =>
+      StubWebSocket.last.receive({
+        type: 'changes',
+        area: AREA_A,
+        changes: [{ id: HERMIT, resourceKind: 'entity', version: 2, set: { hp: 3 } }],
+      }),
+    );
     expect(screenText()).toBeNull();
   });
 

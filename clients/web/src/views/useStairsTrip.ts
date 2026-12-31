@@ -6,6 +6,7 @@ import { pointOf, textField, type Point } from '../resources/fields.ts';
 import { resourceName } from '../resources/resourceName.ts';
 import { pickStairsArt } from './stairsArt.ts';
 import { holds, LOST_MS, type Where } from './useFollowing.ts';
+import { onStairs, type SetOut } from './useSetOut.ts';
 
 /** A crossing quicker than this shows no screen on the page it starts from. */
 export const SHOW_AFTER_MS = 300;
@@ -36,6 +37,8 @@ interface Watch extends Where {
   ownId: string | null;
   /** What the server says of where it went (`useWhereabouts`). */
   toArea: string | null | undefined;
+  /** When it was last sent to take stairs. */
+  setOut: SetOut | null;
 }
 
 /** The stairs of the area nearest to `at`: those it left by. */
@@ -51,17 +54,23 @@ function stairsAt({ resources, areaId }: Watch, at: Point | null): Resource | un
     .sort((one, other) => away(one) - away(other))[0];
 }
 
-function departed(watch: Watch, at: Point | null): Trip | null {
-  const { resources, areaId, ownId } = watch;
-  if (ownId === null || !resources.has(areaId) || holds(resources, areaId, ownId)) return null;
-  const stairs = stairsAt(watch, at);
-  return { id: ownId, from: areaId, to: undefined, stairs, art: pickStairsArt(), over: false };
+function tripOf(id: string, from: string, stairs: Resource | undefined): Trip {
+  return { id, from, to: undefined, stairs, art: pickStairsArt(), over: false };
 }
 
-/** It is in the area shown, or the user went to look at another one. */
-function ended({ id, from, to }: Trip, { resources, areaId }: Watch): boolean {
+/** The trip it has just begun: it was sent to take stairs, or is gone. */
+function begun(watch: Watch, at: Point | null): Trip | null {
+  const { resources, areaId, ownId, setOut } = watch;
+  if (onStairs(setOut, watch)) return tripOf(setOut.id, areaId, resources.get(setOut.stairs));
+  if (ownId === null || !resources.has(areaId) || holds(resources, areaId, ownId)) return null;
+  return tripOf(ownId, areaId, stairsAt(watch, at));
+}
+
+/** It is in the area shown and not about to leave it, or the user went to look at another one. */
+function ended({ id, from, to }: Trip, watch: Watch): boolean {
+  const { resources, areaId, setOut } = watch;
   if (areaId !== from && areaId !== to) return true;
-  return resources.has(id) && holds(resources, areaId, id);
+  return resources.has(id) && holds(resources, areaId, id) && !onStairs(setOut, watch);
 }
 
 /** On the page it left: the client forgot it as lost, or the server knows of no way it went. */
@@ -70,7 +79,7 @@ function givenUp({ from }: Trip, { areaId, ownId, toArea }: Watch): boolean {
 }
 
 function nextTrip(trip: Trip | null, watch: Watch, at: Point | null): Trip | null {
-  if (trip === null) return departed(watch, at);
+  if (trip === null) return begun(watch, at);
   if (ended(trip, watch)) return null;
   const to = trip.to ?? watch.toArea ?? undefined;
   const over = trip.over || givenUp(trip, watch);
@@ -112,8 +121,9 @@ function useWords(stairs: Resource | undefined): string {
 }
 
 /**
- * The crossing of the user's own character, from when it leaves an area until it is in the next one, across the change
- * of page. Null when there is none, and once it is given up.
+ * The crossing of the user's own character, from when it is sent to take the stairs until it is in the next area,
+ * across the change of page. The server says that it left only once the next area is made and has caught up, which is
+ * most of the wait. Null when there is none, and once it is given up.
  */
 export function useStairsTrip(watch: Watch): Crossing | null {
   const trip = useTrip(watch, useLastPoint(watch));

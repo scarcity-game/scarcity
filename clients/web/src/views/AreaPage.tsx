@@ -135,6 +135,7 @@ function useAreaControl(props: ControlScene) {
     ...{ area: scene.area, view: scene.view, options, settled: !animation.isBehind() },
     selectedId: selection.selectedId,
     onStash: (stash) => windows.show({ kind: 'stash', id: stash.id }),
+    onSetOut: following.onSetOut,
   });
   const game = useGame(gameId);
   const materialPatterns = game?.materialPatterns as MaterialPatterns | undefined;

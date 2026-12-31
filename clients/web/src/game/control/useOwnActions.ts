@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { strikeOddsPath, throwOddsPath, type ThrowOdds } from '../../api/odds.ts';
 import type { Option } from '../../api/options.ts';
 import { PREFS } from '../../prefs/catalogue.ts';
 import { usePreference } from '../../prefs/store.ts';
 import type { Resource } from '../../resources/cache.ts';
 import type { Point } from '../../resources/fields.ts';
+import type { OnSetOut } from '../../views/useSetOut.ts';
 import type { OwnEntity } from '../turn.ts';
 import { DEFAULT_REST, type ItemChoice, type Means } from './SettingsWindow.tsx';
 import { thingAt } from './approach.ts';
@@ -13,7 +14,7 @@ import type { Situation } from './deeds.ts';
 import { orderOn, type Order } from './rightClick.ts';
 import { targetOf, targetsOf } from './target.ts';
 import { actsOn } from './thingActs.ts';
-import { useActionPost } from './useActionPost.ts';
+import { useActionPost, type OnPosted } from './useActionPost.ts';
 import { useNavigation, type NavigationScene } from './useNavigation.ts';
 import { useOdds } from './useOdds.ts';
 import { useRestToFull } from './useRest.ts';
@@ -25,6 +26,8 @@ export interface ActionScene extends Omit<NavigationScene, 'missile'> {
   selectedId: string | null;
   /** Shows the things of a stash, to choose from. */
   onStash: (stash: Resource) => void;
+  /** Told when the entity is sent to take stairs. */
+  onSetOut: OnSetOut;
 }
 
 /** The things carried that `type` could be done with, and the one chosen: the first until the user picks. */
@@ -90,13 +93,26 @@ function useMeans(scene: ActionScene): Means {
   return { missiles, draughts, rest: { duration, onChange } };
 }
 
+/** Posting what the entity does, on its turn while it doesn't walk; tells when that is to take stairs. */
+function useDoing(own: OwnEntity | null, walking: boolean, { area, onSetOut }: ActionScene) {
+  const from = area?.id;
+  const onPosted = useCallback<OnPosted>(
+    ({ type, params }, entity) =>
+      type === 'traverse' && from !== undefined
+        ? onSetOut(entity, from, String(params.stairs))
+        : undefined,
+    [from, onSetOut],
+  );
+  return useActionPost(own?.entity, own?.myTurn === true && !walking, onPosted);
+}
+
 /** All that the user's own entity does, by its buttons, their keys, or the map. */
 export function useOwnActions(own: OwnEntity | null, scene: ActionScene) {
   const { view, options, selectedId, onStash } = scene;
   const means = useMeans(scene);
   const missile = means.missiles.item;
   const navigation = useNavigation(own, { ...scene, missile: missile?.id });
-  const action = useActionPost(own?.entity, own?.myTurn === true && !navigation.walking);
+  const action = useDoing(own, navigation.walking, scene);
   const resting = useRestToFull(action, view);
   const [wanted] = usePreference(PREFS.pickUp);
   const target = own ? targetOf(targetsOf(own.entity, view), selectedId) : undefined;
