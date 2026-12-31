@@ -58,7 +58,7 @@ public final class University extends Wing {
     @Override
     public Map<Rarity, List<String>> scenery() {
         return Map.of(
-                Rarity.COMMON, List.of(Scenery.BOOKCASE, Scenery.WALL_LAMP),
-                Rarity.UNCOMMON, List.of(Scenery.STATUE));
+                Rarity.COMMON, List.of(Scenery.BOOKCASE),
+                Rarity.UNCOMMON, List.of(Scenery.STATUE, Scenery.CANDLES, Scenery.WITCH_LIGHT, Scenery.WALL_LAMP));
     }
 }

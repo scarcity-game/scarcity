@@ -7674,7 +7674,7 @@
     "lamp": {
       "kind": "static",
       "file": "categories/lamp.svg",
-      "fallbackColor": "#e8b34a",
+      "fallbackColor": "#6a655c",
       "slots": {
         "body": {
           "paints": "the main mass",
@@ -8867,6 +8867,206 @@
             "swine.bones.0",
             "swine.bones.1",
             "swine.bones.2"
+          ],
+          "frameMs": 0
+        }
+      }
+    },
+    "wall-torch": {
+      "kind": "static",
+      "file": "categories/wall-torch.svg",
+      "fallbackColor": "#5c5852",
+      "slots": {
+        "body": {
+          "paints": "the main mass",
+          "large": true
+        },
+        "accent": {
+          "paints": "the bright bit"
+        },
+        "detail": {
+          "paints": "shade or a second colour"
+        },
+        "outline": {
+          "paints": "the dark edge"
+        }
+      },
+      "states": {
+        "static": {
+          "frames": [
+            "wall-torch.static.0"
+          ],
+          "frameMs": 0
+        }
+      }
+    },
+    "candles": {
+      "kind": "static",
+      "file": "categories/candles.svg",
+      "fallbackColor": "#8c8269",
+      "slots": {
+        "body": {
+          "paints": "the main mass",
+          "large": true
+        },
+        "accent": {
+          "paints": "the bright bit"
+        },
+        "detail": {
+          "paints": "shade or a second colour"
+        },
+        "outline": {
+          "paints": "the dark edge"
+        }
+      },
+      "states": {
+        "static": {
+          "frames": [
+            "candles.static.0"
+          ],
+          "frameMs": 0
+        }
+      }
+    },
+    "glowing-ooze": {
+      "kind": "static",
+      "file": "categories/glowing-ooze.svg",
+      "fallbackColor": "#626a34",
+      "slots": {
+        "body": {
+          "paints": "the main mass",
+          "large": true
+        },
+        "accent": {
+          "paints": "the bright bit"
+        },
+        "detail": {
+          "paints": "shade or a second colour"
+        },
+        "outline": {
+          "paints": "the dark edge"
+        }
+      },
+      "states": {
+        "static": {
+          "frames": [
+            "glowing-ooze.static.0",
+            "glowing-ooze.static.1",
+            "glowing-ooze.static.2"
+          ],
+          "frameMs": 0
+        }
+      }
+    },
+    "lantern": {
+      "kind": "static",
+      "file": "categories/lantern.svg",
+      "fallbackColor": "#66625a",
+      "slots": {
+        "body": {
+          "paints": "the main mass",
+          "large": true
+        },
+        "accent": {
+          "paints": "the bright bit"
+        },
+        "detail": {
+          "paints": "shade or a second colour"
+        },
+        "outline": {
+          "paints": "the dark edge"
+        }
+      },
+      "states": {
+        "static": {
+          "frames": [
+            "lantern.static.0"
+          ],
+          "frameMs": 0
+        }
+      }
+    },
+    "glow-worms": {
+      "kind": "static",
+      "file": "categories/glow-worms.svg",
+      "fallbackColor": "#7a8660",
+      "slots": {
+        "body": {
+          "paints": "the main mass",
+          "large": true
+        },
+        "accent": {
+          "paints": "the bright bit"
+        },
+        "detail": {
+          "paints": "shade or a second colour"
+        },
+        "outline": {
+          "paints": "the dark edge"
+        }
+      },
+      "states": {
+        "static": {
+          "frames": [
+            "glow-worms.static.0",
+            "glow-worms.static.1",
+            "glow-worms.static.2"
+          ],
+          "frameMs": 0
+        }
+      }
+    },
+    "skull-candle": {
+      "kind": "static",
+      "file": "categories/skull-candle.svg",
+      "fallbackColor": "#948c78",
+      "slots": {
+        "body": {
+          "paints": "the main mass",
+          "large": true
+        },
+        "accent": {
+          "paints": "the bright bit"
+        },
+        "detail": {
+          "paints": "shade or a second colour"
+        },
+        "outline": {
+          "paints": "the dark edge"
+        }
+      },
+      "states": {
+        "static": {
+          "frames": [
+            "skull-candle.static.0"
+          ],
+          "frameMs": 0
+        }
+      }
+    },
+    "witch-light": {
+      "kind": "static",
+      "file": "categories/witch-light.svg",
+      "fallbackColor": "#66686c",
+      "slots": {
+        "body": {
+          "paints": "the main mass",
+          "large": true
+        },
+        "accent": {
+          "paints": "the bright bit"
+        },
+        "detail": {
+          "paints": "shade or a second colour"
+        },
+        "outline": {
+          "paints": "the dark edge"
+        }
+      },
+      "states": {
+        "static": {
+          "frames": [
+            "witch-light.static.0"
           ],
           "frameMs": 0
         }

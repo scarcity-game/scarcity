@@ -13,10 +13,123 @@ const poly = (points, fill) => `<polygon points="${points}" fill="${fill}"/>`;
 const circle = (cx, cy, r, fill, more = '') => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill}"${more}/>`;
 const rect = (x, y, width, height, fill) => `<rect x="${x}" y="${y}" width="${width}" height="${height}" fill="${fill}"/>`;
 
+/** `shape` (a path `d`) filled flat, `opacity` seen. */
+const flat = (d, fill, opacity) => `<path d="${d}" fill="${fill}" fill-opacity="${opacity}"/>`;
+const polar = (angle, r, [cx, cy] = [0, 0]) => [cx + r * Math.cos(angle), cy + r * Math.sin(angle)];
+const straight = (points) => `M${points.map(([x, y]) => `${f(x)} ${f(y)}`).join('L')}Z`;
+const between = (rng, least, most) => least + (most - least) * rng();
+/** One shape for each seed. */
+const shapes = (seeds, draw) => (fills) => seeds.map((seed, i) => draw(random(seed), fills, i));
+
+/** The points of an uneven round edge about `at`, `rough` of its radius in and out; `k` draws the same edge smaller. */
+function edge(rng, at, r, { n = 9, rough = 0.18, wide = 1 } = {}) {
+  const reach = Array.from({ length: n }, () => 1 + (rng() - 0.5) * 2 * rough);
+  return (k = 1) => closed(reach.map((by, i) => {
+    const [x, y] = polar((i / n) * 2 * Math.PI, r * by * k);
+    return [at[0] + x * wide, at[1] + y];
+  }));
+}
+
+/** Spots in one path, each [x, y, r], as small uneven quads. */
+const specks = (rng, list) => list.map(([x, y, r]) => {
+  const turn = rng() * Math.PI;
+  return straight([0, 1.4, 3, 4.6].map((a) => polar(turn + a, r * between(rng, 0.8, 1.2), [x, y])));
+}).join('');
+
+/** `count` spots about `at`, from `from` to `to` out, of radius `small` to `big`. */
+const strewn = (rng, count, at, from, to, small, big) => Array.from({ length: count }, (_, i) => {
+  const [x, y] = polar(((i + between(rng, 0.1, 0.9)) / count) * 2 * Math.PI, between(rng, from, to), at);
+  return [x, y, between(rng, small, big)];
+});
+
+/** A thin sliver from `from` to `to`, `bow` off the straight in its middle. */
+function sliver([x1, y1], [x2, y2], bow, width) {
+  const long = Math.hypot(x2 - x1, y2 - y1);
+  const [nx, ny] = [-(y2 - y1) / long, (x2 - x1) / long];
+  const middle = (by) => `${f((x1 + x2) / 2 + nx * by)} ${f((y1 + y2) / 2 + ny * by)}`;
+  return `M${f(x1)} ${f(y1)}Q${middle(2 * bow + width)} ${f(x2)} ${f(y2)}Q${middle(2 * bow - width)} ${f(x1)} ${f(y1)}Z`;
+}
+
+// The lights on a wall shed none, and are quieter than anything that lives or lies there: a small flame, a faint glow.
+// They are seen from above, on the rim of the wall's top (x = -1.8): what holds them is left of it, the light right of
+// it, over the wall's face or over the floor, by the way the wall is turned.
+
+/** A faint round glow, under a light. */
+const halo = (cx, cy, r, fill, opacity) => circle(cx, cy, r, fill, ` fill-opacity="${opacity}" stroke="none"`);
+/** A wall light's small flame at (x, y), its tip `long` further toward `deg`. */
+const lightFlame = (x, y, fill, deg = 0, long = 3.4) => `<path d="M ${x} ${y - 1.7} Q ${x + long * 0.6} ${y - 1.5} ${x + long} ${y} Q ${x + long * 0.6} ${y + 1.5} ${x} ${y + 1.7} C ${x - 2.2} ${y + 1.7} ${x - 2.2} ${y - 1.7} ${x} ${y - 1.7} Z" fill="${fill}" stroke="none" transform="rotate(${deg} ${x} ${y})"/>`;
+
 function lamp({ body, accent, detail }) {
-  const glow = (r, opacity) => circle(3, 0, r, accent, ` fill-opacity="${opacity}" stroke="none"`);
-  return glow(12.8, 0.3) + glow(8.6, 0.45) + rect(-6, -5, 3, 10, body) + rect(-3, -1.3, 4, 2.6, body)
-    + poly('0,-4 5,-5.4 9.4,0 5,5.4 0,4', detail) + circle(3.8, 0, 3, accent, ' stroke="none"');
+  return halo(3, 0, 6.8, accent, 0.12) + rect(-6, -5, 3, 10, body) + rect(-3, -1.3, 4, 2.6, body)
+    + poly('0,-3.4 4,-4.4 7.4,0 4,4.4 0,3.4', detail) + circle(3.4, 0, 1.8, accent, ' stroke="none"');
+}
+
+/** A stick through an iron ring, slanting out of the wall. */
+function wallTorch({ body, accent, detail }) {
+  const stick = 'M -5 4.6 L 6.6 -3.6';
+  return halo(8.4, -5, 5.6, accent, 0.12) + rect(-6, -3.6, 2.8, 8, body)
+    + `<path d="${stick}" fill="none" stroke-width="4.6"/><path d="${stick}" fill="none" stroke="${detail}" stroke-width="2"/>`
+    + `<path d="M -3.4 0 L -1 0.6" fill="none" stroke-width="3"/><ellipse cx="1" cy="0.4" rx="1.9" ry="3.2" fill="none" stroke="${body}" stroke-width="1.8" transform="rotate(-35 1 0.4)"/>`
+    + lightFlame(8, -4.8, accent, -35, 4);
+}
+
+/** Three candles of unlike size, each in a cup at the end of its own iron arm from the rim. */
+function candles({ body, accent, detail }) {
+  const cups = [[0.6, -7, 2.4], [6.2, 0, 2.9], [0.6, 7, 2.1]];
+  const arms = cups.map(([x, y]) => `M -4.4 ${f(y * 0.3)} L ${x} ${y}`).join(' ');
+  return cups.map(([x, y]) => halo(x, y, 4.4, accent, 0.12)).join('') + rect(-7.2, -4.4, 3, 8.8, detail)
+    + `<path d="${arms}" fill="none" stroke-width="3.6"/><path d="${arms}" fill="none" stroke="${detail}" stroke-width="1.5"/>`
+    + cups.map(([x, y, r]) => circle(x, y, r, body) + circle(x, y, r * 0.42, accent, ' stroke="none"')).join('');
+}
+
+/** Slime that clings along the rim and hangs over it in short drips: flat, with no outline, so that it is no ooze (the creature). */
+const glowingOoze = shapes([12, 23, 39], (rng, { body, accent }, i) => {
+  const drips = [[[-6, 4.6], [-0.6, 7], [5.6, 3]], [[-6.4, 2.4], [1, 5], [6, 6.6]], [[-4.6, 6.4], [2.4, 2.6], [7, 4.4]]][i];
+  const bead = edge(rng, [-1.8, 0], 9, { wide: 0.36, rough: 0.2, n: 13 });
+  const runs = drips.map(([y, to]) => `M -1.6 ${y} L ${to} ${y}`).join(' ');
+  // Seen through as one, so that where its parts overlap is no darker.
+  return `<g stroke="none">${halo(0, 0, 11, accent, 0.09)}</g>` + flat(bead(1.2), body, 0.3)
+    + `<g opacity="0.75" stroke="none"><path d="${bead(0.9)}" fill="${body}"/><path d="${runs}" fill="none" stroke="${body}" stroke-width="2.4" stroke-linecap="round"/>${drips.map(([y, to]) => circle(to, y, 1.8, body)).join('')}</g>`
+    + `<g stroke="none" fill-opacity="0.75">${[...drips.map(([y, to]) => [to - 0.3, y - 0.4, 0.8]), [-2.4, -3.2, 1.2], [-2, 2.8, 1]].map(([x, y, r]) => circle(f(x), y, r, accent)).join('')}</g>`;
+});
+
+/** A lantern on an arm from the rim: from above, its cap with the lit glass showing all round under it. */
+function lantern({ body, accent, detail }) {
+  return halo(5.4, 0, 9.4, accent, 0.11)
+    + rect(-7.4, -3.6, 3, 7.2, body) + `<path d="M -4.4 0 L 0 0" fill="none" stroke-width="3.8"/><path d="M -4.4 0 L 0 0" fill="none" stroke="${body}" stroke-width="1.5"/>`
+    + poly('-0.6,-3 2.4,-6 8.4,-6 11.4,-3 11.4,3 8.4,6 2.4,6 -0.6,3', detail)
+    + `<g stroke="none" fill-opacity="0.45">${poly('0.8,-2.6 3,-4.6 7.8,-4.6 10,-2.6 10,2.6 7.8,4.6 3,4.6 0.8,2.6', accent)}</g>`
+    + poly('1.8,0 5.4,-3.8 9,0 5.4,3.8', body) + circle(5.4, 0, 1.2, detail);
+}
+
+/** Points of light that sit on the rim and hang over it on short threads, with nothing to hold them. */
+const glowWorms = shapes([17, 28, 43], (rng, { body, accent, detail }, i) => {
+  // Each [y, x]: left of the rim one sits on the wall, right of it one hangs.
+  const worms = [
+    [[-9, 2.4], [-5.5, -2.6], [-1.5, 5], [2, 0], [5.5, -2.4], [9, 2]],
+    [[-10, -2.4], [-6, 4.6], [-2, -2.8], [1, 2.2], [4.5, 4], [8.5, -2]],
+    [[-8, -2.8], [-4.5, 3.4], [-0.5, -1.6], [3, 5.4], [6.5, 0.6], [10, -2.6]],
+  ][i].map(([y, x]) => [x + between(rng, -0.5, 0.5), y]);
+  const threads = worms.filter(([x]) => x > -0.5).map(([x, y]) => `M -2.2 ${f(y * 0.9)} Q -0.4 ${f(y)} ${f(x)} ${f(y)}`).join(' ');
+  return flat(sliver([-2.2, -11], [-2.2, 11], 0.5, 3), body, 0.45)
+    + `<path d="${threads}" fill="none" stroke="${body}" stroke-width="1.5" stroke-opacity="0.5" stroke-linecap="round"/>`
+    + `<g stroke="none">${worms.map(([x, y], n) => halo(f(x), y, 2.8, accent, 0.14) + circle(f(x), y, n % 3 ? 1.2 : 1.4, n % 3 ? accent : detail)).join('')}</g>`;
+});
+
+/** A skull on a ledge of the rim, seen from above, its face outward, with a stub of candle on its crown. */
+function skullCandle({ body, accent, detail }) {
+  return `<path d="M -7 -8.6 L 0 -8.6 C 4 -7.6 4 7.6 0 8.6 L -7 8.6 Z" fill="${detail}"/>`
+    + `<path d="M -5.6 0 C -5.6 -7 3 -7.6 5 -4.4 L 8.2 -3 L 8.2 3 L 5 4.4 C 3 7.6 -5.6 7 -5.6 0 Z" fill="${body}"/>`
+    + `<g stroke="none" fill="${OUTLINE}"><circle cx="4" cy="-2.4" r="1.8"/><circle cx="4" cy="2.4" r="1.8"/><polygon points="5.6,0 7.2,-1.1 7.2,1.1"/></g>`
+    + halo(-1.8, 0, 4.4, accent, 0.14)
+    + circle(-1.6, 0, 2.6, body) + lightFlame(-1.6, 0, accent, 180, 3);
+}
+
+/** A small cold light that hangs over a finger of metal: magic, so it is teal (docs/setting.md). */
+function witchLight({ body, accent, detail }) {
+  return halo(6.6, 0, 7, accent, 0.13) + rect(-8, -5, 3, 10, body)
+    + poly('-5,-2.4 -0.6,-1.8 3,-0.8 3,0.8 -0.6,1.8 -5,2.4', body)
+    + circle(7.6, 0, 3, accent, ' stroke="none"') + circle(7.6, 0, 1.3, detail, ' stroke="none"');
 }
 
 function lichen({ body, accent, detail }) {
@@ -64,8 +177,6 @@ function banner({ body, accent, detail }) {
 // What stands round an altar. The altar catches the eye: pale stone, a dark cloth and two flames, with a faint glow.
 // The rest is quieter.
 
-/** A faint round glow, under a flame. */
-const halo = (cx, cy, r, fill, opacity) => circle(cx, cy, r, fill, ` fill-opacity="${opacity}" stroke="none"`);
 /** A small flame at (x, y), pointing up. */
 const flame = (x, y, fill) => `<path d="M ${x} ${y - 3.2} Q ${x + 1.5} ${y - 1.9} ${x + 1.7} ${y} C ${x + 1.7} ${y + 2.2} ${x - 1.7} ${y + 2.2} ${x - 1.7} ${y} Q ${x - 1.5} ${y - 1.9} ${x} ${y - 3.2} Z" fill="${fill}" stroke="none"/>`;
 
@@ -174,35 +285,6 @@ function sarcophagus({ body, accent, detail }) {
 
 // Marks (AGENTS.md, "Marks"): flat, see-through and with no outline, 3 shapes each, turned to any angle.
 
-/** `shape` (a path `d`) filled flat, `opacity` seen. */
-const flat = (d, fill, opacity) => `<path d="${d}" fill="${fill}" fill-opacity="${opacity}"/>`;
-const polar = (angle, r, [cx, cy] = [0, 0]) => [cx + r * Math.cos(angle), cy + r * Math.sin(angle)];
-const straight = (points) => `M${points.map(([x, y]) => `${f(x)} ${f(y)}`).join('L')}Z`;
-const between = (rng, least, most) => least + (most - least) * rng();
-/** One shape for each seed. */
-const shapes = (seeds, draw) => (fills) => seeds.map((seed, i) => draw(random(seed), fills, i));
-
-/** The points of an uneven round edge about `at`, `rough` of its radius in and out; `k` draws the same edge smaller. */
-function edge(rng, at, r, { n = 9, rough = 0.18, wide = 1 } = {}) {
-  const reach = Array.from({ length: n }, () => 1 + (rng() - 0.5) * 2 * rough);
-  return (k = 1) => closed(reach.map((by, i) => {
-    const [x, y] = polar((i / n) * 2 * Math.PI, r * by * k);
-    return [at[0] + x * wide, at[1] + y];
-  }));
-}
-
-/** Spots in one path, each [x, y, r], as small uneven quads. */
-const specks = (rng, list) => list.map(([x, y, r]) => {
-  const turn = rng() * Math.PI;
-  return straight([0, 1.4, 3, 4.6].map((a) => polar(turn + a, r * between(rng, 0.8, 1.2), [x, y])));
-}).join('');
-
-/** `count` spots about `at`, from `from` to `to` out, of radius `small` to `big`. */
-const strewn = (rng, count, at, from, to, small, big) => Array.from({ length: count }, (_, i) => {
-  const [x, y] = polar(((i + between(rng, 0.1, 0.9)) / count) * 2 * Math.PI, between(rng, from, to), at);
-  return [x, y, between(rng, small, big)];
-});
-
 /** What was spilt dried from its edge inwards: a dark blot in a paler ring. */
 const floorStain = shapes([3, 8, 21], (rng, { body, accent, detail }, i) => {
   const blots = [[[[-1, 0], 11.5, 1]], [[[-4, -2.5], 8.5, 1.05], [[6.5, 5.5], 5.6, 1]], [[[-1, -1], 6.6, 1.75]]][i];
@@ -237,14 +319,6 @@ const scorch = shapes([2, 9, 16], (rng, { body, accent, detail }, i) => {
   return flat(halo(), detail, 0.35) + flat(tongues, body, 0.24) + flat(soot(), body, 0.42) + flat(core(), body, 0.5)
     + flat(specks(rng, strewn(rng, 6, at, 1.5, 6.5, 0.5, 1.1)), accent, 0.3);
 });
-
-/** A thin sliver from `from` to `to`, `bow` off the straight in its middle. */
-function sliver([x1, y1], [x2, y2], bow, width) {
-  const long = Math.hypot(x2 - x1, y2 - y1);
-  const [nx, ny] = [-(y2 - y1) / long, (x2 - x1) / long];
-  const middle = (by) => `${f((x1 + x2) / 2 + nx * by)} ${f((y1 + y2) / 2 + ny * by)}`;
-  return `M${f(x1)} ${f(y1)}Q${middle(2 * bow + width)} ${f(x2)} ${f(y2)}Q${middle(2 * bow - width)} ${f(x1)} ${f(y1)}Z`;
-}
 
 /** Something hard dragged over the ground: pale scrapes with a dark side. */
 const scuffs = ({ body, detail }) => [
@@ -436,7 +510,14 @@ const GENERIC = {
   outline: { paints: 'the dark edge' },
 };
 const SCENERY = {
-  lamp: { draw: lamp, fallbackColor: '#e8b34a' },
+  lamp: { draw: lamp, fallbackColor: '#6a655c' },
+  'wall-torch': { draw: wallTorch, fallbackColor: '#5c5852' },
+  candles: { draw: candles, fallbackColor: '#8c8269' },
+  'glowing-ooze': { draw: glowingOoze, fallbackColor: '#626a34', mark: true },
+  lantern: { draw: lantern, fallbackColor: '#66625a' },
+  'glow-worms': { draw: glowWorms, fallbackColor: '#7a8660', mark: true },
+  'skull-candle': { draw: skullCandle, fallbackColor: '#948c78' },
+  'witch-light': { draw: witchLight, fallbackColor: '#66686c' },
   lichen: { draw: lichen, fallbackColor: '#7f9a5a' },
   statue: { draw: statue, fallbackColor: '#9a958c' },
   gravestone: { draw: gravestone, fallbackColor: '#8b8f94' },

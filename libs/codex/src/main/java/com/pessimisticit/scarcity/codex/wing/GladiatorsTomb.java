@@ -54,7 +54,7 @@ public final class GladiatorsTomb extends CraftedFloor {
                 Map.entry('g', new Furniture(Scenery.GRAVESTONE)),
                 Map.entry('f', new Furniture(Scenery.BRAZIER)),
                 Map.entry('b', new Furniture(Scenery.BANNER)),
-                Map.entry('l', new Furniture(Scenery.WALL_LAMP)))));
+                Map.entry('l', new Furniture(Scenery.WALL_TORCH)))));
     }
 
     private static Lying fine(String prototype) {

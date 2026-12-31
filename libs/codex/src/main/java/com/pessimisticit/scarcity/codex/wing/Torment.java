@@ -66,6 +66,7 @@ public final class Torment extends GreatWing {
     public Map<Rarity, List<String>> scenery() {
         return Map.of(
                 Rarity.COMMON, List.of(Scenery.BRAZIER),
-                Rarity.UNCOMMON, List.of(Scenery.STALAGMITE, Scenery.STATUE));
+                Rarity.UNCOMMON, List.of(Scenery.STALAGMITE, Scenery.STATUE),
+                Rarity.RARE, List.of(Scenery.SKULL_CANDLE));
     }
 }

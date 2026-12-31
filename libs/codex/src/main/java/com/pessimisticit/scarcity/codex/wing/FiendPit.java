@@ -66,6 +66,6 @@ public final class FiendPit extends Wing {
         return Map.of(
                 Rarity.COMMON, List.of(Scenery.BRAZIER),
                 Rarity.UNCOMMON, List.of(Scenery.STATUE),
-                Rarity.RARE, List.of(Scenery.BANNER));
+                Rarity.RARE, List.of(Scenery.BANNER, Scenery.SKULL_CANDLE));
     }
 }
