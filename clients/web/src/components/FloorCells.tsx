@@ -1,4 +1,5 @@
 import {
+  Fragment,
   memo,
   useMemo,
   type CSSProperties,
@@ -160,7 +161,7 @@ function FloorTile({
 }
 
 /**
- * The floor of `cells` in one shape. The browser paints a textured fill afresh for each shape that has it, so a shape
+ * The floor of one pattern in one shape. The browser paints a textured fill afresh for each shape that has it, so a shape
  * for each cell makes a pan stutter (`perf/README.md`). The line round each cell hides the seams.
  */
 const FloorFill = memo(function FloorFill({ outline, fill }: { outline: string; fill: string }) {
@@ -186,34 +187,75 @@ function pathOf(cells: readonly Resource[]): string {
     .join('');
 }
 
-/** The floor cells, and the shapes of those in sight and of those only remembered. */
-function useFloor(cells: Cells | undefined) {
-  return useMemo(() => {
-    const floorCells = floorCellsOf(cells);
-    return {
-      floorCells,
-      seen: pathOf(floorCells.filter((cell) => !isRemembered(cell))),
-      remembered: pathOf(floorCells.filter((cell) => isRemembered(cell))),
-    };
-  }, [cells]);
+/** The cells of each floor pattern: a cell's own `floor`, else the area's. */
+function byPattern(cells: readonly Resource[], areaFloor: unknown): [string, Resource[]][] {
+  const found = new Map<string, Resource[]>();
+  for (const cell of cells) {
+    const pattern = floorPatternOf(cell.floor ?? areaFloor);
+    const paved = found.get(pattern);
+    if (paved) paved.push(cell);
+    else found.set(pattern, [cell]);
+  }
+  return [...found];
 }
 
-/** The floor that has been seen, in the area's texture, grey where it is only remembered; under the walls and entities. */
+/** The floor of one pattern: the shapes of its cells in sight and of those only remembered. */
+interface Paving {
+  pattern: string;
+  seen: string;
+  remembered: string;
+}
+
+/** The floor cells, and for each pattern the shapes of those in sight and of those only remembered. */
+function useFloor(cells: Cells | undefined, areaFloor: unknown) {
+  return useMemo(() => {
+    const floorCells = floorCellsOf(cells);
+    const pavings: Paving[] = byPattern(floorCells, areaFloor).map(([pattern, paved]) => ({
+      pattern,
+      seen: pathOf(paved.filter((cell) => !isRemembered(cell))),
+      remembered: pathOf(paved.filter((cell) => isRemembered(cell))),
+    }));
+    return { floorCells, pavings };
+  }, [cells, areaFloor]);
+}
+
+/** The defs of each floor's two tiles, and the fills: what is only remembered under what is in sight. */
+function Pavings({ pavings, scope }: { pavings: readonly Paving[]; scope: string }) {
+  function tileOf(pattern: string): string {
+    return patternId(scope, pattern);
+  }
+  return (
+    <>
+      <defs>
+        {pavings.map(({ pattern }) => (
+          <Fragment key={pattern}>
+            <FloorTile id={tileOf(pattern)} pattern={pattern} remembered={false} />
+            <FloorTile id={`${tileOf(pattern)}-remembered`} pattern={pattern} remembered />
+          </Fragment>
+        ))}
+      </defs>
+      {pavings.map(({ pattern, remembered }) => (
+        <FloorFill
+          key={pattern}
+          outline={remembered}
+          fill={`url(#${tileOf(pattern)}-remembered)`}
+        />
+      ))}
+      {pavings.map(({ pattern, seen }) => (
+        <FloorFill key={pattern} outline={seen} fill={`url(#${tileOf(pattern)})`} />
+      ))}
+    </>
+  );
+}
+
+/** The floor that has been seen, in its texture, grey where it is only remembered; under the walls and entities. */
 export function FloorCells(props: FloorCellsProps) {
   const { cells, floor, scope, outlined, selectedId } = props;
-  const { floorCells, seen, remembered } = useFloor(cells);
+  const { floorCells, pavings } = useFloor(cells, floor);
   if (floorCells.length === 0) return null;
-  const pattern = floorPatternOf(floor);
-  const tile = patternId(scope, pattern);
-  const greyTile = `${tile}-remembered`;
   return (
     <g className="floor-cells" {...floorHandlers(props)}>
-      <defs>
-        <FloorTile id={tile} pattern={pattern} remembered={false} />
-        <FloorTile id={greyTile} pattern={pattern} remembered />
-      </defs>
-      <FloorFill outline={remembered} fill={`url(#${greyTile})`} />
-      <FloorFill outline={seen} fill={`url(#${tile})`} />
+      <Pavings pavings={pavings} scope={scope} />
       {floorCells.map((cell) => (
         <FloorCell key={cell.id} {...{ cell, outlined }} selected={cell.id === selectedId} />
       ))}

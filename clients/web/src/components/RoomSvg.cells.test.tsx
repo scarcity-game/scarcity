@@ -85,6 +85,25 @@ describe('RoomSvg floor', () => {
     expect(tiles[0]).not.toBe(tiles[1]);
   });
 
+  it('fills a cell that has a floor of its own with that one, in one shape for each floor', () => {
+    const paved = [
+      resource('cell:p', 'cell', { kind: 'floor', polygon: square(3, 0), floor: 'flagstone' }),
+      resource('cell:q', 'cell', { kind: 'floor', polygon: square(4, 0), floor: 'flagstone' }),
+    ];
+    const both = new Map([floorCell, ...paved].map((cell) => [cell.id, cell]));
+    const { container } = render(<RoomSvg entities={[]} cells={both} floor="moss" />);
+    const drawn = [...container.querySelectorAll('.floor-fill')]
+      .filter((fill) => fill.getAttribute('d') !== '')
+      .map((fill) => {
+        const tile = container.querySelector(fill.getAttribute('fill')!.slice('url('.length, -1));
+        return [fill.getAttribute('d'), tile?.querySelector('use')?.getAttribute('href')];
+      });
+    expect(drawn).toEqual([
+      ['M1,0 2,0 2,-1 1,-1z', '#pattern.floor-moss'],
+      ['M3,0 4,0 4,-1 3,-1zM4,0 5,0 5,-1 4,-1z', '#pattern.floor-flagstone'],
+    ]);
+  });
+
   it('tells which cell is hovered, and that it is left', () => {
     const onHover = vi.fn();
     const { container } = render(<RoomSvg entities={[wall]} cells={floor} onHover={onHover} />);

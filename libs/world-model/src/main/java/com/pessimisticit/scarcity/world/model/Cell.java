@@ -15,7 +15,7 @@ import java.util.List;
  */
 @StoredResource
 @JsonPropertyOrder({"resourceKind", "id", "version", "children", "kind", "polygon", "position", "neighbours",
-        "clearance"})
+        "clearance", "floor"})
 public final class Cell extends Resource {
 
     /** What a cell is: open floor, solid rock touching floor (a wall names it), or solid rock touching none. */
@@ -54,6 +54,7 @@ public final class Cell extends Resource {
     private Position position;
     private List<Neighbour> neighbours;
     private Double clearance;
+    private Floor floor;
 
     /** For Jackson. */
     private Cell() {
@@ -111,6 +112,18 @@ public final class Cell extends Resource {
      */
     public Double clearance() {
         return clearance;
+    }
+
+    /** What this cell's floor is made of when it isn't the area's ({@link Area#floor}); null otherwise. */
+    public Floor floor() {
+        return floor;
+    }
+
+    /** The same cell with this {@link #floor}, or with the area's when null. */
+    public Cell withFloor(Floor newFloor) {
+        Cell copy = copy();
+        copy.floor = newFloor;
+        return copy;
     }
 
     /** The enclosed area, in square metres. */

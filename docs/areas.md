@@ -147,6 +147,7 @@ mover is inside the floor.
 | `neighbours` | one entry per edge, in order: entry `i` is the edge from vertex `i` to the next. `cell` is the cell across it, absent where the tiling ends. `width` is present only between two floor cells |
 | `width` | metres: the diameter of the biggest disc that can cross the edge somewhere |
 | `clearance` | floor cells only: metres from the centroid to the nearest non-floor cell or the tiling's end |
+| `floor` | optional, a name of `Floor`: what this cell's floor is made of when it isn't the area's. A cell that changes or splits keeps it |
 
 - **No T-junctions.** Every edge is shared whole with exactly one other cell,
   or with none where the tiling ends. Both cells hold the shared vertices as
@@ -192,7 +193,7 @@ drawn with, the first the fallback.
 A generated area has a **`floor`**, what its floor is made of: a name of `Floor`,
 drawn once, after the rest of the area but its finds. It says only how the floor looks. The
 texture is the client's (`content/sprites`, `floors`; the map is dark in light mode too), and an area without one is
-drawn as `dirt`. Remembered floor (`resources.md`, "What a player sees") keeps
+drawn as `dirt`. A cell may have one of its own (`Cells`). Remembered floor (`resources.md`, "What a player sees") keeps
 its texture in grey, so no floor's own colours are greys.
 
 ## What lives on a floor
