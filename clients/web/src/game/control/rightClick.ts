@@ -5,7 +5,7 @@ import type { Resource } from '../../resources/cache.ts';
 import { resourceName } from '../../resources/resourceName.ts';
 import { isStash } from '../../sprites/stashLook.ts';
 import { goalOf, isCreature, isStairs, type Goal } from './approach.ts';
-import { optionOf } from './choices.ts';
+import { optionOf, takeableFrom } from './choices.ts';
 import type { CreatureClick } from './creatureClick.ts';
 
 /** One order: something to post, somewhere to go, or a stash of several things to choose from. */
@@ -51,13 +51,11 @@ function onCreature(creature: Resource, { options, missile, click }: Means): Ord
 }
 
 function onStash(stash: Resource, { view, options }: Means): Order | null {
-  const near = stash.children.filter((item) => optionOf(options, 'pick-up', { item }));
-  const [first, ...others] = near;
+  const [first, ...others] = takeableFrom(stash, options);
   if (first === undefined) return going(stash, 'go there');
   if (others.length > 0) return { words: 'choose what to pick up', stash };
-  const item = view.get(first);
-  const words = item ? `pick up ${resourceName(item)}` : 'pick it up';
-  return doing(optionOf(options, 'pick-up', { item: first }), words);
+  const item = view.get(String(first.params.item));
+  return doing(first, item ? `pick up ${resourceName(item)}` : 'pick it up');
 }
 
 /** The order a right click on `thing` gives; null for what is only part of the place, or without one to give. */
