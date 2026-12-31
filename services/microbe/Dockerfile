@@ -20,7 +20,7 @@ COPY libs/combat-sim/pom.xml libs/combat-sim/
 COPY libs/world-db/pom.xml libs/world-db/
 COPY libs/world-seed/pom.xml libs/world-seed/
 COPY libs/service-controller/pom.xml libs/service-controller/
-COPY libs/hunting/pom.xml libs/hunting/
+COPY libs/behaviour/pom.xml libs/behaviour/
 COPY services/auth/pom.xml services/auth/
 COPY services/world/pom.xml services/world/
 COPY services/subscriptions/pom.xml services/subscriptions/
@@ -47,7 +47,7 @@ COPY libs/world-engine/src libs/world-engine/src
 COPY libs/world-gen/src libs/world-gen/src
 COPY libs/pathfinding/src libs/pathfinding/src
 COPY libs/service-controller/src libs/service-controller/src
-COPY libs/hunting/src libs/hunting/src
+COPY libs/behaviour/src libs/behaviour/src
 COPY services/microbe/src services/microbe/src
 RUN mvn -B -ntp -q -pl services/microbe -am package -DskipTests
 

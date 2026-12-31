@@ -164,7 +164,7 @@ What a dungeon is gone down for is a `Prize`: the main dungeon's is the
   `Entity.affected`.
 - A stash with one in it has its id as **`prize`**, kept by the engine.
 - **A mob that sees one goes for it** before anything else and picks it up
-  (`Grab`, `libs/hunting`). An area is made some time before its player arrives, so
+  (`Grab`, `libs/behaviour`). An area is made some time before its player arrives, so
   one may have it by then. Nothing says so until the player sees that mob.
 - It is dropped when its holder dies, like anything it carried.
 

@@ -15,7 +15,7 @@ socket and calls nobody, so any replica can answer any turn. Settings are in
   turns. What it must remember goes with the plan (`Plan.withMind`) and comes
   back in `situation.memory()`.
 - **An intelligence service writes no choices.** It declares an `Intelligence`
-  ([`libs/hunting`](../hunting/AGENTS.md)), which gives one for each action.
+  ([`libs/behaviour`](../behaviour/AGENTS.md)), which gives one for each action.
 - Movement choices check their step with `Situation.clearStep`; fighting ones find their foe
   with `Hostiles`.
 
@@ -41,8 +41,8 @@ gets 403. A wall whose cell wasn't sent is dropped, not an error.
 ## Adding an intelligence service
 1. A module `services/<name>`, as `services/microbe`: pom, Dockerfile, entries in
    `modules.yaml` and `config/docker/maven-deps.Dockerfile`, a k8s directory. Depend on
-   `service-controller`, `hunting`, `observability` and `spring-boot-starter-validation`; in test scope
-   on the test jars of this module and of `hunting`.
+   `service-controller`, `behaviour`, `observability` and `spring-boot-starter-validation`; in test scope
+   on the test jars of this module and of `behaviour`.
 2. Its `Intelligence` bean: which behaviours it has, in what order.
 3. `application.yml`: `controller.principal`, `jwk-set-uri`, `weights`
    and `behaviours`. Leave `seed` unset in the cluster, or replicas repeat each other's draws.

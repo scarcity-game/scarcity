@@ -2,11 +2,11 @@ package com.pessimisticit.scarcity.predator;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.pessimisticit.scarcity.behaviour.BehaviourAutoConfiguration;
 import com.pessimisticit.scarcity.controller.Choice;
 import com.pessimisticit.scarcity.controller.Chooser;
 import com.pessimisticit.scarcity.controller.CommonProperties;
 import com.pessimisticit.scarcity.controller.Planner;
-import com.pessimisticit.scarcity.hunting.HuntingAutoConfiguration;
 import com.pessimisticit.scarcity.world.model.Memory;
 import com.pessimisticit.scarcity.world.model.Position;
 import io.micrometer.observation.ObservationRegistry;
@@ -27,7 +27,7 @@ class YellWeightTest {
     /** Its beans and settings, with no server. */
     @Configuration(proxyBeanMethods = false)
     @EnableConfigurationProperties(CommonProperties.class)
-    @Import({Predator.class, HuntingAutoConfiguration.class, Chooser.class})
+    @Import({Predator.class, BehaviourAutoConfiguration.class, Chooser.class})
     static class Beans {
 
         @Bean

@@ -1,11 +1,11 @@
 package com.pessimisticit.scarcity.grazer;
 
+import com.pessimisticit.scarcity.behaviour.TestBehaviours;
 import com.pessimisticit.scarcity.combat.Combat;
 import com.pessimisticit.scarcity.controller.Choice.Situation;
 import com.pessimisticit.scarcity.controller.Chooser;
 import com.pessimisticit.scarcity.controller.Planner;
 import com.pessimisticit.scarcity.controller.TurnFrame;
-import com.pessimisticit.scarcity.hunting.TestBehaviours;
 import com.pessimisticit.scarcity.world.engine.AdvanceResult;
 import com.pessimisticit.scarcity.world.engine.AreaSnapshot;
 import com.pessimisticit.scarcity.world.engine.Decider;

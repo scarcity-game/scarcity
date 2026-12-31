@@ -1,7 +1,7 @@
 package com.pessimisticit.scarcity.grazer;
 
-import com.pessimisticit.scarcity.hunting.Behaviours;
-import com.pessimisticit.scarcity.hunting.Intelligence;
+import com.pessimisticit.scarcity.behaviour.Behaviours;
+import com.pessimisticit.scarcity.behaviour.Intelligence;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 

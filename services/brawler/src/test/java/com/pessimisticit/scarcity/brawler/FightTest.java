@@ -7,12 +7,12 @@ import static com.pessimisticit.scarcity.brawler.ChoicesTest.KIN;
 import static com.pessimisticit.scarcity.brawler.ChoicesTest.SELF;
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.pessimisticit.scarcity.behaviour.Behaviour;
 import com.pessimisticit.scarcity.combat.Strike;
 import com.pessimisticit.scarcity.combat.Throw;
 import com.pessimisticit.scarcity.controller.Choice.Plan;
 import com.pessimisticit.scarcity.controller.Choice.Situation;
 import com.pessimisticit.scarcity.controller.TurnFrame;
-import com.pessimisticit.scarcity.hunting.Behaviour;
 import com.pessimisticit.scarcity.world.model.ActionInProgress;
 import com.pessimisticit.scarcity.world.model.ActionSpec;
 import com.pessimisticit.scarcity.world.model.Area;

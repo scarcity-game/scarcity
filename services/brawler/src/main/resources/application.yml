@@ -49,7 +49,7 @@ controller:
     step: 1.0
     wait: 1.0
 
-# The numbers of its behaviours, each under its name in Brawler.java (libs/hunting, BehaviourSettings). Times are game
+# The numbers of its behaviours, each under its name in Brawler.java (libs/behaviour, BehaviourSettings). Times are game
 # seconds, distances metres.
 behaviours:
   # Any step, toward a foe or to roam: at most this far.
