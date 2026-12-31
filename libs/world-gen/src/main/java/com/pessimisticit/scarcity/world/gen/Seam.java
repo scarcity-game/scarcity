@@ -14,24 +14,27 @@ import java.util.TreeSet;
  * One tiling inside another (#1699): the outer tiling's cells lose the {@link Patch}, the inner one's are clipped to
  * it, and every point where either meets the line between them becomes a vertex of the cells on both sides.
  *
+ * <p>Before the cut each tiling's vertices near the line move onto it ({@link Nudge}), and after it the small cells
+ * still left there are joined to their neighbours ({@link Mending}), so that no tiny cells line the seam.
+ *
  * <p>Every edge of a piece knows the line it lies on, a tiling's edge or a patch edge's, so a crossing is computed
  * from those two lines alone and every cell that has it gets the identical {@link Position}. Splitting leaves edges
  * with other cells' vertices on them; each edge then takes in the vertices of its line that lie between its ends.
  */
 final class Seam {
 
-    /** Metres from a patch edge's line within which a point is on it: more than rounding, less than any shape. */
-    private static final double ON_LINE = 1e-12;
-
     private static final int INSIDE = 1;
     private static final int OUTSIDE = -1;
 
     private final Patch patch;
+    private final double cellSide;
     /** The patch's edges, edge {@code i} from corner {@code i}. */
     private final List<Line> sides;
 
-    Seam(Patch patch) {
+    /** The seam round {@code patch} between tilings of cells of mean area {@code cellSide²}. */
+    Seam(Patch patch, double cellSide) {
         this.patch = patch;
+        this.cellSide = cellSide;
         this.sides = new ArrayList<>();
         int corners = patch.corners().size();
         for (int i = 0; i < corners; i++) {
@@ -55,14 +58,19 @@ final class Seam {
     CellGraph inlay(CellGraph outer, CellGraph inner) {
         requireInside(outer.bounds());
         requireInside(inner.bounds());
+        Nudge nudge = new Nudge(patch, cellSide);
+        List<List<Position>> around = nudge.onto(outer, List.of());
+        List<Position> meeting = around.stream().flatMap(List::stream).filter(patch::onEdge).distinct().toList();
         List<List<Vertex>> pieces = new ArrayList<>();
-        for (int cell = 0; cell < outer.size(); cell++) {
-            cutOut(vertices(outer.polygon(cell)), pieces);
+        for (List<Position> cell : around) {
+            cutOut(vertices(cell), pieces);
         }
-        for (int cell = 0; cell < inner.size(); cell++) {
-            keepInside(vertices(inner.polygon(cell)), pieces);
+        int outside = pieces.size();
+        for (List<Position> cell : nudge.onto(inner, meeting)) {
+            keepInside(vertices(cell), pieces);
         }
-        return new PolygonGraph(joined(pieces), outer.bounds().get(0), outer.bounds().get(1));
+        Mending mending = new Mending(patch, cellSide, new Patchwork(joined(pieces), outer.bounds()), outside);
+        return new PolygonGraph(mending.mend(), outer.bounds().get(0), outer.bounds().get(1));
     }
 
     private void requireInside(List<Position> bounds) {
@@ -116,10 +124,8 @@ final class Seam {
         }
     }
 
-    /** Whether the piece has no area: fewer than 3 vertices, or all on one patch edge's line. */
     private boolean flat(List<Vertex> piece) {
-        return piece.size() < 3
-                || sides.stream().anyMatch(line -> piece.stream().allMatch(vertex -> on(vertex.at(), line)));
+        return patch.flat(piece.stream().map(Vertex::at).toList());
     }
 
     /** The part of the convex {@code piece} on the {@code keep} side of patch edge {@code side}'s line, or on it. */
@@ -158,7 +164,7 @@ final class Seam {
     /** +1 left of the line (inside the patch's edge), -1 right of it, 0 on it. */
     private static int sideOf(Position position, Line line) {
         double off = off(position, line);
-        if (Math.abs(off) <= ON_LINE) {
+        if (Math.abs(off) <= Patch.ON_LINE) {
             return 0;
         }
         return off > 0.0 ? INSIDE : OUTSIDE;
@@ -184,7 +190,7 @@ final class Seam {
         }
         Segment edge = line.segment();
         for (Position corner : List.of(cut.segment().from(), cut.segment().to())) {
-            if (edge.distance(corner) <= ON_LINE) {
+            if (edge.distance(corner) <= Patch.ON_LINE) {
                 return corner;
             }
         }

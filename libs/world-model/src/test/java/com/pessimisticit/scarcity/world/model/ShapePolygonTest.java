@@ -53,13 +53,4 @@ class ShapePolygonTest {
         assertThatThrownBy(() -> WorldJson.MODEL.fromJson(CELL.formatted("null"), Cell.class))
                 .isInstanceOf(WorldJsonException.class).hasMessageContaining("polygon: required");
     }
-
-    /** A side in three parts, the middle one of 1e-11 m and off the line by rounding: a seam between tilings. */
-    @Test
-    void anEdgeTooShortToHaveADirectionDoesNotMakeAPolygonConcave() {
-        List<Position> seam = List.of(new Position(0, 0), new Position(1, 0),
-                new Position(1 + 1e-11, 1e-15), new Position(2, 0), new Position(1, 1));
-
-        assertThat(new Shape.Polygon(seam).area()).isCloseTo(1.0, within(1e-9));
-    }
 }

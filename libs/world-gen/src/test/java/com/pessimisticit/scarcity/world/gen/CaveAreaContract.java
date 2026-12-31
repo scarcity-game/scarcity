@@ -51,14 +51,6 @@ abstract class CaveAreaContract {
         return 250;
     }
 
-    /**
-     * How far past an open cell's edge the gap probe looks, in metres: less than the thinnest wall the tiling is likely
-     * to have.
-     */
-    double pastAnEdge() {
-        return 0.01;
-    }
-
     static LongStream seeds() {
         return LongStream.range(0, 40);
     }
@@ -189,14 +181,16 @@ abstract class CaveAreaContract {
         for (Position corner : openVertices(layout)) {
             double ring = ring(corner, vertices);
             for (int k = 0; k < 16; k++) {
-                Position sample = new Position(corner.x() + ring * Math.cos(k * Math.PI / 8),
-                        corner.y() + ring * Math.sin(k * Math.PI / 8));
+                // Off the axes: a sample along an edge is inside neither of its cells, to rounding.
+                double angle = (k + 0.1) * Math.PI / 8;
+                Position sample = new Position(corner.x() + ring * Math.cos(angle),
+                        corner.y() + ring * Math.sin(angle));
                 assertThat(covered(open, walls, sample)).as("%s round %s", sample, corner).isTrue();
             }
         }
         for (List<Position> cell : layout.openCells()) {
             // A point past the box's side is no hole: a sliver of a cell can be a few millimetres wide there.
-            assertThat(outsideOfEveryEdge(cell, pastAnEdge()).stream()
+            assertThat(outsideOfEveryEdge(cell).stream()
                     .filter(point -> point.x() >= 0 && point.x() <= W && point.y() >= 0 && point.y() <= H)
                     .toList())
                     .as("just past an open cell's edge")
@@ -249,14 +243,14 @@ abstract class CaveAreaContract {
         }
     }
 
-    /** A point {@code past} m outside the middle of each edge of the convex, counter-clockwise polygon. */
-    private static List<Position> outsideOfEveryEdge(List<Position> polygon, double past) {
+    /** A point 1 cm outside the middle of each edge of the convex, counter-clockwise polygon. */
+    private static List<Position> outsideOfEveryEdge(List<Position> polygon) {
         return IntStream.range(0, polygon.size()).mapToObj(index -> {
             Position vertexA = polygon.get(index);
             Position vertexB = polygon.get((index + 1) % polygon.size());
             double len = vertexA.distanceTo(vertexB);
-            return new Position((vertexA.x() + vertexB.x()) / 2 + past * (vertexB.y() - vertexA.y()) / len,
-                    (vertexA.y() + vertexB.y()) / 2 - past * (vertexB.x() - vertexA.x()) / len);
+            return new Position((vertexA.x() + vertexB.x()) / 2 + 0.01 * (vertexB.y() - vertexA.y()) / len,
+                    (vertexA.y() + vertexB.y()) / 2 - 0.01 * (vertexB.x() - vertexA.x()) / len);
         }).toList();
     }
 

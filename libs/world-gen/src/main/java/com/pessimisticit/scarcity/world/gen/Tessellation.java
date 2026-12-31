@@ -220,7 +220,7 @@ public interface Tessellation {
         @Override
         public CellGraph make(double width, double height, double side, Chance chance) {
             CellGraph around = outer.make(width, height, side, chance);
-            return new Seam(patch).inlay(around, inner.make(width, height, side, chance));
+            return new Seam(patch, side).inlay(around, inner.make(width, height, side, chance));
         }
 
         private static Map<String, Object> logged(Tessellation tessellation, double width, double height, double side) {

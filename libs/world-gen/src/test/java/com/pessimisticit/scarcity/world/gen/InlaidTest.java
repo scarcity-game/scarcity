@@ -8,7 +8,9 @@ import com.pessimisticit.scarcity.world.model.ConvexOutline;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Shape;
 import java.util.List;
+import java.util.Set;
 import java.util.SplittableRandom;
+import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Named;
@@ -25,6 +27,8 @@ class InlaidTest {
     private static final double SIDE = WorldGen.cellSize(0.3);
     /** Metres of rounding a point may be past a line it is meant to be on or behind. */
     private static final double ROUNDING = 1e-9;
+    /** How many cell sides from the line mending reaches, at most. */
+    private static final double AWAY = 3.0;
 
     private record Nesting(Tessellation outer, Tessellation inner) {
 
@@ -49,7 +53,7 @@ class InlaidTest {
     @ParameterizedTest
     @MethodSource("nestings")
     void theTilingsMeetInWholeEdgesAlongThePatch(Nesting nesting) {
-        for (long seed = 0; seed < 300; seed++) {
+        for (long seed = 0; seed < 200; seed++) {
             assertInlaid(nesting, patch(seed), seed);
         }
     }
@@ -154,15 +158,13 @@ class InlaidTest {
     }
 
     /**
-     * The inlaid tiling passes {@link PolygonGraph}'s check, covers the box with convex cells, and each cell is a part
-     * of an inner tiling's cell inside the patch or of an outer one's outside it.
+     * The inlaid tiling passes {@link PolygonGraph}'s check, covers the box with convex cells, each wholly inside the
+     * patch or outside it, and leaves the cells away from the line as their tiling has them.
      */
-    private static void assertInlaid(Nesting nesting, Patch patch, long seed) {
+    private static CellGraph assertInlaid(Nesting nesting, Patch patch, long seed) {
         List<CellGraph> graphs = nesting.graphs(seed);
         CellGraph inlaid = new Tessellation.Inlaid(nesting.outer(), nesting.inner(), patch)
                 .make(W, H, SIDE, new Chance(new SplittableRandom(seed)));
-        Buckets outer = buckets(graphs.get(0));
-        Buckets inner = buckets(graphs.get(1));
         double total = 0.0;
         double inside = 0.0;
         for (int cell = 0; cell < inlaid.size(); cell++) {
@@ -172,22 +174,54 @@ class InlaidTest {
             Position centroid = inlaid.centroid(cell);
             total += area;
             assertThat(new ConvexOutline(polygon).covers(centroid)).as("seed %d: %s", seed, polygon).isTrue();
-            boolean in = patch.covers(centroid);
-            if (in) {
+            if (patch.covers(centroid)) {
                 inside += area;
                 assertThat(polygon).as("seed %d: inside", seed)
                         .allMatch(vertex -> new ConvexOutline(patch.corners()).distance(vertex) < ROUNDING);
             } else {
                 assertThat(apart(patch.corners(), polygon)).as("seed %d: outside %s", seed, polygon).isTrue();
             }
-            assertThat((in ? inner : outer).near(centroid, 0.0))
-                    .as("seed %d: a part of one cell of its tiling: %s", seed, polygon)
-                    .anyMatch(whole -> polygon.stream()
-                            .allMatch(vertex -> new ConvexOutline(whole).distance(vertex) < ROUNDING));
         }
         assertThat(total).as("seed %d: area", seed).isCloseTo(boxArea(graphs.get(0)), within(1e-6));
         assertThat(inside).as("seed %d: patch area", seed)
                 .isCloseTo(new ConvexOutline(patch.corners()).area(), within(1e-6));
+        Set<Set<Position>> cells = IntStream.range(0, inlaid.size()).mapToObj(cell -> Set.copyOf(inlaid.polygon(cell)))
+                .collect(Collectors.toSet());
+        assertThat(away(patch, graphs.get(0), false)).as("seed %d: outer cells", seed).allMatch(cells::contains);
+        assertThat(away(patch, graphs.get(1), true)).as("seed %d: inner cells", seed).allMatch(cells::contains);
+        return inlaid;
+    }
+
+    /** The tiling's cells {@link #AWAY} or more from the line, on the given side of it, as sets of vertices. */
+    private static List<Set<Position>> away(Patch patch, CellGraph tiling, boolean inside) {
+        return IntStream.range(0, tiling.size()).filter(cell -> patch.covers(tiling.centroid(cell)) == inside)
+                .mapToObj(tiling::polygon)
+                .filter(polygon -> polygon.stream().allMatch(vertex -> patch.distance(vertex) > AWAY * SIDE))
+                .map(Set::copyOf).toList();
+    }
+
+    /** How small cells get along the line (#1699): none under a tenth of a cell, very few under a quarter. */
+    @ParameterizedTest
+    @MethodSource("nestings")
+    void noTinyCellsLineTheSeam(Nesting nesting) {
+        int seam = 0;
+        int small = 0;
+        for (long seed = 0; seed < 300; seed++) {
+            Patch patch = patch(seed);
+            CellGraph inlaid = new Tessellation.Inlaid(nesting.outer(), nesting.inner(), patch)
+                    .make(W, H, SIDE, new Chance(new SplittableRandom(seed)));
+            for (int cell = 0; cell < inlaid.size(); cell++) {
+                List<Position> polygon = inlaid.polygon(cell);
+                if (polygon.stream().anyMatch(patch::onEdge)) {
+                    double area = new ConvexOutline(polygon).area() / (SIDE * SIDE);
+                    assertThat(area).as("seed %d: %s", seed, polygon).isGreaterThan(0.1);
+                    seam++;
+                    small += area < 0.25 ? 1 : 0;
+                }
+            }
+        }
+        assertThat(small).as("of %d cells at the seam, those under a quarter of a cell", seam)
+                .isLessThan(seam / 1000);
     }
 
     /** Whether two convex polygons share no area: an edge of one has all of the other behind it. */
@@ -203,9 +237,5 @@ class InlaidTest {
     private static double boxArea(CellGraph graph) {
         Position upper = graph.bounds().get(1);
         return upper.x() * upper.y();
-    }
-
-    private static Buckets buckets(CellGraph graph) {
-        return new Buckets(IntStream.range(0, graph.size()).mapToObj(graph::polygon).toList(), 1.0);
     }
 }

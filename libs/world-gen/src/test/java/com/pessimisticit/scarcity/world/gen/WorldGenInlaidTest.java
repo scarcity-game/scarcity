@@ -20,12 +20,6 @@ class WorldGenInlaidTest extends CaveAreaContract {
         return new CaveGenerator(CaveGenerator.Settings.DEFAULT, PATCH);
     }
 
-    /** A cell cut at the seam can leave a wall only millimetres thick. */
-    @Override
-    double pastAnEdge() {
-        return 1e-6;
-    }
-
     @Override
     Layout layout(long seed) {
         return new WorldGen(TILING, generator()).make(Frames.box(W, H, MOVER), MOVER, new SplittableRandom(seed));

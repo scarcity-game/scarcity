@@ -2,8 +2,10 @@ package com.pessimisticit.scarcity.world.gen;
 
 import com.pessimisticit.scarcity.world.model.ConvexOutline;
 import com.pessimisticit.scarcity.world.model.Position;
+import com.pessimisticit.scarcity.world.model.Segment;
 import java.util.ArrayList;
 import java.util.BitSet;
+import java.util.Comparator;
 import java.util.List;
 
 /**
@@ -13,6 +15,9 @@ import java.util.List;
  * @param corners its corners in area coordinates, counter-clockwise, no three in a line
  */
 public record Patch(List<Position> corners) {
+
+    /** Metres from an edge's line within which a point is on it: more than rounding, less than any shape. */
+    static final double ON_LINE = 1e-12;
 
     public Patch {
         corners = List.copyOf(corners);
@@ -43,6 +48,52 @@ public record Patch(List<Position> corners) {
     /** Whether {@code position} is inside the patch or on its edge. */
     public boolean covers(Position position) {
         return new ConvexOutline(corners).covers(position);
+    }
+
+    /** The edge from corner {@code i} to the next. */
+    Segment edge(int i) {
+        return new ConvexOutline(corners).edge(i);
+    }
+
+    /** The edge nearest {@code position}. */
+    Segment nearestEdge(Position position) {
+        return new ConvexOutline(corners).edges().stream()
+                .min(Comparator.comparingDouble(edge -> edge.distance(position))).orElseThrow();
+    }
+
+    /** How far {@code position} is from the patch's edge, inside the patch or not. */
+    double distance(Position position) {
+        return new ConvexOutline(corners).edgeDistance(position);
+    }
+
+    /** Whether {@code position} is on the patch's edge. */
+    boolean onEdge(Position position) {
+        return distance(position) <= ON_LINE;
+    }
+
+    /** Whether both are on one edge. */
+    boolean along(Position first, Position second) {
+        for (int i = 0; i < corners.size(); i++) {
+            if (edge(i).distance(first) <= ON_LINE && edge(i).distance(second) <= ON_LINE) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Whether the polygon has no area: fewer than 3 vertices, or all on one edge's line. */
+    boolean flat(List<Position> polygon) {
+        if (polygon.size() < 3) {
+            return true;
+        }
+        for (int i = 0; i < corners.size(); i++) {
+            Segment edge = edge(i);
+            if (polygon.stream().allMatch(vertex -> Math.abs(edge.from().cross(edge.to(), vertex))
+                    <= ON_LINE * edge.length())) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
