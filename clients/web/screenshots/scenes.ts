@@ -1149,18 +1149,6 @@ export const scenes: Scene[] = [
     show: selectGoblin,
   },
   {
-    name: 'log-items',
-    path: `${DESCENT_BASE}1${DESCENT_AREA}`,
-    title: 'Dungeon 2',
-    show: itemLines,
-  },
-  {
-    name: 'log-item-clicked',
-    path: `${DESCENT_BASE}1${DESCENT_AREA}`,
-    title: 'Dungeon 2',
-    show: itemClicked,
-  },
-  {
     name: 'log-expanded',
     path: `${DESCENT_BASE}1${DESCENT_AREA}`,
     title: 'Dungeon 2',
@@ -1189,6 +1177,18 @@ export const scenes: Scene[] = [
     path: `${DESCENT_BASE}1${DESCENT_AREA}`,
     title: 'Dungeon 2',
     show: windowExpanded,
+  },
+  {
+    name: 'log-items',
+    path: `${DESCENT_BASE}1${DESCENT_AREA}`,
+    title: 'Dungeon 2',
+    show: itemLines,
+  },
+  {
+    name: 'log-item-clicked',
+    path: `${DESCENT_BASE}1${DESCENT_AREA}`,
+    title: 'Dungeon 2',
+    show: itemClicked,
   },
   {
     name: 'descent-stairs-hover',
