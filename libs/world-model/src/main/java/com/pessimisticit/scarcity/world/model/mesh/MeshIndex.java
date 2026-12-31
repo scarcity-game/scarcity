@@ -2,6 +2,7 @@ package com.pessimisticit.scarcity.world.model.mesh;
 
 import com.pessimisticit.scarcity.world.model.Cell;
 import com.pessimisticit.scarcity.world.model.ConvexOutline;
+import com.pessimisticit.scarcity.world.model.Floor;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Segment;
 import java.util.ArrayList;
@@ -31,8 +32,9 @@ final class MeshIndex {
      *
      * @param version   null for a cell that isn't stored yet
      * @param clearance null for a solid cell, and until it is computed
+     * @param floor     null for the area's
      */
-    private record IndexedCell(Cell.Kind kind, ConvexOutline outline, Long version, Double clearance) {
+    private record IndexedCell(Cell.Kind kind, ConvexOutline outline, Long version, Double clearance, Floor floor) {
     }
 
     private final SortedMap<String, IndexedCell> cells;
@@ -50,7 +52,7 @@ final class MeshIndex {
 
     /** Adds a cell, owning its edges; throws if another cell owns one of them already (the cells overlap). */
     void add(String id, Cell.Kind kind, List<Position> polygon, Long version) {
-        add(id, new IndexedCell(kind, new ConvexOutline(List.copyOf(polygon)), version, null));
+        add(id, new IndexedCell(kind, new ConvexOutline(List.copyOf(polygon)), version, null, null));
     }
 
     private void add(String id, IndexedCell cell) {
@@ -77,12 +79,12 @@ final class MeshIndex {
         }
     }
 
-    /** Gives a cell another polygon; its kind, version and clearance stay. */
+    /** Gives a cell another polygon; its kind, version, clearance and floor stay. */
     void reshape(String id, List<Position> polygon) {
         IndexedCell cell = cells.get(id);
         remove(id);
         add(id, new IndexedCell(cell.kind(), new ConvexOutline(List.copyOf(polygon)), cell.version(),
-                cell.clearance()));
+                cell.clearance(), cell.floor()));
     }
 
     boolean contains(String id) {
@@ -100,7 +102,7 @@ final class MeshIndex {
 
     void setKind(String id, Cell.Kind kind) {
         cells.computeIfPresent(id,
-                (_, cell) -> new IndexedCell(kind, cell.outline(), cell.version(), cell.clearance()));
+                (_, cell) -> new IndexedCell(kind, cell.outline(), cell.version(), cell.clearance(), cell.floor()));
     }
 
     boolean open(String id) {
@@ -150,7 +152,17 @@ final class MeshIndex {
     /** Null for none. */
     void setClearance(String id, Double clearance) {
         cells.computeIfPresent(id,
-                (_, cell) -> new IndexedCell(cell.kind(), cell.outline(), cell.version(), clearance));
+                (_, cell) -> new IndexedCell(cell.kind(), cell.outline(), cell.version(), clearance, cell.floor()));
+    }
+
+    Floor floor(String id) {
+        return cells.get(id).floor();
+    }
+
+    /** Null for the area's. */
+    void setFloor(String id, Floor floor) {
+        cells.computeIfPresent(id,
+                (_, cell) -> new IndexedCell(cell.kind(), cell.outline(), cell.version(), cell.clearance(), floor));
     }
 
     /** The width of {@code edge}, whichever way round it is given; null if it has none. */
@@ -202,7 +214,7 @@ final class MeshIndex {
             neighbours.add(new Cell.Neighbour(other, open && open(other) ? width(edge) : null));
         }
         Cell cell = Cell.of(id, indexed.kind(), indexed.outline().vertices(), neighbours,
-                open ? indexed.clearance() : null);
+                open ? indexed.clearance() : null).withFloor(indexed.floor());
         return indexed.version() == null ? cell : cell.withVersion(indexed.version());
     }
 }

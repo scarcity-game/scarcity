@@ -2,6 +2,7 @@ package com.pessimisticit.scarcity.world.model.mesh;
 
 import com.pessimisticit.scarcity.world.model.Cell;
 import com.pessimisticit.scarcity.world.model.ConvexOutline;
+import com.pessimisticit.scarcity.world.model.Floor;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.mesh.MeshIndex.Opening;
 import java.util.Collection;
@@ -67,6 +68,7 @@ public final class CellMesh {
         }
         for (Cell cell : cells) {
             mesh.index.setClearance(cell.id(), cell.clearance());
+            mesh.index.setFloor(cell.id(), cell.floor());
             ConvexOutline outline = new ConvexOutline(cell.polygon());
             for (int i = 0; i < cell.neighbours().size(); i++) {
                 Double width = cell.neighbours().get(i).width();
@@ -136,6 +138,7 @@ public final class CellMesh {
         require(id);
         Split split = Split.of(index.outline(id).vertices(), from, to);
         Cell.Kind kind = index.kind(id);
+        Floor floor = index.floor(id);
         Set<String> touched = new TreeSet<>(index.edgeNeighbours(id));
         for (Split.Crossing crossing : split.crossed()) {
             String across = index.across(crossing.edge());
@@ -149,6 +152,7 @@ public final class CellMesh {
         index.add(left, kind, split.left(), null);
         index.add(right, kind, split.right(), null);
         for (String piece : List.of(left, right)) {
+            index.setFloor(piece, floor);
             classify(piece);
             if (kind.open()) {
                 index.setClearance(piece, blocked.clearance(piece, index.centroid(piece)));

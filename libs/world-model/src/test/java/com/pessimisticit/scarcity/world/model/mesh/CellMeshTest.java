@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.within;
 
 import com.pessimisticit.scarcity.world.model.Cell;
 import com.pessimisticit.scarcity.world.model.ConvexOutline;
+import com.pessimisticit.scarcity.world.model.Floor;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Resource;
 import com.pessimisticit.scarcity.world.model.ResourceKind;
@@ -104,6 +105,28 @@ class CellMeshTest {
         assertThat(WorldJson.MODEL.fromJson(WorldJson.MODEL.toJson(cell), Resource.class))
                 .isEqualTo(cell);
         assertThat(WorldJson.MODEL.toJson(at(mesh, 3.5, 2.5))).contains("\"kind\":\"floor\"", "\"clearance\":0.5");
+    }
+
+    @Test
+    void aCellsOwnFloorOutlivesStorageChangesAndSplits() {
+        CellIds ids = ids(11);
+        CellMesh made = room(ids);
+        String paved = at(made, 3.5, 2.5).id();
+        String json = WorldJson.MODEL.toJson(made.get(paved).withFloor(Floor.FLAGSTONE));
+        assertThat(json).contains("\"floor\":\"flagstone\"");
+        List<Cell> stored = new ArrayList<>(made.cells());
+        stored.replaceAll(cell -> cell.id().equals(paved)
+                ? (Cell) WorldJson.MODEL.fromJson(json, Resource.class) : cell);
+        CellMesh mesh = CellMesh.of(stored);
+
+        mesh.close(paved);
+        mesh.open(paved);
+        assertThat(mesh.get(paved).floor()).isEqualTo(Floor.FLAGSTONE);
+        assertThat(mesh.recomputed().get(paved).floor()).isEqualTo(Floor.FLAGSTONE);
+
+        MeshChange split = mesh.split(paved, new Position(3.25, 0.0), new Position(3.25, 9.0), ids);
+        assertThat(split.created()).extracting(Cell::floor).containsExactly(Floor.FLAGSTONE, Floor.FLAGSTONE);
+        assertThat(split.changed()).extracting(Cell::floor).containsOnlyNulls();
     }
 
     @Test
