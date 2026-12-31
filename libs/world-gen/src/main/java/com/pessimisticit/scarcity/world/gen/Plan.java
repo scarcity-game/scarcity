@@ -7,15 +7,22 @@ import java.util.List;
 
 /**
  * What a {@link Generator} makes of a {@link CellGraph}: the open cells, the cells the stairs up
- * and down go on (at least one of each), and the cells a mouse may start on.
+ * and down go on (at least one of each), the cells a mouse may start on, and those {@code reserved}, where no
+ * stairs are added.
  */
-public record Plan(BitSet open, List<Integer> ups, List<Integer> downs, List<Integer> spawns) {
+public record Plan(BitSet open, List<Integer> ups, List<Integer> downs, List<Integer> spawns, BitSet reserved) {
 
     public Plan {
         open = (BitSet) open.clone();
         ups = List.copyOf(ups);
         downs = List.copyOf(downs);
         spawns = List.copyOf(spawns);
+        reserved = (BitSet) reserved.clone();
+    }
+
+    /** A plan with nothing reserved. */
+    public Plan(BitSet open, List<Integer> ups, List<Integer> downs, List<Integer> spawns) {
+        this(open, ups, downs, spawns, new BitSet());
     }
 
     /** A plan with one stairs up and one down, as a generator makes it. */
@@ -36,6 +43,16 @@ public record Plan(BitSet open, List<Integer> ups, List<Integer> downs, List<Int
     @Override
     public BitSet open() {
         return (BitSet) open.clone();
+    }
+
+    @Override
+    public BitSet reserved() {
+        return (BitSet) reserved.clone();
+    }
+
+    /** This plan with {@code cells} reserved. */
+    Plan reserving(BitSet cells) {
+        return new Plan(open, ups, downs, spawns, cells);
     }
 
     /** The layout of this plan on {@code graph}, the graph it was made on: walls, cells, stairs and spawns. */

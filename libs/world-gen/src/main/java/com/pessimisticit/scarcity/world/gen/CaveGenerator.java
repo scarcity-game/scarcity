@@ -18,6 +18,10 @@ import java.util.Map;
  * up stairs on one drawn from those, the down stairs on the one farthest
  * from it through open cells. Spawns are the other cells with room for a mouse (in a small cave where
  * all of those are near the stairs, the cells near them).
+ *
+ * <p>A {@link Patch} is kept open: its cells are open from the start and after every smoothing round, the cave grows
+ * round it and is joined to it, no region holding any of it is filled in, and a cave where the passer can't get into
+ * it is drawn again. No stairs and no spawns go in it.
  */
 public final class CaveGenerator implements Generator {
 
@@ -58,9 +62,17 @@ public final class CaveGenerator implements Generator {
     }
 
     private final Settings settings;
+    /** Null for a cave with nothing kept open. */
+    private final Patch patch;
 
     public CaveGenerator(Settings settings) {
+        this(settings, null);
+    }
+
+    /** Caves with {@code patch} all open floor; it may not reach the area's outline. */
+    public CaveGenerator(Settings settings, Patch patch) {
         this.settings = settings;
+        this.patch = patch;
     }
 
     @Override
@@ -68,27 +80,33 @@ public final class CaveGenerator implements Generator {
         return "cave";
     }
 
-    /** The settings, then {@code clearance}: the room a disc needs between the stairs. */
+    /** The settings, then {@code clearance}: the room a disc needs between the stairs, and the patch if any. */
     @Override
     public Map<String, Object> params(double need) {
-        return settings.logged().put("clearance", need).toMap();
+        Params params = settings.logged().put("clearance", need);
+        return patch == null ? params.toMap() : params.put("patch", patch.corners()).toMap();
     }
 
     /**
      * A cave in {@code graph} that a disc of radius {@code need} can cross: the stairs are on cells
      * it can reach from each other ({@link Navigation}), and a passage too narrow for it is widened.
      * A cave with too little room for it is drawn again.
+     *
+     * @throws IllegalArgumentException if the patch reaches the graph's edge, or holds no cell
      */
     @Override
     public Plan generate(CellGraph graph, Chance chance, double need) {
+        BitSet kept = patch == null ? new BitSet() : patch.cells(graph);
         for (int attempt = 0; attempt < settings.attempts(); attempt++) {
-            BitSet open = attempt(graph, chance);
+            BitSet open = attempt(graph, chance, kept);
             BitSet region = open.isEmpty() ? open : roomy(graph, open, need);
-            if (region.cardinality() >= settings.minRoomy()) {
-                Placement placement = new Placement(graph, open, region);
+            if (region.cardinality() >= settings.minRoomy() && reaches(open, region, kept)) {
+                BitSet outside = (BitSet) region.clone();
+                outside.andNot(kept);
+                Placement placement = new Placement(graph, open, outside);
                 // A small cave (as in a small outline) may have no room for two stairs: draw again.
                 if (placement.fits()) {
-                    return placement.place(chance);
+                    return placement.place(chance).reserving(kept);
                 }
             }
         }
@@ -105,15 +123,24 @@ public final class CaveGenerator implements Generator {
         }
     }
 
-    private BitSet attempt(CellGraph graph, Chance chance) {
+    /** Whether the {@code kept} cells are all still open, and the passer's {@code region} goes among them. */
+    private static boolean reaches(BitSet open, BitSet region, BitSet kept) {
+        BitSet closed = (BitSet) kept.clone();
+        closed.andNot(open);
+        return kept.isEmpty() || closed.isEmpty() && region.intersects(kept);
+    }
+
+    private BitSet attempt(CellGraph graph, Chance chance, BitSet kept) {
         BitSet open = fill(graph, chance);
+        open.or(kept);
         for (int round = 0; round < settings.smoothing(); round++) {
             open = new OpenCells(graph, open).smoothed();
+            open.or(kept);
         }
         if (open.isEmpty()) {
             return open;
         }
-        new OpenCells(graph, open).connect(keepRegions(graph, open));
+        new OpenCells(graph, open).connect(keepRegions(graph, open, kept));
         return open;
     }
 
@@ -127,8 +154,11 @@ public final class CaveGenerator implements Generator {
         return open;
     }
 
-    /** Fills every region of fewer than {@code minRegion} cells, except the biggest; returns a cell of the biggest. */
-    private int keepRegions(CellGraph graph, BitSet open) {
+    /**
+     * Fills every region of fewer than {@code minRegion} cells, except the biggest and those with a {@code kept} cell;
+     * returns a cell of the biggest.
+     */
+    private int keepRegions(CellGraph graph, BitSet open, BitSet kept) {
         List<BitSet> regions = new ArrayList<>();
         BitSet seen = new BitSet(graph.size());
         OpenCells openCells = new OpenCells(graph, open);
@@ -141,7 +171,7 @@ public final class CaveGenerator implements Generator {
         }
         BitSet biggest = regions.stream().max(Comparator.comparingInt(BitSet::cardinality)).orElseThrow();
         for (BitSet region : regions) {
-            if (region != biggest && region.cardinality() < settings.minRegion()) {
+            if (region != biggest && region.cardinality() < settings.minRegion() && !region.intersects(kept)) {
                 open.andNot(region);
             }
         }

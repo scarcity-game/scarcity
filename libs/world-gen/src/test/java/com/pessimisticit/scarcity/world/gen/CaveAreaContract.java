@@ -181,8 +181,10 @@ abstract class CaveAreaContract {
         for (Position corner : openVertices(layout)) {
             double ring = ring(corner, vertices);
             for (int k = 0; k < 16; k++) {
-                Position sample = new Position(corner.x() + ring * Math.cos(k * Math.PI / 8),
-                        corner.y() + ring * Math.sin(k * Math.PI / 8));
+                // Off the axes: a sample along an edge is inside neither of its cells, to rounding.
+                double angle = (k + 0.1) * Math.PI / 8;
+                Position sample = new Position(corner.x() + ring * Math.cos(angle),
+                        corner.y() + ring * Math.sin(angle));
                 assertThat(covered(open, walls, sample)).as("%s round %s", sample, corner).isTrue();
             }
         }

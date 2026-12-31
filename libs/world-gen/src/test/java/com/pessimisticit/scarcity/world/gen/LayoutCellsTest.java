@@ -26,6 +26,7 @@ class LayoutCellsTest {
     private static final double H = 18.0;
     /** How far a border vertex may sit inside the bounds: none, a vertex on a side has that side's coordinate. */
     private static final double EPS = 0.0;
+    private static final Patch PATCH = Patch.regular(new Position(W / 2, H / 2), 4.0, 6, 0.0);
 
     /** A tessellation's area maker, named for the test report. */
     record Tiling(String name, LongFunction<Layout> make) {
@@ -43,7 +44,10 @@ class LayoutCellsTest {
             new Tiling("penrose", seed -> cavesOn(Tessellation.Penrose.DEFAULT, seed)),
             new Tiling("hexagons", seed -> cavesOn(new Tessellation.Hexagons(), seed)),
             new Tiling("rhombille", seed -> cavesOn(new Tessellation.Rhombille(), seed)),
-            new Tiling("fractalizing", seed -> cavesOn(new Tessellation.Fractalizing(), seed)));
+            new Tiling("fractalizing", seed -> cavesOn(new Tessellation.Fractalizing(), seed)),
+            new Tiling("inlaid", seed -> layout(new Tessellation.Inlaid(Tessellation.Voronoi.DEFAULT,
+                    new Tessellation.Hexagons(), PATCH), new CaveGenerator(CaveGenerator.Settings.DEFAULT, PATCH),
+                    seed)));
 
     private static Layout cavesOn(Tessellation tessellation, long seed) {
         return layout(tessellation, new CaveGenerator(CaveGenerator.Settings.DEFAULT), seed);
