@@ -5,7 +5,10 @@ import type { Resource, ResourceBody } from './cache.ts';
 type Known = ReadonlyMap<string, Resource>;
 
 /** The one item of a stash that holds no other. */
-function onlyItem({ prototype, children }: ResourceBody, known: Known): Resource | undefined {
+export function onlyItem(
+  { prototype, children }: ResourceBody,
+  known: Known,
+): Resource | undefined {
   if (prototype !== 'stash' || !Array.isArray(children) || children.length !== 1) return undefined;
   return known.get(String(children[0]));
 }

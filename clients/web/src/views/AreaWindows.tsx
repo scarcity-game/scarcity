@@ -80,7 +80,10 @@ const TITLES = {
 function OwnBody({ spec, own, ...props }: AreaWindowsProps & { spec: OwnSpec; own: OwnEntity }) {
   const { scene, options } = props;
   const { entity, myTurn } = own;
-  const acting = { entity, myTurn, options, view: scene.view };
+  function onOpen(id: string) {
+    props.windows.show({ kind: 'thing', id });
+  }
+  const acting = { entity, myTurn, options, view: scene.view, onOpen };
   switch (spec.kind) {
     case 'character':
       return <ThingBody {...props} own={own} shown={entity} />;

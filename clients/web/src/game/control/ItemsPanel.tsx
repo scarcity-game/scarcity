@@ -22,9 +22,11 @@ interface Props {
   view: ReadonlyMap<string, Resource>;
   options: readonly Option[];
   myTurn: boolean;
+  /** Opens an item's own window. */
+  onOpen: (id: string) => void;
 }
 
-/** What the buttons of a panel need: may the entity do it now, and post it. */
+/** What the buttons of a panel need: may the entity do it now, and post it; an item's name opens it. */
 interface Doing {
   /** Posts `type` on `item`. */
   run: (type: ItemActionType, item: string) => void;
@@ -32,6 +34,7 @@ interface Doing {
   ready: boolean;
   /** The items that `type` could start on now, as the server says. */
   itemsFor: (type: ItemActionType) => Resource[];
+  open: (item: string) => void;
 }
 
 /** "3 ×" for a count item, its mass otherwise; the exact value on hover. */
@@ -50,6 +53,14 @@ function Amount({ item }: { item: Resource }) {
     <span className="item-amount" title={exact}>
       {shown}
     </span>
+  );
+}
+
+function ItemName({ item, doing }: { item: Resource; doing: Doing }) {
+  return (
+    <button type="button" className="item-name" onClick={() => doing.open(item.id)}>
+      {resourceName(item)}
+    </button>
   );
 }
 
@@ -97,7 +108,7 @@ function ItemRow({ item, doing }: { item: Resource; doing: Doing }) {
     .join(', ');
   return (
     <li>
-      <Amount item={item} /> {resourceName(item)}
+      <Amount item={item} /> <ItemName item={item} doing={doing} />
       {isEquipped(item) && <span className="item-equipped"> equipped: {slots}</span>}
       <Does words={draughtWords(item) ?? enchantmentWords(item)} />
       <Does words={procWords(item)} />
@@ -155,7 +166,7 @@ function Equipment(props: Pick<Props, 'entity' | 'view'> & { doing: Doing }) {
             <span className="slot-label">{slotLabel(slot)}</span>{' '}
             {item ? (
               <>
-                {resourceName(item)}{' '}
+                <ItemName item={item} doing={doing} />{' '}
                 <ActionButton doing={doing} type="unequip" item={item} label="Unequip" />
               </>
             ) : (
@@ -190,9 +201,10 @@ function Stash({
 }
 
 /** What the entity carries and what lies within reach, what it wears, or what is in a stash; the buttons post the item actions. */
-export function ItemsPanel({ kind, stash, entity, view, options, myTurn }: Props) {
+export function ItemsPanel({ kind, stash, entity, view, options, myTurn, onOpen }: Props) {
   const actions = useActionPost(entity, myTurn);
   const doing: Doing = {
+    open: onOpen,
     run: (type, item) => actions.post({ type, params: { item } }),
     ready: actions.ready,
     itemsFor: (type) => startable(choicesOf(options, type, 'item', view)).map(({ aim }) => aim),

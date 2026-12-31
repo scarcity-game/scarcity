@@ -10,19 +10,14 @@ import {
   type Quantity,
 } from '../format/units.ts';
 import { actionObject, doing } from '../format/actionWords.ts';
-import {
-  draughtWords,
-  effectName,
-  effectState,
-  enchantmentWords,
-  procWords,
-} from '../format/effectWords.ts';
+import { effectName, effectState } from '../format/effectWords.ts';
 import { actionInProgressOf, finiteNumber } from '../resources/fields.ts';
 import { resourceName } from '../resources/resourceName.ts';
 import { boundsOfEntity, cellOf, entityPoint, polygonOf, sizeOf } from '../components/shapes.ts';
 import { cellFacts, cellKeyFacts, type CellLookup } from './cellFacts.ts';
 import { isRemembered, type Resource } from '../resources/cache.ts';
 import { numberAt, workingOn } from '../resources/timedEffects.ts';
+import { itemFacts } from './itemFacts.ts';
 
 /** One row of the entity panel: a label and the value as shown, with the exact value as its tooltip. */
 export interface Fact {
@@ -272,20 +267,6 @@ export function entityFacts(entity: Resource, around: Surroundings = {}): Facts 
     ],
     more: moreFacts(entity, around.resources),
   };
-}
-
-/** The rows for an item: what drinking, wearing or striking with it does, its mass, and how many of it when it is counted. */
-export function itemFacts(item: Resource): Fact[] {
-  const draught = draughtWords(item);
-  const enchantment = enchantmentWords(item);
-  const procs = procWords(item);
-  return [
-    ...(draught ? [{ label: 'drunk', ...draught }] : []),
-    ...(enchantment ? [{ label: 'worn', ...enchantment }] : []),
-    ...(procs ? [{ label: 'strikes', ...procs }] : []),
-    { label: 'mass', ...quantityOf(item.mass, 'mass') },
-    ...numberFacts(item, ['count']),
-  ];
 }
 
 /** The rows of the panel for an area: what it is (it has no size; its walls are its edge). */

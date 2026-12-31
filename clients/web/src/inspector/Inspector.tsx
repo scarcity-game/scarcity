@@ -2,8 +2,9 @@ import { ThingActs } from '../game/control/ThingActs.tsx';
 import { isRemembered, type Resource } from '../resources/cache.ts';
 import { ChildList } from './ChildList.tsx';
 import { CreatureSheet } from './CreatureSheet.tsx';
-import { EntityPanel } from './EntityPanel.tsx';
-import { resourceName } from '../resources/resourceName.ts';
+import { EntityPanel, FactList } from './EntityPanel.tsx';
+import { itemFacts } from './itemFacts.ts';
+import { onlyItem, resourceName } from '../resources/resourceName.ts';
 import { StairsInspector } from './StairsInspector.tsx';
 
 /** The resource whose children list holds `id`, if it is loaded. */
@@ -79,6 +80,12 @@ function ShownPanel({ shown, gameId, resources, isStale, now, live, own }: Inspe
   return <EntityPanel resource={shown} {...around} />;
 }
 
+/** The numbers of the one item of a stash, in the stash's window: that goes by the item's name. */
+function OnlyItemFacts({ shown, resources }: Pick<InspectorProps, 'shown' | 'resources'>) {
+  const item = onlyItem(shown, resources);
+  return item ? <FactList facts={itemFacts(item)} /> : null;
+}
+
 /** All there is to know of a resource, with a way up to its holder and down to what it holds. */
 export function Inspector(props: InspectorProps) {
   const { shown, resources, onSelect, following, own } = props;
@@ -97,6 +104,7 @@ export function Inspector(props: InspectorProps) {
       )}
       <ThingActs thing={shown} />
       <ShownPanel {...props} />
+      <OnlyItemFacts {...{ shown, resources }} />
       {following && shown.resourceKind === 'entity' && (
         <FollowButton entity={shown} following={following} />
       )}

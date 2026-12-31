@@ -533,23 +533,53 @@ interface VaultItems {
   carried: FixtureItem[];
   stashed: FixtureItem[];
 }
+function heldInHands(id: (index: number) => string): FixtureItem[] {
+  return [
+    item(id(1), 'short sword', {
+      ...{ mass: 1200, slots: ['hand.main'], equipped: true },
+      weapon: {
+        ...{ skill: 'swords', damage: 2.3147, accuracy: 1.05, reach: 0.6, strikeTime: 1 },
+        damageTypes: { slashing: 0.7, piercing: 0.3, bludgeoning: 0 },
+        ...{ finesse: 0.5, procs: { crit: 0.0512 } },
+      },
+    }),
+    item(id(2), 'buckler', {
+      ...{ mass: 1500, slots: ['hand.off'], equipped: true },
+      armour: { protection: { slashing: 3, piercing: 3, bludgeoning: 4 }, coverage: 0.15 },
+      shield: { evasion: 0.3 },
+    }),
+  ];
+}
+function wornOnBody(id: (index: number) => string): FixtureItem[] {
+  return [
+    item(id(5), 'leather cap', {
+      ...{ mass: 300, slots: ['head'], equipped: true },
+      armour: { protection: { slashing: 2, piercing: 1.5, bludgeoning: 3 }, coverage: 0.1 },
+    }),
+    item(id(6), 'leather armour', {
+      ...{ mass: 6000, slots: ['body'], equipped: true },
+      armour: { protection: { slashing: 3, piercing: 2, bludgeoning: 4 }, coverage: 0.6 },
+    }),
+    item(id(7), 'leather boots', {
+      ...{ mass: 900, slots: ['boots'], equipped: true },
+      armour: { protection: { slashing: 2, piercing: 1.5, bludgeoning: 2.5 }, coverage: 0.1 },
+    }),
+  ];
+}
+function rackedItems(id: (index: number) => string): FixtureItem[] {
+  return [
+    item(id(3), 'cloak', {
+      ...{ mass: 1100, slots: ['cloak'] },
+      armour: { protection: { slashing: 0.5, piercing: 0.3, bludgeoning: 1 }, coverage: 0.3 },
+    }),
+    item(id(4), 'amulet', { mass: 50, slots: ['neck'] }),
+  ];
+}
 function vaultItems(serial: number): VaultItems {
   function itemId(index: number) {
     return `item:00000000-0000-4000-8000-00000000${serial}0${index}`;
   }
-  return {
-    carried: [
-      item(itemId(1), 'short sword', { mass: 1200, slots: ['hand.main'], equipped: true }),
-      item(itemId(2), 'buckler', { mass: 1500, slots: ['hand.off'], equipped: true }),
-      item(itemId(5), 'leather cap', { mass: 300, slots: ['head'], equipped: true }),
-      item(itemId(6), 'leather armour', { mass: 6000, slots: ['body'], equipped: true }),
-      item(itemId(7), 'leather boots', { mass: 900, slots: ['boots'], equipped: true }),
-    ],
-    stashed: [
-      item(itemId(3), 'cloak', { mass: 1100, slots: ['cloak'] }),
-      item(itemId(4), 'amulet', { mass: 50, slots: ['neck'] }),
-    ],
-  };
+  return { carried: [...heldInHands(itemId), ...wornOnBody(itemId)], stashed: rackedItems(itemId) };
 }
 function vaultEntities(ids: [string, string], stashId: string, held: VaultItems) {
   return [
