@@ -42,3 +42,7 @@ Depends on `libs/service-controller`, `libs/combat` and `libs/pathfinding`.
   keeps them apart.
 - `Paths` tags each search with its `purpose`, so a trace shows what pathfinding costs a
   turn. Search through it.
+- **A way that can't get past a creature is returned anyway** and ends in its back, so a mob
+  goes to a place round its foe that nobody takes (`Stand`), and goes round creatures only
+  locally (`Paths.hop`): told to keep out of others' cells, the floor's cells lead far round,
+  one way from here and another from the next step.

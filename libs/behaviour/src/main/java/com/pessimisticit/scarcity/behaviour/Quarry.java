@@ -58,10 +58,8 @@ public class Quarry {
     }
 
     /**
-     * The waypoints to where the hunter stands to strike the target ({@link Stand}), round every
-     * wall and other obstacle as they are this turn ({@link Paths}); empty with no target, no
-     * speed or no way there. One search does for all the points it might stand at: its body can pass from any of them
-     * to any other by way of the target, so there is a way to all or none.
+     * The waypoints to where the hunter strikes the target from ({@link Approach}), round every wall and other
+     * obstacle as they are this turn ({@link Paths}); empty with no target, no speed or no way there.
      */
     public Optional<List<Position>> route(Situation turn) {
         Sighting sighting = sighting(turn);
@@ -86,6 +84,6 @@ public class Quarry {
         if (self.speed() == null || self.radius() == null) {
             return Optional.empty();
         }
-        return paths.path(Paths.Purpose.QUARRY, turn, new Stand(self, target).clearOf(turn.areaView()));
+        return new Approach(paths, turn, target).route();
     }
 }

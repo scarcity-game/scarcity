@@ -3,14 +3,19 @@ package com.pessimisticit.scarcity.behaviour;
 import com.pessimisticit.scarcity.controller.Choice.Plan;
 import com.pessimisticit.scarcity.controller.Choice.Situation;
 import com.pessimisticit.scarcity.pathfinding.Pathfinder;
+import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Mind;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.WireNamed;
+import com.pessimisticit.scarcity.world.model.rules.AreaView;
 import com.pessimisticit.scarcity.world.model.rules.Step;
 import io.micrometer.observation.Observation;
 import io.micrometer.observation.ObservationRegistry;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.function.Supplier;
 
 /**
  * How a mob goes somewhere: {@link Pathfinder#path}, each search in a {@code <principal>.path} observation (a span and
@@ -59,9 +64,27 @@ public class Paths {
 
     /** {@code new Pathfinder(view, moverId).path(to)}. */
     Optional<List<Position>> path(Purpose purpose, Situation turn, Position to) {
+        return observed(purpose, () -> new Pathfinder(turn.areaView(), turn.entity().id()).path(to));
+    }
+
+    /** {@link #path} as if {@code ignored} weren't in the area. */
+    Optional<List<Position>> pathPast(Purpose purpose, Situation turn, Position to, List<Entity> ignored) {
+        AreaView areaView = turn.areaView();
+        Map<String, Entity> left = new HashMap<>(areaView.entities());
+        left.values().removeAll(ignored);
+        AreaView without = AreaView.of(areaView.areaId(), areaView.area(), left, areaView.cells());
+        return observed(purpose, () -> new Pathfinder(without, turn.entity().id()).path(to));
+    }
+
+    /** {@code new Pathfinder(view, moverId).hop(to)}. */
+    Optional<List<Position>> hop(Purpose purpose, Situation turn, Position to) {
+        return observed(purpose, () -> new Pathfinder(turn.areaView(), turn.entity().id()).hop(to));
+    }
+
+    private Optional<List<Position>> observed(Purpose purpose, Supplier<Optional<List<Position>>> search) {
         return Observation.createNotStarted(name, observations)
                 .lowCardinalityKeyValue("purpose", purpose.wireName())
-                .observe(() -> new Pathfinder(turn.areaView(), turn.entity().id()).path(to));
+                .observe(search);
     }
 
     /**
