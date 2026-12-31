@@ -104,8 +104,8 @@ or the stairs. Fire is amber; only the magic one is teal. All are seen from abov
 - **`lantern`**: an eight-sided cap over lit glass, on an arm.
 - **`skull-candle`**: a skull on a ledge, its face outward, a candle stub on its crown.
 - **`witch-light`**: a ball of light apart from a metal finger.
-- **`glow-worms`**: pale points along the rim and on short threads over it, no fixture.
-- **`glowing-ooze`**: a flat bead along the rim with short drips over it. Apart from `ooze` (no dome, no outline).
+- **`glow-worms`**: pale points on the wall and on short threads out from it, no fixture.
+- **`glowing-ooze`**: a flat bead along the wall with short drips from it. Apart from `ooze` (no dome, no outline).
 - **`gargoyle`**, **`wall-altar`**: worn reliefs, carved into the wall and in its own tone,
   only darker and lighter: a horned, winged or maned face; a shallow niche with a slab
   and a bowl, an idol or a standing stone. No outline, no colour, nothing on the floor, no

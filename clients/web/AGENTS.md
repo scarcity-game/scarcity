@@ -171,11 +171,13 @@ area's outline and is never in a game's map. Patterns are sized in metres from
 the world's origin, so they line up across walls and scale with zoom.
 
 Walls lean from the middle of the view (`components/lean.ts`,
-[`docs/decisions.md`](../../docs/decisions.md)): faces, then tops, one path for each
-look, none of which takes the pointer. The footprint is the plan, unpainted, and
-is what selects. Only what hangs or lies on a wall moves with its top; all else
-is drawn flat over the walls. A pan, zoom or resize sets DOM nodes
-(`useLean.ts`) and draws nothing anew.
+[`docs/decisions.md`](../../docs/decisions.md)): faces, then what hangs on them (`mounted`),
+then tops, so a top hides what is behind it. Faces and tops are one path for each
+look and take no pointer. The footprint is the plan, unpainted, and is what selects;
+it lies under the hung pieces, which select where they are drawn. A hung piece moves
+by `HUNG_HEIGHT` of its top's shift, a stain on a wall with the top; all else is drawn
+flat over the walls. A pan, zoom or resize sets DOM nodes (`useLean.ts`) and draws
+nothing anew.
 
 ## Animation
 

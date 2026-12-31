@@ -51,8 +51,8 @@ function sliver([x1, y1], [x2, y2], bow, width) {
 }
 
 // The lights on a wall shed none, and are quieter than anything that lives or lies there: a small flame, a faint glow.
-// They are seen from above, on the rim of the wall's top (x = -1.8): what holds them is left of it, the light right of
-// it, over the wall's face or over the floor, by the way the wall is turned.
+// What holds them is left of the wall's edge (x = -1.8) and the light right of it: the client draws them on the wall's
+// face, and its top hides what is behind it.
 
 /** A faint round glow, under a light. */
 const halo = (cx, cy, r, fill, opacity) => circle(cx, cy, r, fill, ` fill-opacity="${opacity}" stroke="none"`);
@@ -73,7 +73,7 @@ function wallTorch({ body, accent, detail }) {
     + lightFlame(8, -4.8, accent, -35, 4);
 }
 
-/** Three candles of unlike size, each in a cup at the end of its own iron arm from the rim. */
+/** Three candles of unlike size, each in a cup at the end of its own iron arm from the wall. */
 function candles({ body, accent, detail }) {
   const cups = [[0.6, -7, 2.4], [6.2, 0, 2.9], [0.6, 7, 2.1]];
   const arms = cups.map(([x, y]) => `M -4.4 ${f(y * 0.3)} L ${x} ${y}`).join(' ');
@@ -82,7 +82,7 @@ function candles({ body, accent, detail }) {
     + cups.map(([x, y, r]) => circle(x, y, r, body) + circle(x, y, r * 0.42, accent, ' stroke="none"')).join('');
 }
 
-/** Slime that clings along the rim and hangs over it in short drips: flat, with no outline, so that it is no ooze (the creature). */
+/** Slime that clings along the wall's edge and hangs out from it in short drips: flat, with no outline, so that it is no ooze (the creature). */
 const glowingOoze = shapes([12, 23, 39], (rng, { body, accent }, i) => {
   const drips = [[[-6, 4.6], [-0.6, 7], [5.6, 3]], [[-6.4, 2.4], [1, 5], [6, 6.6]], [[-4.6, 6.4], [2.4, 2.6], [7, 4.4]]][i];
   const bead = edge(rng, [-1.8, 0], 9, { wide: 0.36, rough: 0.2, n: 13 });
@@ -93,7 +93,7 @@ const glowingOoze = shapes([12, 23, 39], (rng, { body, accent }, i) => {
     + `<g stroke="none" fill-opacity="0.75">${[...drips.map(([y, to]) => [to - 0.3, y - 0.4, 0.8]), [-2.4, -3.2, 1.2], [-2, 2.8, 1]].map(([x, y, r]) => circle(f(x), y, r, accent)).join('')}</g>`;
 });
 
-/** A lantern on an arm from the rim: from above, its cap with the lit glass showing all round under it. */
+/** A lantern on an arm from the wall: from above, its cap with the lit glass showing all round under it. */
 function lantern({ body, accent, detail }) {
   return halo(5.4, 0, 9.4, accent, 0.11)
     + rect(-7.4, -3.6, 3, 7.2, body) + `<path d="M -4.4 0 L 0 0" fill="none" stroke-width="3.8"/><path d="M -4.4 0 L 0 0" fill="none" stroke="${body}" stroke-width="1.5"/>`
@@ -102,9 +102,9 @@ function lantern({ body, accent, detail }) {
     + poly('1.8,0 5.4,-3.8 9,0 5.4,3.8', body) + circle(5.4, 0, 1.2, detail);
 }
 
-/** Points of light that sit on the rim and hang over it on short threads, with nothing to hold them. */
+/** Points of light that sit on the wall's edge and hang out from it on short threads, with nothing to hold them. */
 const glowWorms = shapes([17, 28, 43], (rng, { body, accent, detail }, i) => {
-  // Each [y, x]: left of the rim one sits on the wall, right of it one hangs.
+  // Each [y, x]: left of the wall's edge one sits on the wall, right of it one hangs.
   const worms = [
     [[-9, 2.4], [-5.5, -2.6], [-1.5, 5], [2, 0], [5.5, -2.4], [9, 2]],
     [[-10, -2.4], [-6, 4.6], [-2, -2.8], [1, 2.2], [4.5, 4], [8.5, -2]],
@@ -116,7 +116,7 @@ const glowWorms = shapes([17, 28, 43], (rng, { body, accent, detail }, i) => {
     + `<g stroke="none">${worms.map(([x, y], n) => halo(f(x), y, 2.8, accent, 0.14) + circle(f(x), y, n % 3 ? 1.2 : 1.4, n % 3 ? accent : detail)).join('')}</g>`;
 });
 
-/** A skull on a ledge of the rim, seen from above, its face outward, with a stub of candle on its crown. */
+/** A skull on a ledge of the wall, seen from above, its face outward, with a stub of candle on its crown. */
 function skullCandle({ body, accent, detail }) {
   return `<path d="M -7 -8.6 L 0 -8.6 C 4 -7.6 4 7.6 0 8.6 L -7 8.6 Z" fill="${detail}"/>`
     + `<path d="M -5.6 0 C -5.6 -7 3 -7.6 5 -4.4 L 8.2 -3 L 8.2 3 L 5 4.4 C 3 7.6 -5.6 7 -5.6 0 Z" fill="${body}"/>`

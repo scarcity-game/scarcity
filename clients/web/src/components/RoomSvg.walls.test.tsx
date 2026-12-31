@@ -120,7 +120,8 @@ describe('walls in perspective', () => {
     const { container } = render(
       <RoomSvg entities={[west, east]} cells={new Map([[floor.id, floor]])} onSelect={onSelect} />,
     );
-    expect(container.querySelector('.wall-depth')).toHaveAttribute('pointer-events', 'none');
+    for (const painted of container.querySelectorAll('.wall-faces, .wall-tops'))
+      expect(painted).toHaveAttribute('pointer-events', 'none');
     const footprint = screen.getByRole('button', { name: 'entity:west' }).querySelector('polygon');
     expect(footprint).toHaveAttribute('points', '0,0 1,0 1,-1 0,-1'); // the plan, not the top
     fireEvent.click(footprint!);
@@ -133,8 +134,8 @@ describe('walls in perspective', () => {
     const onSelect = vi.fn();
     const { container } = render(<RoomSvg entities={[mouse, west, east]} onSelect={onSelect} />);
     const mark = screen.getByRole('button', { name: 'mouse' });
-    const depth = container.querySelector('.wall-depth')!;
-    expect(depth.compareDocumentPosition(mark)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    const tops = container.querySelector('.wall-tops')!;
+    expect(tops.compareDocumentPosition(mark)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     fireEvent.click(mark.querySelector('circle')!);
     expect(onSelect).toHaveBeenCalledExactlyOnceWith('entity:m');
   });
@@ -173,7 +174,7 @@ describe('walls in perspective', () => {
     expect(container.querySelector('.wall-focus-ring')).toBeNull();
   });
 
-  it('moves what hangs on a wall, and blood on it, with its top', () => {
+  it('puts what hangs on a wall half way up it, and a stain on one on its top', () => {
     const lamp = entity('entity:lamp', {
       entityKind: 'fixed',
       name: 'lamp',
@@ -192,14 +193,37 @@ describe('walls in perspective', () => {
       const mark = screen.getByRole('button', { name });
       return mark.parentElement!.getAttribute('transform');
     }
-    for (const [name, x] of [
-      ['lamp', 9],
-      ['blood', 1],
+    for (const [name, x, height] of [
+      ['lamp', 9, 0.5],
+      ['blood', 1, 1],
     ] as const) {
       const [, dx, dy] = /translate\((\S+) (\S+)\)/.exec(movedBy(name)!)!;
-      expect(Number(dx)).toBeCloseTo(scale * x + right - x);
-      expect(Number(dy)).toBeCloseTo(scale * -0.5 + down + 0.5);
+      expect(Number(dx)).toBeCloseTo(height * (scale * x + right - x));
+      expect(Number(dy)).toBeCloseTo(height * (scale * -0.5 + down + 0.5));
     }
     expect(movedBy('mouse')).toBeNull();
+  });
+
+  it('paints what hangs on a wall over the faces and under the tops, and selects it', () => {
+    const onSelect = vi.fn();
+    const lamp = entity('entity:lamp', {
+      entityKind: 'fixed',
+      name: 'lamp',
+      mounted: true,
+      position: { x: 9, y: 0.5 },
+    });
+    const { container } = render(<RoomSvg entities={[lamp, west, east]} onSelect={onSelect} />);
+    const mark = screen.getByRole('button', { name: 'lamp' });
+    const layers = ['.wall-faces', '.wall-footprints', '.wall-tops'].map((layer) =>
+      container.querySelector(layer)!,
+    );
+    expect(layers.map((layer) => layer.compareDocumentPosition(mark))).toEqual([
+      Node.DOCUMENT_POSITION_FOLLOWING,
+      Node.DOCUMENT_POSITION_FOLLOWING,
+      Node.DOCUMENT_POSITION_PRECEDING,
+    ]);
+    expect(mark.closest('[aria-hidden], [pointer-events="none"]')).toBeNull();
+    fireEvent.click(mark.querySelector('circle')!);
+    expect(onSelect).toHaveBeenCalledExactlyOnceWith('entity:lamp');
   });
 });

@@ -28,9 +28,9 @@ import { markState } from './markState.ts';
 import { materialLook, patternId, type MaterialPatterns } from './materials.ts';
 import { boundsOfShapes, polygonOf, entityPoint, svgBoxOf, toSvg, type Cells } from './shapes.ts';
 import { useMapView } from './useMapView.ts';
-import { withRoomForTops } from './lean.ts';
+import { HUNG_HEIGHT, withRoomForTops } from './lean.ts';
 import { LeanContext, useLeanStore } from './useLean.ts';
-import { OnRim, WallDepth } from './WallDepth.tsx';
+import { OnWall, WallDepth } from './WallDepth.tsx';
 import { actionInProgressOf, field, pointOf, type Point } from '../resources/fields.ts';
 import { WayOverlay } from './WayOverlay.tsx';
 
@@ -266,7 +266,7 @@ type LayerProps = Omit<RoomSvgProps, 'onRest' | 'onAct'> & { scope: string; cell
 
 /**
  * What the map draws, bottom to top: the floor (its cells outlined by the "Show floor cells" preference), walls (their
- * faces, then their tops), moves, the way, marks, health bars, who sleeps. A pan or zoom draws none of them anew, nor
+ * faces, what hangs on them, their tops), moves, the way, the other marks, health bars, who sleeps. A pan or zoom draws none of them anew, nor
  * does the way.
  */
 function RoomLayers({ way, ...props }: LayerProps) {
@@ -298,7 +298,7 @@ const Ground = memo(function Ground(props: LayerProps) {
   );
 });
 
-/** The walls as drawn, and over their footprints the marks that are pointed at. */
+/** The walls as drawn, with what hangs on them under their tops, and above their footprints, which select them. */
 function Walls(props: LayerProps) {
   const [focusedId, setFocusedId] = useState<string | null>(null);
   function onFocus({ target }: FocusEvent<SVGGElement>) {
@@ -307,10 +307,12 @@ function Walls(props: LayerProps) {
   }
   return (
     <>
-      <WallDepth {...props} focusedId={focusedId} />
-      <g className="wall-footprints" onFocus={onFocus} onBlur={() => setFocusedId(null)}>
-        <PolygonMarks {...props} />
-      </g>
+      <WallDepth {...props} focusedId={focusedId}>
+        <g className="wall-footprints" onFocus={onFocus} onBlur={() => setFocusedId(null)}>
+          <PolygonMarks {...props} />
+        </g>
+        <HungMarks {...props} />
+      </WallDepth>
     </>
   );
 }
@@ -516,14 +518,29 @@ function wallTurnOf(
   return polygon ? wallTurnAt(pos, polygon) : undefined;
 }
 
-function RoomMarks(props: RoomSvgProps) {
-  const byId = new Map(props.entities.map((entity) => [entity.id, entity]));
-  return underFirst(props.entities).map((entity) => markOf(entity, byId, props));
+/** What hangs on a wall: it is drawn with the walls, under their tops. */
+function isHung(entity: Resource): boolean {
+  return entity.mounted === true;
 }
 
-/** What hangs on a wall, and a stain on one: it goes with the wall's top. */
-function isOnWall(entity: Resource, wallTurn: number | undefined): boolean {
-  return entity.mounted === true || wallTurn !== undefined;
+/** How high up its wall a mark is (a stain on one lies on the top), or null if it is on none. */
+function heightOn(entity: Resource, wallTurn: number | undefined): number | null {
+  if (isHung(entity)) return HUNG_HEIGHT;
+  return wallTurn === undefined ? null : 1;
+}
+
+function HungMarks(props: RoomSvgProps) {
+  const byId = new Map(props.entities.map((entity) => [entity.id, entity]));
+  return props.entities
+    .filter((entity) => isHung(entity))
+    .map((entity) => markOf(entity, byId, props));
+}
+
+function RoomMarks(props: RoomSvgProps) {
+  const byId = new Map(props.entities.map((entity) => [entity.id, entity]));
+  return underFirst(props.entities.filter((entity) => !isHung(entity))).map((entity) =>
+    markOf(entity, byId, props),
+  );
 }
 
 function markOf(entity: Resource, byId: ReadonlyMap<string, Resource>, props: RoomSvgProps) {
@@ -545,11 +562,12 @@ function markOf(entity: Resource, byId: ReadonlyMap<string, Resource>, props: Ro
       {...{ onSelect, onHover }}
     />
   );
-  if (!isOnWall(entity, wallTurn)) return mark;
+  const height = heightOn(entity, wallTurn);
+  if (height === null) return mark;
   return (
-    <OnRim key={entity.id} at={toSvg(pos)}>
+    <OnWall key={entity.id} at={toSvg(pos)} height={height}>
       {mark}
-    </OnRim>
+    </OnWall>
   );
 }
 
