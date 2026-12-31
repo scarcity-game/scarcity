@@ -71,6 +71,8 @@ an opaque random value in the cookie `scarcity_refresh`, gets the next user toke
 - Never put a username, password, hash, refresh token, API key or key digest in a log line,
   span or metric. Audit lines (`AuditLog`) carry the user id on success only,
   and every login failure logs the same line.
+  A service token's line names its `principal`, never as `user`. No log key under `service`: the
+  ECS format writes that object itself and drops the whole line.
 - No Spring Security starter: `spring-security-crypto` and `nimbus-jose-jwt`
   directly. Boot doesn't manage nimbus, so its version in `pom.xml` follows the
   one `spring-security-oauth2-jose` uses. Data access is `JdbcClient`, no JPA.
