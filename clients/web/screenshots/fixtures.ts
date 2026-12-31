@@ -1412,6 +1412,17 @@ export const battlefieldEntities = [
     overlap: true,
     damageable: false,
   }),
+  // What covered the ground before the fights: the blood lies on it.
+  ...[
+    { prototype: 'lichen', position: { x: 5.3, y: 2.3 }, radius: 0.4 },
+    { prototype: 'lichen', position: { x: 1.1, y: 1.8 }, radius: 0.4 },
+    { prototype: 'puddle', position: { x: 3.1, y: 3 }, radius: 0.45 },
+  ].map(({ prototype, position, radius }, i) =>
+    entity(fieldId(93 + i), {
+      ...{ entityKind: 'fixed', prototype, name: prototype, position, radius },
+      ...{ overlap: true, damageable: false },
+    }),
+  ),
 ];
 export const battlefieldCells = fieldWalls.map((wall) => wall.cell);
 export const battlefield = {

@@ -79,6 +79,28 @@ describe('RoomSvg with stains', () => {
     ]);
   });
 
+  it('draws stains over what covers the ground, and under stairs and stashes', () => {
+    function fixed(prototype: string) {
+      return entity(`entity:${prototype}`, { entityKind: 'fixed', prototype, overlap: true });
+    }
+    const ids = order([
+      fixed('stairs-down'),
+      fixed('stash'),
+      blood('entity:fresh', 'blood', { entityKind: 'fixed' }),
+      blood('entity:old', 'bloodstain', { entityKind: 'fixed' }),
+      fixed('lichen'),
+      fixed('puddle'),
+    ]);
+    expect(ids).toEqual([
+      'entity:lichen',
+      'entity:puddle',
+      'entity:old',
+      'entity:fresh',
+      'entity:stairs-down',
+      'entity:stash',
+    ]);
+  });
+
   it('draws a splat turned the way the blood flew', () => {
     const { container } = render(
       <RoomSvg entities={[blood('entity:b', 'blood', { direction: Math.PI })]} />,

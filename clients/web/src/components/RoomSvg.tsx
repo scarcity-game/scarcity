@@ -10,6 +10,7 @@ import {
   type PointerEvent,
 } from 'react';
 import type { ShownWay } from '../game/control/useNavigation.ts';
+import { isFixture } from '../inspector/childOrder.ts';
 import { resourceName } from '../resources/resourceName.ts';
 import { isRemembered, type Resource } from '../resources/cache.ts';
 import { numberAt } from '../resources/timedEffects.ts';
@@ -488,8 +489,9 @@ const PolygonMark = memo(function PolygonMark(props: PolygonMarkProps) {
 
 /**
  * Entities others may stand on or over (`overlap`: a corpse, a stain, stairs) first, so the marks of those
- * standing there are drawn over them; otherwise in the given order. Stains go under everything else, the
- * oldest stage lowest (fresh blood lies on old stains), and within a stage in an order their ids pick.
+ * standing there are drawn over them; otherwise in the given order. Lowest is what covers the ground (lichen, a
+ * puddle): blood falls on it. Then stains, the oldest stage lowest (fresh blood lies on old stains), and within
+ * a stage in an order their ids pick. Stairs, stashes and corpses go over blood, or it would hide them.
  */
 export function underFirst(entities: readonly Resource[]): Resource[] {
   const stages = Object.keys(manifest.stains.stages);
@@ -504,9 +506,11 @@ export function underFirst(entities: readonly Resource[]): Resource[] {
         phaseOf(first.id, 0x7fffffff) - phaseOf(second.id, 0x7fffffff),
     );
   const rest = entities.filter((entity) => stageOf(entity) < 0);
+  const flat = rest.filter((entity) => entity.overlap === true);
   return [
+    ...flat.filter((entity) => isFixture(entity)),
     ...stains,
-    ...rest.filter((entity) => entity.overlap === true),
+    ...flat.filter((entity) => !isFixture(entity)),
     ...rest.filter((entity) => entity.overlap !== true),
   ];
 }
