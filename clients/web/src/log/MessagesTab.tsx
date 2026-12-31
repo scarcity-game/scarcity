@@ -19,9 +19,14 @@ export interface TabProps {
   onSelectEntity?: (entityId: string) => void;
 }
 
-/** What stands for `id` on the map now: itself, or the corpse it left once it is dead. */
+/** What stands for `id` now: itself while it is there, else what it became. */
 function presentId(id: string, resources: ReadonlyMap<string, Resource>, index: LogIndex): string {
-  return resources.has(id) ? id : (index.corpses.get(id) ?? id);
+  let now = id;
+  for (let next = index.became.get(now); next !== undefined; next = index.became.get(now)) {
+    if (resources.has(now)) break;
+    now = next;
+  }
+  return now;
 }
 
 function entityName(id: string, resources: ReadonlyMap<string, Resource>, index: LogIndex): string {
@@ -89,7 +94,11 @@ export function entryView({ props, full, onSelect }: ViewInput): EntryView {
     entryOf,
     onHighlight: (id) => onHighlight?.(id && presentId(id, resources, full)),
     onSelect,
-    onSelectEntity: onSelectEntity && ((id) => onSelectEntity(presentId(id, resources, full))),
+    pick(id) {
+      const now = presentId(id, resources, full);
+      // What is not there has nothing to show, so its name is no button.
+      return onSelectEntity && resources.has(now) ? () => onSelectEntity(now) : undefined;
+    },
   };
 }
 

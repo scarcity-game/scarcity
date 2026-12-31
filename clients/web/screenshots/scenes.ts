@@ -2,6 +2,7 @@
 // brings the page into the state to photograph (the area view is already open).
 import type { Page, Locator } from '@playwright/test';
 import { socketControl, stuckTurn, wayControl } from './mock.ts';
+import { itemFrame, itemLog } from './itemLines.ts';
 import { drunkFrame, drunkLog } from './potions.ts';
 import { busySheet } from './sheets.ts';
 import {
@@ -767,6 +768,23 @@ async function playerDies(page: Page): Promise<void> {
   await page.getByRole('region', { name: 'Result' }).waitFor();
 }
 
+// Lines about items, and a click on the name of one dropped: it lies in the stash now.
+async function itemLines(page: Page): Promise<void> {
+  await page.route('**/api/world/log?*', (route) => {
+    const after = Number(new URL(route.request().url()).searchParams.get('after') ?? 0);
+    return route.fulfill({ json: itemLog(after) });
+  });
+  for (const socket of socketControl.sockets) socket.send(JSON.stringify(itemFrame));
+  await page.getByText('potion of speed').waitFor();
+  await page.mouse.move(4, 700);
+}
+
+async function itemClicked(page: Page): Promise<void> {
+  await itemLines(page);
+  await page.locator('.log-scroll').getByRole('button', { name: 'hand axe' }).click();
+  await page.mouse.move(4, 700);
+}
+
 // Potions drunk: what they did in the narrative, and what works on the player, in its frame and its sheet.
 async function potionsDrunk(page: Page): Promise<void> {
   await page.route('**/api/world/log?*', (route) => {
@@ -1206,6 +1224,18 @@ export const scenes: Scene[] = [
     path: `${DESCENT_BASE}1${DESCENT_AREA}`,
     title: 'Dungeon 2',
     show: windowExpanded,
+  },
+  {
+    name: 'log-items',
+    path: `${DESCENT_BASE}1${DESCENT_AREA}`,
+    title: 'Dungeon 2',
+    show: itemLines,
+  },
+  {
+    name: 'log-item-clicked',
+    path: `${DESCENT_BASE}1${DESCENT_AREA}`,
+    title: 'Dungeon 2',
+    show: itemClicked,
   },
   {
     name: 'descent-stairs-hover',

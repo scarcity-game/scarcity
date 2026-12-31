@@ -25,8 +25,8 @@ export interface EntryView {
   onHighlight?: (entityId: string | null) => void;
   /** Called when an entry is clicked or activated with Enter or Space. */
   onSelect?: (seq: number) => void;
-  /** Called when the entity's name in an entry is clicked: it selects the entity (#79). */
-  onSelectEntity?: (entityId: string) => void;
+  /** What a click on the name of `id` does: it shows it (#79). Undefined when there is nothing to show. */
+  pick: (id: string) => (() => void) | undefined;
 }
 
 function isActivation(event: KeyboardEvent<HTMLElement>): boolean {
@@ -79,20 +79,21 @@ function LogDraws({ entry }: { entry: LogEntry }) {
   );
 }
 
-function LogName({ entityId, view }: { entityId: string; view: EntryView }) {
-  const { nameOf, onSelectEntity } = view;
-  if (!onSelectEntity) return <span className="log-name">{nameOf(entityId)}</span>;
+/** The name of an entity or an item: a button when there is something to show. */
+export function LogName({ id, name, view }: { id: string; name: string; view: EntryView }) {
+  const show = view.pick(id);
+  if (!show) return <span className="log-name">{name}</span>;
   return (
     <button
       type="button"
       className="log-name"
       onClick={(event) => {
         event.stopPropagation();
-        onSelectEntity(entityId);
+        show();
       }}
       onKeyDown={(event) => event.stopPropagation()}
     >
-      {nameOf(entityId)}
+      {name}
     </button>
   );
 }
@@ -110,7 +111,7 @@ function LogEntryHead({ entry, view }: { entry: LogEntry; view: EntryView }) {
       <span className="log-kind">{entry.kind}</span>{' '}
       {entityId !== null && (
         <>
-          <LogName entityId={entityId} view={view} />{' '}
+          <LogName id={entityId} name={view.nameOf(entityId)} view={view} />{' '}
         </>
       )}
       <span className="log-what" title={exactDetail(entry)}>

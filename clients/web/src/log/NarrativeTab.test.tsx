@@ -91,6 +91,12 @@ describe('the Narrative tab', () => {
     expect(onHighlight).toHaveBeenLastCalledWith(CORPSE);
   });
 
+  it('has no button for a name with nothing left to show', () => {
+    render(<LogPanel entries={entries} resources={new Map([[ME, me]])} {...{ onSelectEntity }} />);
+    expect(lines()[1]).toHaveTextContent('the goblin dies!');
+    expect(screen.queryByRole('button', { name: 'goblin' })).toBeNull();
+  });
+
   it('marks the entry of a replay, and goes to the one clicked', () => {
     show(2);
     expect(lines().map((line) => line.getAttribute('aria-current'))).toEqual([null, 'true']);

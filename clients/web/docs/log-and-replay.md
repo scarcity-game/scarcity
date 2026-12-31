@@ -24,7 +24,9 @@ own and goes with the page. Or hidden. It is in one place at a time.
 - An entry's missing `category`, `type` or `level` reads as the defaults in
   `logIndex.ts`. An entry revealed by a cause link, and the replay's current
   entry, are shown whatever the minimum level.
-- A dead creature's name selects the corpse it left.
+- **A name in the log is a button only when there is something to show.** A dead creature's shows
+  its corpse; an item's, which a take, drop or throw makes anew, shows what it became, told by the
+  entry's chain of causes. An item opens its window, as it has no mark on the map.
 - **Narrative tab:** the Game entries told in the second person. It tells only
   what the user's entity does, suffers, sees or hears, and of experience and skills
   only its own; a spectator is told of everyone. A noise from out of sight is told

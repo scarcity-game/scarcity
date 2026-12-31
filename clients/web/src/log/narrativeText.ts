@@ -4,11 +4,13 @@ import { exactNumber, exactQuantity, formatNumber, formatQuantity } from '../for
 import { field, listField, numberField } from '../resources/fields.ts';
 import { readEffect } from '../resources/timedEffects.ts';
 import { contactPartner } from './format.ts';
+import { landedKey } from './logIndex.ts';
 import { heardWhat, voices } from './noiseWords.ts';
 import type { LogEntry } from './types.ts';
 
-/** A name that selects who or what it names. */
+/** A name that shows who or what it names. */
 export interface Named {
+  /** An id, or `landedKey` for what was thrown. */
   entity: string;
   name: string;
 }
@@ -192,7 +194,10 @@ function shot(entry: LogEntry, cast: Cast): Part[] | null {
   const target = param(entry, 'target') ?? hit;
   const at = typeof target === 'string' ? say` at ${cast.the(target)}` : [];
   const thrown = field(entry.result, 'thrown');
-  const what = typeof thrown === 'string' ? `a ${thrown}` : 'something';
+  const what =
+    typeof thrown === 'string'
+      ? ['a ', { entity: landedKey(entry.seq), name: thrown }]
+      : 'something';
   const throws = verb(cast, source, 'throw', 'throws');
   const dodged = field(entry.result, 'dodged') === true;
   const from = fromWhere(cast.cameFrom(entry));
@@ -279,11 +284,13 @@ function handling(you: string, others: string): Tell {
   };
 }
 
-/** "you drink a potion of haste" */
+/** "you drink a potion of haste"; the name shows what is left of the stack. */
 function drink(entry: LogEntry, cast: Cast): Part[] | null {
   const id = field(entry.result, 'by');
   const drunk = String(field(entry.result, 'drunk') ?? 'something');
-  return ifSeen(cast, [id], say`${cast.the(id)} ${verb(cast, id, 'drink', 'drinks')} a ${drunk}`);
+  const item = param(entry, 'item');
+  const what = typeof item === 'string' ? [{ entity: item, name: drunk }] : drunk;
+  return ifSeen(cast, [id], say`${cast.the(id)} ${verb(cast, id, 'drink', 'drinks')} a ${what}`);
 }
 
 /** "you gain 0.5 strength, now 3.5": what the results `before` and `after` say of a number called `what`. */

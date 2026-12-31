@@ -1,11 +1,17 @@
 import { createElement, useMemo, useRef } from 'react';
 import type { Resource } from '../resources/cache.ts';
 import { exactLogTime, formatLogTime } from './format.ts';
-import { highlightHandlers, rowStyle, selectHandlers, type EntryView } from './LogEntryItem.tsx';
+import {
+  highlightHandlers,
+  LogName,
+  rowStyle,
+  selectHandlers,
+  type EntryView,
+} from './LogEntryItem.tsx';
 import type { LogIndex } from './logIndex.ts';
 import { entryView, useLogWindow, WindowedRows, type TabProps } from './MessagesTab.tsx';
 import { narrate, type Line } from './narrative.ts';
-import type { Named, Part } from './narrativeText.ts';
+import type { Part } from './narrativeText.ts';
 import { useLogScroll } from './useLogScroll.ts';
 
 interface NarrativeProps extends TabProps {
@@ -68,27 +74,9 @@ function textOf(parts: readonly Part[]): string {
     .join('');
 }
 
-function NameButton({ part, view }: { part: Named; view: EntryView }) {
-  const { onSelectEntity } = view;
-  if (!onSelectEntity) return <span className="log-name">{part.name}</span>;
-  return (
-    <button
-      type="button"
-      className="log-name"
-      onClick={(event) => {
-        event.stopPropagation();
-        onSelectEntity(part.entity);
-      }}
-      onKeyDown={(event) => event.stopPropagation()}
-    >
-      {part.name}
-    </button>
-  );
-}
-
 function Phrase({ part, view }: { part: Part; view: EntryView }) {
   if (typeof part === 'string') return part;
-  if ('entity' in part) return <NameButton part={part} view={view} />;
+  if ('entity' in part) return <LogName id={part.entity} name={part.name} view={view} />;
   return <span title={part.exact}>{part.shown}</span>;
 }
 

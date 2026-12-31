@@ -190,7 +190,7 @@ function accepted() {
   return json(200, { area: AREA, time: 11, logSeq: 9, version: 6 });
 }
 
-function mockWorld(own = spectator(), active: unknown = myTurn, intent = accepted) {
+function mockWorld(own = spectator(), active: unknown = myTurn, intent = accepted, extra = {}) {
   const near = stash(NEAR, 21, lyingNear);
   const far = stash(FAR, 21.5, [AMULET]);
   return mockApi({
@@ -206,6 +206,7 @@ function mockWorld(own = spectator(), active: unknown = myTurn, intent = accepte
     ...previews,
     [INTENTS]: intent,
     'GET /api/world/options': () => json(200, { time: 10, options: offered }),
+    ...extra,
   });
 }
 
@@ -491,5 +492,102 @@ describe('the equipment panel', () => {
       await within(panel).findByRole('group', { name: 'Equip greatsword' }),
     ).toBeInTheDocument();
     expect(posts(api)).toHaveLength(0);
+  });
+});
+
+/** Items of earlier entries, which a take or a drop has since made anew. */
+const [TAKEN, DROPPED, MERGED, DRUNK, THROWN] = [11, 12, 13, 14, 15].map((serial) =>
+  itemUuid(serial),
+);
+
+function effect(seq: number, type: string, params: object, keys: object = {}) {
+  return {
+    ...{ seq, area: AREA, time: seq, kind: 'effect', cause: null, root: seq, result: {} },
+    ...{ resource: null, draws: [], changes: [], loggedEffect: { type, params }, ...keys },
+  };
+}
+
+/** What `you` do with items, as the server logs it: the ids of a taken or dropped item are gone. */
+const itemLog = [
+  {
+    ...effect(1, 'snapshot', {}),
+    changes: [
+      [TAKEN, 'great club'],
+      [DROPPED, 'amulet'],
+      [MERGED, 'potion of healing'],
+      [THROWN, 'dart'],
+    ].map(([id, name]) => ({ id, type: 'item', op: 'snapshot', state: { name } })),
+  },
+  effect(2, 'take', { item: TAKEN, by: SPECTATOR }),
+  effect(3, 'create-item', { parent: SPECTATOR }, { cause: 2, result: { item: CLUB } }),
+  effect(4, 'drop', { item: DROPPED, by: SPECTATOR }),
+  effect(5, 'settle', {}, { cause: 4 }),
+  effect(6, 'create-item', { parent: FAR }, { cause: 5, result: { item: AMULET } }),
+  effect(7, 'take', { item: MERGED, by: SPECTATOR }),
+  effect(8, 'stack', { target: POTION }, { cause: 7 }),
+  effect(9, 'equip', { item: CAP, by: SPECTATOR }),
+  effect(10, 'drink', { item: DRUNK }, { result: { by: SPECTATOR, drunk: 'potion of speed' } }),
+  effect(
+    11,
+    'line-attack',
+    { source: SPECTATOR, target: FAR, item: DRUNK },
+    { result: { thrown: 'dart' } },
+  ),
+  effect(12, 'settle', {}, { cause: 11 }),
+  effect(13, 'create-item', { parent: NEAR }, { cause: 12, result: { item: BUCKLER } }),
+  effect(14, 'drop', { item: THROWN, by: SPECTATOR }),
+];
+
+function logged() {
+  return document.querySelector<HTMLElement>('.log-scroll')!;
+}
+
+function logRoutes() {
+  function body() {
+    return json(200, { entries: itemLog, first: 1, last: itemLog.length });
+  }
+  const path = `GET /api/world/log?area=${enc(AREA)}&after=0&limit=`;
+  return { [`${path}1`]: body, [`${path}500`]: body };
+}
+
+describe('a click on an item’s name in the log', () => {
+  async function openLog() {
+    const own = spectator({ children: [SWORD, CAP, CLUB, POTION] });
+    mockWorld(own, myTurn, accepted, logRoutes());
+    renderAt(AREA_PATH);
+    await screen.findByRole('region', { name: 'Your entity' });
+    await waitFor(() => expect(logged()).toHaveTextContent('potion of speed'));
+    return within(logged());
+  }
+
+  function selected() {
+    return screen.queryByRole('region', { name: 'Selected' });
+  }
+
+  it.each([
+    ['picked up and carried', 'great club', 'great club'],
+    ['picked up into a stack', 'potion of healing', 'potion of healing'],
+    ['put on', 'leather cap', 'leather cap'],
+  ])('opens the window of one %s', async (_, name, window) => {
+    const log = await openLog();
+    fireEvent.click(log.getByRole('button', { name }));
+    expect(screen.getByRole('region', { name: window })).toBeInTheDocument();
+    expect(selected()).toBeNull();
+  });
+
+  it.each([
+    ['dropped', 'amulet', 'amulet'],
+    ['thrown', 'dart', 'buckler'],
+  ])('opens one %s that lies in a stash, and selects the stash', async (_, name, window) => {
+    const log = await openLog();
+    fireEvent.click(log.getByRole('button', { name }));
+    expect(screen.getByRole('region', { name: window })).toBeInTheDocument();
+    expect(selected()).toBeInTheDocument();
+  });
+
+  it('has no button for one that is gone', async () => {
+    const log = await openLog();
+    expect(log.getByText('potion of speed')).not.toHaveRole('button');
+    expect(log.queryByRole('button', { name: 'potion of speed' })).toBeNull();
   });
 });
