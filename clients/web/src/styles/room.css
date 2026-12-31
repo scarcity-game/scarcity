@@ -691,19 +691,34 @@ kbd {
   gap: 0.5rem;
 }
 
-/* Over the map while the user's own character is between two areas. */
+/* Over the map while the user's own character is between two areas: a drawn scene, dark until it is there. */
 .stairs-screen {
   position: absolute;
   z-index: 2;
   inset: 0;
-  display: grid;
-  place-items: center;
-  padding: 1rem;
+  overflow: hidden;
   color-scheme: dark;
   background: var(--paper);
   color: var(--ink);
   font-size: 1.25rem;
   text-align: center;
+}
+
+.stairs-screen img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Low in the middle, where every scene is dark and calm. */
+.stairs-screen p {
+  position: absolute;
+  top: 82%;
+  inset-inline: 1rem;
+  margin: 0;
+  text-shadow:
+    0 0 0.2em var(--paper),
+    0 0 0.8em var(--paper);
 }
 
 .stairs-screen p {
@@ -716,7 +731,7 @@ kbd {
 
 @keyframes stairs-breathe {
   to {
-    opacity: 0.45;
+    opacity: 0.65;
   }
 }
 

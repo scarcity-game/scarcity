@@ -125,7 +125,7 @@ function markOf(id: string) {
 }
 
 async function openDepthZero() {
-  renderAt(pathOf(uuidPadded(12)));
+  const view = renderAt(pathOf(uuidPadded(12)));
   const heading = await screen.findByRole(
     'heading',
     { level: 1, name: 'Depth 0' },
@@ -135,6 +135,7 @@ async function openDepthZero() {
   await waitFor(() => expect(markOf(HERMIT)).not.toBeNull());
   act(() => StubWebSocket.last.open());
   act(() => StubWebSocket.last.receive({ type: 'ready', user: ALICE.id, username: 'alice' }));
+  return view;
 }
 
 /** The hermit is gone from depth 0 (its list and a deleted change). */
@@ -312,6 +313,11 @@ function screenText() {
   return screen.queryByText(/^(Going (up|down) to|Taking the stairs)/);
 }
 
+/** The picture behind those words. */
+function scene() {
+  return document.querySelector('.stairs-screen img')?.getAttribute('src');
+}
+
 /** The user's hermit beside the stairs down of depth 0, which it then takes. */
 function playerWorld(place?: () => Response, areaB?: Parameters<typeof mockWorld>[2]) {
   hermitIsMine = true;
@@ -371,6 +377,27 @@ describe('the loading screen on the stairs', () => {
     arrive(where);
     await waitFor(() => expect(markOf(HERMIT)).not.toBeNull());
     expect(screenText()).toBeNull();
+  });
+
+  it('keeps one scene all the way, and takes another the next time', async () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+    async function cross() {
+      const slow = held();
+      const where = playerWorld(undefined, slow.areaB);
+      const view = await openDepthZero();
+      where[HERMIT] = null;
+      hermitLeavesDepthZero();
+      await waitFor(() => expect(currentLocation()).toBe(pathOf(uuidPadded(13))));
+      const departing = scene();
+      await act(async () => slow.load());
+      await screen.findByRole('heading', { level: 1, name: 'Depth 1' });
+      expect(scene()).toBe(departing);
+      view.unmount();
+      return departing;
+    }
+    const first = await cross();
+    expect(first).toMatch(/\.svg/);
+    expect(await cross()).not.toBe(first);
   });
 
   it('goes when the character does not arrive', async () => {

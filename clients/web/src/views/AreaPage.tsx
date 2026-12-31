@@ -244,14 +244,14 @@ function mapActs({ own, actions }: AreaControl) {
   };
 }
 
-/** What the loading screen says, while it is up: not in a replay, and not over what says why there is no arriving. */
-function stairsWords({ following, replaying, loadError, control }: AreaRoomProps): string | null {
+/** The crossing the loading screen is up for: not in a replay, and not over what says why there is no arriving. */
+function stairsCrossing({ following, replaying, loadError, control }: AreaRoomProps) {
   if (replaying || loadError || control.result) return null;
-  return following.crossing?.shown ? following.crossing.words : null;
+  return following.crossing?.shown ? following.crossing : null;
 }
 
 function AreaRoom(props: AreaRoomProps) {
-  const words = stairsWords(props);
+  const crossing = stairsCrossing(props);
   const { scene, control, replaying, loadError, selection, following, animation } = props;
   const { waiting, materialPatterns } = control;
   return (
@@ -269,9 +269,9 @@ function AreaRoom(props: AreaRoomProps) {
           {...mapActs(control)}
         />
       ) : (
-        !loadError && !words && <p>Loading area…</p>
+        !loadError && !crossing && <p>Loading area…</p>
       )}
-      {words && <StairsScreen words={words} />}
+      {crossing && <StairsScreen words={crossing.words} art={crossing.art} />}
       <AreaHoverCard {...{ scene, selection, control }} />
       <StuckTurnNotice gameId={props.gameId} waiting={waiting} view={scene.view} />
     </div>

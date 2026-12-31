@@ -4,6 +4,7 @@ import { useStairsDestination } from '../inspector/useStairsDestination.ts';
 import type { Resource } from '../resources/cache.ts';
 import { pointOf, textField, type Point } from '../resources/fields.ts';
 import { resourceName } from '../resources/resourceName.ts';
+import { pickStairsArt } from './stairsArt.ts';
 import { holds, LOST_MS, type Where } from './useFollowing.ts';
 
 /** A crossing quicker than this shows no screen on the page it starts from. */
@@ -13,6 +14,8 @@ export const SHOW_AFTER_MS = 300;
 export interface Crossing {
   /** Where it is going, as far as the client knows. */
   words: string;
+  /** The scene drawn behind the words, the same all the way. */
+  art: string;
   /** Whether the screen is up: not for the first moment. */
   shown: boolean;
 }
@@ -23,6 +26,7 @@ interface Trip {
   /** The area the server says it went to. */
   to: string | undefined;
   stairs: Resource | undefined;
+  art: string;
   /** Given up: nothing is shown, and it doesn't start again. */
   over: boolean;
 }
@@ -51,7 +55,7 @@ function departed(watch: Watch, at: Point | null): Trip | null {
   const { resources, areaId, ownId } = watch;
   if (ownId === null || !resources.has(areaId) || holds(resources, areaId, ownId)) return null;
   const stairs = stairsAt(watch, at);
-  return { id: ownId, from: areaId, to: undefined, stairs, over: false };
+  return { id: ownId, from: areaId, to: undefined, stairs, art: pickStairsArt(), over: false };
 }
 
 /** It is in the area shown, or the user went to look at another one. */
@@ -125,6 +129,13 @@ function useLastPoint({ resources, areaId, ownId }: Watch): Point | null {
   return at.current;
 }
 
+/** Fetches the scene as soon as the way starts, so it is there when the screen is. */
+function usePreload(art: string | undefined): void {
+  useEffect(() => {
+    if (art) new Image().src = art;
+  }, [art]);
+}
+
 /** The trip there is now, and how to give it up. */
 function useTrip(watch: Watch, at: Point | null) {
   const [trip, setTrip] = useState<Trip | null>(null);
@@ -132,6 +143,7 @@ function useTrip(watch: Watch, at: Point | null) {
   if (next !== trip) setTrip(next);
   const [giveUp] = useState(() => () => setTrip((now) => now && { ...now, over: true }));
   const words = useWords(next?.stairs);
+  usePreload(next?.art);
   return { trip: next, words, giveUp };
 }
 
@@ -144,5 +156,5 @@ function useScreen(
   useArrivalLimit(moved && !trip.over && resources.has(areaId), giveUp);
   const due = useDue(trip && `${trip.id}|${trip.from}`);
   if (trip === null || trip.over) return null;
-  return { words, shown: moved || due };
+  return { words, art: trip.art, shown: moved || due };
 }
