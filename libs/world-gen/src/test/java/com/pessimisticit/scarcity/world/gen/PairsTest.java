@@ -2,6 +2,7 @@ package com.pessimisticit.scarcity.world.gen;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.pessimisticit.scarcity.world.model.Position;
 import java.util.BitSet;
 import java.util.List;
 import java.util.SplittableRandom;
@@ -26,7 +27,9 @@ class PairsTest {
 
     private static final List<Tessellation> TESSELLATIONS = List.of(new Tessellation.Squares(),
             Tessellation.Voronoi.DEFAULT, Tessellation.Penrose.DEFAULT,
-            new Tessellation.Hexagons(), new Tessellation.Rhombille(), new Tessellation.Fractalizing());
+            new Tessellation.Hexagons(), new Tessellation.Rhombille(), new Tessellation.Fractalizing(),
+            new Tessellation.Inlaid(Tessellation.Voronoi.DEFAULT, new Tessellation.Hexagons(),
+                    Patch.regular(new Position(W / 2, H / 2), 4.0, 6, 0.0)));
 
     private static final List<Generator> GENERATORS = List.of(
             new RoomsAndCorridors(RoomsAndCorridors.Settings.DEFAULT),

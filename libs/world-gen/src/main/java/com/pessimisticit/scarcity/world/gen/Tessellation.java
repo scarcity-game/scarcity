@@ -197,6 +197,41 @@ public interface Tessellation {
     }
 
     /**
+     * One tiling inside another (#1699): {@code outer} over the box, but inside {@code patch} {@code inner}, both cut
+     * to the line between them ({@link Seam}), where cells share whole edges as everywhere. {@code outer}'s choices are
+     * drawn first. The patch lies strictly inside the box.
+     */
+    record Inlaid(Tessellation outer, Tessellation inner, Patch patch) implements Tessellation {
+
+        @Override
+        public String type() {
+            return "inlaid";
+        }
+
+        @Override
+        public Map<String, Object> params(double width, double height, double side) {
+            Map<String, Object> params = new LinkedHashMap<>();
+            params.put("outer", logged(outer, width, height, side));
+            params.put("inner", logged(inner, width, height, side));
+            params.put("patch", patch.corners());
+            return params;
+        }
+
+        @Override
+        public CellGraph make(double width, double height, double side, Chance chance) {
+            CellGraph around = outer.make(width, height, side, chance);
+            return new Seam(patch).inlay(around, inner.make(width, height, side, chance));
+        }
+
+        private static Map<String, Object> logged(Tessellation tessellation, double width, double height, double side) {
+            return Params.start()
+                    .put("type", tessellation.type())
+                    .put("params", tessellation.params(width, height, side))
+                    .toMap();
+        }
+    }
+
+    /**
      * A tiling of cells of one edge, {@link #edge()} in units of {@code side}: its log parameters are the box and that
      * edge.
      */

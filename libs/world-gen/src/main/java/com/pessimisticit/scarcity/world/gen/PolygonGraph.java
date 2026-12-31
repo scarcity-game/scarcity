@@ -50,7 +50,7 @@ class PolygonGraph implements CellGraph {
 
     private PolygonGraph(List<List<Position>> polygons, Position lower, Position upper, boolean onBox) {
         this.polygons = List.copyOf(polygons);
-        this.centroids = this.polygons.stream().map(VoronoiCells::centroid).toList();
+        this.centroids = this.polygons.stream().map(PolygonGraph::middle).toList();
         Map<Segment, List<Integer>> holders = holders(this.polygons);
         if (onBox) {
             check(holders, this.polygons, lower, upper);
@@ -59,6 +59,19 @@ class PolygonGraph implements CellGraph {
         this.minEdge = minEdge(holders);
         this.neighbours = neighbours(holders, this.polygons);
         this.bounds = List.of(lower, upper);
+    }
+
+    /**
+     * {@link VoronoiCells#centroid}, or the mean of the vertices where that falls outside the polygon: on a sliver, as
+     * a seam cuts them ({@link Seam}), rounding can put it anywhere.
+     */
+    private static Position middle(List<Position> polygon) {
+        Position centroid = VoronoiCells.centroid(polygon);
+        if (new ConvexOutline(polygon).covers(centroid)) {
+            return centroid;
+        }
+        return new Position(polygon.stream().mapToDouble(Position::x).average().orElseThrow(),
+                polygon.stream().mapToDouble(Position::y).average().orElseThrow());
     }
 
     /** Which cells hold each edge: two for an edge between cells, one for an edge on the box. */

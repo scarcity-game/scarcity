@@ -9,7 +9,8 @@ import java.util.List;
 /**
  * The stairs of an area beyond the one up and one down its {@link Generator} placed (#1643), so that someone who finds
  * one watched has another way. Each goes on the cell farthest, along the open cells, from every stairs placed before
- * it, of those a disc can reach and with room for stairs. Nothing is drawn.
+ * it, of those a disc can reach, with room for stairs and not {@link Plan#reserved}. Nothing is
+ * drawn.
  */
 final class MoreStairs {
 
@@ -37,6 +38,7 @@ final class MoreStairs {
         navigation.region(plan.up()).stream()
                 .filter(cell -> navigation.clearance(cell) > CaveGenerator.STAIRS_CLEAR)
                 .forEach(free::set);
+        free.andNot(plan.reserved());
         Arrays.fill(steps, Integer.MAX_VALUE);
         take(plan.up());
         take(plan.down());
@@ -54,7 +56,7 @@ final class MoreStairs {
                 down.add(next());
             }
         }
-        return new Plan(plan.open(), up, down, spawns(up, down));
+        return new Plan(plan.open(), up, down, spawns(up, down), plan.reserved());
     }
 
     /** The free cell farthest from every stairs so far, the first of them on a tie; taken. */

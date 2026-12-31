@@ -107,6 +107,12 @@ public sealed interface Shape {
         private static final double TOLERANCE = 1e-9;
 
         /**
+         * The length, in metres, an edge counts as at least when a vertex is checked against it: the direction of a
+         * shorter one, as between two crossings nearly on top of each other on a seam between tilings, is rounding.
+         */
+        private static final double LEAST_EDGE = 1e-3;
+
+        /**
          * Throws {@link IllegalArgumentException} naming {@code polygon} if the vertices are not a convex
          * counter-clockwise polygon.
          */
@@ -149,7 +155,7 @@ public sealed interface Shape {
         /** Every vertex is on the left of, or on, {@code edge}: that is convex and counter-clockwise. */
         private static void requireAllLeft(List<Position> vertices, Segment edge) {
             for (Position other : vertices) {
-                if (edge.from().cross(edge.to(), other) < -TOLERANCE * edge.length()) {
+                if (edge.from().cross(edge.to(), other) < -TOLERANCE * Math.max(edge.length(), LEAST_EDGE)) {
                     throw new IllegalArgumentException(
                             "polygon: must be convex and counter-clockwise; vertex " + other
                                     + " is right of the edge " + edge.from() + " to " + edge.to());
