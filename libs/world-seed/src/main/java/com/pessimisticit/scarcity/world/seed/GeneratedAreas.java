@@ -12,7 +12,6 @@ import com.pessimisticit.scarcity.world.gen.Tessellation;
 import com.pessimisticit.scarcity.world.gen.WorldGen;
 import com.pessimisticit.scarcity.world.model.Area;
 import com.pessimisticit.scarcity.world.model.Cell;
-import com.pessimisticit.scarcity.world.model.Draws;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Floor;
 import com.pessimisticit.scarcity.world.model.Material;
@@ -27,6 +26,7 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.random.RandomGenerator;
 import java.util.stream.Stream;
 
@@ -83,17 +83,21 @@ public final class GeneratedAreas {
     /** The fewest cells across a room (today's smallest, 2.4 m of 0.8 m cells, is three). */
     private static final double ROOM_CELLS = 2.0;
 
+    /** The caves an area of {@code shape} has, of the drawn {@code fill}. */
+    private static CaveGenerator caves(double fill, AreaShape shape, double share) {
+        return new CaveGenerator(caveSettings(fill, shape, share));
+    }
+
     /**
      * Caves: the drawn {@code fill}, and {@code minRoomy}, the cells a disc must reach, kept to
      * {@link #ROOMY_SHARE} of the area's cells (at most today's 40), since a small area has few cells to ask for:
      * the cells of the least {@code share} of its box the outline may cover ({@link Outline#leastShare}).
      */
-    private static CaveGenerator caves(double fill, AreaShape shape, double share) {
+    private static CaveGenerator.Settings caveSettings(double fill, AreaShape shape, double share) {
         CaveGenerator.Settings base = CaveGenerator.Settings.DEFAULT;
         double cells = share * shape.width() * shape.height() / (shape.cellSide() * shape.cellSide());
         int roomy = (int) Math.max(1, Math.min(base.minRoomy(), Math.floor(ROOMY_SHARE * cells)));
-        return new CaveGenerator(new CaveGenerator.Settings(fill, base.smoothing(), base.minRegion(), roomy,
-                CAVE_ATTEMPTS));
+        return new CaveGenerator.Settings(fill, base.smoothing(), base.minRegion(), roomy, CAVE_ATTEMPTS);
     }
 
     /**
@@ -170,17 +174,29 @@ public final class GeneratedAreas {
         }
     }
 
+    /** Caves on Voronoi, the way the most areas are made. */
+    private static final Strategy VORONOI =
+            new Strategy(Tessellation.Voronoi.DEFAULT.type(), GeneratedAreas::voronoi, CAVES_OPENNESS, 4.0);
+
+    /**
+     * Voronoi caves with an altar on an open patch of hexagons (docs/areas.md, "Altars"): 1 in 10 areas of a branch
+     * that has altar fixtures. An area with no room for one is a {@link #VORONOI} one.
+     */
+    private static final Strategy ALTAR =
+            new Strategy(VORONOI.name() + "-altar", GeneratedAreas::voronoi, CAVES_OPENNESS, 4.0 / 3);
+
     /** The ways an area is made, in the order the strategy draw indexes them. */
     private static final List<Strategy> WAYS = List.of(
             Strategy.fixed(new Tessellation.Squares(), ROOMS_OPENNESS, 1.0),
-            new Strategy(Tessellation.Voronoi.DEFAULT.type(), GeneratedAreas::voronoi, CAVES_OPENNESS, 4.0),
+            VORONOI,
             Strategy.fixed(Tessellation.Penrose.DEFAULT, CAVES_OPENNESS, 1.0),
             Strategy.fixed(new Tessellation.Hexagons(), CAVES_OPENNESS, 1.0),
             Strategy.fixed(new Tessellation.Rhombille(), CAVES_OPENNESS, 1.0),
             Strategy.maze(new Tessellation.Squares(), 1.0),
             Strategy.maze(new Tessellation.Rhombille(), 1.0),
             new Strategy(Tessellation.Voronoi.DEFAULT.type() + "-drunkards-walk", GeneratedAreas::voronoi,
-                    WALK_OPENNESS, 2.0));
+                    WALK_OPENNESS, 2.0),
+            ALTAR);
 
     /** The ways' names, in the order the strategy draw indexes them. */
     public static final List<String> STRATEGIES = WAYS.stream().map(Strategy::name).toList();
@@ -215,7 +231,7 @@ public final class GeneratedAreas {
         Map<Strategy, Double> ways = new LinkedHashMap<>();
         for (Strategy way : WAYS) {
             Double weight = branch.ways().isEmpty() ? Double.valueOf(way.weight()) : branch.ways().get(way.name());
-            if (weight != null) {
+            if (weight != null && (way != ALTAR || !branch.altarFixtures().isEmpty())) {
                 ways.put(way, weight);
             }
         }
@@ -306,25 +322,37 @@ public final class GeneratedAreas {
                 : new WorldGen.StairCount(ups, branch.minStairsDown() + wings.size(),
                         branch.maxStairsDown() + wings.size()), 1 + wings.size(), rng);
         AreaShape shape = ground.shape();
-        Layout layout = new OpenFloor(ground.layout()).withStairsAnywhere(
+        AltarSite.Laying made = ground.laying();
+        Layout layout = new OpenFloor(ground.paved()).withStairsAnywhere(
                 new OpenFloor.Need(Math.max(STAIRS_CLEAR, ground.passerRadius() + WorldGen.MARGIN), Finds.APART), rng);
-        List<Stairs> up = layout.ups().stream().map(at -> varied(rng, Stairs.up("stairs up"), at)).toList();
+        List<Stairs> up = layout.ups().stream().map(at -> PlannedArea.varied(rng, Stairs.up("stairs up"), at)).toList();
         List<Stairs> down = branch.isBottom(depth) ? List.of() : down(depth, wings, layout.downs(), rng);
         List<Inhabitant> mobs = ground.population().settle(layout, PASSER_RADIUS, rng);
-        Floor floor = branch.floors().get(chance.index(branch.floors().size()));
-        List<FilledStash> finds = new Finds(spawnTable, depth, promises).lie(ground.box(), layout, rng);
+        AltarSite altarSite = ground.altarSite();
+        List<Floor> floors = altarSite == null ? branch.floors()
+                : branch.floors().stream().filter(each -> each != AltarSite.FLOOR).toList();
+        Floor floor = floors.get(chance.index(floors.size()));
+        List<FilledStash> finds = new Finds(spawnTable, depth, promises).lie(ground.box(), layout, altarSite, rng);
         List<Entity> there = Stream.<Entity>concat(mobs.stream().map(Inhabitant::creature),
                 finds.stream().map(FilledStash::stash)).toList();
         List<Entity> scenery = new Furnishing(spawnTable, ground.passerRadius())
-                .furnish(ground.box(), layout, there, rng);
+                .furnish(ground.box(), layout, there, altarSite, rng);
         return new GeneratedArea(depth, shape.width(), shape.height(), shape.cellSide(), ground.passerRadius(),
                 material, layout.cellWalls(material, Materials.standard().get(Materials.BEDROCK)),
-                layout.cells(), up, down, mobs, finds, scenery,
-                typed(ground.tessellation().type(),
-                        ground.tessellation().params(shape.width(), shape.height(), shape.cellSide())),
-                typed(ground.generator().type(), ground.generator().params(ground.passerRadius() + WorldGen.MARGIN)),
-                typed(ground.outline().type(), ground.outline().params()),
+                layout.cells(), up, down, guarded(ground, mobs, rng), finds, scenery,
+                typed(made.tessellation().type(),
+                        made.tessellation().params(shape.width(), shape.height(), shape.cellSide())),
+                typed(made.generator().type(), made.generator().params(ground.passerRadius() + WorldGen.MARGIN)),
+                typed(made.frame().outline().type(), made.frame().outline().params()),
                 floor, branch.areaName(depth), branch.name());
+    }
+
+    /** {@code mobs}, and the guards of the ground's altar if it has one, put round it. */
+    private static List<Inhabitant> guarded(Ground ground, List<Inhabitant> mobs, RandomGenerator rng) {
+        if (ground.altarSite() == null) {
+            return mobs;
+        }
+        return Stream.concat(mobs.stream(), ground.altarSite().post(ground.population(), rng).stream()).toList();
     }
 
     /**
@@ -336,7 +364,7 @@ public final class GeneratedAreas {
         List<Stairs> down = new ArrayList<>();
         for (Position position : at) {
             int wing = down.size() - 1;
-            down.add(varied(rng, wing < 0 || wing >= wings.size() ? further
+            down.add(PlannedArea.varied(rng, wing < 0 || wing >= wings.size() ? further
                     : further.into(wings.get(wing).name(), wings.get(wing).areaName(depth + 1)), position));
         }
         return down;
@@ -354,73 +382,85 @@ public final class GeneratedAreas {
     /**
      * A ground of {@code way} with at least the branch's {@code minFloorArea} of floor and room for all of the
      * {@code stairs} up and at least {@code leastDowns} down. Another is drawn again whole, its size and openness too,
-     * since either may be why it is small.
+     * since either may be why it is small. An altar's way none of whose grounds had room for one is the plain
+     * {@link #VORONOI} one.
      *
      * @throws IllegalStateException if none had room for the stairs: each of them leads up to one already there
      */
     private Ground roomyGround(Strategy way, int depth, WorldGen.StairCount stairs, int leastDowns,
+            RandomGenerator rng) {
+        Optional<Ground> roomiest = roomiest(way, depth, stairs, leastDowns, rng);
+        if (roomiest.isPresent()) {
+            return roomiest.get();
+        }
+        if (way == ALTAR) {
+            return roomyGround(VORONOI, depth, stairs, leastDowns, rng);
+        }
+        throw new IllegalStateException("area at depth " + depth + ": no room for " + stairs.ups()
+                + " stairs up and " + leastDowns + " down in " + GROUND_ATTEMPTS + " attempts");
+    }
+
+    /** The first of the grounds drawn with floor enough, else the roomiest; empty if none had room for the stairs. */
+    private Optional<Ground> roomiest(Strategy way, int depth, WorldGen.StairCount stairs, int leastDowns,
             RandomGenerator rng) {
         double least = spawnTable.dungeonBranch().minFloorArea();
         Ground roomiest = null;
         for (int attempt = 0; attempt < GROUND_ATTEMPTS && (roomiest == null || roomiest.floorArea() < least);
                 attempt++) {
             Ground next = ground(way, depth, stairs, rng);
-            if (next.layout().ups().size() == stairs.ups() && next.layout().downs().size() >= leastDowns
+            if (next != null && next.holds(stairs.ups(), leastDowns)
                     && (roomiest == null || next.floorArea() > roomiest.floorArea())) {
                 roomiest = next;
             }
         }
-        if (roomiest == null) {
-            throw new IllegalStateException("area at depth " + depth + ": no room for " + stairs.ups()
-                    + " stairs up and " + leastDowns + " down in " + GROUND_ATTEMPTS + " attempts");
-        }
-        return roomiest;
+        return Optional.ofNullable(roomiest);
     }
 
     /**
      * A ground of {@code way}, drawn in this order: its width and height, the species of its mobs
-     * ({@link Population#draw}), its cell side for the biggest of them ({@link AreaShape}), its outline and
-     * openness, a Voronoi area's relaxation rounds, then the layout. An extra large first floor has the mobs of an
-     * ordinary one, whose size is drawn after its own: a new character is as weak in a bigger one.
+     * ({@link Population#draw}), an altar's guards among them, its cell side for the biggest of them
+     * ({@link AreaShape}), its outline and openness, a Voronoi area's relaxation rounds, an altar's patch, then the
+     * layout. An extra large first floor has the mobs of an ordinary one, whose size is drawn after its own: a new
+     * character is as weak in a bigger one. Null for a way with an altar when there is no room for it: too few mobs to
+     * guard it, no patch that fits, a stairs up within {@link Population#ARRIVAL_CLEAR} of its guards, or an altar that
+     * would shut a way.
      */
     private Ground ground(Strategy way, int depth, WorldGen.StairCount stairs, RandomGenerator rng) {
         Chance chance = new Chance(rng);
         DungeonBranch branch = spawnTable.dungeonBranch();
         boolean large = branch.extraLargeDepths().contains(depth);
         AreaShape.Box box = (large ? ranges.extraLarge() : ranges).box(chance);
-        AreaShape.Box counted = large && depth == 0 ? ranges.box(chance) : box;
-        Population population = Population.draw(spawnTable, depth, counted, Population.maxRadius(box, ranges), rng);
-        double passerRadius = population.passerRadius(PASSER_RADIUS);
+        Optional<Population> population = population(way, depth, box, rng);
+        if (population.isEmpty()) {
+            return null;
+        }
+        double passerRadius = population.get().passerRadius(PASSER_RADIUS);
         AreaShape shape = box.shape(chance, passerRadius, ranges);
         Outline outline = OUTLINES.get(chance.index(OUTLINES.size()));
-        Generator generator = way.openness().generator().of(way.openness().draw(chance), shape,
-                outline.leastShare());
-        Tessellation tessellation = way.tessellation().of(chance);
-        Layout layout = new WorldGen(tessellation, generator)
-                .make(new WorldGen.Frame(shape.width(), shape.height(), shape.cellSide(), outline),
-                        stairs, passerRadius, rng);
-        return new Ground(box, population, passerRadius, shape, outline, generator, tessellation, layout);
+        double openness = way.openness().draw(chance);
+        Generator generator = way.openness().generator().of(openness, shape, outline.leastShare());
+        AltarSite.Laying plain = new AltarSite.Laying(
+                new WorldGen.Frame(shape.width(), shape.height(), shape.cellSide(), outline),
+                way.tessellation().of(chance), generator, null);
+        Optional<AltarSite.Laying> laying = way != ALTAR ? Optional.of(plain) : plain.withAltar(
+                caveSettings(openness, shape, outline.leastShare()),
+                new AltarSite.Need(passerRadius, population.get().guards().size()), chance);
+        return laying.map(as -> {
+            Layout layout = new WorldGen(as.tessellation(), as.generator())
+                    .make(as.frame(), stairs, passerRadius, rng);
+            return new Ground(box, population.get(), passerRadius, shape, as, layout);
+        }).filter(Ground::clearOfGuards).filter(Ground::clearOfAltar).orElse(null);
     }
 
-    /** An area laid out, with nothing on it yet: its {@code layout}, what made it, and who will live there. */
-    private record Ground(AreaShape.Box box, Population population, double passerRadius, AreaShape shape,
-            Outline outline, Generator generator, Tessellation tessellation, Layout layout) {
-
-        /** Its open floor, in square metres. */
-        double floorArea() {
-            return GeneratedAreas.floorArea(layout.cells());
-        }
-    }
-
-    /** The area of the floor among {@code cells}, in square metres. */
-    static double floorArea(List<Cell> cells) {
-        return cells.stream().filter(cell -> cell.kind() == Cell.Kind.FLOOR).mapToDouble(Cell::area).sum();
-    }
-
-    /** {@code stairs} at {@code position}, with their mass varied around their prototype's. */
-    static Stairs varied(RandomGenerator rng, Stairs stairs, Position position) {
-        return (Stairs) stairs.withPosition(position)
-                .withMass(new Draws(rng).vary(stairs.mass(), Draws.VARIATION).value());
+    /** Who lives in an area of {@code way}, an altar's guards among them; empty if too few to guard one. */
+    private Optional<Population> population(Strategy way, int depth, AreaShape.Box box, RandomGenerator rng) {
+        boolean sizedUp = depth == 0 && spawnTable.dungeonBranch().extraLargeDepths().contains(depth);
+        AreaShape.Box counted = sizedUp ? ranges.box(new Chance(rng)) : box;
+        double maxRadius = Population.maxRadius(box, ranges);
+        Population drawn = Population.draw(spawnTable, depth, counted, maxRadius, rng);
+        return way != ALTAR ? Optional.of(drawn)
+                : drawn.guarded(AltarSite.LEAST_GUARDS + new Chance(rng).index(AltarSite.GUARD_COUNTS), maxRadius,
+                        rng);
     }
 
     /** {@code {type, params}}, in that order. */

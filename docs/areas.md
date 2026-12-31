@@ -270,6 +270,8 @@ how a theme gets its look**. Depth doesn't matter.
 | `statue`, `tree`, `bookcase` | on the ground, solid |
 | `gravestone`, `stalagmite`, `brazier`, `giant-mushroom`, `ore-cart`, `sarcophagus` | on the ground, solid, seen over. A brazier burns nobody |
 | `banner` | on a wall's face |
+| `altar`, `candle-stand`, `standard` | round an altar only (below), solid, seen over |
+| `offering-bowl`, `kneeling-stone` | round an altar only, walked over |
 | `reeds`, `hot-pool`, `lava` | on the ground, walked through. Lava is crusted over and burns nobody |
 
 - `opaque: true`: it hides what is behind it, for everyone, as a wall does
@@ -286,3 +288,17 @@ how a theme gets its look**. Depth doesn't matter.
   `scorch`, `scuffs`, `floor-crack`, `weeds`, `fern`, `puddle`, `pebbles`. On walls:
   `gargoyle`, `wall-altar`, `wall-crack`, `damp`, `ivy`. No rule reads them: a cracked wall
   is as strong as any. A crafted floor has none, as it is always the same.
+
+## Altars
+1 in 10 new areas of a branch with `altarFixtures` (the main dungeon) is made the way `voronoi-altar`: a Voronoi cave
+with an open **patch**, a regular polygon of hexagons near its middle, the altar in it. One with no room for it is an
+ordinary Voronoi cave.
+
+- The patch's cells have `floor` `flagstone`; the area's own floor is another. The cave is kept open for 2 m round it,
+  as a fixture beside a wall would shut a way.
+- **Guards:** 3 to 5 of the area's mobs, not more of them, are of one faction that attacks players, drawn from the
+  floor's spawn table: the faction by its species' summed weights, then each guard. They stand round the altar, and
+  the cells are sized for them like any mob. No stairs up is within 5 m of them.
+- **No better finds:** no finds, stairs, other mobs or other scenery but marks in the patch.
+- Its fixtures (`altarFixtures`) stand evenly round it: solid ones of two kinds by turns, fewer or none where they
+  would shut a way, and at its foot ones walked over.

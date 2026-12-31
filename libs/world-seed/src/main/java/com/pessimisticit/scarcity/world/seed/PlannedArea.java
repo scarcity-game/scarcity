@@ -3,9 +3,11 @@ package com.pessimisticit.scarcity.world.seed;
 import com.pessimisticit.scarcity.world.gen.DrawnMap;
 import com.pessimisticit.scarcity.world.gen.Layout;
 import com.pessimisticit.scarcity.world.gen.Tessellation;
+import com.pessimisticit.scarcity.world.model.Draws;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Item;
 import com.pessimisticit.scarcity.world.model.Materials;
+import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.ResourceKind;
 import com.pessimisticit.scarcity.world.model.Scenery;
 import com.pessimisticit.scarcity.world.model.Stairs;
@@ -37,7 +39,7 @@ record PlannedArea(SpawnTable spawnTable, int depth) {
                 plan.all(FloorPlan.Mob.class).stream().map(FloorPlan.Mob::variant).toList());
         double passage = population.passerRadius(GeneratedAreas.PASSER_RADIUS);
         Furnishing furnishing = new Furnishing(spawnTable, passage);
-        List<Stairs> up = List.of(GeneratedAreas.varied(rng, Stairs.up("stairs up"), layout.up()));
+        List<Stairs> up = List.of(varied(rng, Stairs.up("stairs up"), layout.up()));
         List<Inhabitant> mobs = new ArrayList<>();
         List<FilledStash> finds = new ArrayList<>();
         List<Entity> scenery = new ArrayList<>();
@@ -61,5 +63,11 @@ record PlannedArea(SpawnTable spawnTable, int depth) {
 
     private Item found(FloorPlan.Lying lying, RandomGenerator rng) {
         return spawnTable.treasure(rng, depth, lying.treasure()).withId(ResourceKind.ITEM.newId(rng));
+    }
+
+    /** {@code stairs} at {@code position}, with their mass varied around their prototype's. */
+    static Stairs varied(RandomGenerator rng, Stairs stairs, Position position) {
+        return (Stairs) stairs.withPosition(position)
+                .withMass(new Draws(rng).vary(stairs.mass(), Draws.VARIATION).value());
     }
 }

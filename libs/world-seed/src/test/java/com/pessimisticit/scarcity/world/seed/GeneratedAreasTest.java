@@ -192,8 +192,13 @@ class GeneratedAreasTest {
                     assertThat(left).as(which).contains(cellAt(generated, find.stash().position())));
         }
         DungeonBranch branch = SpawnTable.of(SpawnTable.DUNGEON).dungeonBranch();
+        // What only an altar has is AltarTest's.
+        made.remove(Scenery.ALTAR);
+        branch.altarFixtures().values().forEach(made.keySet()::removeAll);
         assertThat(made).containsOnlyKeys(Stream.of(branch.scenery(), branch.marks()).map(Map::values)
-                .flatMap(Collection::stream).flatMap(List::stream).toArray(String[]::new));
+                .flatMap(Collection::stream).flatMap(List::stream)
+                .filter(name -> branch.altarFixtures().values().stream().noneMatch(fixtures -> fixtures.contains(name)))
+                .toArray(String[]::new));
     }
 
     @Test
@@ -267,13 +272,13 @@ class GeneratedAreasTest {
         double least = SpawnTable.of(SpawnTable.DUNGEON).dungeonBranch().minFloorArea();
         for (int seed = 0; seed < 60; seed++) {
             GeneratedArea generated = GeneratedAreas.mainDungeon().make(seed % 5, new SplittableRandom(seed));
-            assertThat(GeneratedAreas.floorArea(generated.cells())).as("floor, seed " + seed)
+            assertThat(Ground.floorArea(generated.cells())).as("floor, seed " + seed)
                     .isGreaterThanOrEqualTo(least);
         }
         AreaShape.Ranges tiny = new AreaShape.Ranges(10.0, 11.0, 10.0, 11.0, 1.0, 1.1);
         GeneratedArea generated = new GeneratedAreas(tiny, SpawnTable.of(SpawnTable.DUNGEON))
                 .make(0, new SplittableRandom(1));
-        assertThat(GeneratedAreas.floorArea(generated.cells())).isPositive().isLessThan(least);
+        assertThat(Ground.floorArea(generated.cells())).isPositive().isLessThan(least);
     }
 
     @Test
@@ -400,8 +405,7 @@ class GeneratedAreasTest {
         Set<Object> seen = new HashSet<>();
         for (int seed = 0; seed < 40; seed++) {
             GeneratedArea generated = new GeneratedAreas(SMALL, Mice.TABLE).make(0, new SplittableRandom(seed));
-            String way = GeneratedAreas.STRATEGIES.get(
-                    new Draws(new SplittableRandom(seed)).categorical(GeneratedAreas.STRATEGY_WEIGHTS).value());
+            String way = Mice.STRATEGIES.get(new Draws(new SplittableRandom(seed)).categorical(Mice.WEIGHTS).value());
             seen.add(way);
             assertThat(generated.tessellation().get("type"))
                     .isEqualTo(way.replace("-maze", "").replace("-drunkards-walk", ""));
@@ -461,7 +465,7 @@ class GeneratedAreasTest {
         for (int seed = 0; seed < 60; seed++) {
             GeneratedArea generated = new GeneratedAreas(SMALL, Mice.TABLE).make(0, new SplittableRandom(seed));
             SplittableRandom rng = new SplittableRandom(seed);
-            new Draws(rng).categorical(GeneratedAreas.STRATEGY_WEIGHTS);
+            new Draws(rng).categorical(Mice.WEIGHTS);
             Material material = new Chance(rng).wallMaterial(List.of());
             assertThat(generated.material()).isEqualTo(material);
             seen.add(material.name());

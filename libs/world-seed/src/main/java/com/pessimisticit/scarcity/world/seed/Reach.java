@@ -2,6 +2,7 @@ package com.pessimisticit.scarcity.world.seed;
 
 import com.pessimisticit.scarcity.world.gen.Layout;
 import com.pessimisticit.scarcity.world.model.Cell;
+import com.pessimisticit.scarcity.world.model.Position;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.HashMap;
@@ -9,17 +10,39 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 /** Where one can go from a layout's first stairs up, by the rule a way is planned with (docs/areas.md, "Cells"). */
 final class Reach {
 
     private final Map<String, Cell> cells;
     private final Cell start;
+    private final List<Cell> open;
 
     Reach(Layout layout) {
         this.cells = new HashMap<>();
         layout.cells().forEach(cell -> cells.put(cell.id(), cell));
-        this.start = OpenFloor.at(new OpenFloor(layout).cells(), layout.up());
+        this.open = new OpenFloor(layout).cells();
+        this.start = OpenFloor.at(open, layout.up());
+    }
+
+    /** The ids of the open cells a mover of {@code radius} is kept out of by a solid piece {@code at} there. */
+    Set<String> shutBy(Position at, double pieceRadius, double radius) {
+        return open.stream().filter(cell -> cell.distanceTo(at) <= pieceRadius + radius + Furnishing.SPARE)
+                .map(Cell::id).collect(Collectors.toSet());
+    }
+
+    /**
+     * Whether a solid piece {@code at} there shuts no way to a mover of {@code radius}: every other cell stays in
+     * reach, and so is each of {@code targets}.
+     */
+    boolean passes(Position at, double pieceRadius, double radius, List<Position> targets) {
+        Set<String> shut = shutBy(at, pieceRadius, radius);
+        Set<String> wanted = cells(radius, Set.of());
+        wanted.removeAll(shut);
+        Set<String> reached = cells(radius, shut);
+        return reached.containsAll(wanted)
+                && targets.stream().allMatch(target -> reached.contains(OpenFloor.at(open, target).id()));
     }
 
     /** The ids of the cells a mover of {@code radius} can go to without entering one of {@code shut}. */

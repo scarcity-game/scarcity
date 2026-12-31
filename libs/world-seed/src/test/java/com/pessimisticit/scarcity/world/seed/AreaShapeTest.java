@@ -57,7 +57,7 @@ class AreaShapeTest {
     /** The source of area {@code seed} with its strategy and wall material drawn. */
     private static SplittableRandom afterStrategyAndMaterial(long seed) {
         SplittableRandom rng = new SplittableRandom(seed);
-        new Draws(rng).categorical(GeneratedAreas.STRATEGY_WEIGHTS);
+        new Draws(rng).categorical(Mice.WEIGHTS);
         new Chance(rng).wallMaterial(List.of());
         return rng;
     }
@@ -177,7 +177,7 @@ class AreaShapeTest {
     @Test
     void everyCornerOfTheRangesMakesAnArea() {
         int made = 0;
-        for (int way = 0; way < GeneratedAreas.STRATEGIES.size(); way++) {
+        for (int way = 0; way < Mice.STRATEGIES.size(); way++) {
             for (double w : new double[] {0.0, JUST_UNDER}) {
                 for (double h : new double[] {0.0, JUST_UNDER}) {
                     for (double side : new double[] {AreaShape.SIDE_MIN, AreaShape.SIDE_MAX}) {
@@ -198,12 +198,12 @@ class AreaShapeTest {
         assertThat(made)
                 .as("16 corners, each as a triangle, an octagon and a star, Voronoi at the fewest, middle and most "
                         + "rounds")
-                .isEqualTo((GeneratedAreas.STRATEGIES.size() + 2 * 2) * 48);
+                .isEqualTo((Mice.STRATEGIES.size() + 2 * 2) * 48);
     }
 
     /** Whether strategy {@code way} is on a Voronoi tessellation, which draws its relaxation rounds. */
     private static boolean voronoi(int way) {
-        return GeneratedAreas.STRATEGIES.get(way).startsWith("voronoi");
+        return Mice.STRATEGIES.get(way).startsWith("voronoi");
     }
 
     /**
@@ -223,7 +223,7 @@ class AreaShapeTest {
      * caves' fill.
      */
     private static Range opennessOf(int way) {
-        String name = GeneratedAreas.STRATEGIES.get(way);
+        String name = Mice.STRATEGIES.get(way);
         if (name.equals("squares")) {
             return new Range(AreaShape.ROOMS_MEAN, AreaShape.ROOMS_MIN, AreaShape.ROOMS_MAX);
         }
@@ -276,7 +276,7 @@ class AreaShapeTest {
     /** A source that gives the first draws it is told to, then continues from {@code rest}. */
     /** The middle of strategy {@code way}'s share of the categorical's unit interval. */
     private static double strategyPoint(int way) {
-        return categoricalPoint(GeneratedAreas.STRATEGY_WEIGHTS, way);
+        return categoricalPoint(Mice.WEIGHTS, way);
     }
 
     /** The middle of option {@code i}'s share of a categorical's unit interval, by {@code weights}. */

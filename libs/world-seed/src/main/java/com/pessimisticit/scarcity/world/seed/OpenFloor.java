@@ -82,7 +82,8 @@ final class OpenFloor {
         Position corner = polygon.getFirst();
         List<Double> areas = new ArrayList<>();
         for (int next = 1; next < polygon.size() - 1; next++) {
-            areas.add(Math.max(0.0, corner.cross(polygon.get(next), polygon.get(next + 1))));
+            // A vertex on the line of an edge makes a triangle of no area: all but never drawn, as a weight must be.
+            areas.add(Math.max(Double.MIN_VALUE, corner.cross(polygon.get(next), polygon.get(next + 1))));
         }
         int triangle = chance.categorical(areas) + 1;
         double along = Math.sqrt(chance.uniform(0.0, 1.0));

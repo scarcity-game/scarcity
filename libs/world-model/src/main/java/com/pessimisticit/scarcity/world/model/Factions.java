@@ -52,6 +52,12 @@ public record Factions(@JsonValue Map<String, Faction> byName) {
         return otherSide != null && own != null && own.hostileTo().contains(otherSide);
     }
 
+    /** Whether those of {@code faction} attack players on sight. */
+    public boolean attacksPlayers(String faction) {
+        Faction relations = faction == null ? null : byName.get(faction);
+        return relations != null && relations.hostileTo().contains(PLAYER);
+    }
+
     /** Whether none is listed, which also leaves the key out of JSON. */
     public boolean isEmpty() {
         return byName.isEmpty();

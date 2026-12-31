@@ -61,6 +61,58 @@ function banner({ body, accent, detail }) {
     + `<path d="M -3.4 -8.5 L -3.4 8.5" fill="none" stroke="${accent}"/>` + poly('-0.8,0 1.6,-3.4 4,0 1.6,3.4', accent);
 }
 
+// What stands round an altar. The altar catches the eye: pale stone, a dark cloth and two flames, with a faint glow.
+// The rest is quieter.
+
+/** A faint round glow, under a flame. */
+const halo = (cx, cy, r, fill, opacity) => circle(cx, cy, r, fill, ` fill-opacity="${opacity}" stroke="none"`);
+/** A small flame at (x, y), pointing up. */
+const flame = (x, y, fill) => `<path d="M ${x} ${y - 3.2} Q ${x + 1.5} ${y - 1.9} ${x + 1.7} ${y} C ${x + 1.7} ${y + 2.2} ${x - 1.7} ${y + 2.2} ${x - 1.7} ${y} Q ${x - 1.5} ${y - 1.9} ${x} ${y - 3.2} Z" fill="${fill}" stroke="none"/>`;
+
+/** A slab on a block, a cloth over its front and a bowl between two candles. */
+function altar({ body, accent, detail }) {
+  return halo(0, -0.5, 15, accent, 0.14)
+    + rect(-13, 10, 26, 4, body) + rect(-10.5, -1, 21, 11, body)
+    + poly('-4.5,-1 4.5,-1 4.5,9 0,6.5 -4.5,9', detail) + poly('-1.8,2.5 0,0.4 1.8,2.5 0,4.6', accent)
+    + rect(-14, -5, 28, 4.4, body)
+    + [-11, 7.8].map((x) => rect(x, -10, 3.2, 5, body) + flame(x + 1.6, -12, accent)).join('')
+    + `<path d="M -4.5 -8.4 C -4 -4 4 -4 4.5 -8.4 Z" fill="${accent}"/>`;
+}
+
+/** Three candles on an iron stand. */
+function candleStand({ body, accent, detail }) {
+  const iron = 'M -6 13 L 0 8.5 L 6 13 M 0 8.5 L 0 -2 M -8 -3 C -8 3 8 3 8 -3';
+  return [-8, 0, 8].map((x) => halo(x, -10, 4.4, accent, 0.14)).join('')
+    + `<path d="${iron}" fill="none" stroke-width="3.6"/><path d="${iron}" fill="none" stroke="${body}" stroke-width="1.5"/>`
+    + [-8, 0, 8].map((x) => rect(x - 2, x ? -7 : -8, 4, x ? 5 : 8, detail) + flame(x, x ? -9 : -10, accent)).join('');
+}
+
+/** A cloth hung from a crossbar on a pole that stands by itself: a banner with no wall. */
+function standard({ body, accent, detail }) {
+  return `<ellipse cx="0" cy="12.5" rx="7" ry="2.4" fill="${detail}"/>` + rect(-1.4, -12, 2.8, 24, detail)
+    + poly('-8,-10 8,-10 8,7 4,3.6 0,7 -4,3.6 -8,7', body) + poly('0,-6.5 3,-2.4 0,1.7 -3,-2.4', accent)
+    + rect(-10, -11.6, 20, 2.6, detail) + circle(0, -13, 2, accent);
+}
+
+/** A wide bowl of offerings between two stubs of candle, seen from above. */
+function offeringBowl({ body, accent, detail }) {
+  const stub = ([x, y]) => halo(x, y, 4.6, accent, 0.16) + circle(x, y, 2.6, body) + circle(x, y, 1.1, accent, ' stroke="none"');
+  const left = [[-3, -2.6, 2.6], [2.8, -1.8, 2.4], [-0.4, 2.8, 2.8]];
+  return circle(-1.5, 0, 9.6, body) + circle(-1.5, 0, 6.8, detail)
+    + left.map(([x, y, r]) => circle(x - 1.5, y, r, body)).join('')
+    + `<g stroke="none">${circle(1.8, 3.4, 1.3, accent)}${circle(-5, 2.2, 1.1, accent)}</g>`
+    + [[9.6, -8], [10, 8.4]].map(stub).join('');
+}
+
+/** A rough slab worn hollow where two knees and shins go, seen from above, the altar to its right. */
+function kneelingStone({ body, accent, detail }) {
+  const hollow = (y) => `<path d="M -9 ${y - 1.4} C -5 ${y - 2.6} 0 ${y - 3.6} 3 ${y - 2.6} C 5.6 ${y - 1.4} 5.6 ${y + 1.4} 3 ${y + 2.6} C 0 ${y + 3.6} -5 ${y + 2.6} -9 ${y + 1.4} Z" fill="${detail}" fill-opacity="0.7" stroke="none"/>`;
+  return `<path d="M -10 -10.5 L -2 -12 L 7 -10 L 8.6 -3 L 8 8 L 3 11.6 L -7 10.6 L -10.6 5 Z" fill="${body}"/>`
+    + hollow(-4.4) + hollow(4.4)
+    + `<path d="M -1 -11 L 0.6 -8.4 L -0.6 -7.4 M 7 7 L 5 6.4" fill="none" stroke="${detail}"/>`
+    + `<path d="M 6.4 -8 L 6.8 -2" fill="none" stroke="${accent}"/>`;
+}
+
 function reeds({ body, accent, detail }) {
   const stems = [[-9, 11, -11, -5], [-4.5, 12, -4, -10], [0.5, 11, 3, -6], [5, 12, 7.5, -11], [9.5, 11, 12, -3]];
   const stem = ([x1, y1, x2, y2], colour, width) => `<path d="M ${x1} ${y1} Q ${x1} ${(y1 + y2) / 2} ${x2} ${y2}" fill="none" stroke="${colour}" stroke-width="${width}"/>`;
@@ -391,6 +443,11 @@ const SCENERY = {
   stalagmite: { draw: stalagmite, fallbackColor: '#a3937a' },
   brazier: { draw: brazier, fallbackColor: '#e0762a' },
   banner: { draw: banner, fallbackColor: '#8a2a2a' },
+  altar: { draw: altar, fallbackColor: '#c4bdae' },
+  'candle-stand': { draw: candleStand, fallbackColor: '#5a5a62' },
+  standard: { draw: standard, fallbackColor: '#7a2a44' },
+  'offering-bowl': { draw: offeringBowl, fallbackColor: '#8a6a3a' },
+  'kneeling-stone': { draw: kneelingStone, fallbackColor: '#77736b' },
   reeds: { draw: reeds, fallbackColor: '#6f8a42' },
   tree: { draw: tree, fallbackColor: '#5f7a3a' },
   'giant-mushroom': { draw: giantMushroom, fallbackColor: '#b06a5a' },
