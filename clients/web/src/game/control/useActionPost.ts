@@ -58,14 +58,27 @@ function useSend(id: string, version: number) {
   return { outcome, send };
 }
 
+/** Told of each action posted for `entity`; what it returns is told the answer, null for a refusal. */
+export type OnPosted = (
+  actionSpec: ActionSpec,
+  entity: string,
+) => ((result: IntentResult | null) => void) | undefined;
+
 /** Posting actions for `entity`, one at a time, only on its turn; with none, never ready. */
-export function useActionPost(entity: Resource | undefined, myTurn: boolean): ActionPost {
+export function useActionPost(
+  entity: Resource | undefined,
+  myTurn: boolean,
+  onPosted?: OnPosted,
+): ActionPost {
   const { id = '', version = 0 } = entity ?? {};
   const { outcome, send } = useSend(id, version);
   const post = useCallback(
     (actionSpec: ActionSpec) =>
-      send((request, entityId, ifVersion) => postAction(request, entityId, actionSpec, ifVersion)),
-    [send],
+      send(
+        (request, entityId, ifVersion) => postAction(request, entityId, actionSpec, ifVersion),
+        onPosted?.(actionSpec, id),
+      ),
+    [send, onPosted, id],
   );
   const ready = myTurn && !outcome.busy && version >= outcome.settled;
   return { ready, error: outcome.error, post, send };

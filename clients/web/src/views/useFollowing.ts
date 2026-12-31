@@ -6,6 +6,7 @@ import { ownEntity } from '../game/turn.ts';
 import type { Resource } from '../resources/cache.ts';
 import { areaPath } from '../resources/routeIds.ts';
 import type { Heights } from './HeldPlace.tsx';
+import { useSetOut, type OnSetOut } from './useSetOut.ts';
 import { useStairsTrip, type Crossing } from './useStairsTrip.ts';
 
 /** How long a follower waits to learn where the entity went, or for it to come back, then takes it to be gone. */
@@ -23,6 +24,8 @@ export interface Following {
   stop: () => void;
   /** The user's own character on the stairs, whatever is followed. */
   crossing: Crossing | null;
+  /** To be told when the user's own character is sent to take stairs. */
+  onSetOut: OnSetOut;
   heights: Heights;
 }
 
@@ -62,9 +65,10 @@ export function useFollowing(where: Where): Following {
     forget();
   }, [stop, forget]);
   const toArea = useFollowAcross({ ...where, followedId: own.id ?? followedId, onLost });
-  const crossing = useStairsTrip({ ...where, ownId: own.id, toArea });
+  const { setOut, onSetOut } = useSetOut();
+  const crossing = useStairsTrip({ ...where, ownId: own.id, toArea, setOut });
   const [heights] = useState<Heights>(() => ({ controls: 0, views: 0 }));
-  return { followedId, framing, follow, stop, crossing, heights };
+  return { followedId, framing, follow, stop, crossing, onSetOut, heights };
 }
 
 export function holds(

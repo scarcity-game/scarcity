@@ -564,17 +564,11 @@ const DESCENT_BASE = '/games/00000000-0000-4000-8000-00000000000';
 const DESCENT_AREA = `/areas/${DESCENT.slice('area:'.length)}`;
 
 // The Skills panel, with two unspent points.
-/** The descent's player takes the stairs down, and the server has not said yet where to. */
+/** The descent's player takes the stairs down, and the server is still making the area they lead to. */
 async function stairsTaken(page: Page): Promise<void> {
-  await page.route(/\/api\/world\/where\?/, () => {});
-  const changes = [
-    { id: DESCENT, resourceKind: 'area', version: 4, childrenRemoved: [DESCENT_PLAYER] },
-    { id: DESCENT_PLAYER, resourceKind: 'entity', deleted: true },
-  ];
-  for (const socket of socketControl.sockets)
-    socket.send(JSON.stringify({ type: 'changes', area: DESCENT, changes }));
-  await mark(page, DESCENT_PLAYER).waitFor({ state: 'detached' });
-  await page.waitForTimeout(600); // past the delay before the loading screen
+  await page.route(/\/api\/world\/intents$/, () => {});
+  await page.getByRole('button', { name: 'Take stairs' }).click();
+  await page.locator('.stairs-screen').waitFor();
 }
 
 async function skillsPanel(page: Page): Promise<void> {
