@@ -58,7 +58,7 @@ class RoamingTest {
     }
 
     private static Memory heard(Heard... noises) {
-        return new Memory(List.of(), List.of(noises), null);
+        return new Memory(List.of(), List.of(noises), null, null);
     }
 
     @ParameterizedTest
@@ -82,9 +82,9 @@ class RoamingTest {
     void whereItLastSawAFoeBeatsANoiseUnlessThatIsLongAgo() {
         Heard west = noise(50.0, Compass.WEST, 99.0);
         Position north = new Position(0.0, 5.0);
-        Memory fresh = new Memory(List.of(new LastSeen(FOE, north, 40.0)), List.of(west), null);
+        Memory fresh = new Memory(List.of(new LastSeen(FOE, north, 40.0)), List.of(west), null, null);
         assertThat(ORIGIN.compassTo(goes(fresh, Map.of()))).isEqualTo(Compass.NORTH);
-        Memory stale = new Memory(List.of(new LastSeen(FOE, north, 39.0)), List.of(west), null);
+        Memory stale = new Memory(List.of(new LastSeen(FOE, north, 39.0)), List.of(west), null, null);
         assertThat(ORIGIN.compassTo(goes(stale, Map.of()))).isEqualTo(Compass.WEST);
     }
 

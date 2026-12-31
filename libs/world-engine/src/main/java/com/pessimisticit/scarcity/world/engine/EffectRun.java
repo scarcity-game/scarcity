@@ -12,6 +12,7 @@ import com.pessimisticit.scarcity.world.model.Factions;
 import com.pessimisticit.scarcity.world.model.Heard;
 import com.pessimisticit.scarcity.world.model.Item;
 import com.pessimisticit.scarcity.world.model.Stash;
+import com.pessimisticit.scarcity.world.model.UnseenAttack;
 import com.pessimisticit.scarcity.world.model.WorldJson;
 import com.pessimisticit.scarcity.world.model.rules.Death;
 import com.pessimisticit.scarcity.world.model.rules.Departure;
@@ -273,6 +274,11 @@ final class EffectRun implements EffectContext {
     @Override
     public void startAction(String id, ActionSpec actionInProgress) {
         followUps.add(new Work.StartAction(id, actionInProgress, self));
+    }
+
+    @Override
+    public void attacked(String id, UnseenAttack unseenAttack) {
+        decider.attacked(id, unseenAttack);
     }
 
     @Override

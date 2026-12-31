@@ -3,7 +3,6 @@ package com.pessimisticit.scarcity.world.model.rules;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.pessimisticit.scarcity.world.model.Check;
-import com.pessimisticit.scarcity.world.model.Controller;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Heard;
 import com.pessimisticit.scarcity.world.model.Position;
@@ -97,7 +96,7 @@ public final class Noise implements Effect<Noise.Params> {
         ctx.entities().forEach((id, listener) -> {
             if (ctx.playedByUser(id) && reaches(params, id, listener, ctx.time())) {
                 ctx.trigger(hear.call(heard(params, id, ctx)));
-            } else if (isMob(listener) && reaches(params, id, listener, ctx.time())) {
+            } else if (listener.keepsMemory() && reaches(params, id, listener, ctx.time())) {
                 ctx.heard(id, heard(params, listener.position(), ctx.time()));
             }
         });
@@ -107,11 +106,6 @@ public final class Noise implements Effect<Noise.Params> {
     private static boolean reaches(Params params, String id, Entity listener, double time) {
         return !id.equals(params.by()) && listener.position() != null
                 && new Hearing(listener, time).hears(params.loudnessAt(listener.position()));
-    }
-
-    /** Whether a service plays it and it keeps no area running: an npc, which does, is told nothing. */
-    private static boolean isMob(Entity listener) {
-        return listener.controller() instanceof Controller.Service && !listener.occupies();
     }
 
     private static Heard heard(Params params, Position at, double time) {

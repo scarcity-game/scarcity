@@ -270,6 +270,7 @@ the context it needs, and the response carries the chosen action.
     "factions": { "goblin": {"hostileTo": ["player"]}, "…": "…" },
     "memory": { "lastSeen": [ {"entity": "entity:…", "position": {"x": 3.5, "y": 5.5}, "time": 11.0} ],
                 "heard": [ {"kind": "fight", "loudness": 2.4, "direction": "north-east", "time": 11.5} ],
+                "unseenAttack": {"direction": "west", "time": 11.5},
                 "mind": {"mode": "flee", "since": 9.0, "nerve": 0.31, "goal": {"x": 5.5, "y": 2.5}, "alarmed": 11.0, "awake": 0.0, "stuck": 8.0, "provoked": 11.0} },
     "passage": 0.32
   }
@@ -291,8 +292,8 @@ the context it needs, and the response carries the chosen action.
   `world` applies it as an intent of the principal, with `ifVersion` the turn's
   `version`. Inside an advance there is no version to check.
 - **Falling asleep.** A service answers `sleep` for a mob with nothing to do: awake for
-  30 s of game time (each service's `sleep.quiet`) in which it saw no foe and heard
-  nothing, with nobody to follow, no player's or npc's character in sight, and not
+  30 s of game time (each service's `sleep.quiet`) in which it saw no foe, heard
+  nothing and wasn't attacked unseen, with nobody to follow, no player's or npc's character in sight, and not
   fleeing (`Slumber`, `libs/behaviour`). `mind.awake` has since when it is
   awake: its first turn since it was made or last slept.
 - **The outbox.** If the advance commits with an active entity whose service
@@ -359,6 +360,17 @@ An action or effect that makes a noise says how loud it is, by triggering the
   (`heard`): it gets no `hear`. That isn't acting upon it, so it interrupts and
   writes nothing, except that a dormant mob wakes ("Dormant mobs").
 
+### Unseen attacks
+A blow or a throw (`libs/combat`, `Attack`) at a creature that doesn't perceive
+its attacker at that moment ("Line of sight") tells it **the direction** the
+attack came from, one of the eight, absent when right there: hit or miss, once
+per attack, with no draw. **Never who, how far away or where.**
+- A user's creature gets a `feel` effect, which also says whether it hit.
+- A mob learns it into its memory (`unseenAttack`), as it does a noise.
+- An npc is told nothing.
+- A mob acts on it as its intelligence says ([`libs/behaviour`](../libs/behaviour/AGENTS.md));
+  none falls asleep within `sleep.quiet` of it.
+
 ### Memory
 `world` keeps a mob's memory and sends it as `memory`:
 - **`lastSeen`** has the creatures it is hostile to, each where and when it last
@@ -371,6 +383,9 @@ An action or effect that makes a noise says how loud it is, by triggering the
   game time. It is left out when empty. A noise is in it from the moment it sounds,
   so a later turn in the same advance has it, and it is saved even if the mob has
   no turn.
+- **`unseenAttack`** is the latest attack by one it didn't perceive ("Unseen
+  attacks"): `direction` (absent when from right there) and `time`. It is kept
+  and saved as a noise is, and left out when there is none.
 - **Cells** a mob has been sent are sent again whenever they are in range. No
   mob knows an area from the start. A new area's warm-up is its time to look
   round. A cell that gets a new id has to be seen again.

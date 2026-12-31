@@ -21,7 +21,7 @@ class Brawler {
                 can.withdraw(),
                 can.contemplate(can.fight()),
                 can.follow(),
-                can.contemplate(can.search(), can.listen(), can.roam()),
+                can.contemplate(can.trackNewAttack(), can.search(), can.trackAttack(), can.listen(), can.roam()),
                 can.pause());
     }
 }

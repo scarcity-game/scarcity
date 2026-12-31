@@ -77,9 +77,13 @@ public final class Behaviours {
         return new Nerve(set("flee", settings.fleeSettings()).until(), rng);
     }
 
-    /** Once it has lost its nerve, gets out of its foes' sight and rests; cornered, it strikes. */
+    /**
+     * Once it has lost its nerve, gets out of its foes' sight and rests; cornered, it strikes. With none in sight it
+     * first runs from an unseen attack.
+     */
     public Behaviour flee() {
-        return new Flee(new Flight(paths), new Blow(quarry), pausing());
+        return first(new Retreat(quarry, new Heading(paths, true), underFire(), pausing()),
+                new Flee(new Flight(paths), new Blow(quarry), pausing()));
     }
 
     /** Never takes a turn: it decides whether somebody provokes the mob. Put it before what goes by that. */
@@ -123,9 +127,19 @@ public final class Behaviours {
         return new Search(quarry, paths, set("search", settings.searchSettings()).maxAge());
     }
 
+    /** With no foe in sight, goes the way an unseen attack came from, if it came since it last saw one. */
+    public Behaviour trackNewAttack() {
+        return new Tracking(quarry, new Heading(paths, true), underFire(), pausing(), true);
+    }
+
+    /** The same however long ago it last saw a foe: after {@link #search}, before {@link #listen}. */
+    public Behaviour trackAttack() {
+        return new Tracking(quarry, new Heading(paths, true), underFire(), pausing(), false);
+    }
+
     /** With no foe in sight, goes toward a noise. */
     public Behaviour listen() {
-        return new Listening(quarry, paths, set("listen", settings.listenSettings()).maxAge());
+        return new Listening(quarry, new Heading(paths, false), set("listen", settings.listenSettings()).maxAge());
     }
 
     /** With no foe in sight, goes anywhere there is a way to. */
@@ -152,6 +166,10 @@ public final class Behaviours {
     /** Waits a moment, always: last, it is what a mob does with nothing to do. */
     public Behaviour pause() {
         return pausing();
+    }
+
+    private UnderFire underFire() {
+        return new UnderFire(set("attacked", settings.attackedSettings()).maxAge());
     }
 
     private Fight fighting() {

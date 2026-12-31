@@ -2,6 +2,7 @@ package com.pessimisticit.scarcity.grazer;
 
 import com.pessimisticit.scarcity.behaviour.TestBehaviours;
 import com.pessimisticit.scarcity.combat.Combat;
+import com.pessimisticit.scarcity.combat.Throw;
 import com.pessimisticit.scarcity.controller.Choice.Situation;
 import com.pessimisticit.scarcity.controller.Chooser;
 import com.pessimisticit.scarcity.controller.Planner;
@@ -18,7 +19,10 @@ import com.pessimisticit.scarcity.world.model.Attributes;
 import com.pessimisticit.scarcity.world.model.Cell;
 import com.pessimisticit.scarcity.world.model.Controller;
 import com.pessimisticit.scarcity.world.model.Entity;
+import com.pessimisticit.scarcity.world.model.Factions;
 import com.pessimisticit.scarcity.world.model.Heard;
+import com.pessimisticit.scarcity.world.model.Item;
+import com.pessimisticit.scarcity.world.model.ItemPrototypes;
 import com.pessimisticit.scarcity.world.model.Materials;
 import com.pessimisticit.scarcity.world.model.Memory;
 import com.pessimisticit.scarcity.world.model.Player;
@@ -27,6 +31,7 @@ import com.pessimisticit.scarcity.world.model.Prototypes;
 import com.pessimisticit.scarcity.world.model.ResourceKind;
 import com.pessimisticit.scarcity.world.model.Turn;
 import com.pessimisticit.scarcity.world.model.TurnAnswer;
+import com.pessimisticit.scarcity.world.model.UnseenAttack;
 import com.pessimisticit.scarcity.world.model.WorldJson;
 import com.pessimisticit.scarcity.world.model.mesh.CellMesh;
 import com.pessimisticit.scarcity.world.model.rules.AreaView;
@@ -43,7 +48,8 @@ import java.util.TreeMap;
 
 /**
  * One creature and a hero in a walled meadow, 20 by 12 m, with a wall across it at x 10 to 11 from y 0 to 8: the way
- * between the halves is at its top. The creature is played by grazer's own settings through the engine.
+ * between the halves is at its top. The creature is played by grazer's own settings through the engine. The hero can
+ * throw a pebble at it from anywhere ({@link #pelt}).
  */
 final class Meadow implements Decider {
 
@@ -52,6 +58,7 @@ final class Meadow implements Decider {
     static final String SELF = "entity:00000000-0000-4000-8000-0000000000e1";
     private static final Controller USER = new Controller.User("00000000-0000-4000-8000-0000000000aa");
     private static final double RANGE = 8.0;
+    private static final String PEBBLE = "item:00000000-0000-4000-8000-000000000008";
     private static final Map<String, Cell> CELLS = cells();
 
     private final Planner planner;
@@ -91,7 +98,8 @@ final class Meadow implements Decider {
     static Entity hero(Position at) {
         return new Player("human", "hero").withPosition(at).withMass(70_000.0).withRadius(0.3).withDamageable(true)
                 .withSpeed(1.0).withHp(1000.0).withMaxHp(1000.0).withAttributes(new Attributes(4.0, 4.0, 4.0, 4.0))
-                .withActions(List.of("step", "wait", "strike")).withController(USER).withId(HERO).withVersion(1);
+                .withActions(List.of("step", "wait", "strike", "throw")).withController(USER).withId(HERO)
+                .withVersion(1);
     }
 
     Entity self() {
@@ -137,10 +145,17 @@ final class Meadow implements Decider {
         act(Step.INSTANCE.spec(new Step.Params(to)));
     }
 
+    /** The hero throws a pebble at it. */
+    void pelt() {
+        act(Throw.specFor(PEBBLE, SELF));
+    }
+
     /** The hero does {@code actionSpec}, and the area runs to its next turn. */
     void act(ActionSpec actionSpec) {
-        AdvanceResult result = new Engine(Combat.standard(), this).advance(AreaSnapshot.of(area,
-                List.copyOf(entities.values())), Intent.of(HERO, actionSpec, USER), rng, nextSeq);
+        Item pebble = ItemPrototypes.standard().get("pebble").withId(PEBBLE).withVersion(1);
+        AdvanceResult result = new Engine(Combat.standard(), this).advance(new AreaSnapshot(area,
+                List.copyOf(entities.values()), new TreeMap<>(Map.of(HERO, List.of(pebble))), Map.of(),
+                new TreeMap<>(), Factions.standard()), Intent.of(HERO, actionSpec, USER), rng, nextSeq);
         area = result.area();
         nextSeq = result.lastSeq() + 1;
         for (Write write : result.writes()) {
@@ -173,6 +188,13 @@ final class Meadow implements Decider {
         memory = answer.mind() == null ? memory : memory.withMind(answer.mind());
         done.add(answer.actionSpec().type());
         return Optional.of(new Decision(answer.actionSpec(), answer.reported()));
+    }
+
+    @Override
+    public void attacked(String id, UnseenAttack unseenAttack) {
+        if (id.equals(SELF)) {
+            memory = memory.attacked(unseenAttack);
+        }
     }
 
     @Override

@@ -18,7 +18,7 @@ public record Combat(Catalogue catalogue) {
 
     /**
      * The catalogue with {@code strike}, {@code bash}, {@code throw}, {@code melee-attack}, {@code cleave},
-     * {@code line-attack} and {@code damage}; a hit's damage kills at 0 hp (#450). The catalogue has no
+     * {@code line-attack}, {@code damage} and {@code feel}; a hit's damage kills at 0 hp (#450). The catalogue has no
      * {@code damage} of its own.
      */
     public Catalogue withFighting() {
@@ -30,7 +30,7 @@ public record Combat(Catalogue catalogue) {
         LineAttack lineAttack = new LineAttack(damage, discoverSkill, settle, new Break(settle), Noise.INSTANCE);
         return catalogue.with(
                 List.of(new Strike(meleeAttack, cleave), new Bash(meleeAttack), new Throw(lineAttack)),
-                List.of(meleeAttack, cleave, lineAttack, damage));
+                List.of(meleeAttack, cleave, lineAttack, damage, Feel.INSTANCE));
     }
 
     /** {@link Catalogue#standard()} with the fighting rules: what services/world runs. */

@@ -1,13 +1,16 @@
 package com.pessimisticit.scarcity.combat;
 
+import com.pessimisticit.scarcity.world.model.Compass;
 import com.pessimisticit.scarcity.world.model.Draw;
 import com.pessimisticit.scarcity.world.model.Entity;
+import com.pessimisticit.scarcity.world.model.UnseenAttack;
 import com.pessimisticit.scarcity.world.model.Uses;
 import com.pessimisticit.scarcity.world.model.WeaponStats;
 import com.pessimisticit.scarcity.world.model.rules.DiscoverSkill;
 import com.pessimisticit.scarcity.world.model.rules.Effect;
 import com.pessimisticit.scarcity.world.model.rules.EffectContext;
 import com.pessimisticit.scarcity.world.model.rules.Proc;
+import com.pessimisticit.scarcity.world.model.rules.Sight;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -15,13 +18,16 @@ import java.util.List;
  * What a blow and a throw share ({@link MeleeAttack}, {@link LineAttack}): the target counts the attacker among its
  * {@code foes}, hit or miss; the logged {@code hit} draw decides, and says whether a hit is crushing
  * ({@link MeleeAttack#crushingAbove}); both discover the skills they used; and a hit draws the
- * weapon's {@link Procs} and triggers {@code damage}, then what they set off, unless the target dodges it.
+ * weapon's {@link Procs} and triggers {@code damage}, then what they set off, unless the target dodges it. Hit or
+ * miss, a target that doesn't perceive the attacker learns which way it came from (docs/actions.md, "Unseen
+ * attacks").
  */
 final class Attack {
 
     private final Effect<Damage.Params> damage;
     private final Effect<DiscoverSkill.Params> discoverSkill;
     private final Procs procs;
+    private final Effect<Feel.Params> feel;
 
     /** Whether these are melee blows, whose damage names the striker: a throw's doesn't. */
     private final boolean melee;
@@ -30,6 +36,7 @@ final class Attack {
         this.damage = damage;
         this.discoverSkill = discoverSkill;
         this.procs = procs;
+        this.feel = Feel.INSTANCE;
         this.melee = melee;
     }
 
@@ -68,6 +75,7 @@ final class Attack {
     Outcome run(String source, String target, WeaponStats weapon, EffectContext ctx) {
         Aimed aimed = aim(source, target, weapon, ctx);
         if (!aimed.onTarget()) {
+            sensed(source, target, false, ctx);
             fought(source, false, List.of(target), ctx);
             return new Outcome(aimed.blow(), false, null, null, null);
         }
@@ -95,14 +103,39 @@ final class Attack {
         Entity struck = ctx.peek(target);
         if (struck.left(Uses.Use.DODGE, ctx.time()) > 0.0) {
             change(target, struck.spent(Uses.Use.DODGE, 1.0, ctx.time()), ctx);
+            sensed(source, target, false, ctx);
             return Landing.DODGED;
         }
         Entity striker = ctx.peek(source);
         List<Proc> setOff = procs.draw(striker, weapon, ctx);
+        // Before the damage, which may kill the target: what it felt is still its to be told.
+        sensed(source, target, true, ctx);
         ctx.trigger(damage.call(Damage.Params.of(target, striker.position(), aimed.damageRoll(Procs.damage(setOff)),
                 weapon.damageTypes(), melee ? source : null)));
         setOff.forEach(proc -> proc.effects(source, target).forEach(ctx::trigger));
         return Landing.of(setOff);
+    }
+
+    /**
+     * Tells {@code target}, if it doesn't perceive {@code source}, which way an attack that {@code hit} or not came
+     * from: one a user plays by an effect of its own, a mob into its memory, an npc not at all. No draws.
+     */
+    void sensed(String source, String target, boolean hit, EffectContext ctx) {
+        Entity struck = ctx.peek(target);
+        boolean user = ctx.playedByUser(target);
+        if (!user && !struck.keepsMemory()) {
+            return;
+        }
+        Entity striker = ctx.peek(source);
+        if (Sight.of(struck, ctx).perceives(striker)) {
+            return;
+        }
+        Compass direction = struck.position().compassTo(striker.position());
+        if (user) {
+            ctx.trigger(feel.call(new Feel.Params(target, direction, hit)));
+        } else {
+            ctx.attacked(target, new UnseenAttack(direction, ctx.time()));
+        }
     }
 
     /** What a blow does to the effects on both sides: one that {@code hit} is counted, and any is a fight. */

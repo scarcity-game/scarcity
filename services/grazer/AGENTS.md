@@ -13,10 +13,13 @@ are [`libs/service-controller`](../../libs/service-controller/AGENTS.md)'s.
 - **Left alone it minds nobody:** it neither yells at, goes for nor follows whoever it
   sees, and doesn't look for noises. Nor does it step nearer to them, or it would walk up to
   somebody who stands still and be confronted by that.
-- **It is confronted** by one of its `foes` in sight, however far, or by anything it is
-  hostile to that comes too near. `foes` are for ever, so one it has calmed down from
+- **It is confronted** by one of its `foes` in sight, however far, by anything it is
+  hostile to that comes too near, or by an attack from one it doesn't perceive
+  (`docs/actions.md`, "Unseen attacks"): then one that fights goes that way and a timid
+  one the other. `foes` are for ever, so one it has calmed down from
   provokes it again on sight if they ever attacked it.
-- **It calms down** `confront.patience` after it last saw anyone it is hostile to.
+- **It calms down** `confront.patience` after it last saw anyone it is hostile to, or
+  was attacked unseen.
   `Mind.provoked` has when that was. Until then one that fights goes to where it last
   saw them.
 - It calls nobody and keeps nothing between turns but the mind it answers with

@@ -17,7 +17,9 @@ planning are [`libs/service-controller`](../../libs/service-controller/AGENTS.md
 A beast starts in `hunt`. Its `nerve`, the share of its hp below which it flees, is
 drawn then, once, around `Species.fleesBelow()`.
 
-- **hunt**: after a foe, or looking for one.
+- **hunt**: after a foe, or looking for one. An unseen attack (`docs/actions.md`,
+  "Unseen attacks") draws it before any noise, and before where it last saw a foe if
+  that is older.
 - **gather**: a species that hunts in packs, unhurt and near its quarry, waits while
   another of its kind it can see is farther from the quarry, for at most
   `gather.patience`.
@@ -27,7 +29,8 @@ drawn then, once, around `Species.fleesBelow()`.
   hidden from every place it sees or last saw a foe. Else it goes to a hiding place it
   can reach before them, keeping the one it chose while that still hides it; else
   straight away from them. Cornered, it strikes if it can. Fleeing makes no draws,
-  and it neither yells nor sleeps.
+  and it neither yells nor sleeps. With no foe in sight it runs from an unseen attack
+  before it rests.
 
 Build and test, from this directory (no Docker):
 `mvn -B -f ../../pom.xml -pl services/predator -am verify`.

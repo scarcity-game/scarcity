@@ -23,7 +23,9 @@ class Grazer {
                         can.ifTimid(can.flee()),
                         can.withdraw(),
                         can.contemplate(can.fight()),
+                        can.trackNewAttack(),
                         can.search(),
+                        can.trackAttack(),
                         can.pause()),
                 can.graze(),
                 can.pause());

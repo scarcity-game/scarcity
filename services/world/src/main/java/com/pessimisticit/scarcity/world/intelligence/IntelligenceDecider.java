@@ -11,6 +11,7 @@ import com.pessimisticit.scarcity.world.model.Mind;
 import com.pessimisticit.scarcity.world.model.Turn;
 import com.pessimisticit.scarcity.world.model.TurnAnswer;
 import com.pessimisticit.scarcity.world.model.TurnRequest;
+import com.pessimisticit.scarcity.world.model.UnseenAttack;
 import com.pessimisticit.scarcity.world.model.rules.AreaView;
 import java.time.Clock;
 import java.time.Instant;
@@ -98,6 +99,11 @@ public class IntelligenceDecider {
         @Override
         public Optional<Decision> decide(AreaView areaView, Turn turn) {
             return IntelligenceDecider.this.decide(areaView, turn, deadline, areaMemories);
+        }
+
+        @Override
+        public void attacked(String id, UnseenAttack unseenAttack) {
+            areaMemories.attacked(id, unseenAttack);
         }
 
         @Override

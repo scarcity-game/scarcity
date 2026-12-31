@@ -5,6 +5,7 @@ import com.pessimisticit.scarcity.world.model.Heard;
 import com.pessimisticit.scarcity.world.model.Memory;
 import com.pessimisticit.scarcity.world.model.Mind;
 import com.pessimisticit.scarcity.world.model.TurnRequest;
+import com.pessimisticit.scarcity.world.model.UnseenAttack;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -69,6 +70,11 @@ public final class AreaMemories {
     /** {@code mob} heard {@code heard}, whether or not it has a turn in this advance. */
     public void hear(String mob, Heard heard) {
         put(mob, of(mob).hearing(heard));
+    }
+
+    /** {@code mob} was attacked by one it didn't perceive, whether or not it has a turn in this advance. */
+    public void attacked(String mob, UnseenAttack unseenAttack) {
+        put(mob, of(mob).attacked(unseenAttack));
     }
 
     private Set<String> seen(String mob) {

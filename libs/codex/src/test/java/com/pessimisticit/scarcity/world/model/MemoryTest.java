@@ -61,6 +61,18 @@ class MemoryTest {
                 IntStream.range(0, Memory.MAX_SEEN).mapToObj(rank -> (double) (Memory.MAX_SEEN + 3 - rank)).toList());
     }
 
+    @Test
+    void itRemembersTheLatestUnseenAttackAsLongAsANoise() {
+        Memory memory = Memory.NONE.attacked(new UnseenAttack(Compass.EAST, 1.0))
+                .attacked(new UnseenAttack(Compass.WEST, 5.0)).hearing(noise(6.0));
+        assertThat(memory.unseenAttack()).isEqualTo(new UnseenAttack(Compass.WEST, 5.0));
+        assertThat(sight().remembered(memory, List.of(), 65.0).unseenAttack()).isNotNull();
+        assertThat(sight().remembered(memory, List.of(), 65.1).unseenAttack()).isNull();
+        String json = WorldJson.MODEL.toJson(memory);
+        assertThat(WorldJson.MODEL.fromJson(json, Memory.class)).isEqualTo(memory);
+        assertThat(WorldJson.MODEL.toJson(Memory.NONE)).doesNotContain("unseenAttack");
+    }
+
     private static Heard noise(double time) {
         return new Heard(Noise.Kind.FIGHT, 2.0, Compass.WEST, time);
     }

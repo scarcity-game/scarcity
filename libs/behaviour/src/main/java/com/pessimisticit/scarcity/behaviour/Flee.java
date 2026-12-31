@@ -18,10 +18,11 @@ record Flee(Flight flight, Blow blow, Pause pause) implements Behaviour {
             return Options.pass(turn);
         }
         if (flight.hidden(turn)) {
-            return new Options(List.of(pause.plan()), mind.toward(null));
+            return new Options(List.of(pause.plan()), mind.toward(null).leaving(null));
         }
         return flight.run(turn, mind.goal())
-                .map(run -> new Options(List.of(run.plan()), mind.toward(run.goal())))
-                .orElseGet(() -> new Options(List.of(blow.plan(turn).orElseGet(pause::plan)), mind.toward(null)));
+                .map(run -> new Options(List.of(run.plan()), mind.toward(run.goal()).leaving(null)))
+                .orElseGet(() -> new Options(List.of(blow.plan(turn).orElseGet(pause::plan)),
+                        mind.toward(null).leaving(null)));
     }
 }

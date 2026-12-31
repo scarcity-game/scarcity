@@ -7,15 +7,18 @@ import com.pessimisticit.scarcity.controller.Choice.Plan;
 import com.pessimisticit.scarcity.controller.Choice.Situation;
 import com.pessimisticit.scarcity.controller.TurnFrame;
 import com.pessimisticit.scarcity.world.model.Area;
+import com.pessimisticit.scarcity.world.model.Compass;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Factions;
 import com.pessimisticit.scarcity.world.model.LastSeen;
 import com.pessimisticit.scarcity.world.model.Memory;
 import com.pessimisticit.scarcity.world.model.Mind;
 import com.pessimisticit.scarcity.world.model.Position;
+import com.pessimisticit.scarcity.world.model.UnseenAttack;
 import com.pessimisticit.scarcity.world.model.WorldJson;
 import com.pessimisticit.scarcity.world.model.rules.AreaView;
 import com.pessimisticit.scarcity.world.model.rules.Step;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.SplittableRandom;
@@ -126,4 +129,48 @@ class GrazerTest {
                 .containsExactly(Mind.Mode.HUNT, null);
         assertThat(meadow.hero().hp()).isEqualTo(1000.0);
     }
+
+    @Test
+    void aBoarPeltedFromOutOfSightClosesInAndStrikes() {
+        Meadow meadow = new Meadow("wild-boar", new Position(9.7, 10.0), new Position(1.0, 10.0));
+        assertThat(meadow.seen()).isFalse();
+        meadow.pelt();
+        assertThat(meadow.memory().unseenAttack().direction()).isEqualTo(Compass.WEST);
+        meadow.waitFor(12);
+        assertThat(meadow.done()).contains("strike");
+    }
+
+    @Test
+    void aStagPeltedFromOutOfSightRunsAwayAndThenRests() {
+        Meadow meadow = new Meadow("great-stag", new Position(9.7, 10.0), new Position(1.0, 10.0));
+        meadow.pelt();
+        double before = meadow.apart();
+        meadow.waitFor(3);
+        assertThat(meadow.done()).containsOnly("step");
+        assertThat(meadow.apart()).isGreaterThan(before + 3.0);
+        assertThat(meadow.memory().mind().mode()).isEqualTo(Mind.Mode.FLEE);
+        meadow.waitFor(30);
+        meadow.done();
+        assertThat(meadow.memory().mind()).extracting(Mind::mode, Mind::provoked)
+                .containsExactly(Mind.Mode.HUNT, null);
+    }
+
+    @ParameterizedTest
+    @ValueSource(doubles = {0.8, 6.0, 11.2})
+    void aStagWithItsBackToAWallDoesNotGoToAndFro(double y) {
+        Meadow meadow = new Meadow("great-stag", new Position(18.6, y), new Position(12.0, y));
+        meadow.put(new Position(1.0, 10.0));
+        meadow.attacked(Meadow.SELF, new UnseenAttack(Compass.WEST, 0.0));
+        List<Position> places = new ArrayList<>(List.of(meadow.self().position()));
+        for (int i = 0; i < 18; i++) {
+            meadow.waitFor(1);
+            Position now = meadow.self().position();
+            if (now.distanceTo(places.getLast()) > 0.01) {
+                assertThat(places).as("it was here before").noneMatch(place -> place.distanceTo(now) < 0.01);
+                places.add(now);
+            }
+        }
+        assertThat(places).hasSizeGreaterThan(1);
+    }
 }
+

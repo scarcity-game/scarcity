@@ -15,6 +15,8 @@ planning are [`libs/service-controller`](../../libs/service-controller/AGENTS.md
   fight simulator shares. A weight in `controller.weights` multiplies what an action is
   worth; 0 switches it off, and then nothing is weighed against it.
 - **It throws only with a foe first on the line**, though a throw passes by whoever is in the way.
+- An unseen attack (`docs/actions.md`, "Unseen attacks") draws it before any noise, and
+  before where it last saw a foe if that is older.
 - **Outside a fight it has one option a turn**, but for the pause of `contemplate`.
 - It waits when there is no way to its foe and nothing else to do about it: something may be in the way, and
   waiting gives it its turn to move.

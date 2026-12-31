@@ -481,17 +481,54 @@ const NOISE_CHANGES = [
   },
 ];
 
-// Noises out of sight, and who sleeps: the kobold in sight does; the jackal did when it was last seen.
-async function noises(page: Page): Promise<void> {
+// Two darts from out of sight, a hit and a miss: each attack's line says where it came from.
+const STRUCK = { source: 'entity:00000000-0000-4000-8000-0000000000ff', target: FOG_PLAYER };
+const DART = { thrown: 'dart', point: { x: 12.5, y: 11.9 } };
+const FELT = { target: FOG_PLAYER, direction: 'north-west' };
+const UNSEEN_ENTRIES = [
+  { seq: 1, type: 'line-attack', params: STRUCK, result: { ...DART, hit: FOG_PLAYER } },
+  { seq: 2, type: 'feel', params: { ...FELT, hit: true }, cause: 1 },
+  {
+    seq: 3,
+    type: 'damage',
+    params: { target: FOG_PLAYER },
+    cause: 1,
+    result: { hpBefore: 31, hpAfter: 28.6, taken: 2.4 },
+  },
+  { seq: 4, type: 'line-attack', params: STRUCK, result: { ...DART, hit: null } },
+  { seq: 5, type: 'feel', params: { ...FELT, hit: false }, cause: 4 },
+].map(({ seq, type, params, result, cause }) => ({
+  seq,
+  time: seq < 4 ? 100.2 : 101.7,
+  area: FOG,
+  kind: 'effect',
+  cause: cause ?? null,
+  root: 1,
+  resource: null,
+  draws: [],
+  changes: [],
+  category: 'game',
+  type: type === 'damage' ? 'damage' : 'attack',
+  level: 7,
+  loggedEffect: { type, params },
+  result,
+}));
+
+// Serves `entries` as the fog area's log, and tells the open page that they happened.
+async function happen(
+  page: Page,
+  entries: readonly { seq: number }[],
+  changes: readonly unknown[],
+): Promise<void> {
   await page.route('**/api/world/log?*', (route) => {
     const after = Number(new URL(route.request().url()).searchParams.get('after') ?? 0);
     return route.fulfill({
       status: 200,
       contentType: 'application/json',
       body: JSON.stringify({
-        entries: NOISE_ENTRIES.filter((entry) => entry.seq > after),
+        entries: entries.filter((entry) => entry.seq > after),
         first: 1,
-        last: NOISE_ENTRIES.length,
+        last: entries.length,
       }),
     });
   });
@@ -501,10 +538,24 @@ async function noises(page: Page): Promise<void> {
         type: 'changes',
         area: FOG,
         fromLogSeq: 0,
-        logSeq: NOISE_ENTRIES.length,
-        changes: NOISE_CHANGES,
+        logSeq: entries.length,
+        changes,
       }),
     );
+}
+
+async function unseenAttack(page: Page): Promise<void> {
+  await happen(page, UNSEEN_ENTRIES, []);
+  await page
+    .getByText(/misses!|and misses/)
+    .first()
+    .waitFor();
+  await page.mouse.move(4, 700);
+}
+
+// Noises out of sight, and who sleeps: the kobold in sight does; the jackal did when it was last seen.
+async function noises(page: Page): Promise<void> {
+  await happen(page, NOISE_ENTRIES, NOISE_CHANGES);
   await page.getByText(/you hear a (yell|howl) to the west/).waitFor();
   await page.locator(`[data-asleep="${FOG_KOBOLD}"]`).waitFor({ state: 'attached' }); // the map has played the entries
   await page.mouse.move(4, 700);
@@ -1251,6 +1302,7 @@ export const scenes: Scene[] = [
   { name: 'fog-floor-hover', path: FOG_PATH, title: 'Dungeon 3', show: rememberedFloorHover },
   { name: 'fog-remembered-hover', path: FOG_PATH, title: 'Dungeon 3', show: rememberedHover },
   { name: 'noises', path: FOG_PATH, title: 'Dungeon 3', show: noises },
+  { name: 'unseen-attack', path: FOG_PATH, title: 'Dungeon 3', show: unseenAttack },
   {
     name: 'noises-log',
     path: FOG_PATH,

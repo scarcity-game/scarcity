@@ -26,6 +26,7 @@ public record BehaviourSettings(
         @Valid @Name("gather") GatherSettings gatherSettings,
         @Valid @Name("search") SearchSettings searchSettings,
         @Valid @Name("listen") ListenSettings listenSettings,
+        @Valid @Name("attacked") AttackedSettings attackedSettings,
         @Valid @Name("drift") DriftSettings driftSettings,
         @Valid @Name("confront") ConfrontSettings confrontSettings,
         @Valid @Name("graze") GrazeSettings grazeSettings,
@@ -65,6 +66,10 @@ public record BehaviourSettings(
 
     /** It goes toward a noise only if it heard it at most {@code maxAge} ago. */
     public record ListenSettings(@PositiveOrZero double maxAge) {
+    }
+
+    /** It goes toward an unseen attack, or flees from it, only if that was at most {@code maxAge} ago. */
+    public record AttackedSettings(@PositiveOrZero double maxAge) {
     }
 
     /** The spread, in radians, of the headings one that drifts takes around the straight line to its prey. */

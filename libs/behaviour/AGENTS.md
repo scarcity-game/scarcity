@@ -30,9 +30,11 @@ Depends on `libs/service-controller`, `libs/combat` and `libs/pathfinding`.
   the area waits for ever: step through `Paths` or `Quarry.step`.
 - **A path to a point inside a wall ends in the wall**, so a step toward a point that
   is only a direction has to be clear (`Situation.clearStep`).
-- **A noise gives only a direction, the same from wherever the mob stands**, so a step
-  toward it never leads back to where the last one began (`Mind.left`). Otherwise it
-  swings between two points, a turn each time, and slows every advance.
+- **A noise or an unseen attack gives only a direction, the same from wherever the mob
+  stands**, so a step by it (`Heading`) never leads back to where the last one began
+  (`Mind.left`), and never sets out backwards. Otherwise it swings between two points,
+  a turn each time, and slows every advance. So what rewrites a mind mid-flight keeps
+  `left`.
 - `Alarm` and `Slumber` go by `Mode.FLEE`: one that flees neither yells nor sleeps. So
   what sets the mode (`Nerve`, `Confrontation`) comes before them, and they before what
   runs (`Flee`, `Withdrawal`): a mob that flees from a foe has seen it all the same.

@@ -26,11 +26,13 @@ import com.pessimisticit.scarcity.world.model.Mind;
 import com.pessimisticit.scarcity.world.model.Mind.Mode;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Stairs;
+import com.pessimisticit.scarcity.world.model.UnseenAttack;
 import com.pessimisticit.scarcity.world.model.rules.Noise;
 import com.pessimisticit.scarcity.world.model.rules.Sleep;
 import com.pessimisticit.scarcity.world.model.rules.Traverse;
 import com.pessimisticit.scarcity.world.model.rules.Yell;
 import java.util.List;
+import java.util.function.IntFunction;
 import java.util.stream.LongStream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -267,6 +269,42 @@ class HunterTest {
         assertThat(turn.clearStep(along)).isTrue();
     }
 
+    @Test
+    void itFollowsAnUnseenAttackThoughTheNoiseOfWhatHitItWasRightHere() {
+        Memory memory = Memory.NONE.hearing(new Heard(Noise.Kind.FIGHT, 40.0, null, 1.0))
+                .hearing(new Heard(Noise.Kind.FIGHT, 30.0, Compass.EAST, 1.0))
+                .attacked(new UnseenAttack(Compass.WEST, 1.0));
+        Entity lynx = beast("lynx", SELF, new Position(3.0, 3.5), 1.0);
+        assertThat(lynx.position().compassTo(to(hunter(1).plan(turn(lynx, 2.0, memory))))).isEqualTo(Compass.WEST);
+    }
+
+    @Test
+    void oneThatLostItsNerveRunsTheOtherWayFromAnUnseenAttack() {
+        Memory memory = Memory.NONE.attacked(new UnseenAttack(Compass.WEST, 1.0));
+        Entity lynx = beast("lynx", SELF, new Position(1.5, 3.5), 0.1);
+        Plan flight = hunter(1).plan(turn(lynx, 2.0, memory));
+        assertThat(lynx.position().compassTo(to(flight))).isEqualTo(Compass.EAST);
+        assertThat(mind(flight).mode()).isEqualTo(Mode.FLEE);
+        assertThat(type(hunter(1).plan(turn(lynx, 62.0, memory)))).as("long after, it rests").isEqualTo("wait");
+    }
+
+    /** Toward where an unseen attack came from, and away from it, however the walls stand. */
+    @ParameterizedTest
+    @EnumSource(Compass.class)
+    void underAnUnseenAttackItNeverTurnsBackToWhereItJustWas(Compass direction) {
+        for (double share : List.of(1.0, 0.1)) {
+            for (int start = 0; start < 60; start += 4) {
+                Position from = new Position(0.7 + 1.43 * (start % 6), 0.7 + 0.93 * (start / 6));
+                if (from.x() > 3.5 && from.x() < 5.5 && from.y() < 7.5) {
+                    continue;
+                }
+                assertThat(turnsBack(beast("jackal", SELF, from, share),
+                        time -> Memory.NONE.attacked(new UnseenAttack(direction, 1.0))))
+                        .as("with " + share + " of its hp from " + from).isZero();
+            }
+        }
+    }
+
     /** The noise goes on, always from the same direction, as of a fight behind a wall. */
     @ParameterizedTest
     @EnumSource(Compass.class)
@@ -277,21 +315,24 @@ class HunterTest {
                 if (from.x() > 3.5 && from.x() < 5.5 && from.y() < 7.5) {
                     continue;
                 }
-                assertThat(turnsBack(beast(prototype, SELF, from, 1.0), direction))
+                assertThat(turnsBack(beast(prototype, SELF, from, 1.0),
+                        time -> Memory.NONE.hearing(new Heard(Noise.Kind.FIGHT, 3.0, direction, time))))
                         .as(prototype + " from " + from).isZero();
             }
         }
     }
 
     /** In how many of 30 turns {@code beast} steps to where it was the turn before the last. */
-    private static int turnsBack(Entity beast, Compass direction) {
+    private static int turnsBack(Entity beast, IntFunction<Memory> news) {
         Hunter hunter = hunter(1);
         Memory memory = Memory.NONE;
         Position before = null;
         Entity now = beast;
         int back = 0;
         for (int time = 1; time <= 30; time++) {
-            Situation turn = turn(now, time, memory.hearing(new Heard(Noise.Kind.FIGHT, 3.0, direction, time)));
+            Memory told = news.apply(time);
+            Situation turn = turn(now, time, new Memory(memory.lastSeen(), told.heard(), told.unseenAttack(),
+                    memory.mind()));
             Plan plan = hunter.plan(turn);
             memory = Den.after(turn, plan);
             if (type(plan).equals("step")) {

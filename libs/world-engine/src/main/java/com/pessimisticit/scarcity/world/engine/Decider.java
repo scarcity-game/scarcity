@@ -4,6 +4,7 @@ import com.pessimisticit.scarcity.world.model.ActionSpec;
 import com.pessimisticit.scarcity.world.model.Controller;
 import com.pessimisticit.scarcity.world.model.Heard;
 import com.pessimisticit.scarcity.world.model.Turn;
+import com.pessimisticit.scarcity.world.model.UnseenAttack;
 import com.pessimisticit.scarcity.world.model.rules.AreaView;
 import java.util.Objects;
 import java.util.Optional;
@@ -35,6 +36,13 @@ public interface Decider {
      * advance. The advance itself keeps nothing of it.
      */
     default void heard(String id, Heard heard) {
+    }
+
+    /**
+     * The mob {@code id} was attacked by one it didn't perceive (docs/actions.md, "Unseen attacks"), told as
+     * {@link #heard} is.
+     */
+    default void attacked(String id, UnseenAttack unseenAttack) {
     }
 
     /** A decided turn: the action and the draws behind it ({@code reported}, null for none), as an intent's. */

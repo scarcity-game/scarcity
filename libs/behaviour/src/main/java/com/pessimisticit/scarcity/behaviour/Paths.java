@@ -28,9 +28,11 @@ public class Paths {
         SEARCH,
         /** The way toward a noise it heard ({@link Listening}). */
         NOISE,
+        /** The way toward where an unseen attack came from ({@link Tracking}). */
+        ATTACKER,
         /** The way to a prize it sees ({@link Grab}). */
         PRIZE,
-        /** The way to where its foes can't see it ({@link Flight}). */
+        /** The way to where its foes can't see it ({@link Flight}), or away from an unseen attack ({@link Retreat}). */
         FLEE,
         /** The way to a drawn point ({@link Roaming}). */
         ROAM;

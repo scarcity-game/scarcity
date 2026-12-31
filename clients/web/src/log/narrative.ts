@@ -3,6 +3,7 @@
 import { levelText } from '../resources/creatureLevel.ts';
 import { userEntityIds } from '../game/turn.ts';
 import { isRemembered, type Resource } from '../resources/cache.ts';
+import { field } from '../resources/fields.ts';
 import { say, tell, type Cast, type Part } from './narrativeText.ts';
 import type { LogChange, LogEntry } from './types.ts';
 
@@ -53,6 +54,8 @@ class Narrator {
   private readonly scene: Scene;
   private readonly entries: readonly LogEntry[];
   private readonly bySeq: ReadonlyMap<number, LogEntry>;
+  /** The direction of each attack the user's entity felt, by the seq of the entry that made it. */
+  private readonly felt: ReadonlyMap<number, string>;
   private readonly you: ReadonlySet<string>;
   /** Everything as it is after the entry being told; `before` it, for what the entry removes. */
   private readonly world: World;
@@ -74,6 +77,16 @@ class Narrator {
     this.world = new Map([...scene.resources].filter(([id]) => !changed.has(id)));
     const known = [...scene.resources.values(), ...changes.map((change) => resourceOf(change))];
     this.you = userEntityIds(known, scene.userId);
+    this.felt = new Map(entries.flatMap((entry) => this.feltBy(entry)));
+  }
+
+  /** `feel` follows the attack it is of, so it is read ahead. */
+  private feltBy(entry: LogEntry): [number, string][] {
+    const params = entry.loggedEffect?.params;
+    const direction = field<unknown>(params, 'direction');
+    if (entry.loggedEffect?.type !== 'feel' || entry.cause === null) return [];
+    if (!this.you.has(String(field<unknown>(params, 'target')))) return [];
+    return typeof direction === 'string' ? [[entry.cause, direction]] : [];
   }
 
   lines(): Line[] {
@@ -104,6 +117,7 @@ class Narrator {
       the: (id) => (isYou(id) ? ['you'] : this.name(id, () => 'the')),
       a: (id) => (isYou(id) ? ['you'] : this.name(id, indefinite)),
       causeOf: ({ cause }) => (cause === null ? undefined : this.bySeq.get(cause)),
+      cameFrom: ({ seq }) => this.felt.get(seq),
     };
   }
 
