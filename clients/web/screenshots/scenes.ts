@@ -791,6 +791,29 @@ async function selectGoblin(page: Page): Promise<void> {
   await page.mouse.move(4, 700);
 }
 
+// A creature selected among walls, its ranges on the map: as followed, the whole floor, zoomed in.
+async function selectKobold(page: Page): Promise<void> {
+  await mark(page, FOG_KOBOLD).click();
+  await page.mouse.move(4, 700);
+}
+
+async function selectKoboldFitted(page: Page): Promise<void> {
+  await selectKobold(page);
+  await page.getByRole('button', { name: 'Fit', exact: true }).click();
+  await page.mouse.move(4, 700);
+}
+
+async function selectKoboldZoomed(page: Page): Promise<void> {
+  await selectKobold(page);
+  await zoomAt(page, FOG_KOBOLD);
+}
+
+// The user's own character selected: it throws too, farther than it sees.
+async function selectSelf(page: Page): Promise<void> {
+  await mark(page, DESCENT_PLAYER).click();
+  await page.mouse.move(4, 700);
+}
+
 // The dagger to be thrown at the giant, which is out of its range.
 async function throwTooFar(page: Page): Promise<void> {
   await mark(page, DESCENT_GIANT).click();
@@ -1129,6 +1152,30 @@ export const scenes: Scene[] = [
     path: `${DESCENT_BASE}1${DESCENT_AREA}`,
     title: 'Dungeon 2',
     show: selectGoblin,
+  },
+  {
+    name: 'ranges-mob',
+    path: FOG_PATH,
+    title: 'Dungeon 3',
+    show: selectKobold,
+  },
+  {
+    name: 'ranges-mob-floor',
+    path: FOG_PATH,
+    title: 'Dungeon 3',
+    show: selectKoboldFitted,
+  },
+  {
+    name: 'ranges-mob-zoomed',
+    path: FOG_PATH,
+    title: 'Dungeon 3',
+    show: selectKoboldZoomed,
+  },
+  {
+    name: 'ranges-own',
+    path: `${DESCENT_BASE}1${DESCENT_AREA}`,
+    title: 'Dungeon 2',
+    show: selectSelf,
   },
   {
     name: 'log-expanded',

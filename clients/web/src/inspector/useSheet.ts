@@ -23,13 +23,15 @@ function readOnce(request: Request, { id, version }: Pick<Resource, 'id' | 'vers
 
 /**
  * The sheet of `entity`, read again when its version changes. The last one stays until the new one comes; null while
- * there is none (a failed read is in the Client messages).
+ * there is none (a failed read is in the Client messages), or no `entity` to ask about.
  */
-export function useSheet(entity: Resource): CreatureSheet | null {
+export function useSheet(entity: Resource | undefined): CreatureSheet | null {
   const { authRequest } = useAuth();
   const [known, setKnown] = useState<{ id: string; sheet: CreatureSheet } | null>(null);
-  const { id, version } = entity;
+  const id = entity?.id;
+  const version = entity?.version;
   useEffect(() => {
+    if (id === undefined || version === undefined) return;
     let left = false;
     readOnce(authRequest, { id, version }).then(
       (sheet) => {
@@ -43,5 +45,5 @@ export function useSheet(entity: Resource): CreatureSheet | null {
       left = true;
     };
   }, [authRequest, id, version]);
-  return known?.id === id ? known.sheet : null;
+  return known && known.id === id ? known.sheet : null;
 }

@@ -46,7 +46,7 @@ function isStairs(resource: Resource): boolean {
   );
 }
 
-function isCreature({ entityKind }: Resource): boolean {
+export function isCreature({ entityKind }: Resource): boolean {
   return entityKind === 'player' || entityKind === 'mob' || entityKind === 'npc';
 }
 

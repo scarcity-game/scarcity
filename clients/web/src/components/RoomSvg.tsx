@@ -19,6 +19,7 @@ import { manifest } from '../sprites/manifest.ts';
 import { wallTurnAt } from '../sprites/stain.ts';
 import { stashLookOf, type StashLook } from '../sprites/stashLook.ts';
 import { FloorCells, floorCellsOf } from './FloorCells.tsx';
+import { RangeLegend, RangeRings, type ShownRanges } from './RangeRings.tsx';
 import { HealthBars } from './HealthBars.tsx';
 import { CommandButton } from '../keys/CommandButton.tsx';
 import { PREFS } from '../prefs/catalogue.ts';
@@ -201,6 +202,8 @@ interface RoomSvgProps extends RoomEvents {
   actedUpon?: ReadonlyMap<string, string>;
   /** The way of the user's entity, under the pointer or being walked. */
   way?: ShownWay | null;
+  /** How far the selected creature sees and attacks. */
+  ranges?: ShownRanges | undefined;
   /** The world point the pointer rests on; null once it moves on. */
   onRest?: (point: Point | null) => void;
   /** A right click at a world point; without it the browser's own menu shows. */
@@ -258,6 +261,7 @@ export function RoomSvg({ onRest, onAct, ...props }: RoomSvgProps) {
         </LeanContext.Provider>
       </svg>
       <MapControls view={view} />
+      {props.ranges && <RangeLegend shown={props.ranges} />}
     </>
   );
 }
@@ -266,13 +270,14 @@ type LayerProps = Omit<RoomSvgProps, 'onRest' | 'onAct'> & { scope: string; cell
 
 /**
  * What the map draws, bottom to top: the floor (its cells outlined by the "Show floor cells" preference), walls (their
- * faces, what hangs on them, their tops), moves, the way, the other marks, health bars, who sleeps. A pan or zoom draws none of them anew, nor
- * does the way.
+ * faces, what hangs on them, their tops), moves, the selected creature's ranges, the way, the other marks, health
+ * bars, who sleeps. A pan or zoom draws none of them anew, nor does the way.
  */
-function RoomLayers({ way, ...props }: LayerProps) {
+function RoomLayers({ way, ranges, ...props }: LayerProps) {
   return (
     <>
       <Ground {...props} />
+      {ranges && <RangeRings shown={ranges} entities={props.entities} />}
       {way && <WayOverlay shown={way} />}
       <Marks {...props} />
     </>
