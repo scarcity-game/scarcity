@@ -610,6 +610,14 @@ async function carriedItem(page: Page, name: string): Promise<void> {
   await page.mouse.move(4, 700);
 }
 
+// The Equipment window with what would change for one item.
+async function compared(page: Page, compare: string): Promise<void> {
+  await openPanel(page, 'Equipment');
+  await page.getByRole('button', { name: compare }).first().click();
+  await page.getByRole('list', { name: 'What would change' }).waitFor();
+  await page.mouse.move(4, 700);
+}
+
 // The window of an item that lies in the vault's stash, opened from the stash's.
 async function stashedItem(page: Page): Promise<void> {
   await page.getByRole('button', { name: 'stash', exact: true }).first().click();
@@ -1011,6 +1019,24 @@ export const scenes: Scene[] = [
     path: `${VAULT_BASE}00`,
     title: 'Vault',
     show: (page) => carriedItem(page, 'buckler'),
+  },
+  {
+    name: 'equipment',
+    path: `${VAULT_BASE}00`,
+    title: 'Vault',
+    show: (page) => openPanel(page, 'Equipment'),
+  },
+  {
+    name: 'equip-preview',
+    path: `${VAULT_BASE}00`,
+    title: 'Vault',
+    show: (page) => compared(page, 'Compare with greatsword'),
+  },
+  {
+    name: 'unequip-preview',
+    path: `${VAULT_BASE}00`,
+    title: 'Vault',
+    show: (page) => compared(page, 'Compare without buckler'),
   },
   { name: 'item-stashed', path: `${VAULT_BASE}00`, title: 'Vault', show: stashedItem },
   {

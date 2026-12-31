@@ -10,6 +10,7 @@ import {
   wholeSheet,
 } from './sheets.ts';
 import { optionsOf, type Resource } from './options.ts';
+import { previewOf } from './previews.ts';
 import { field } from '../src/resources/fields.ts';
 import {
   DESCENT_GOBLIN,
@@ -368,7 +369,12 @@ function strikeOdds(params: URLSearchParams): Reply {
 
 function sheetReply(params: URLSearchParams): Reply {
   const sheet = SHEETS.get(params.get('entity') ?? '');
-  return sheet === undefined ? { status: 404, body: { error: 'unknown entity' } } : ok(sheet);
+  if (sheet === undefined) return { status: 404, body: { error: 'unknown entity' } };
+  const picked = params.get('equip') ?? params.get('unequip');
+  if (picked === null) return ok(sheet);
+  const { carried } = vaultYoursItems;
+  const name = carried.find((each) => each.id === picked)!.name as string;
+  return ok(previewOf(sheet, name, (worn) => carried.find((each) => each.name === worn)!.id));
 }
 
 /** What a fight with each creature of the descent would be like for its player. */

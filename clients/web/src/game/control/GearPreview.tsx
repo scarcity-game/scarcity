@@ -94,7 +94,9 @@ interface Props {
 export function GearPreview({ entity, item, type, view, ready, run }: Props) {
   const preview = useGearPreview(entity, { type, item: item.id });
   const box = useRef<HTMLDivElement>(null);
-  useEffect(() => box.current?.scrollIntoView?.({ block: 'nearest' }), [preview]);
+  useEffect(() => {
+    box.current?.scrollIntoView?.({ block: 'nearest' });
+  }, [preview]);
   const name = resourceName(item);
   return (
     <div className="gear-preview" role="group" aria-label={`${WORDS[type]} ${name}`} ref={box}>

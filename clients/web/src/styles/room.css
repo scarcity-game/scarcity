@@ -595,6 +595,12 @@ kbd {
   list-style: none;
 }
 
+/* A long name wraps beside its button, not the button below the name. */
+.equipment-slots .item-name {
+  flex: 1;
+  min-width: 0;
+}
+
 .gear-compare {
   margin-left: auto;
 }
@@ -624,8 +630,9 @@ kbd {
 
 .equipment-slots .gear-difference {
   display: grid;
-  grid-template-columns: 1fr auto;
-  column-gap: 0.5rem;
+  grid-template-columns: 1fr auto 4rem;
+  column-gap: 0.4rem;
+  align-items: baseline;
 }
 
 .gear-values {
@@ -633,8 +640,7 @@ kbd {
 }
 
 .gear-verdict {
-  grid-column: 2;
-  text-align: right;
+  grid-column: 3;
   font-size: 0.8rem;
 }
 
@@ -644,10 +650,6 @@ kbd {
 
 .gear-difference[data-verdict='worse'] .gear-verdict {
   color: #c62828;
-}
-
-.gear-difference[data-verdict='changed'] .gear-verdict {
-  display: none;
 }
 
 .item-buttons {
