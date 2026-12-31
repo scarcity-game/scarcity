@@ -31,8 +31,11 @@ Slots, anchors and sample colours are in `../sprites.json`, motion in
   no muzzle, lower and longer body.
 - **`bear`**: a huge round body with a shoulder hump, thick short legs, round low
   head. Apart from `canine` (long, pointed) and `ungulate` (long legs, hooves).
-- **`ungulate`**: a barrel body high on four long straight legs, hooves, horns or
-  tusks. Apart from `canine`: taller, bigger, hooves.
+- **`ungulate`**: a barrel body high on four long straight legs, hooves, horns. Apart
+  from `canine`: taller, bigger, hooves.
+- **`swine`**: a heavy wedge, high at the shoulders under a saw-toothed bristle ridge,
+  no neck, a big low head with a flat-ended snout and curved tusks, short legs. Apart
+  from `bear`, `canine` and `rodent` (smooth backs) and `ungulate` (long legs, a neck).
 - **`bird`**: an egg-shaped body upright on two thin legs, beak, folded wing. Apart
   from `bat`: wings folded, standing, a beak.
 - **`bat`**: webbed wings spread to both edges, a small furred body, big ears. Apart

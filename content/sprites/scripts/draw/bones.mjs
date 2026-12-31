@@ -83,10 +83,10 @@ export const pile = () => new Pile();
 /**
  * A skull at (x, y) facing `deg` (0 = right), `size` 1 for a 4-unit cranium. `kind`: `round` (a person's,
  * seen from the front, so it reads as a skull at any angle), `long` (a beast's, in profile, its snout `snout`
- * long), `beak` (a bird's). `horns`: two horns back from the crown.
+ * long), `beak` (a bird's). `horns`: two horns back from the crown; `tusks`: a boar's, up from the jaw of a `long` one.
  */
-export function skull(x, y, { kind = 'round', deg = 0, size = 1, snout = 5, horns = false } = {}) {
-  const parts = SKULLS[kind]({ snout, horns });
+export function skull(x, y, { kind = 'round', deg = 0, size = 1, snout = 5, horns = false, tusks = false } = {}) {
+  const parts = SKULLS[kind]({ snout, horns, tusks });
   return `<g transform="translate(${f(x)} ${f(y)}) rotate(${f(deg)}) scale(${f(size)})">${parts}</g>`;
 }
 
@@ -100,11 +100,12 @@ const SKULLS = {
   round: ({ horns }) => boneG(`${horns ? hornPair : ''}<path d="M-2.6 1H2.6V3.6Q2.6 4.6 1.6 4.6H-1.6Q-2.6 4.6 -2.6 3.6Z"/><circle r="4"/>`)
     + holes('<circle cx="-1.6" cy="0.4" r="1.3"/><circle cx="1.6" cy="0.4" r="1.3"/><path d="M0 2L-0.6 3.2H0.6Z"/>'),
   // In profile, facing right: a cranium, a snout tapering forward with a row of teeth, a socket.
-  long: ({ snout, horns }) => {
+  long: ({ snout, horns, tusks }) => {
     const pts = [[0, -2.8], [snout + 2.5, -1], [snout + 3, 0.6], [snout + 2, 1.6], [0.5, 2.4], [-1.5, 3]];
     return boneG(`${horns ? `<path d="${leaf(-1, -2, 5, 1.4, -160)}"/>` : ''}`
       + `<polygon points="${pts.map(([px, py]) => `${f(px)},${f(py)}`).join(' ')}"/><ellipse cx="-0.5" rx="3.5" ry="3"/>`)
       + holes('<circle cx="1.4" cy="-0.6" r="1.2"/>')
+      + (tusks ? boneG(`<path d="${leaf(snout, 2, 5, 1.3, -65)}"/>`) : '')
       + `<path d="M${f(snout * 0.4 + 1.5)} 1.3H${f(snout + 1.8)}" fill="none" stroke-width="1.5"/>`;
   },
   // A small round cranium and a long pointed beak.
@@ -157,14 +158,14 @@ export function biped({ scale = 0.85, horns = false, tail = 0, wings = false } =
 }
 
 /**
- * A four-legged beast's skeleton (canine, feline, rodent, ungulate, lizard) in three poses: on its side with
+ * A four-legged beast's skeleton (canine, feline, rodent, ungulate, swine, lizard) in three poses: on its side with
  * the legs out stiff, on its side with the legs folded and the head back, and fallen apart. `snout`: the
  * skull's length; `tail`: the tail's; `legs`: the leg length; `splay`: legs sideways (a lizard, from above);
  * `horns`; `wings` adds wing bones; `scale`.
  */
-export function quadruped({ snout = 5, tail = 6, legs = 8, splay = false, horns = false, wings = false, scale = 1 } = {}) {
+export function quadruped({ snout = 5, tail = 6, legs = 8, splay = false, horns = false, tusks = false, wings = false, scale = 1 } = {}) {
   const k = (pts) => pts.map(([x, y]) => [x * scale, y * scale]);
-  const head = { kind: 'long', snout, horns, size: scale };
+  const head = { kind: 'long', snout, horns, tusks, size: scale };
   const spine = k([[-7, 0], [-2, -1], [3, -1], [6, -2]]);
   const tailPts = k([[-7, 0], [-7 - tail * 0.5, 1], [-7 - tail, 0.5]]);
   const out = pile().stick(spine, 2).stick(tailPts, 1.6);

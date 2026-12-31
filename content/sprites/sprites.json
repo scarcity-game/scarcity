@@ -8650,6 +8650,227 @@
           "frameMs": 0
         }
       }
+    },
+    "swine": {
+      "kind": "animated",
+      "file": "categories/swine.svg",
+      "fallbackColor": "#7a5a4a",
+      "slots": {
+        "body": {
+          "paints": "the main mass",
+          "large": true
+        },
+        "accent": {
+          "paints": "the bright or magic bit"
+        },
+        "detail": {
+          "paints": "skin, shade or a second colour"
+        },
+        "outline": {
+          "paints": "the dark edge"
+        }
+      },
+      "sample": {
+        "body": "#7a5a4a",
+        "accent": "#e0d6ba",
+        "detail": "#3f2c1d",
+        "outline": "#1a120b"
+      },
+      "states": {
+        "idle": {
+          "frames": [
+            "swine.idle.0",
+            "swine.idle.1"
+          ],
+          "frameMs": 600,
+          "anchors": [
+            {
+              "head": [
+                2.7,
+                -4
+              ],
+              "back": [
+                -5,
+                -7.5
+              ],
+              "impact": [
+                5.2,
+                -6
+              ]
+            },
+            {
+              "head": [
+                3.8,
+                -3
+              ],
+              "back": [
+                -5,
+                -7.5
+              ],
+              "impact": [
+                5,
+                -4.8
+              ]
+            }
+          ]
+        },
+        "moving": {
+          "frames": [
+            "swine.moving.0",
+            "swine.moving.1",
+            "swine.moving.2",
+            "swine.moving.3"
+          ],
+          "frameMs": 120,
+          "anchors": [
+            {
+              "head": [
+                2.7,
+                -4
+              ],
+              "back": [
+                -5,
+                -7.5
+              ],
+              "impact": [
+                5.2,
+                -6
+              ]
+            },
+            {
+              "head": [
+                2.7,
+                -4.6
+              ],
+              "back": [
+                -5,
+                -8.5
+              ],
+              "impact": [
+                5.2,
+                -6.6
+              ]
+            },
+            {
+              "head": [
+                2.7,
+                -4
+              ],
+              "back": [
+                -5,
+                -7.5
+              ],
+              "impact": [
+                5.2,
+                -6
+              ]
+            },
+            {
+              "head": [
+                2.7,
+                -4.6
+              ],
+              "back": [
+                -5,
+                -8.5
+              ],
+              "impact": [
+                5.2,
+                -6.6
+              ]
+            }
+          ]
+        },
+        "acting": {
+          "frames": [
+            "swine.acting.0",
+            "swine.acting.1"
+          ],
+          "frameMs": 150,
+          "anchors": [
+            {
+              "head": [
+                4.1,
+                -2.2
+              ],
+              "back": [
+                -5.5,
+                -7.5
+              ],
+              "impact": [
+                4.3,
+                -4
+              ]
+            },
+            {
+              "head": [
+                0.3,
+                -5.7
+              ],
+              "back": [
+                -4.5,
+                -7.5
+              ],
+              "impact": [
+                5,
+                -9
+              ]
+            }
+          ]
+        },
+        "acted-upon": {
+          "frames": [
+            "swine.acted-upon.0",
+            "swine.acted-upon.1"
+          ],
+          "frameMs": 150,
+          "anchors": [
+            {
+              "head": [
+                -1.4,
+                -4.6
+              ],
+              "back": [
+                -5.5,
+                -6
+              ],
+              "impact": [
+                1.4,
+                -9
+              ]
+            },
+            {
+              "head": [
+                3.4,
+                -0.7
+              ],
+              "back": [
+                -5,
+                -4
+              ],
+              "impact": [
+                3.2,
+                -3.5
+              ]
+            }
+          ]
+        },
+        "dead": {
+          "frames": [
+            "swine.dead.0",
+            "swine.dead.1"
+          ],
+          "frameMs": 0
+        },
+        "bones": {
+          "frames": [
+            "swine.bones.0",
+            "swine.bones.1",
+            "swine.bones.2"
+          ],
+          "frameMs": 0
+        }
+      }
     }
   },
   "overlays": {
