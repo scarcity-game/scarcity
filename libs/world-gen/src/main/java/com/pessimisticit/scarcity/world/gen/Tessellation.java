@@ -169,6 +169,35 @@ public interface Tessellation {
     }
 
     /**
+     * The rhombitrihexagonal tiling, 3.4.6.4 (#1753, {@link RhombitrihexagonalLattice}): regular triangles, squares and
+     * hexagons of one edge, of mean area {@code side²}. A period of one hexagon, three squares and two triangles has
+     * area {@code (3 + 2 √3) edge²}, so the edge is {@code side √(6 / (3 + 2 √3))}, about 0.96 {@code side}. A hexagon
+     * is 6 times a triangle and a square 2.3 times; triangles are too narrow for a passer, so ways through them are
+     * widened as everywhere.
+     */
+    record Rhombitrihexagonal() implements LatticeTiling {
+
+        /** The edge, in units of {@code side}, for a mean cell area of {@code side²}: about 0.96. */
+        public static final double EDGE = Math.sqrt(6 / (3 + 2 * Math.sqrt(3)));
+
+        @Override
+        public String type() {
+            return "rhombitrihexagonal";
+        }
+
+        @Override
+        public double edge() {
+            return EDGE;
+        }
+
+        @Override
+        public CellGraph make(double width, double height, double side, Chance chance) {
+            return latticeGraph(new RhombitrihexagonalLattice(width, height, EDGE * side, chance).cells(),
+                    width, height);
+        }
+    }
+
+    /**
      * The fractalizing truncated trihexagonal tiling (#596, {@link FractalMotif}): regular triangles,
      * squares, hexagons and dodecagons of one edge, of mean area {@code side²}, so the edge is
      * {@code side √(765 / A)} for a period of area {@code A} edges² holding 765 tiles, about

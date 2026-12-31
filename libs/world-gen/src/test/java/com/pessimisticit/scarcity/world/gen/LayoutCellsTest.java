@@ -45,6 +45,7 @@ class LayoutCellsTest {
             new Tiling("hexagons", seed -> cavesOn(new Tessellation.Hexagons(), seed)),
             new Tiling("rhombille", seed -> cavesOn(new Tessellation.Rhombille(), seed)),
             new Tiling("fractalizing", seed -> cavesOn(new Tessellation.Fractalizing(), seed)),
+            new Tiling("rhombitrihexagonal", seed -> cavesOn(new Tessellation.Rhombitrihexagonal(), seed)),
             new Tiling("inlaid", seed -> layout(new Tessellation.Inlaid(Tessellation.Voronoi.DEFAULT,
                     new Tessellation.Hexagons(), PATCH), new CaveGenerator(CaveGenerator.Settings.DEFAULT, PATCH),
                     seed)));

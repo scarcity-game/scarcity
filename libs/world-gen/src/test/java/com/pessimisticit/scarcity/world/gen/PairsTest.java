@@ -28,8 +28,11 @@ class PairsTest {
     private static final List<Tessellation> TESSELLATIONS = List.of(new Tessellation.Squares(),
             Tessellation.Voronoi.DEFAULT, Tessellation.Penrose.DEFAULT,
             new Tessellation.Hexagons(), new Tessellation.Rhombille(), new Tessellation.Fractalizing(),
+            new Tessellation.Rhombitrihexagonal(),
             new Tessellation.Inlaid(Tessellation.Voronoi.DEFAULT, new Tessellation.Hexagons(),
-                    Patch.regular(new Position(W / 2, H / 2), 4.0, 6, 0.0)));
+                    Patch.regular(new Position(W / 2, H / 2), 4.0, 6, 0.0)),
+            new Tessellation.Inlaid(Tessellation.Voronoi.DEFAULT, new Tessellation.Rhombitrihexagonal(),
+                    Patch.regular(new Position(W / 2, H / 2), 5.0, 8, 0.3)));
 
     private static final List<Generator> GENERATORS = List.of(
             new RoomsAndCorridors(RoomsAndCorridors.Settings.DEFAULT),

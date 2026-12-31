@@ -29,7 +29,8 @@ class TessellationRangesTest {
         return Stream.of(Arguments.of(new Tessellation.Squares(), BOXES),
                 Arguments.of(new Tessellation.Voronoi(0), BOXES),
                 Arguments.of(Tessellation.Voronoi.DEFAULT, BOXES / 10),
-                Arguments.of(Tessellation.Penrose.DEFAULT, BOXES));
+                Arguments.of(Tessellation.Penrose.DEFAULT, BOXES),
+                Arguments.of(new Tessellation.Rhombitrihexagonal(), BOXES));
     }
 
     @ParameterizedTest(name = "{0}, {1} boxes")
