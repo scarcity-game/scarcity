@@ -5,9 +5,11 @@ import { useAuth } from '../auth/AuthProvider.tsx';
 import { ownEntity } from '../game/turn.ts';
 import type { Resource } from '../resources/cache.ts';
 import { areaPath } from '../resources/routeIds.ts';
+import type { Heights } from './HeldPlace.tsx';
+import { useStairsTrip, type Crossing } from './useStairsTrip.ts';
 
 /** How long a follower waits to learn where the entity went, or for it to come back, then takes it to be gone. */
-const LOST_MS = 10_000;
+export const LOST_MS = 10_000;
 /** How long after a question that failed it is asked again. */
 const RETRY_MS = 1000;
 
@@ -19,6 +21,9 @@ export interface Following {
   /** Follows `id` and frames the map on it (its vision, else magnified). */
   follow: (id: string) => void;
   stop: () => void;
+  /** The user's own character on the stairs, whatever is followed. */
+  crossing: Crossing | null;
+  heights: Heights;
 }
 
 /** The user's own entity in this area, if it is there. */
@@ -56,16 +61,22 @@ export function useFollowing(where: Where): Following {
     stop();
     forget();
   }, [stop, forget]);
-  useFollowAcross({ ...where, followedId: own.id ?? followedId, onLost });
-  return { followedId, framing, follow, stop };
+  const toArea = useFollowAcross({ ...where, followedId: own.id ?? followedId, onLost });
+  const crossing = useStairsTrip({ ...where, ownId: own.id, toArea });
+  const [heights] = useState<Heights>(() => ({ controls: 0, views: 0 }));
+  return { followedId, framing, follow, stop, crossing, heights };
 }
 
-function holds(resources: ReadonlyMap<string, Resource>, areaId: string, entityId: string | null) {
+export function holds(
+  resources: ReadonlyMap<string, Resource>,
+  areaId: string,
+  entityId: string | null,
+) {
   return entityId !== null && (resources.get(areaId)?.children.includes(entityId) ?? false);
 }
 
 /** The area page, and what it holds now. */
-interface Where {
+export interface Where {
   resources: ReadonlyMap<string, Resource>;
   areaId: string;
   gameId: string;
@@ -77,10 +88,13 @@ interface FollowAcross extends Where {
   onLost: () => void;
 }
 
-/** The area the server says `entityId` went to from `areaId`; undefined until it does, and for no entity. */
-function useWhereabouts(entityId: string | null, areaId: string): string | undefined {
+/**
+ * The area the server says `entityId` went to from `areaId`: null when it knows of none, undefined until it answers,
+ * and for no entity.
+ */
+function useWhereabouts(entityId: string | null, areaId: string): string | null | undefined {
   const { authRequest } = useAuth();
-  const [found, setFound] = useState<{ key: string; area: string } | null>(null);
+  const [found, setFound] = useState<{ key: string; area: string | null } | null>(null);
   const key = `${areaId}|${entityId}`;
   useEffect(() => {
     if (entityId === null) return;
@@ -89,7 +103,7 @@ function useWhereabouts(entityId: string | null, areaId: string): string | undef
     function ask(id: string) {
       getWhere(authRequest, id, areaId, asking.signal).then(
         (place) => {
-          if (place && !asking.signal.aborted) setFound({ key, area: place.area });
+          if (!asking.signal.aborted) setFound({ key, area: place?.area ?? null });
         },
         () => {
           if (!asking.signal.aborted) timer = setTimeout(() => ask(id), RETRY_MS);
@@ -111,7 +125,7 @@ function useWhereabouts(entityId: string | null, areaId: string): string | undef
  * between areas, and turns up when it arrives. One the server doesn't know the way of is waited for
  * for {@link LOST_MS}. Without a followed entity nothing moves the spectator, whoever leaves.
  */
-export function useFollowAcross(props: FollowAcross): void {
+export function useFollowAcross(props: FollowAcross): string | null | undefined {
   const { resources, areaId, gameId, followedId, onLost } = props;
   const navigate = useNavigate();
   const here = holds(resources, areaId, followedId);
@@ -122,12 +136,14 @@ export function useFollowAcross(props: FollowAcross): void {
   const gone = followedId !== null && !here && seenKey === key;
   const toArea = useWhereabouts(gone ? followedId : null, areaId);
   useEffect(() => {
-    if (toArea === undefined || toArea === areaId) return;
+    if (!toArea || toArea === areaId) return;
     navigate(areaPath(gameId, toArea), { replace: true });
   }, [toArea, areaId, gameId, navigate]);
+  const waiting = gone && !toArea;
   useEffect(() => {
-    if (!gone || toArea !== undefined) return;
+    if (!waiting) return;
     const timer = setTimeout(onLost, LOST_MS);
     return () => clearTimeout(timer);
-  }, [gone, toArea, onLost]);
+  }, [waiting, onLost]);
+  return toArea;
 }

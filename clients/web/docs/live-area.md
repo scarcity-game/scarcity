@@ -62,6 +62,9 @@ down service looks the same from here. A creature that isn't in sight isn't name
   page along** when it changes area, and the map follows it again there.
 - When the followed entity leaves an area it was seen in, the view goes where the server says it
   is (`docs/actions.md`, "Where an entity is"). When it doesn't say, following stops after a while.
+- A loading screen covers the map while the user's own entity is between areas, after a moment's
+  delay. Its state lives above the area page, which is remounted. It gives way to a load error, a
+  result, a replay, a place the server doesn't know (a death), and after as long as following waits.
 - A stairs link doesn't touch what is followed, and arriving in an area without
   the followed entity doesn't navigate back.
 

@@ -682,3 +682,54 @@ kbd {
 .skill-points {
   margin: 0 0 0.25rem;
 }
+
+/* What the user's own entity has in a column, and the room it keeps while it is on the stairs. */
+.held-place {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+/* Over the map while the user's own character is between two areas. */
+.stairs-screen {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  color-scheme: dark;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 1.25rem;
+  text-align: center;
+}
+
+.stairs-screen p {
+  animation: stairs-breathe 2s ease-in-out infinite alternate;
+}
+
+.stairs-screen[data-still] p {
+  animation: none;
+}
+
+@keyframes stairs-breathe {
+  to {
+    opacity: 0.45;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stairs-screen p {
+    animation: none;
+  }
+}
+
+/* A stuck game is told on the loading screen too: it may be why nothing arrives. */
+.area-room .stuck-turn {
+  position: relative;
+  z-index: 3;
+  background: var(--paper);
+  color: var(--ink);
+}

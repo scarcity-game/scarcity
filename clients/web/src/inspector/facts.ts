@@ -204,13 +204,19 @@ function actionFacts(entity: Resource, around: Surroundings): Fact[] {
   return still ? [] : [{ label: 'action', ...actionOf(entity, around) }];
 }
 
+/** Which way stairs lead, from their prototype, `stairs-down` or `stairs-up`; undefined for all else. */
+export function stairsDirection(entity: Resource): 'up' | 'down' | undefined {
+  const direction = /^stairs-(up|down)$/.exec(String(entity.prototype ?? ''))?.[1];
+  return direction as 'up' | 'down' | undefined;
+}
+
 /**
- * Where stairs lead: their direction (from the prototype, `stairs-down` or `stairs-up`), and the
+ * Where stairs lead: their direction (`stairsDirection`), and the
  * area's name: what the stairs say, or for older ones that don't, `read`, once the client has read
  * that area.
  */
 export function stairsFacts(entity: Resource, read?: string): Fact[] {
-  const direction = /^stairs-(up|down)$/.exec(String(entity.prototype ?? ''))?.[1];
+  const direction = stairsDirection(entity);
   if (!direction) return [];
   const leadsTo = typeof entity.leadsTo === 'string' ? entity.leadsTo : read;
   return [
