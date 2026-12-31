@@ -17,6 +17,7 @@ import com.pessimisticit.scarcity.world.model.Npc;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Prototypes;
 import com.pessimisticit.scarcity.world.model.Stairs;
+import com.pessimisticit.scarcity.world.model.UnseenAttack;
 import com.pessimisticit.scarcity.world.model.rules.AreaView;
 import com.pessimisticit.scarcity.world.model.rules.Noise;
 import com.pessimisticit.scarcity.world.model.rules.Sleep;
@@ -67,11 +68,12 @@ class SlumberTest {
     }
 
     @Test
-    void whatItSawOrHeardKeepsItUpForAsLong() {
+    void whatItSawHeardOrFeltKeepsItUpForAsLong() {
         Heard noise = new Heard(Noise.Kind.FIGHT, 2.0, Compass.EAST, 25.0);
         List<Memory> stirred = List.of(Memory.NONE.withMind(AWAKE).hearing(noise),
                 new Memory(List.of(new LastSeen(OTHER, THERE, 25.0)), AWAKE),
-                Memory.NONE.withMind(AWAKE.alarmedAt(25.0)));
+                Memory.NONE.withMind(AWAKE.alarmedAt(25.0)),
+                Memory.NONE.withMind(AWAKE).attacked(new UnseenAttack(Compass.EAST, 25.0)));
         assertThat(stirred).noneMatch(memory -> falls(54.9, memory)).allMatch(memory -> falls(55.0, memory));
     }
 

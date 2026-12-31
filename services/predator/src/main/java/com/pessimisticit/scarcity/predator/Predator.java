@@ -24,7 +24,9 @@ class Predator {
                 can.strike(),
                 can.chase(),
                 can.follow(),
+                can.trackNewAttack(),
                 can.search(),
+                can.trackAttack(),
                 can.listen(),
                 can.roam(),
                 can.pause());

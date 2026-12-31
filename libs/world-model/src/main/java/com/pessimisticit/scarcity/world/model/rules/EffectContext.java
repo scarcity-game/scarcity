@@ -7,6 +7,7 @@ import com.pessimisticit.scarcity.world.model.Draws;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Heard;
 import com.pessimisticit.scarcity.world.model.Item;
+import com.pessimisticit.scarcity.world.model.UnseenAttack;
 import java.util.random.RandomGenerator;
 
 /**
@@ -82,6 +83,11 @@ public interface EffectContext extends AreaView {
      * it: nothing is interrupted, written or logged. Only a dormant mob wakes ({@link Entity#dormant}).
      */
     void heard(String id, Heard heard);
+
+    /**
+     * Tells the mob {@code id} of an attack by one it didn't perceive, for its memory, as {@link #heard} does a noise.
+     */
+    void attacked(String id, UnseenAttack unseenAttack);
 
     /** Something happened that {@code id} notices: a watchful action of its ends ({@link Action#watchful}). */
     void alert(String id);

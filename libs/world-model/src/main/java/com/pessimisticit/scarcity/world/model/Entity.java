@@ -480,6 +480,14 @@ public abstract class Entity extends Affectable {
         return actionInProgress != null && actionInProgress.dormant();
     }
 
+    /**
+     * Whether world keeps a memory of what it senses (docs/actions.md, "Memory"): a service plays it and it keeps no
+     * area running. An npc, which does, is told nothing.
+     */
+    public final boolean keepsMemory() {
+        return controller() instanceof Controller.Service && !occupies();
+    }
+
     /** Whether it keeps its area running (player, npc or arrival); with none, time stops (docs/actions.md, "Turns"). */
     public boolean occupies() {
         return false;

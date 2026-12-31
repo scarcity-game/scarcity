@@ -75,5 +75,9 @@ behaviours:
   # Provoked, it goes to where it last saw a foe, if that was at most this long ago.
   search:
     max-age: 20.0
+  # Attacked by one it doesn't perceive, it goes that way, or flees the other, for at most this long, as
+  # search.max-age and confront.patience.
+  attacked:
+    max-age: 20.0
   pause:
     duration: 1.0

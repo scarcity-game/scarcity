@@ -4,6 +4,7 @@ import com.pessimisticit.scarcity.world.engine.Decider;
 import com.pessimisticit.scarcity.world.model.Controller;
 import com.pessimisticit.scarcity.world.model.Heard;
 import com.pessimisticit.scarcity.world.model.Turn;
+import com.pessimisticit.scarcity.world.model.UnseenAttack;
 import com.pessimisticit.scarcity.world.model.rules.AreaView;
 import java.util.Optional;
 
@@ -20,6 +21,11 @@ record OwnFirst(Decider own, Decider services) implements Decider {
         Optional<Decision> decision = own.decides(turn.controller()) ? own.decide(areaView, turn) : Optional.empty();
         return decision.isPresent() || !services.decides(turn.controller()) ? decision
                 : services.decide(areaView, turn);
+    }
+
+    @Override
+    public void attacked(String id, UnseenAttack unseenAttack) {
+        services.attacked(id, unseenAttack);
     }
 
     @Override

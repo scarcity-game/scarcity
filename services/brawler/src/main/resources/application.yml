@@ -74,5 +74,8 @@ behaviours:
   # Else toward the loudest noise it heard at most this long ago. world forgets one after 60.
   listen:
     max-age: 20.0
+  # Attacked by one it doesn't perceive, it goes that way for at most this long, as search.max-age.
+  attacked:
+    max-age: 60.0
   pause:
     duration: 1.0

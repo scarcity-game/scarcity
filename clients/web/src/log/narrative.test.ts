@@ -324,6 +324,35 @@ describe('a noise', () => {
   });
 });
 
+describe('an attack from out of sight', () => {
+  const from = { target: ME, direction: 'north-west' };
+  function attacked(blow: LogEntry, params: Keys): string[] {
+    return after(blow, { ...effect(3, 'feel', { ...from, ...params }), cause: blow.seq });
+  }
+  function strikes(hit: boolean): LogEntry {
+    return effect(2, 'melee-attack', { source: 'entity:hidden', target: ME }, { hit });
+  }
+  function throws(hit: boolean): LogEntry {
+    const result = { hit: hit ? ME : null, thrown: 'dart' };
+    return effect(2, 'line-attack', { source: 'entity:hidden', target: ME }, result);
+  }
+
+  it.each([
+    [strikes(true), true, 'something hits you from the north-west!'],
+    [strikes(false), false, 'something misses you from the north-west!'],
+    [throws(true), true, 'something throws a dart at you from the north-west and hits!'],
+    [throws(false), false, 'something throws a dart at you from the north-west and misses!'],
+  ])('is one line, with where it came from: %#', (blow, hit, line) => {
+    expect(attacked(blow, { hit })).toEqual([line]);
+  });
+
+  it('is told by itself when the attack is not loaded', () => {
+    expect(after({ ...effect(3, 'feel', { ...from, hit: false }), cause: 2 })).toEqual([
+      'something misses you from the north-west!',
+    ]);
+  });
+});
+
 describe('what tells nothing', () => {
   it('is the bookkeeping, and what the rules skipped', () => {
     const quiet = [

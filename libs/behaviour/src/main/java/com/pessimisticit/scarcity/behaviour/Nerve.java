@@ -27,7 +27,7 @@ record Nerve(double until, RandomGenerator rng) implements Behaviour {
         }
         double share = new Health(turn).share();
         if (share < (mind.mode() == Mode.FLEE ? until : mind.nerve())) {
-            return Options.pass(mind.in(Mode.FLEE, now).toward(mind.goal()));
+            return Options.pass(mind.in(Mode.FLEE, now).toward(mind.goal()).leaving(mind.left()));
         }
         return Options.pass(mind.mode() == Mode.FLEE ? mind.in(Mode.HUNT, now) : mind);
     }

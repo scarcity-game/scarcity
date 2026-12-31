@@ -101,7 +101,12 @@ public final class Cleave implements Effect<Cleave.Params> {
         boolean hit = aimed.stream().anyMatch(Attack.Aimed::onTarget);
         List<Struck> struck = new ArrayList<>();
         for (Attack.Aimed each : aimed) {
-            struck.add(hit ? Struck.hit(each, attack.land(source, each, weapon, ctx)) : Struck.missed(each));
+            if (hit) {
+                struck.add(Struck.hit(each, attack.land(source, each, weapon, ctx)));
+            } else {
+                attack.sensed(source, each.target(), false, ctx);
+                struck.add(Struck.missed(each));
+            }
         }
         boolean landed = hit && struck.stream().anyMatch(each -> each.dodged() == null);
         attack.fought(source, landed, targets, ctx);

@@ -68,7 +68,7 @@ class CombatTest {
         Catalogue combat = Combat.standard();
         assertThat(docTable("Combat action types")).containsExactly(Bash.NAME, Strike.NAME, Throw.NAME);
         assertThat(docTable("Combat effect types"))
-                .containsExactly(Cleave.NAME, "damage", "line-attack", MeleeAttack.NAME);
+                .containsExactly(Cleave.NAME, "damage", "feel", "line-attack", MeleeAttack.NAME);
 
         SortedSet<String> actions = new TreeSet<>(standard.actionNames());
         actions.addAll(docTable("Combat action types"));

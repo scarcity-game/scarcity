@@ -15,8 +15,8 @@ import java.util.stream.Stream;
 
 /**
  * It falls asleep (docs/actions.md, "Dormant mobs") once it has been awake for {@code quiet} game seconds in which it
- * saw no foe and heard nothing, with nobody to follow, no player's or npc's character in sight, and not fleeing. Its
- * {@link Mind} has since when it is awake.
+ * saw no foe, heard nothing and wasn't attacked unseen, with nobody to follow, no player's or npc's character in sight,
+ * and not fleeing. Its {@link Mind} has since when it is awake.
  *
  * @param quiet how long, in game seconds, nothing may have stirred it
  * @param sleeping whether mobs sleep at all
@@ -47,13 +47,14 @@ record Slumber(double quiet, boolean sleeping) implements Behaviour {
                         .isEmpty();
     }
 
-    /** When it last woke, saw a foe or heard something. */
+    /** When it last woke, saw a foe, heard something or was attacked unseen. */
     private static double stirred(Memory memory) {
         Mind mind = memory.mind();
         DoubleStream seen = Stream.of(mind.awake(), mind.alarmed()).filter(Objects::nonNull)
                 .mapToDouble(time -> time);
         DoubleStream told = DoubleStream.concat(memory.lastSeen().stream().limit(1).mapToDouble(last -> last.time()),
                 memory.heard().stream().limit(1).mapToDouble(noise -> noise.time()));
-        return DoubleStream.concat(seen, told).max().orElseThrow();
+        DoubleStream felt = Stream.ofNullable(memory.unseenAttack()).mapToDouble(attack -> attack.time());
+        return DoubleStream.concat(seen, DoubleStream.concat(told, felt)).max().orElseThrow();
     }
 }

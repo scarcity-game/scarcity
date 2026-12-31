@@ -7,7 +7,7 @@ import {
   formatPoint,
   formatQuantity,
 } from '../format/units.ts';
-import { numberField, type Controller, type Point } from '../resources/fields.ts';
+import { field, numberField, type Controller, type Point } from '../resources/fields.ts';
 import { heardWhat } from './noiseWords.ts';
 import {
   bleedResult,
@@ -125,9 +125,18 @@ function describeHear(entry: LogEntry): string {
   );
 }
 
+// An attack was felt by one who did not see its maker (`feel`): all it learnt is in the params.
+function describeFeel(entry: LogEntry): string {
+  const params = entry.loggedEffect?.params;
+  const direction = field<unknown>(params, 'direction');
+  const from = typeof direction === 'string' ? `the ${direction}` : 'right here';
+  return `feels ${field(params, 'hit') === true ? 'a hit' : 'a miss'} from ${from}`;
+}
+
 const EFFECT_DESCRIBERS: Readonly<Record<string, (entry: LogEntry) => string>> = {
   'line-attack': describeLineAttack,
   hear: describeHear,
+  feel: describeFeel,
   die: describeDie,
   bleed: describeBleed,
   'next-stage': describeNextStage,

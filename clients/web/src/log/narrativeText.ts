@@ -36,6 +36,8 @@ export interface Cast {
   a: (id: unknown) => Part[];
   /** The entry that caused this one, if it is loaded. */
   causeOf: (entry: LogEntry) => LogEntry | undefined;
+  /** Which way the user's entity felt the attack of `entry` come from (`feel`); undefined when it did not. */
+  cameFrom: (entry: LogEntry) => string | undefined;
 }
 
 type Tell = (entry: LogEntry, cast: Cast) => Part[] | null;
@@ -83,10 +85,15 @@ function list(cast: Cast, ids: readonly unknown[]): Part[] {
   });
 }
 
+/** " from the north-west"; nothing without a direction. */
+function fromWhere(direction: string | undefined): string {
+  return direction === undefined ? '' : ` from the ${direction}`;
+}
+
 /** "the goblin dodges your blow!": it would have hit. */
-function dodge(cast: Cast, target: unknown, source: unknown): Part[] {
+function dodge(cast: Cast, target: unknown, source: unknown, from?: string): Part[] {
   const dodges = verb(cast, target, 'dodge', 'dodges');
-  return say`${cast.the(target)} ${dodges} ${whose(cast, source)} blow!`;
+  return say`${cast.the(target)} ${dodges} ${whose(cast, source)} blow${fromWhere(from)}!`;
 }
 
 /** "a crushing blow", "a crit" or "a crushing crit"; null for a plain hit. */
@@ -119,11 +126,12 @@ function cleave(entry: LogEntry, cast: Cast): Part[] | null {
   const hits = field(entry.result, 'hit') === true;
   const does = hits ? verb(cast, source, 'hit', 'hits') : verb(cast, source, 'miss', 'misses');
   const whom = hits ? targets.filter((id) => !dodgers.includes(id)) : targets;
+  const from = fromWhere(cast.cameFrom(entry));
   return ifSeen(
     cast,
     [source, ...targets],
     [
-      ...say`${cast.the(source)} ${does} ${list(cast, whom)}!`,
+      ...say`${cast.the(source)} ${does} ${list(cast, whom)}${from}!`,
       ...struck.flatMap((each) => tookLuck(cast, each)),
       ...dodgers.flatMap((id) => say` ${dodge(cast, id, source)}`),
     ],
@@ -140,7 +148,8 @@ function swingBack(entry: LogEntry, cast: Cast): Part[] | null {
   const source = param(entry, 'source');
   const target = param(entry, 'target');
   const swings = verb(cast, source, 'swing', 'swings');
-  const start = say`${cast.the(source)} ${swings} back at ${cast.the(target)}`;
+  const from = fromWhere(cast.cameFrom(entry));
+  const start = say`${cast.the(source)} ${swings} back at ${cast.the(target)}${from}`;
   if (field(entry.result, 'dodged') === true)
     return ifSeen(cast, [source, target], say`${start}: ${dodge(cast, target, source)}`);
   const hits = field(entry.result, 'hit') === true;
@@ -148,21 +157,25 @@ function swingBack(entry: LogEntry, cast: Cast): Part[] | null {
   return ifSeen(cast, [source, target], say`${start} and ${does}${withLuck(entry.result)}!`);
 }
 
+/** "the goblin misses!": whom, when it isn't you, matters. So does "you" before a direction. */
+function whom(cast: Cast, target: unknown, hits: boolean, from: string | undefined): Part[] {
+  return !hits && cast.isYou(target) && from === undefined ? [] : say` ${cast.the(target)}`;
+}
+
 function blow(entry: LogEntry, cast: Cast): Part[] | null {
   if (answered(cast.causeOf(entry)?.result, 'swing-back')) return swingBack(entry, cast);
   const source = param(entry, 'source');
   const target = param(entry, 'target');
+  const from = cast.cameFrom(entry);
   if (field(entry.result, 'dodged') === true)
-    return ifSeen(cast, [source, target], dodge(cast, target, source));
+    return ifSeen(cast, [source, target], dodge(cast, target, source, from));
   const shield = param(entry, 'shield') === undefined ? '' : ' with a shield';
   const hits = field(entry.result, 'hit') === true;
   const does = hits ? verb(cast, source, 'hit', 'hits') : verb(cast, source, 'miss', 'misses');
-  // "the goblin misses!": whom, when it isn't you, matters.
-  const whom = !hits && cast.isYou(target) ? [] : say` ${cast.the(target)}`;
   return ifSeen(
     cast,
     [source, target],
-    say`${cast.the(source)} ${does}${whom}${shield}${withLuck(entry.result)}!`,
+    say`${cast.the(source)} ${does}${whom(cast, target, hits, from)}${shield}${fromWhere(from)}${withLuck(entry.result)}!`,
   );
 }
 
@@ -182,10 +195,11 @@ function shot(entry: LogEntry, cast: Cast): Part[] | null {
   const what = typeof thrown === 'string' ? `a ${thrown}` : 'something';
   const throws = verb(cast, source, 'throw', 'throws');
   const dodged = field(entry.result, 'dodged') === true;
+  const from = fromWhere(cast.cameFrom(entry));
   return ifSeen(
     cast,
     [source, target],
-    say`${cast.the(source)} ${throws} ${what}${at} and ${shotDoes(cast, source, hit)}${withLuck(entry.result)}!${dodged ? say` ${dodge(cast, target, source)}` : []}`,
+    say`${cast.the(source)} ${throws} ${what}${at}${from} and ${shotDoes(cast, source, hit)}${withLuck(entry.result)}!${dodged ? say` ${dodge(cast, target, source)}` : []}`,
   );
 }
 
@@ -318,6 +332,16 @@ function hear(entry: LogEntry, cast: Cast): Part[] | null {
   return say`${cast.the(id)} ${hears} ${heardWhat(entry.loggedEffect?.params)}${loudness}`;
 }
 
+/** "something hits you from the north-west": only when the attack's own line, which says it too, is not there. */
+function feel(entry: LogEntry, cast: Cast): Part[] | null {
+  const id = param(entry, 'target');
+  if (!cast.isYou(id) || cast.causeOf(entry) !== undefined) return null;
+  const does = param(entry, 'hit') === true ? 'hits' : 'misses';
+  const direction = field<unknown>(entry.loggedEffect?.params, 'direction');
+  const from = fromWhere(typeof direction === 'string' ? direction : undefined);
+  return say`something ${does} you${from}!`;
+}
+
 /** Who yells in sight, a mob in its own voice. Steps and blows are told as such. */
 function noise(entry: LogEntry, cast: Cast): Part[] | null {
   if (param(entry, 'kind') !== 'yell') return null;
@@ -352,6 +376,7 @@ const EFFECTS: Readonly<Record<string, Tell>> = {
   appear,
   hear,
   noise,
+  feel,
 };
 
 /** Whether `effect` is a noise heard, or what one set off: the first teaches the listener a skill. */
