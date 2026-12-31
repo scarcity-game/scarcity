@@ -11,6 +11,7 @@
     "titan": {"slots": ["hand.main", "hand.off", "head", "neck", "body", "cloak", "bracelet", "ring", "hands", "legs", "boots"]},
     "shambler": {"slots": ["hand.main", "hand.off", "head", "neck", "body", "cloak", "bracelet", "ring", "hands", "legs", "boots"]},
     "ungulate": {"slots": ["neck", "barding"]},
+    "swine": {"slots": ["neck", "barding"]},
     "feline": {"slots": ["neck"]},
     "dragon": {"slots": ["neck"]},
     "drake": {"slots": ["neck"]},

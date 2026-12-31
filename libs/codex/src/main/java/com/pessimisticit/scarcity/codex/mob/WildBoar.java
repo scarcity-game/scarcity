@@ -7,8 +7,8 @@ import com.pessimisticit.scarcity.world.model.Protection;
 import com.pessimisticit.scarcity.world.model.mob.SpeciesProfile;
 import java.util.Map;
 
-/** The wild boar: a {@link Ungulate} of the {@link Beast}. */
-public final class WildBoar extends Ungulate implements Beast {
+/** The wild boar: a {@link Swine} of the {@link Beast}. */
+public final class WildBoar extends Swine implements Beast {
 
     /** Its prototype's name. */
     public static final String PROTOTYPE = "wild-boar";
