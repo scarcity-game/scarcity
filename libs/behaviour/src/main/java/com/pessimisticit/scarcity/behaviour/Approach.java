@@ -14,10 +14,10 @@ import java.util.stream.Stream;
  * enough to get to the target's far side.
  *
  * <p>With no such place it takes the way straight to the target that it would have if nobody else were there, stepping
- * round whoever is in it where that is no further either, and else up to them, to wait its turn. A passage is queued at:
- * it isn't walked round, though the floor's cells, told to keep out of where others are, would lead that way, one way
- * from here and another from the next step. Round creatures it goes only locally ({@link Paths#hop}). Where those who
- * are in the way leave no way at all, or none it can set out on, it has none.
+ * round whoever is in it where that is no further either, and else up to them, to wait its turn. A passage is queued
+ * at: it isn't walked round, though the floor's cells, told to keep out of where others are, would lead that way, one
+ * way from here and another from the next step. Round creatures it goes only locally ({@link Paths#hop}). Where those
+ * who are in the way leave no way at all, or none it can set out on, it has none.
  */
 final class Approach {
 
