@@ -89,6 +89,12 @@ public interface EffectContext extends AreaView {
     /** Triggers another effect (cause: this effect). */
     void trigger(EffectCall<?> call);
 
+    /**
+     * Triggers another effect (cause: this effect) as {@code entity}'s own: from it on the chain's {@link #source} is
+     * {@code entity}, so nothing in it interrupts its action, and it is the one that kills.
+     */
+    void triggerAs(String entity, EffectCall<?> call);
+
     /** Sets the log entry's {@code result}. */
     void result(Record result);
 

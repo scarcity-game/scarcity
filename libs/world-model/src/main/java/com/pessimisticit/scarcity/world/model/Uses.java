@@ -19,7 +19,11 @@ public record Uses(@JsonProperty(required = true) Use use, @JsonProperty(require
         /** Physical damage its armour lets through is taken from this first: the hp of it. */
         @JsonProperty("absorb") ABSORB(false),
         /** An attack of its lands: one each. It only counts them. */
-        @JsonProperty("land") LAND(true);
+        @JsonProperty("land") LAND(true),
+        /** A melee blow that costs it hp is answered with one of its own: one each. */
+        @JsonProperty("swing-back") SWING_BACK(true),
+        /** Damage that would leave it with no hp is negated: one each. */
+        @JsonProperty("save-soul") SAVE_SOUL(true);
 
         private final boolean whole;
 

@@ -112,7 +112,25 @@ const USES: Readonly<Record<string, UseWords>> = {
     gives: (count) => `until ${count} attacks land`,
     left: (count) => `${count} hits`,
   },
+  'swing-back': {
+    gives: () => 'strikes back when struck',
+    left: (count) => `${count} swing backs`,
+  },
+  'save-soul': {
+    gives: () => 'saves its wearer from a deadly blow',
+    left: (count) => `${count} soul saves`,
+  },
 };
+
+/** The uses that answer damage, one at a time: what such a charge does is said with how often. */
+const ANSWERS: readonly string[] = ['swing-back', 'save-soul'];
+
+/** "strikes back when struck, once a minute"; nothing for a use that answers no damage. */
+function answerWords(use: string, refill: number, write: Numbers): string {
+  if (!ANSWERS.includes(use)) return '';
+  const often = refill === 60 ? 'once a minute' : `once in ${write.number(refill / 60)} minutes`;
+  return `${USES[use]!.gives('1')}, ${often}`;
+}
 
 function supplyWords(template: unknown, write: Numbers): string {
   const supply = field<unknown>(template, 'supply');
@@ -181,6 +199,7 @@ export function effectState(effect: TimedEffect, now: number): Worded {
     joined([
       changesWords(effect.changes, write),
       skillsWords(effect.skills ?? [], write),
+      answerWords(effect.uses?.use ?? '', effect.uses?.refill ?? 0, write),
       leftWords(effect, now, write),
     ]),
   );
@@ -190,7 +209,10 @@ export function effectState(effect: TimedEffect, now: number): Worded {
 function chargesWords(enchantment: unknown, write: Numbers): string {
   const charges = field<unknown>(enchantment, 'charges');
   if (charges === undefined) return '';
-  const refill = write.time(numberField(charges, 'refill') ?? 0);
+  const seconds = numberField(charges, 'refill') ?? 0;
+  const answer = answerWords(String(field(charges, 'use')), seconds, write);
+  if (answer !== '') return `${answer}; fills up from empty when put on`;
+  const refill = write.time(seconds);
   return `${supplyWords({ supply: charges }, write)}; fills up in ${refill}, from empty when put on`;
 }
 

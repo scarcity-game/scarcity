@@ -34,7 +34,7 @@ public final class Cleave implements Effect<Cleave.Params> {
 
     public Cleave(Effect<Damage.Params> damage, Effect<DiscoverSkill.Params> discoverSkill,
             Effect<Noise.Params> noise) {
-        this.attack = new Attack(damage, discoverSkill, Procs.STANDARD);
+        this.attack = new Attack(damage, discoverSkill, Procs.STANDARD, true);
         this.noise = noise;
     }
 

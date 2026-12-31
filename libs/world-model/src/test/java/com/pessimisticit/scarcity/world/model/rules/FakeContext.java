@@ -195,6 +195,11 @@ public final class FakeContext implements EffectContext {
     }
 
     @Override
+    public void triggerAs(String entity, EffectCall<?> call) {
+        triggered.add(call);
+    }
+
+    @Override
     public void result(Record output) {
         result = output;
     }

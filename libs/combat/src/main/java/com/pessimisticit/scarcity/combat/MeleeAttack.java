@@ -105,7 +105,7 @@ public final class MeleeAttack implements Effect<MeleeAttack.Params> {
 
     public MeleeAttack(Effect<Damage.Params> damage, Effect<DiscoverSkill.Params> discoverSkill,
             Effect<Noise.Params> noise) {
-        this.attack = new Attack(damage, discoverSkill, Procs.STANDARD);
+        this.attack = new Attack(damage, discoverSkill, Procs.STANDARD, true);
         this.noise = noise;
     }
 

@@ -10,6 +10,7 @@ import com.pessimisticit.scarcity.world.model.Materials;
 import com.pessimisticit.scarcity.world.model.Quality;
 import com.pessimisticit.scarcity.world.model.Scenery;
 import com.pessimisticit.scarcity.world.model.item.Equippable;
+import com.pessimisticit.scarcity.world.model.item.Jewellery;
 import com.pessimisticit.scarcity.world.model.mob.Mobs;
 import com.pessimisticit.scarcity.world.model.mob.Species;
 import com.pessimisticit.scarcity.world.model.mob.Variant;
@@ -203,6 +204,14 @@ public record SpawnTable(DungeonBranch dungeonBranch) {
         return promise.enchanted() ? enchanting(depth).perhaps(rng, item, 1.0) : item;
     }
 
+    /**
+     * {@code item}, of the gear of a mob made at {@code depth}: jewellery enchanted as on the floor
+     * ({@link Enchanting}), unlogged; anything else itself, with no draw. There is no plain jewellery.
+     */
+    public Item jewelled(RandomGenerator rng, Item item, int depth) {
+        return item instanceof Jewellery ? enchanting(depth).perhaps(rng, item, 1.0) : item;
+    }
+
     private static Enchanting enchanting(int depth) {
         return new Enchanting(Content.get().enchantments(), depth);
     }
@@ -266,7 +275,8 @@ public record SpawnTable(DungeonBranch dungeonBranch) {
 
     /**
      * The kit of {@code species} on the floor at {@code depth}: each piece that names no quality given one, or left
-     * plain, by a draw of its own, unlogged. A piece that names one keeps it, and jewellery takes none.
+     * plain, by a draw of its own, unlogged. A piece that names one keeps it, and jewellery takes none
+     * ({@link #jewelled}).
      */
     public List<Kit> kit(RandomGenerator rng, String species, int depth) {
         List<Double> weights = qualityWeights(depth);

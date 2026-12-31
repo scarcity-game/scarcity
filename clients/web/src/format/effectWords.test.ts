@@ -113,6 +113,19 @@ describe('enchantmentWords', () => {
     });
   });
 
+  it('says when an amulet answers damage, and how often', () => {
+    function words(use: string, refill: number) {
+      const charges = { use, amount: { flat: 1, share: 0 }, refill };
+      return enchantmentWords(gear({ charges }))?.value;
+    }
+    expect(words('swing-back', 60)).toBe(
+      'strikes back when struck, once a minute; fills up from empty when put on',
+    );
+    expect(words('save-soul', 600)).toBe(
+      'saves its wearer from a deadly blow, once in 10 minutes; fills up from empty when put on',
+    );
+  });
+
   it('is null for an item that is not enchanted', () => {
     expect(enchantmentWords(potion({}))).toBeNull();
   });

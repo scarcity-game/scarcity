@@ -23,10 +23,14 @@ final class Attack {
     private final Effect<DiscoverSkill.Params> discoverSkill;
     private final Procs procs;
 
-    Attack(Effect<Damage.Params> damage, Effect<DiscoverSkill.Params> discoverSkill, Procs procs) {
+    /** Whether these are melee blows, whose damage names the striker: a throw's doesn't. */
+    private final boolean melee;
+
+    Attack(Effect<Damage.Params> damage, Effect<DiscoverSkill.Params> discoverSkill, Procs procs, boolean melee) {
         this.damage = damage;
         this.discoverSkill = discoverSkill;
         this.procs = procs;
+        this.melee = melee;
     }
 
     /**
@@ -96,7 +100,7 @@ final class Attack {
         Entity striker = ctx.peek(source);
         List<Proc> setOff = procs.draw(striker, weapon, ctx);
         ctx.trigger(damage.call(Damage.Params.of(target, striker.position(), aimed.damageRoll(Procs.damage(setOff)),
-                weapon.damageTypes())));
+                weapon.damageTypes(), melee ? source : null)));
         setOff.forEach(proc -> proc.effects(source, target).forEach(ctx::trigger));
         return Landing.of(setOff);
     }

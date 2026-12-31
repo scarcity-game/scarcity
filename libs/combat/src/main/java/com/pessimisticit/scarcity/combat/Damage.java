@@ -21,6 +21,7 @@ import com.pessimisticit.scarcity.world.model.rules.EffectContext;
 import com.pessimisticit.scarcity.world.model.rules.LogTag;
 import com.pessimisticit.scarcity.world.model.rules.MessageType;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -38,23 +39,33 @@ import java.util.Map;
  * from then on ({@link Creature#struck}).
  * {@code damageTypes} is how the blow splits by type. A target that is gone or has no {@code hp} is skipped, with
  * no draw.
+ *
+ * <p>Then the target's charges may answer ({@link Answers}): one that negates the damage leaves it as it was, and after
+ * a melee blow, one with a {@code striker}, that cost it hp and left it alive, what they set off runs as its own.
  */
 public final class Damage implements Effect<Damage.Params> {
 
     /** The {@code k} of armour's {@link Soft} curve: 10 armour removes about 56% of a blow's damage, 100 about 77%. */
     public static final double ARMOUR_K = 4.0;
 
-    public static final Damage INSTANCE = new Damage(Bleed.INSTANCE, Die.INSTANCE, DiscoverSkill.INSTANCE);
+    public static final Damage INSTANCE =
+            new Damage(Bleed.INSTANCE, Die.INSTANCE, DiscoverSkill.INSTANCE, Answers.STANDARD);
 
     private final Effect<Bleed.Params> bleed;
     private final Effect<Die.Params> die;
     private final Effect<DiscoverSkill.Params> discoverSkill;
 
-    public Damage(Effect<Bleed.Params> bleed, Effect<Die.Params> die, Effect<DiscoverSkill.Params> discoverSkill) {
+    private final Answers answers;
+
+    Damage(Effect<Bleed.Params> bleed, Effect<Die.Params> die, Effect<DiscoverSkill.Params> discoverSkill,
+            Answers answers) {
         this.bleed = bleed;
         this.die = die;
         this.discoverSkill = discoverSkill;
+        this.answers = answers;
     }
+
+    /** {@code striker} is whose melee blow it is; absent for a throw. */
 
     public record Params(
             @JsonProperty(required = true) String target,
@@ -64,7 +75,8 @@ public final class Damage implements Effect<Damage.Params> {
             @JsonProperty(required = true) double right,
             @JsonProperty(required = true) double min,
             @JsonProperty(required = true) double max,
-            @JsonProperty(required = true) DamageTypes damageTypes) {
+            @JsonProperty(required = true) DamageTypes damageTypes,
+            String striker) {
         public Params {
             Check.of("target").text(target);
             Check.of("from").required(from);
@@ -73,8 +85,13 @@ public final class Damage implements Effect<Damage.Params> {
         }
 
         public static Params of(String target, Position from, DamageRoll roll, DamageTypes damageTypes) {
+            return of(target, from, roll, damageTypes, null);
+        }
+
+        public static Params of(String target, Position from, DamageRoll roll, DamageTypes damageTypes,
+                String striker) {
             return new Params(target, from, roll.mode(), roll.left(), roll.right(), roll.min(), roll.max(),
-                    damageTypes);
+                    damageTypes, striker);
         }
     }
 
@@ -92,8 +109,11 @@ public final class Damage implements Effect<Damage.Params> {
      *
      * @param absorbed how much of {@code taken} a shell took instead of its hp ({@link Uses.Use#ABSORB}); absent for
      *                 none
+     * @param answers the names of the charges that answered it ({@link Answer}); absent for none. One that negated it
+     *                left {@code hpAfter} at {@code hpBefore}, whatever was {@code taken}
      */
-    public record Result(double hpBefore, double hpAfter, double taken, Map<String, Part> types, Double absorbed) {
+    public record Result(double hpBefore, double hpAfter, double taken, Map<String, Part> types, Double absorbed,
+            List<String> answers) {
     }
 
     /** The result when there was nothing to damage. */
@@ -150,21 +170,57 @@ public final class Damage implements Effect<Damage.Params> {
         }
         Draw.SplitGaussian draw = ctx.draw("damage", ctx.draws().splitGaussian(params.mode(), params.left(),
                 params.right(), new Draw.Truncate(params.min(), params.max())));
-        double before = target.hp();
         Protection armour = target instanceof Creature creature ? creature.protection(ctx.time()) : Protection.NONE;
         Map<String, Part> types = mitigated(draw.value(), params.damageTypes(), armour);
         double taken = total(types);
         // Every type of damage there is is physical.
         double absorbed = Math.min(taken, target.left(Uses.Use.ABSORB, ctx.time()));
-        double after = Math.max(0.0, before - (taken - absorbed));
-        ctx.update(params.target(), _ -> left(target.spent(Uses.Use.ABSORB, absorbed, ctx.time()), after, ctx.time()));
-        ctx.result(new Result(before, after, taken, types, absorbed > 0.0 ? absorbed : null));
+        Toll toll = new Toll(types, taken, absorbed, Math.max(0.0, target.hp() - (taken - absorbed)));
+        answers.negating(target, toll.after(), ctx.time()).ifPresentOrElse(
+                answer -> negate(params, ctx, target, answer, toll), () -> take(params, ctx, target, toll));
+    }
+
+    /** What a drawn blow would do: {@code after} is the hp it would leave. */
+    private record Toll(Map<String, Part> types, double taken, double absorbed, double after) {
+    }
+
+    /** Nothing but the charge of {@code answer} is changed. */
+    private void negate(Params params, EffectContext ctx, Entity target, Answer answer, Toll toll) {
+        ctx.update(params.target(), _ -> target.spent(answer.use(), 1.0, ctx.time()));
+        ctx.result(new Result(target.hp(), target.hp(), toll.taken(), toll.types(), null, List.of(answer.name())));
+    }
+
+    /** {@code target} takes the blow, then what answers it and what losing the hp brings. */
+    private void take(Params params, EffectContext ctx, Entity target, Toll toll) {
+        double before = target.hp();
+        double after = toll.after();
+        List<Answers.Retort> retorts = params.striker() != null && after < before && after > 0.0
+                ? answers.retorts(target, params.striker(), ctx, this) : List.of();
+        ctx.update(params.target(),
+                _ -> left(spent(target, toll.absorbed(), retorts, ctx.time()), after, ctx.time()));
+        ctx.result(new Result(before, after, toll.taken(), toll.types(),
+                toll.absorbed() > 0.0 ? toll.absorbed() : null, names(retorts)));
         if (after < before && target instanceof Creature creature) {
             hurt(params, ctx, creature, (before - after) / before, after > 0.0);
         }
+        retorts.forEach(retort -> ctx.triggerAs(params.target(), retort.call()));
         if (after <= 0.0) {
             ctx.trigger(die.call(new Die.Params(params.target())));
         }
+    }
+
+    /** {@code target} without what its shell {@code absorbed} and the charges of {@code retorts}. */
+    private static Entity spent(Entity target, double absorbed, List<Answers.Retort> retorts, double time) {
+        Entity spent = target.spent(Uses.Use.ABSORB, absorbed, time);
+        for (Answers.Retort retort : retorts) {
+            spent = spent.spent(retort.answer().use(), 1.0, time);
+        }
+        return spent;
+    }
+
+    /** The names of those that answered; null for none. */
+    private static List<String> names(List<Answers.Retort> retorts) {
+        return retorts.isEmpty() ? null : retorts.stream().map(retort -> retort.answer().name()).toList();
     }
 
     /** {@code target} left with {@code after} hp at {@code time}, from when a creature that lost any regains it. */

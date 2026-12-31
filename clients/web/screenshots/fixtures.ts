@@ -608,7 +608,10 @@ const REGENERATION = {
   ...{ name: 'regeneration', level: 2, changes: {} },
   mending: { flat: 0, share: 0.01 },
 };
-const EAGLE_EYES = { name: 'eagle-eyes', level: 1, changes: { vision: 1.08 } };
+const SWING_BACK = {
+  ...{ name: 'swing-back', level: 1, changes: {} },
+  charges: { use: 'swing-back', amount: { flat: 1, share: 0 }, refill: 60 },
+};
 const plainItems = vaultItems(41);
 const [plainSword, ...plainRest] = plainItems.carried;
 const sword = {
@@ -623,7 +626,7 @@ export const vaultYoursItems: VaultItems = {
   carried: [sword, ...plainRest, ring],
   stashed: plainItems.stashed.map((each) =>
     each.prototype === 'amulet'
-      ? { ...each, name: 'amulet of eagle eyes (1)', enchantment: EAGLE_EYES }
+      ? { ...each, name: 'amulet of swing back (1)', enchantment: SWING_BACK }
       : each,
   ),
 };

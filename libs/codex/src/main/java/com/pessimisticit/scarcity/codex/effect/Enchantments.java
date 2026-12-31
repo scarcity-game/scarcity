@@ -19,8 +19,8 @@ import java.util.stream.Stream;
 
 /**
  * Every kind of enchantment an item may be found with (docs/items.md, "Enchantments"): one for each attribute and each
- * skill, and what the potion of the same name does ({@link Effects}) but weaker, as it never ends. A new kind is one
- * constant here, listed in {@link #all}; a new weapon's skill has one by itself.
+ * skill, what the potion of the same name does ({@link Effects}) but weaker, as it never ends, and an amulet's answers
+ * to damage. A new kind is one constant here, listed in {@link #all}; a new weapon's skill has one by itself.
  */
 public final class Enchantments {
 
@@ -34,7 +34,7 @@ public final class Enchantments {
 
     /** 0.5% of max hp a second a level: at level 1 twice what one regains by oneself. */
     private static final EnchantmentKind REGENERATION = new EnchantmentKind(Rarity.UNCOMMON,
-            Set.of(Slot.RING, Slot.NECK, Slot.BODY), LEVELS,
+            Set.of(Slot.RING, Slot.BODY), LEVELS,
             level -> Enchantment.mending("regeneration", level, Amount.share(0.005 * level)));
 
     /** A strike a level hits every enemy in reach. */
@@ -73,7 +73,7 @@ public final class Enchantments {
             Set.of(Slot.HANDS, Slot.RING, Slot.BOOTS), LEVELS, changing("dexterity", Capacity.DEXTERITY, 1.08));
 
     private static final EnchantmentKind INTELLIGENCE = new EnchantmentKind(Rarity.COMMON,
-            Set.of(Slot.HEAD, Slot.RING, Slot.NECK), LEVELS, changing("intelligence", Capacity.INTELLIGENCE, 1.08));
+            Set.of(Slot.HEAD, Slot.RING), LEVELS, changing("intelligence", Capacity.INTELLIGENCE, 1.08));
 
     /** It makes blows quicker too, so there is little of it. */
     private static final EnchantmentKind SPEED = new EnchantmentKind(Rarity.UNCOMMON, Set.of(Slot.BOOTS), LEVELS,
@@ -83,15 +83,22 @@ public final class Enchantments {
             Set.of(Slot.CLOAK, Slot.BOOTS), LEVELS, changing("stealth", Capacity.STEP_NOISE, 0.75));
 
     private static final EnchantmentKind KEEN_EARS = new EnchantmentKind(Rarity.COMMON,
-            Set.of(Slot.HEAD, Slot.NECK), LEVELS, changing("keen-ears", Capacity.HEARING, 1.4));
+            Set.of(Slot.HEAD), LEVELS, changing("keen-ears", Capacity.HEARING, 1.4));
 
     private static final EnchantmentKind EAGLE_EYES = new EnchantmentKind(Rarity.COMMON,
-            Set.of(Slot.HEAD, Slot.NECK), LEVELS, changing("eagle-eyes", Capacity.VISION, 1.08));
+            Set.of(Slot.HEAD), LEVELS, changing("eagle-eyes", Capacity.VISION, 1.08));
+
+    /** Only an amulet's enchantment answers damage (docs/items.md, "Enchantments"). */
+    private static final EnchantmentKind SWING_BACK =
+            answering(Rarity.UNCOMMON, "swing-back", Uses.Use.SWING_BACK, 60.0);
+
+    private static final EnchantmentKind SAVE_SOUL = answering(Rarity.RARE, "save-soul", Uses.Use.SAVE_SOUL, 600.0);
 
     /** All of them, in the order a draw over them uses. */
     public List<EnchantmentKind> all() {
         return Stream.of(Stream.of(REGENERATION, CLEAVING, DODGING, STONE_SHELL, ACCURACY, EVASION, MITIGATION,
-                STRENGTH, DEXTERITY, INTELLIGENCE, SPEED, STEALTH, KEEN_EARS, EAGLE_EYES), defending(), attacking())
+                STRENGTH, DEXTERITY, INTELLIGENCE, SPEED, STEALTH, KEEN_EARS, EAGLE_EYES, SWING_BACK, SAVE_SOUL),
+                defending(), attacking())
                 .flatMap(kinds -> kinds).toList();
     }
 
@@ -100,8 +107,8 @@ public final class Enchantments {
         return Stream.of(teaching(Rarity.UNCOMMON, Set.of(Slot.BOOTS, Slot.LEGS, Slot.RING), "dodging"),
                 teaching(Rarity.UNCOMMON, Set.of(Slot.BODY, Slot.HEAD, Slot.LEGS), "armour"),
                 teaching(Rarity.UNCOMMON, Set.of(Slot.HAND_OFF), "shields"),
-                teaching(Rarity.UNCOMMON, Set.of(Slot.BODY, Slot.NECK, Slot.BRACELET), Progression.TOUGHNESS),
-                teaching(Rarity.UNCOMMON, Set.of(Slot.HEAD, Slot.NECK), Hearing.LISTENING));
+                teaching(Rarity.UNCOMMON, Set.of(Slot.BODY, Slot.BRACELET), Progression.TOUGHNESS),
+                teaching(Rarity.UNCOMMON, Set.of(Slot.HEAD), Hearing.LISTENING));
     }
 
     /** The skill of every kind of weapon, of bare hands and of throwing. There are many, so each is rare. */
@@ -110,6 +117,12 @@ public final class Enchantments {
                         .map(weapon -> ((Weapon) weapon).weapon().skill()), Stream.of("unarmed", "throwing"))
                 .distinct().sorted()
                 .map(skill -> teaching(Rarity.RARE, Set.of(Slot.RING, Slot.HANDS, Slot.BRACELET), skill));
+    }
+
+    /** An amulet's {@code name}: one {@code use}, back in {@code refill} seconds. */
+    private static EnchantmentKind answering(Rarity rarity, String name, Uses.Use use, double refill) {
+        return new EnchantmentKind(rarity, Set.of(Slot.NECK), 1,
+                level -> Enchantment.charged(name, level, new Charges(use, Amount.flat(1), refill)));
     }
 
     private static EnchantmentKind teaching(Rarity rarity, Set<Slot> slots, String skill) {

@@ -90,7 +90,8 @@ record Population(SpawnTable spawnTable, int depth, List<Variant> variants) {
      * Each of the variants made and placed, in order. For a mob its radius is varied; its spot
      * drawn from the spawns it is clear of the walls and of everyone on, {@link #ARRIVAL_CLEAR} from every stairs up if
      * any such is; the rest of it varied ({@link Spawned#varied}); then its kit, of the floor's qualities
-     * ({@link SpawnTable#kit}), and each item's id. One with no spot left is not made.
+     * ({@link SpawnTable#kit}), and for each item its enchantment if it is jewellery
+     * ({@link SpawnTable#jewelled}) and its id. One with no spot left is not made.
      */
     List<Inhabitant> settle(Layout layout, double travellerRadius, RandomGenerator rng) {
         Spots spots = new Spots(layout, travellerRadius);
@@ -119,6 +120,7 @@ record Population(SpawnTable spawnTable, int depth, List<Variant> variants) {
     private Inhabitant made(Entity placed, RandomGenerator rng) {
         Creature creature = (Creature) new Spawned(rng).varied(placed);
         List<Item> items = Kit.draw(rng, creature, spawnTable.kit(rng, creature.prototype(), depth)).stream()
+                .map(item -> spawnTable.jewelled(rng, item, depth))
                 .map(item -> item.<Item>withId(ResourceKind.ITEM.newId(rng))).toList();
         return new Inhabitant(new Equipment(creature, items).refreshed(0.0), items);
     }

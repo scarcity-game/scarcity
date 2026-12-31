@@ -178,7 +178,7 @@ class ProcsTest {
     @Test
     void aBrandIsOneMoreProcThatSetsOffItsEffectsAfterTheDamage() {
         Procs procs = new Procs(List.of(new Crit(), new Leech()));
-        Attack attack = new Attack(Damage.INSTANCE, DiscoverSkill.INSTANCE, procs);
+        Attack attack = new Attack(Damage.INSTANCE, DiscoverSkill.INSTANCE, procs, true);
         WeaponStats branded = SWORD.withProcs(Map.of("leech", 0.5, Crit.NAME, 0.1));
         FakeContext ctx = fight(player(branded), new ScriptedRandom().normal(0.5).uniform(0.05, 0.4));
         assertThat(attack.run(STRIKER, TARGET, branded, ctx).procs()).containsExactly("crit", "leech");
