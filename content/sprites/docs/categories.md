@@ -46,7 +46,8 @@ Slots, anchors and sample colours are in `../sprites.json`, motion in
   legs.
 - **`lizard`**: long and low, four short splayed legs, tail on the ground. Apart from
   `dragon` (no wings, small) and `serpent` (legs).
-- **`drake`**: a wingless dragon on stout legs, spines down its back, heavy jaw.
+- **`drake`**: a low wingless reptile between crocodile and monitor: long thick tail, swept-back horns,
+  crest of spines, heavy toothed jaw.
   Apart from `dragon` (wings, long neck) and `lizard` (small, low, splayed).
 - **`dragon`**: heavy, four-legged, wings raised high, a long neck to a horned head.
   Apart from `lizard` (wings, size, neck) and `bat` (a body on legs).
