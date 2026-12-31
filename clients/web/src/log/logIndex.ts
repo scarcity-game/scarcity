@@ -20,8 +20,11 @@ export interface LogIndex {
   rowOfSeq: Map<number, number>;
   /** entity id -> the latest `name` seen in the entries' changes */
   names: Map<string, string>;
-  /** dead creature's id -> the corpse it left */
-  corpses: Map<string, string>;
+  /**
+   * What is gone -> what it became: a dead creature its corpse, an item taken or dropped the one made of it (or the
+   * stack it joined), and `landedKey` of a throw where the thrown one came to rest.
+   */
+  became: Map<string, string>;
 }
 
 /** The dead creature and its corpse, of a `die` that left one. */
@@ -32,20 +35,61 @@ function corpseOf(entry: LogEntry): [string, string] | null {
   return dead !== undefined && corpse !== undefined ? [dead, corpse] : null;
 }
 
+/** Stands for what the `line-attack` entry at `seq` threw, which has no id until it lands. */
+export function landedKey(seq: number): string {
+  return `landed:${seq}`;
+}
+
+function effectOf(entry: LogEntry | undefined): string {
+  return entry?.loggedEffect?.type ?? '';
+}
+
+type EntryOf = (seq: number | null) => LogEntry | undefined;
+
+/** Where each effect that makes or adds to an item says which. */
+const MADE: Readonly<Record<string, (entry: LogEntry) => string | undefined>> = {
+  'create-item': (entry) => textField(entry.result, 'item'),
+  stack: (entry) => textField(entry.loggedEffect?.params, 'target'),
+};
+
+/** What the item came from, by the effect that moved it: each destroys it and makes it anew. */
+const MOVED: Readonly<Record<string, (entry: LogEntry) => string | undefined>> = {
+  take: (entry) => textField(entry.loggedEffect?.params, 'item'),
+  drop: (entry) => textField(entry.loggedEffect?.params, 'item'),
+  'line-attack': (entry) => landedKey(entry.seq),
+};
+
+/**
+ * What an item was and what it became: the chain of causes of the entry that made it says which it was. A `drop` and a
+ * throw get there by way of `settle`.
+ */
+function movedItem(entry: LogEntry, entryOf: EntryOf): [string, string] | null {
+  const now = MADE[effectOf(entry)]?.(entry);
+  if (now === undefined) return null;
+  let cause = entryOf(entry.cause);
+  if (effectOf(cause) === 'settle') cause = entryOf(cause!.cause);
+  const was = cause && MOVED[effectOf(cause)]?.(cause);
+  return was === undefined ? null : [was, now];
+}
+
 export function buildLogIndex(entries: readonly LogEntry[]): LogIndex {
   const rows = [...entries].sort((entryA, entryB) => entryA.seq - entryB.seq);
   const rowOfSeq = new Map(rows.map((entry, row) => [entry.seq, row]));
   const names = new Map<string, string>();
-  const corpses = new Map<string, string>();
+  const became = new Map<string, string>();
+  function entryOf(seq: number | null) {
+    const row = seq === null ? undefined : rowOfSeq.get(seq);
+    return row === undefined ? undefined : rows[row];
+  }
   for (const entry of rows) {
-    const corpse = corpseOf(entry);
-    if (corpse) corpses.set(...corpse);
+    const change = corpseOf(entry) ?? movedItem(entry, entryOf);
+    if (change) became.set(...change);
     for (const change of entry.changes ?? []) {
       const name = change.state?.name;
       if (typeof name === 'string') names.set(change.id, name);
     }
   }
-  return { rows, rowOfSeq, names, corpses };
+  return { rows, rowOfSeq, names, became };
 }
 
 /** What an entry without `category`, `type` or `level` reads as (docs/log.md, "Messages"). */
@@ -88,7 +132,7 @@ export function filterIndex(full: LogIndex, filter: MessageFilter): FilteredInde
   const rows = inCategory.filter((entry) => shown(entry));
   const rowOfSeq = new Map(rows.map((entry, row) => [entry.seq, row]));
   return {
-    index: { rows, rowOfSeq, names: full.names, corpses: full.corpses },
+    index: { rows, rowOfSeq, names: full.names, became: full.became },
     total: inCategory.length,
   };
 }

@@ -13,6 +13,7 @@ import { StuckTurnNotice } from '../game/StuckTurnNotice.tsx';
 import { ThreatsContext, useThreats } from '../game/threats.ts';
 import type { AreaAnimation } from '../game/useAreaAnimation.ts';
 import { HoverCard } from '../inspector/HoverCard.tsx';
+import { parentOf } from '../inspector/Inspector.tsx';
 import { useSelection, type Selection } from '../inspector/useSelection.ts';
 import { AreaScreen } from '../layout/AreaScreen.tsx';
 import { PageBar } from '../layout/PageBar.tsx';
@@ -279,8 +280,19 @@ function AreaRoom(props: AreaRoomProps) {
   );
 }
 
+/**
+ * Shows what a name in the log stands for: a mark of the map is selected; an item, which has none, opens its window,
+ * and the stash it lies in is selected so that it is seen where.
+ */
+function showNamed(id: string, { view }: AreaScene, selection: Selection, windows: Windows) {
+  if (view.get(id)?.resourceKind !== 'item') return selection.select(id);
+  windows.show({ kind: 'thing', id });
+  const holder = parentOf(id, view);
+  if (holder?.prototype === 'stash') selection.select(holder.id);
+}
+
 /** What the log shows, wherever it is: the replay's entries while there is one. */
-function useLogProps(props: AreaPageProps, selection: Selection): LogPanelProps {
+function useLogProps(props: AreaPageProps, selection: Selection, windows: Windows): LogPanelProps {
   const { logEntries, replay, scene } = props;
   const { user } = useAuth();
   const { player, state } = replay;
@@ -289,7 +301,7 @@ function useLogProps(props: AreaPageProps, selection: Selection): LogPanelProps 
     resources: scene.view,
     currentSeq: state !== null && state.index >= 0 ? state.seq : null,
     onSelect: player === null ? undefined : (seq) => player.seekSeq(seq),
-    onSelectEntity: selection.select,
+    onSelectEntity: (id) => showNamed(id, scene, selection, windows),
     userId: user?.id,
   };
 }
@@ -374,7 +386,7 @@ function useAreaPage(props: AreaPageProps) {
   const threats = useThreats(scene.live ? control.own?.entity : undefined, scene.view);
   useEscape(control, selection, windows);
   const isStale = staleCheck(store, replaying);
-  const log = { ...useLogProps(props, selection), onHighlight: setHighlightId };
+  const log = { ...useLogProps(props, selection, windows), onHighlight: setHighlightId };
   const logPlace = useLogPlace(windows);
   return {
     threats,
