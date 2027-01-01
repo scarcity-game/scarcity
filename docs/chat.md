@@ -1,8 +1,9 @@
 # Chat
 
 Read this if your module sends, stores or shows out-of-character (OOC) chat. Chat is
-**never part of the game**: it takes no game time, is not in the area log, and nothing in
-the world hears it.
+**never part of the game**: it takes no game time and nothing in the world hears it. It has
+**nothing to do with the logs** (`log.md`): no category, type or level, and a client shows it
+apart from them.
 
 There is **one room per game** (`games.md`), never one for the whole site. Whoever can open the
 game is in it, whatever area of it they look at, players and spectators alike.
@@ -10,13 +11,13 @@ game is in it, whatever area of it they look at, players and spectators alike.
 There are no roles: **a user edits and deletes their own messages, and nobody else's.**
 
 ## A message
-`{"id":<integer>,"version":<integer>,"username":"…","text":"…","sentAt":"<ISO 8601 UTC>","editedAt":"…","deletedAt":"…"}`
+`{"id":<integer>,"revision":<integer>,"speaker":"…","text":"…","sentAt":"<ISO 8601 UTC>","editedAt":"…","deletedAt":"…"}`
 
 - `id` rises with every message. It is the order and the identity. A lower id may arrive
   after a higher one.
-- `version` is 1 when sent and +1 with each edit and the deletion. Of two copies of a
-  message, the higher version is the message.
-- `username` is the sender's, from the JWT when it was sent. Names are unique and never
+- `revision` is 1 when sent and +1 with each edit and the deletion. Of two copies of a
+  message, the higher revision is the message.
+- `speaker` is the sender's username, from the JWT when it was sent. Names are unique and never
   change, so a client knows its user's own messages by it; the server checks the JWT's `sub`.
 - `text` is plain text, 1 to 500 code points after trimming, with no control characters: line breaks and
   tabs become spaces. A client shows it as text, never as markup.
@@ -25,7 +26,7 @@ There are no roles: **a user edits and deletes their own messages, and nobody el
   can't be edited or brought back.
 
 ## History
-**Every version of a message's text stays readable by everyone who enters the game**, those of a
+**Every revision of a message's text stays readable by everyone who enters the game**, those of a
 deleted message too, as long as the message is kept. A client says so where a user deletes.
 
 ## HTTP
@@ -40,7 +41,7 @@ doesn't show the caller is a `404` for every one of them, and so is a message of
 |POST|`/messages`|`{"text":"…"}`|`201` and the message|
 |PUT|`/messages/{id}`|`{"text":"…"}`|`200` and the message; the same text again changes nothing; `409` when it is deleted|
 |DELETE|`/messages/{id}`| |`200` and the message, also when it is deleted already|
-|GET|`/messages/{id}/history`| |`200 {"texts":[{"text":"…","writtenAt":"…"}],"deletedAt":"…"}`: every text it has had, oldest first; `deletedAt` only if it is deleted|
+|GET|`/messages/{id}/history`| |`200 {"revisions":[{"revision":1,"text":"…","writtenAt":"…"}],"deletedAt":"…"}`: every text it has had, oldest first; `deletedAt` only if it is deleted|
 
 - `400` for an invalid text, `403` for another user's message, `404` for one that isn't there.
 - **Limit:** 5 messages and edits together in 10 s for each user, over every game and pod; then `429`
@@ -58,6 +59,6 @@ one. Its sender gets it too.
 
 Frames can be lost (a closed socket, a lost `NOTIFY`) and nothing repairs them. So a client
 loads `GET` after **every** `subscribed` frame, and merges whatever it gets, from either, by id and
-version.
+revision.
 
 A message's text never goes in a log line, span or metric.
