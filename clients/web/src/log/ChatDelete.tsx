@@ -21,7 +21,8 @@ export function DeleteQuestion({ id, onCancel }: DeleteQuestionProps) {
   }
   return (
     <span className="chat-confirm" role="group" aria-label="Delete this message">
-      Delete this message? Its text stays readable in the message's history.{' '}
+      Delete this message? Its text stays readable in the message's history, for everyone who enters
+      this game.{' '}
       <button type="button" className="danger" disabled={busy} onClick={confirm}>
         {busy ? 'Deleting…' : 'Delete'}
       </button>{' '}

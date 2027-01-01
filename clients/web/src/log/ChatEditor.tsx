@@ -1,14 +1,16 @@
 // A message of one's own, being edited in its line.
-import { useRef, useState } from 'react';
 import type { ChatMessage } from '../chat/chatApi.ts';
-import { editChat } from '../chat/chatStore.ts';
-import { chatProblem, sendable } from '../chat/problems.ts';
+import { saveEdit, setEditDraft, type ChatEdit } from '../chat/chatStore.ts';
+import { sendable } from '../chat/problems.ts';
 import { ChatField } from './ChatField.tsx';
 import { intoSight } from './intoSight.ts';
 
 interface ChatEditorProps {
   /** Deleted meanwhile, maybe: the text stays in the field until the user closes it. */
   message: ChatMessage;
+  edit: ChatEdit;
+  /** The user has just asked for the field, so it takes the focus. */
+  autoFocus: boolean;
   /** The user is done with the field; `focused`: they were still in it. */
   onDone: (focused: boolean) => void;
 }
@@ -20,34 +22,23 @@ function leave(input: HTMLInputElement, onDone: ChatEditorProps['onDone']): void
   onDone(focused);
 }
 
-function useEdit({ message, onDone }: ChatEditorProps) {
-  const [draft, setDraft] = useState(message.text ?? '');
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+function useEdit({ message, edit, onDone }: ChatEditorProps) {
+  const { draft, saving, error } = edit;
   const deleted = message.deletedAt !== undefined;
-  // Asked again when the answer comes: the message may have been deleted while it was on its way.
-  const gone = useRef(deleted);
-  gone.current = deleted;
   function save(input: HTMLInputElement) {
     if (deleted || saving || !sendable(draft)) return;
     if (draft.trim() === message.text) return leave(input, onDone);
-    function finish() {
-      setSaving(false);
-      if (!gone.current) leave(input, onDone);
-    }
-    setSaving(true);
-    setError(null);
-    editChat(message.id, draft).then(finish, (err: unknown) => {
-      setSaving(false);
-      setError(chatProblem('Not saved', err));
-    });
+    void saveEdit(message.id).then((done) => done && leave(input, onDone));
   }
   // What is on its way can't be taken back.
   function cancel(input: HTMLInputElement) {
     if (deleted || !saving) leave(input, onDone);
   }
   const shown = { value: draft, busy: saving, locked: deleted, error: deleted ? null : error };
-  return { ...shown, onChange: setDraft, onEnter: save, onEscape: cancel };
+  function change(value: string) {
+    setEditDraft(message.id, value);
+  }
+  return { ...shown, onChange: change, onEnter: save, onEscape: cancel };
 }
 
 function DeletedNotice({ close }: { close: () => void }) {
@@ -62,11 +53,11 @@ function DeletedNotice({ close }: { close: () => void }) {
 }
 
 export function ChatEditor(props: ChatEditorProps) {
-  const edit = useEdit(props);
+  const field = useEdit(props);
   return (
     // On every render, not only the first: why it wasn't saved appears under the field.
     <div className="chat-editor" ref={(element) => intoSight(element)}>
-      <ChatField label="Edit message" autoFocus {...edit} />
+      <ChatField label="Edit message" autoFocus={props.autoFocus} {...field} />
       {props.message.deletedAt ? (
         <DeletedNotice close={() => props.onDone(false)} />
       ) : (

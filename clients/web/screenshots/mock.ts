@@ -432,7 +432,7 @@ function keptReply(pathname: string, params: URLSearchParams): Reply | null {
 function listReply(pathname: string, params: URLSearchParams): Reply | null {
   if (pathname === '/api/world/scores') return scoresReply(params);
   if (pathname === '/api/world/log') return logReply(params);
-  if (pathname === '/api/chat/messages') return ok({ messages: [] });
+  if (/^\/api\/chat\/games\/[^/]+\/messages$/.test(pathname)) return ok({ messages: [] });
   return keptReply(pathname, params);
 }
 

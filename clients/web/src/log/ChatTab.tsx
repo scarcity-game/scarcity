@@ -19,7 +19,7 @@ function LoadProblem({ error }: { error: string }) {
 const EMPTY_TEXT = {
   idle: 'Waiting for the live connection…',
   loading: 'Loading chat…',
-  loaded: 'No chat messages yet.',
+  loaded: 'Nobody has said anything in this game yet.',
   failed: null,
 };
 
@@ -39,14 +39,16 @@ function ChatLines({ chat }: { chat: ChatState }) {
 }
 
 /** What is shown is seen. */
-function useMarkSeen({ userId, messages }: ChatState): void {
+function useMarkSeen({ userId, gameId, messages }: ChatState): void {
   const newest = messages.at(-1)?.id;
   useEffect(() => {
-    if (userId !== null && newest !== undefined) markSeen(userId, newest);
-  }, [userId, newest]);
+    if (userId !== null && gameId !== null && newest !== undefined) {
+      markSeen({ userId, gameId }, newest);
+    }
+  }, [userId, gameId, newest]);
 }
 
-/** The OOC tab: the chat room (docs/chat.md), the newest at the bottom, and the field to say something in. */
+/** The OOC tab: the game's chat room (docs/chat.md), the newest at the bottom, and the field to say something in. */
 export function ChatTab() {
   const chat = useChat();
   useMarkSeen(chat);

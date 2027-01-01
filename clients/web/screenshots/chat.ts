@@ -1,7 +1,7 @@
-// The chat room of the OOC tab, and the scenes that show it.
+// A game's chat room in the OOC tab, and the scenes that show it.
 import type { Page } from '@playwright/test';
 import { socketControl } from './mock.ts';
-import { USER } from './fixtures.ts';
+import { GAME, USER } from './fixtures.ts';
 
 function at(minute: number): string {
   return new Date(Date.UTC(2026, 11, 31, 18, minute)).toISOString();
@@ -38,12 +38,14 @@ const HISTORY = {
 
 /** Loads the page again with a room that has something in it. */
 async function fillRoom(page: Page): Promise<void> {
-  await page.route('**/api/chat/messages', (route) =>
+  await page.route('**/api/chat/games/*/messages', (route) =>
     route.request().method() === 'POST'
       ? route.fulfill({ status: 429, headers: { 'Retry-After': '7' } })
       : route.fulfill({ json: { messages: ROOM } }),
   );
-  await page.route('**/api/chat/messages/*/history', (route) => route.fulfill({ json: HISTORY }));
+  await page.route('**/api/chat/games/*/messages/*/history', (route) =>
+    route.fulfill({ json: HISTORY }),
+  );
   await page.reload();
   await page.locator('[data-entity-id]').first().waitFor();
   await page.waitForLoadState('networkidle');
@@ -68,6 +70,13 @@ export async function chatConversation(page: Page): Promise<void> {
   await ownLine(page).hover();
 }
 
+/** A game in whose room nothing was said. */
+export async function chatEmpty(page: Page): Promise<void> {
+  await page.getByRole('button', { name: 'Expand Log', exact: true }).click();
+  await page.getByRole('tab', { name: /^OOC/ }).click();
+  await page.getByText('Nobody has said anything').waitFor();
+}
+
 export async function chatEditing(page: Page): Promise<void> {
   await openOoc(page);
   await ownLine(page).getByRole('button', { name: 'Edit' }).click();
@@ -78,7 +87,7 @@ export async function chatEditDeleted(page: Page): Promise<void> {
   await chatEditing(page);
   const message = { id: 7, version: 2, username: USER.username, sentAt: at(9), deletedAt: at(10) };
   for (const socket of socketControl.sockets)
-    socket.send(JSON.stringify({ type: 'chat', message }));
+    socket.send(JSON.stringify({ type: 'chat', game: GAME, message }));
   await page.getByText('This message was deleted').waitFor();
 }
 
@@ -109,7 +118,7 @@ export async function chatUnread(page: Page): Promise<void> {
   await page.getByRole('button', { name: 'Put Log back', exact: true }).click();
   const news = [line(8, 'mirel', 'are you there?'), line(9, 'brannoc', 'hello?')];
   for (const socket of socketControl.sockets)
-    for (const message of news) socket.send(JSON.stringify({ type: 'chat', message }));
+    for (const message of news) socket.send(JSON.stringify({ type: 'chat', game: GAME, message }));
   await page.getByRole('button', { name: '2 new in OOC' }).waitFor();
   // Off the map, so that nothing there is pointed at.
   await page.mouse.move(0, 0);

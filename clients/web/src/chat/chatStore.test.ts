@@ -2,9 +2,22 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { apiRequest, type RequestOptions } from '../api/client.ts';
 import { deferred, json, mockApi } from '../test/mockApi.ts';
 import type { ChatListing, ChatMessage } from './chatApi.ts';
-import { getChat, loadChat, receiveChat, sendChat, setChatDraft, signInChat } from './chatStore.ts';
+import {
+  enterChat,
+  getChat,
+  loadChat,
+  receiveChat,
+  receiveChatFrame,
+  saveEdit,
+  sendChat,
+  setChatDraft,
+  startEdit,
+} from './chatStore.ts';
 
 const ME = { id: 'u1', username: 'alice' };
+const GAME = 'game:a';
+const OTHER = 'game:b';
+const ROOM = '/api/chat/games/game%3Aa/messages';
 
 function message(id: number, text = `m${id}`, username = 'bob'): ChatMessage {
   return { id, version: 1, username, text, sentAt: '2026-12-31T10:00:00Z' };
@@ -29,11 +42,11 @@ function ids() {
 
 function holdGet() {
   const answer = deferred<Response>();
-  mockApi({ 'GET /api/chat/messages': () => answer.promise });
+  mockApi({ [`GET ${ROOM}`]: () => answer.promise });
   return (listed: ChatListing) => answer.resolve(json(200, listed));
 }
 
-beforeEach(() => signInChat(ME, request));
+beforeEach(() => enterChat(ME, GAME, request));
 
 describe('merging what is loaded with what arrives', () => {
   it('keeps a frame that arrived while the GET ran', async () => {
@@ -58,7 +71,7 @@ describe('merging what is loaded with what arrives', () => {
 
   it('takes what changed while nobody listened, keeping what the GET no longer reaches', async () => {
     mockApi({
-      'GET /api/chat/messages': [
+      [`GET ${ROOM}`]: [
         () => json(200, listing(1, 2, 3)),
         () => json(200, { messages: [message(2), deleted(3), message(4)] }),
       ],
@@ -96,10 +109,58 @@ describe('merging what is loaded with what arrives', () => {
     receiveChat(message(1));
     const answer = holdGet();
     const loading = loadChat();
-    signInChat({ id: 'u2', username: 'carol' }, request);
+    enterChat({ id: 'u2', username: 'carol' }, GAME, request);
     answer(listing(1, 2));
     await loading;
     expect(ids()).toEqual([]);
+  });
+});
+
+describe('another game', () => {
+  function hold(id: number, username = 'bob') {
+    receiveChat(message(id, `m${id}`, username));
+    setChatDraft('half typed');
+    startEdit(id, `m${id}`);
+  }
+
+  it('shows nothing of the one before: messages, unsent text and open edit', () => {
+    hold(1);
+    enterChat(ME, OTHER, request);
+    expect(getChat()).toMatchObject({ gameId: OTHER, messages: [], draft: '', status: 'idle' });
+    expect(getChat().edits.size).toBe(0);
+  });
+
+  it('keeps all of it when the same game is entered again, as from another of its areas', () => {
+    hold(1);
+    enterChat(ME, GAME, request);
+    expect(ids()).toEqual([1]);
+    expect(getChat().draft).toBe('half typed');
+    expect(getChat().edits.get(1)?.draft).toBe('m1');
+  });
+
+  it('drops the answers asked for in the one before, a load and a save', async () => {
+    hold(1, 'alice');
+    const loadAnswer = deferred<Response>();
+    const saveAnswer = deferred<Response>();
+    mockApi({
+      [`GET ${ROOM}`]: () => loadAnswer.promise,
+      [`PUT ${ROOM}/1`]: () => saveAnswer.promise,
+    });
+    const loading = loadChat();
+    const saving = saveEdit(1);
+    enterChat(ME, OTHER, request);
+    loadAnswer.resolve(json(200, listing(1, 2)));
+    saveAnswer.resolve(json(200, { ...message(1, 'm1', 'alice'), version: 2 }));
+    await loading;
+    expect(await saving).toBe(false);
+    expect(getChat()).toMatchObject({ messages: [], status: 'idle' });
+    expect(getChat().edits.size).toBe(0);
+  });
+
+  it('ignores the frames of a game that is not the page’s', () => {
+    receiveChatFrame(OTHER, message(1));
+    receiveChatFrame(GAME, message(2));
+    expect(ids()).toEqual([2]);
   });
 });
 
@@ -108,7 +169,7 @@ describe('sending', () => {
 
   it.each(['frame first', 'answer first'])('shows one line with the %s', async (order) => {
     const answer = deferred<Response>();
-    mockApi({ 'POST /api/chat/messages': () => answer.promise });
+    mockApi({ [`POST ${ROOM}`]: () => answer.promise });
     setChatDraft('hello');
     const sending = sendChat();
     if (order === 'frame first') receiveChat(mine);
@@ -120,7 +181,7 @@ describe('sending', () => {
   });
 
   it('posts once however often it is asked while on its way', async () => {
-    const api = mockApi({ 'POST /api/chat/messages': () => json(201, mine) });
+    const api = mockApi({ [`POST ${ROOM}`]: () => json(201, mine) });
     setChatDraft('hello');
     await Promise.all([sendChat(), sendChat()]);
     expect(api.requests).toHaveLength(1);
@@ -130,7 +191,7 @@ describe('sending', () => {
     [429, { 'Retry-After': '7' }, 'Not sent: too many messages. Try again in 7 s.'],
     [400, {}, 'Not sent: the server refused the text.'],
   ])('keeps the text after a %i and says why', async (status, headers, words) => {
-    mockApi({ 'POST /api/chat/messages': () => new Response(null, { status, headers }) });
+    mockApi({ [`POST ${ROOM}`]: () => new Response(null, { status, headers }) });
     setChatDraft('hello');
     await sendChat();
     expect(getChat()).toMatchObject({ draft: 'hello', sendError: words, sending: false });
@@ -145,7 +206,7 @@ describe('sending', () => {
   });
 
   it('counts code points: 500 emoji are sent, 501 are not, and blanks never', async () => {
-    const api = mockApi({ 'POST /api/chat/messages': () => json(201, mine) });
+    const api = mockApi({ [`POST ${ROOM}`]: () => json(201, mine) });
     for (const draft of ['   ', '🐀'.repeat(501)]) {
       setChatDraft(draft);
       await sendChat();

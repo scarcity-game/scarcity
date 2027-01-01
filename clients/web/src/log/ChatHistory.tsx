@@ -1,7 +1,7 @@
 // Every text a message has had, for any reader (docs/chat.md, "History").
 import { useEffect, useState } from 'react';
-import { useAuth } from '../auth/AuthProvider.tsx';
-import { fetchChatHistory, type ChatHistory as History } from '../chat/chatApi.ts';
+import type { ChatHistory as History } from '../chat/chatApi.ts';
+import { loadChatHistory } from '../chat/chatStore.ts';
 import { chatProblem } from '../chat/problems.ts';
 import { ChatTime } from './ChatTime.tsx';
 import { intoSight } from './intoSight.ts';
@@ -13,19 +13,18 @@ interface Loaded {
 
 /** Asked for when opened, again when the message's `version` changes, and again on `retry`. */
 function useHistory(id: number, version: number) {
-  const { authRequest } = useAuth();
   const [loaded, setLoaded] = useState<Loaded>({});
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     let current = true;
-    fetchChatHistory(authRequest, id).then(
+    loadChatHistory(id).then(
       (history) => current && setLoaded({ history }),
       (err: unknown) => current && setLoaded({ error: chatProblem('History not loaded', err) }),
     );
     return () => {
       current = false;
     };
-  }, [authRequest, id, version, attempt]);
+  }, [id, version, attempt]);
   function retry() {
     setLoaded({});
     setAttempt((count) => count + 1);

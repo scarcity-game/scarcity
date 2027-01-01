@@ -1,4 +1,4 @@
-// The chat room's HTTP API (docs/chat.md).
+// A game's chat room over HTTP (docs/chat.md).
 import { numberField, textField } from '../resources/fields.ts';
 import type { Request } from '../resources/worldApi.ts';
 
@@ -48,24 +48,33 @@ export function chatMessageOf(value: unknown): ChatMessage | undefined {
   return text === undefined ? undefined : { ...head, text, editedAt };
 }
 
-const MESSAGES = '/api/chat/messages';
-
-export function fetchChat(request: Request): Promise<ChatListing> {
-  return request<ChatListing>(MESSAGES);
+/** One game's room: which game, and what asks for it. */
+export interface ChatRoom {
+  gameId: string;
+  request: Request;
 }
 
-export function postChat(request: Request, text: string): Promise<ChatMessage> {
-  return request<ChatMessage>(MESSAGES, { method: 'POST', body: { text } });
+function ask<T>(room: ChatRoom, path = '', options?: Parameters<Request>[1]): Promise<T> {
+  const game = encodeURIComponent(room.gameId);
+  return room.request<T>(`/api/chat/games/${game}/messages${path}`, options);
 }
 
-export function putChat(request: Request, id: number, text: string): Promise<ChatMessage> {
-  return request<ChatMessage>(`${MESSAGES}/${id}`, { method: 'PUT', body: { text } });
+export function fetchChat(room: ChatRoom): Promise<ChatListing> {
+  return ask(room);
 }
 
-export function deleteChat(request: Request, id: number): Promise<ChatMessage> {
-  return request<ChatMessage>(`${MESSAGES}/${id}`, { method: 'DELETE' });
+export function postChat(room: ChatRoom, text: string): Promise<ChatMessage> {
+  return ask(room, '', { method: 'POST', body: { text } });
 }
 
-export function fetchChatHistory(request: Request, id: number): Promise<ChatHistory> {
-  return request<ChatHistory>(`${MESSAGES}/${id}/history`);
+export function putChat(room: ChatRoom, id: number, text: string): Promise<ChatMessage> {
+  return ask(room, `/${id}`, { method: 'PUT', body: { text } });
+}
+
+export function deleteChat(room: ChatRoom, id: number): Promise<ChatMessage> {
+  return ask(room, `/${id}`, { method: 'DELETE' });
+}
+
+export function fetchChatHistory(room: ChatRoom, id: number): Promise<ChatHistory> {
+  return ask(room, `/${id}/history`);
 }

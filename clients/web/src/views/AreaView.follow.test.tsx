@@ -157,6 +157,17 @@ function hermitLeavesDepthZero() {
   );
 }
 
+/** The log's window, when it is not open, on the chat. */
+function openChatTab() {
+  const expand = screen.queryByRole('button', { name: 'Expand Log' });
+  if (expand) fireEvent.click(expand);
+  fireEvent.click(screen.getByRole('tab', { name: /^OOC/ }));
+}
+
+function type(name: string, value: string) {
+  fireEvent.change(screen.getByRole('textbox', { name }), { target: { value } });
+}
+
 function followHermit() {
   fireEvent.click(markOf(HERMIT));
   fireEvent.click(screen.getByRole('button', { name: 'Follow' }));
@@ -186,7 +197,37 @@ describe('a spectator who is not following', () => {
   });
 });
 
+/** Follows the hermit on depth 0, with an edit of their one message and a text both unsent. */
+async function startTyping(where: Where) {
+  const said = { id: 1, version: 1, username: ALICE.username, text: 'hi' };
+  const api = mockWorld(where, undefined, undefined, {
+    [`GET /api/chat/games/${enc(GAME)}/messages`]: () =>
+      json(200, { messages: [{ ...said, sentAt: '2026-12-31T10:00:00Z' }] }),
+  });
+  await openDepthZero();
+  followHermit();
+  act(() => StubWebSocket.last.receive({ type: 'subscribed', area: AREA_A }));
+  openChatTab();
+  fireEvent.click(await screen.findByRole('button', { name: 'Edit' }));
+  type('Edit message', 'hi, all');
+  type('Chat message', 'half typed');
+  return api;
+}
+
 describe('a spectator who follows an entity', () => {
+  it('keeps the game’s chat across the stairs: messages, unsent text and open edit', async () => {
+    const where: Where = { [HERMIT]: AREA_A, [MOUSE]: AREA_A };
+    const api = await startTyping(where);
+    where[HERMIT] = AREA_B;
+    hermitLeavesDepthZero();
+    await screen.findByRole('heading', { level: 1, name: 'Depth 1' });
+    openChatTab();
+    expect(screen.getByRole('textbox', { name: 'Edit message' })).toHaveValue('hi, all');
+    expect(screen.getByRole('textbox', { name: 'Edit message' })).not.toHaveFocus();
+    expect(screen.getByRole('textbox', { name: 'Chat message' })).toHaveValue('half typed');
+    expect(api.unmatched.filter((key) => key.includes('/api/chat/'))).toEqual([]);
+  });
+
   it('offers Follow, then Stop following', async () => {
     mockWorld({ [HERMIT]: AREA_A, [MOUSE]: AREA_A });
     await openDepthZero();

@@ -236,7 +236,7 @@ function AreaLoaded({ gameId, areaId }: { gameId: string; areaId: string }) {
   const logStore = useAreaLogStore(authRequest, areaId);
   const logEntries = useLogEntries(logStore);
   const animation = useAreaAnimation(areaId);
-  useChatSession();
+  useChatSession(gameId);
   const connection = useAreaConnection({ areaId, store, logStore, animation });
   const replay = useAreaReplay(authRequest, areaId);
   const following = useFollowing({ resources, areaId, gameId });

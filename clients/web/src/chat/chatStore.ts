@@ -1,6 +1,7 @@
-// The chat room as this page knows it (docs/chat.md): kept in memory for the session, across areas,
-// and emptied when another user signs in. Filled by GET after every `ready` of the live socket, then
-// by its `chat` frames. It is no part of the area's log, and no replay touches it.
+// The chat room of the game the page shows (docs/chat.md): kept in memory across its areas, and
+// emptied when another game is shown or another user signs in. Filled by GET after every `subscribed`
+// of the live socket, then by its `chat` frames. It is no part of the area's log, and no replay
+// touches it.
 import { useSyncExternalStore } from 'react';
 import { errorMessage } from '../api/client.ts';
 import type { User } from '../api/auth.ts';
@@ -9,22 +10,34 @@ import type { Request } from '../resources/worldApi.ts';
 import {
   deleteChat,
   fetchChat,
+  fetchChatHistory,
   postChat,
   putChat,
+  type ChatHistory,
   type ChatListing,
   type ChatMessage,
+  type ChatRoom,
 } from './chatApi.ts';
 import { releaseKeys } from './keyHold.ts';
 import { merged } from './merge.ts';
 import { chatProblem, sendable } from './problems.ts';
 import { markSeenAtLoad } from './seen.ts';
 
-/** `idle`: the socket hasn't been ready yet, so nothing was asked. */
+/** `idle`: the socket hasn't subscribed yet, so nothing was asked. */
 export type ChatStatus = 'idle' | 'loading' | 'loaded' | 'failed';
 
+/** A message of one's own while it is being edited. */
+export interface ChatEdit {
+  draft: string;
+  saving: boolean;
+  /** Why it wasn't saved. */
+  error: string | null;
+}
+
 export interface ChatState {
-  /** Whose chat this is; null before anyone opened an area. */
+  /** Whose chat this is, and of which game; null before anyone opened an area. */
   userId: string | null;
+  gameId: string | null;
   username: string | null;
   /** In order of id. */
   messages: readonly ChatMessage[];
@@ -34,10 +47,13 @@ export interface ChatState {
   draft: string;
   sending: boolean;
   sendError: string | null;
+  /** By the id of the message; here, so that they outlast the area they were started in. */
+  edits: ReadonlyMap<number, ChatEdit>;
 }
 
 const EMPTY: ChatState = {
   userId: null,
+  gameId: null,
   username: null,
   messages: [],
   status: 'idle',
@@ -45,11 +61,12 @@ const EMPTY: ChatState = {
   draft: '',
   sending: false,
   sendError: null,
+  edits: new Map(),
 };
 
-/** What is one user's: an answer to a request made for another one is dropped. */
+/** What is one user's in one game: an answer to a request made for another is dropped. */
 interface Session {
-  request: Request | null;
+  room: ChatRoom | null;
   /** Whether a GET has answered yet. */
   loaded: boolean;
   /** The newest GET: only its outcome says whether the room is loaded. */
@@ -57,7 +74,7 @@ interface Session {
 }
 
 function newSession(): Session {
-  return { request: null, load: 0, loaded: false };
+  return { room: null, load: 0, loaded: false };
 }
 
 let session = newSession();
@@ -69,13 +86,17 @@ function publish(change: Partial<ChatState>): void {
   listeners.notify();
 }
 
-/** Makes the chat `user`'s, asked for with `request`. Another user's is forgotten. */
-export function signInChat(user: Pick<User, 'id' | 'username'>, request: Request): void {
-  if (user.id !== state.userId) {
+/** Makes the chat `user`'s in `gameId`, asked for with `request`. Any other is forgotten. */
+export function enterChat(
+  user: Pick<User, 'id' | 'username'>,
+  gameId: string,
+  request: Request,
+): void {
+  if (user.id !== state.userId || gameId !== state.gameId) {
     session = newSession();
-    publish({ ...EMPTY, userId: user.id, username: user.username });
+    publish({ ...EMPTY, userId: user.id, username: user.username, gameId });
   }
-  session.request = request;
+  session.room = { gameId, request };
 }
 
 /** Empties the store (tests only). */
@@ -93,12 +114,17 @@ function isFromBefore(message: ChatMessage, oldest: number | undefined): boolean
   return message.version > 1 && oldest !== undefined && message.id < oldest;
 }
 
-/** A message from a frame or an answer: whichever is first, there is one line. */
+/** A message of this room, from a frame or an answer: whichever is first, there is one line. */
 export function receiveChat(message: ChatMessage): void {
   // Until a GET has answered, what is held doesn't say how far back the room reaches.
   if (session.loaded && isFromBefore(message, state.messages[0]?.id)) return;
   const messages = merged(state.messages, [message]);
   if (messages !== state.messages) publish({ messages });
+}
+
+/** A `chat` frame; one of another game is not for this page. */
+export function receiveChatFrame(gameId: string, message: ChatMessage): void {
+  if (gameId === state.gameId) receiveChat(message);
 }
 
 function loaded(listing: ChatListing): void {
@@ -113,17 +139,20 @@ function loaded(listing: ChatListing): void {
     status: 'loaded',
     loadError: null,
   });
-  if (state.userId !== null) markSeenAtLoad(state.userId, listing.messages.at(-1)?.id ?? 0);
+  const { userId, gameId } = state;
+  if (userId !== null && gameId !== null) {
+    markSeenAtLoad({ userId, gameId }, listing.messages.at(-1)?.id ?? 0);
+  }
 }
 
-/** Loads the room; after every `ready` frame, and when the player tries again. */
+/** Loads the room; after every `subscribed` frame, and when the player tries again. */
 export async function loadChat(): Promise<void> {
   const mine = session;
-  if (mine.request === null) return;
+  if (mine.room === null) return;
   const load = ++mine.load;
   publish({ status: 'loading', loadError: null });
   try {
-    const listing = await fetchChat(mine.request);
+    const listing = await fetchChat(mine.room);
     if (mine === session && load === mine.load) loaded(listing);
   } catch (err) {
     if (mine === session && load === mine.load) {
@@ -133,20 +162,69 @@ export async function loadChat(): Promise<void> {
 }
 
 /** Makes a change to a message and takes the answer; rejects when it can't. */
-async function change(call: (request: Request) => Promise<ChatMessage>): Promise<void> {
+async function change(call: (room: ChatRoom) => Promise<ChatMessage>): Promise<void> {
   const mine = session;
-  if (mine.request === null) return;
-  const message = await call(mine.request);
+  if (mine.room === null) return;
+  const message = await call(mine.room);
   if (mine === session) receiveChat(message);
-}
-
-export function editChat(id: number, text: string): Promise<void> {
-  return change((request) => putChat(request, id, text));
 }
 
 /** Deletes one's own message; its history stays. */
 export function removeChat(id: number): Promise<void> {
-  return change((request) => deleteChat(request, id));
+  return change((room) => deleteChat(room, id));
+}
+
+/** Every text a message of this room has had; for a line of it, so the room is there. */
+export function loadChatHistory(id: number): Promise<ChatHistory> {
+  return fetchChatHistory(session.room!, id);
+}
+
+function setEdit(id: number, edit: ChatEdit | null): void {
+  const edits = new Map(state.edits);
+  if (edit) edits.set(id, edit);
+  else edits.delete(id);
+  publish({ edits });
+}
+
+export function startEdit(id: number, text: string): void {
+  setEdit(id, { draft: text, saving: false, error: null });
+}
+
+export function setEditDraft(id: number, draft: string): void {
+  const edit = state.edits.get(id);
+  if (edit) setEdit(id, { ...edit, draft });
+}
+
+export function closeEdit(id: number): void {
+  if (state.edits.has(id)) setEdit(id, null);
+}
+
+function isDeleted(id: number): boolean {
+  return state.messages.some((message) => message.id === id && message.deletedAt !== undefined);
+}
+
+/** The save of an edit is over, refused with `error` or taken. */
+function saved(id: number, error: string | null): void {
+  const edit = state.edits.get(id);
+  if (edit) setEdit(id, { ...edit, saving: false, error });
+}
+
+/** Sends an edit. True when it was taken and its field may close. */
+export async function saveEdit(id: number): Promise<boolean> {
+  const mine = session;
+  const edit = state.edits.get(id);
+  if (!edit || edit.saving) return false;
+  setEdit(id, { ...edit, saving: true, error: null });
+  try {
+    await change((room) => putChat(room, id, edit.draft));
+    if (mine !== session) return false;
+    saved(id, null);
+    // Deleted while it was on its way: the text stays in the field until the user closes it.
+    return !isDeleted(id);
+  } catch (err) {
+    if (mine === session) saved(id, chatProblem('Not saved', err));
+    return false;
+  }
 }
 
 export function setChatDraft(draft: string): void {
@@ -157,10 +235,10 @@ export function setChatDraft(draft: string): void {
 export async function sendChat(): Promise<void> {
   const mine = session;
   const { draft, sending } = state;
-  if (mine.request === null || sending || !sendable(draft)) return;
+  if (mine.room === null || sending || !sendable(draft)) return;
   publish({ sending: true, sendError: null });
   try {
-    const message = await postChat(mine.request, draft);
+    const message = await postChat(mine.room, draft);
     if (mine !== session) return;
     receiveChat(message);
     publish({ sending: false, draft: '' });
@@ -171,6 +249,11 @@ export async function sendChat(): Promise<void> {
 
 export function getChat(): ChatState {
   return state;
+}
+
+/** The edit of one message, if it is being edited. */
+export function useChatEdit(id: number): ChatEdit | undefined {
+  return useSyncExternalStore(listeners.subscribe, () => state.edits.get(id));
 }
 
 export function useChat(): ChatState {
