@@ -7,14 +7,15 @@ import java.util.ArrayList;
 import java.util.BitSet;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 
 /**
- * A convex part of an area set apart (#1699): another tiling inside it ({@link Tessellation.Inlaid}), and open floor
- * ({@link CaveGenerator}).
+ * A convex part of an area set apart (#1699): another tiling inside it ({@link Tessellation.Inlaid}), and, as the
+ * {@link Site} of a {@link CaveGenerator}, open floor.
  *
  * @param corners its corners in area coordinates, counter-clockwise, no three in a line
  */
-public record Patch(List<Position> corners) {
+public record Patch(List<Position> corners) implements Site {
 
     /** Metres from an edge's line within which a point is on it: more than rounding, less than any shape. */
     static final double ON_LINE = 1e-12;
@@ -94,6 +95,18 @@ public record Patch(List<Position> corners) {
             }
         }
         return false;
+    }
+
+    /** Open floor all over, and the cave grows round it. */
+    @Override
+    public Parts parts(CellGraph graph) {
+        BitSet cells = cells(graph);
+        return new Parts(cells, List.of(cells), true, new BitSet(), new BitSet());
+    }
+
+    @Override
+    public Map<String, Object> params() {
+        return Map.of("patch", corners);
     }
 
     /**

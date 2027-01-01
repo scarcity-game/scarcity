@@ -9,8 +9,8 @@ import java.util.Map;
 /**
  * The rhombitrihexagonal tiling, 3.4.6.4 (#1753): regular hexagons, squares and triangles of one edge {@code side},
  * each vertex with a triangle, a square, a hexagon and a square round it. The hexagons' centres are on the lattice of
- * {@code A = (d, 0)} and {@code B = (d / 2, √3 d / 2)}, {@code d = (√3 + 1) side}, from a drawn origin, their corners
- * at 30 degrees and every 60 from there; a square joins two neighbouring hexagons and a triangle three.
+ * {@code A = (d, 0)} and {@code B = (d / 2, √3 d / 2)}, {@code d = (√3 + 1) side}, from an origin, drawn or given,
+ * their corners at 30 degrees and every 60 from there; a square joins two neighbouring hexagons and a triangle three.
  *
  * <p>Every vertex is a corner of exactly one hexagon: that hexagon and the corner's number are its key. A position is
  * computed once per key, so cells that meet hold equal {@link Position}s and the tiling is edge to edge with no
@@ -39,6 +39,15 @@ final class RhombitrihexagonalLattice {
 
     /** The lattice over the box, its origin drawn within one period. */
     RhombitrihexagonalLattice(double width, double height, double side, Chance chance) {
+        this(width, height, side, drawnOrigin((ROOT3 + 1) * side, chance));
+    }
+
+    private static Position drawnOrigin(double apart, Chance chance) {
+        return new Position(chance.uniform(0.0, apart), chance.uniform(0.0, ROOT3 * apart));
+    }
+
+    /** The lattice over the box with a hexagon centred on {@code origin}. */
+    RhombitrihexagonalLattice(double width, double height, double side, Position origin) {
         if (!(width > 0.0) || !(height > 0.0) || !(side > 0.0)) {
             throw new IllegalArgumentException("rhombitrihexagonal lattice: need a positive box and side");
         }
@@ -49,8 +58,8 @@ final class RhombitrihexagonalLattice {
         this.boxClip = new BoxClip(width, height);
         this.vertices = new HashMap<>();
         this.cells = new ArrayList<>();
-        this.originX = chance.uniform(0.0, apart);
-        this.originY = chance.uniform(0.0, ROOT3 * apart);
+        this.originX = origin.x();
+        this.originY = origin.y();
     }
 
     /** The hexagons, squares and triangles that reach into the box, clipped to it. */

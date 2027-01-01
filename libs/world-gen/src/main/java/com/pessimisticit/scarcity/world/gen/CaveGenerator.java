@@ -19,9 +19,10 @@ import java.util.Map;
  * from it through open cells. Spawns are the other cells with room for a mouse (in a small cave where
  * all of those are near the stairs, the cells near them).
  *
- * <p>A {@link Patch} is kept open: its cells are open from the start and after every smoothing round, the cave grows
- * round it and is joined to it, no region holding any of it is filled in, and a cave where the passer can't get into
- * it is drawn again. No stairs and no spawns go in it.
+ * <p>A {@link Site} takes a part of the area: the cells it keeps are open from the start and after every smoothing
+ * round, the cave grows round each group and is joined to it, no region holding any of one is filled in, and a cave
+ * where the passer can't get into every group is drawn again; the cave is made without the cells it has as rock, and
+ * its floor among them is opened when the stairs are placed. No stairs and no spawns go in any of it.
  */
 public final class CaveGenerator implements Generator {
 
@@ -62,17 +63,17 @@ public final class CaveGenerator implements Generator {
     }
 
     private final Settings settings;
-    /** Null for a cave with nothing kept open. */
-    private final Patch patch;
+    /** Null for a cave all over. */
+    private final Site site;
 
     public CaveGenerator(Settings settings) {
         this(settings, null);
     }
 
-    /** Caves with {@code patch} all open floor; it may not reach the area's outline. */
-    public CaveGenerator(Settings settings, Patch patch) {
+    /** Caves round {@code site}; it may not reach the area's outline. */
+    public CaveGenerator(Settings settings, Site site) {
         this.settings = settings;
-        this.patch = patch;
+        this.site = site;
     }
 
     @Override
@@ -80,11 +81,14 @@ public final class CaveGenerator implements Generator {
         return "cave";
     }
 
-    /** The settings, then {@code clearance}: the room a disc needs between the stairs, and the patch if any. */
+    /** The settings, then {@code clearance}: the room a disc needs between the stairs, and the site's if any. */
     @Override
     public Map<String, Object> params(double need) {
         Params params = settings.logged().put("clearance", need);
-        return patch == null ? params.toMap() : params.put("patch", patch.corners()).toMap();
+        if (site != null) {
+            site.params().forEach(params::put);
+        }
+        return params.toMap();
     }
 
     /**
@@ -92,26 +96,38 @@ public final class CaveGenerator implements Generator {
      * it can reach from each other ({@link Navigation}), and a passage too narrow for it is widened.
      * A cave with too little room for it is drawn again.
      *
-     * @throws IllegalArgumentException if the patch reaches the graph's edge, or holds no cell
+     * @throws IllegalArgumentException if the site reaches the graph's edge, or holds no cell
      */
     @Override
     public Plan generate(CellGraph graph, Chance chance, double need) {
-        BitSet kept = patch == null ? new BitSet() : patch.cells(graph);
+        Site.Parts parts = site == null ? Site.Parts.none() : site.parts(graph);
+        CellGraph cave = parts.rock().isEmpty() ? graph : new Walled(graph, parts.rock());
+        BitSet kept = parts.kept();
         for (int attempt = 0; attempt < settings.attempts(); attempt++) {
-            BitSet open = attempt(graph, chance, kept);
-            BitSet region = open.isEmpty() ? open : roomy(graph, open, need);
-            if (region.cardinality() >= settings.minRoomy() && reaches(open, region, kept)) {
+            BitSet open = attempt(cave, chance, kept);
+            BitSet region = open.isEmpty() ? open : roomy(cave, open, need);
+            if (region.cardinality() >= settings.minRoomy() && reaches(open, region, parts)) {
                 BitSet outside = (BitSet) region.clone();
                 outside.andNot(kept);
-                Placement placement = new Placement(graph, open, outside);
+                Placement placement = new Placement(cave, open, outside);
                 // A small cave (as in a small outline) may have no room for two stairs: draw again.
                 if (placement.fits()) {
-                    return placement.place(chance).reserving(kept);
+                    return built(placement.place(chance), parts);
                 }
             }
         }
         throw new IllegalStateException("caves: no cave with room for " + settings.minRoomy() + " cells in "
                 + settings.attempts() + " attempts");
+    }
+
+    /** The cave's plan with the site's floor opened and all of the site reserved. */
+    private static Plan built(Plan plan, Site.Parts parts) {
+        BitSet open = plan.open();
+        open.or(parts.kept());
+        open.or(parts.floor());
+        BitSet reserved = parts.kept();
+        reserved.or(parts.rock());
+        return new Plan(open, plan.ups(), plan.downs(), plan.spawns(), reserved);
     }
 
     /** The cells a disc can reach, once the passages are widened; none if there is no room for it anywhere. */
@@ -123,11 +139,11 @@ public final class CaveGenerator implements Generator {
         }
     }
 
-    /** Whether the {@code kept} cells are all still open, and the passer's {@code region} goes among them. */
-    private static boolean reaches(BitSet open, BitSet region, BitSet kept) {
-        BitSet closed = (BitSet) kept.clone();
+    /** Whether the passer's {@code region} goes into every group it must, and the kept cells stay open if they must. */
+    private static boolean reaches(BitSet open, BitSet region, Site.Parts parts) {
+        BitSet closed = (BitSet) parts.kept().clone();
         closed.andNot(open);
-        return kept.isEmpty() || closed.isEmpty() && region.intersects(kept);
+        return (!parts.whole() || closed.isEmpty()) && parts.reached().stream().allMatch(region::intersects);
     }
 
     private BitSet attempt(CellGraph graph, Chance chance, BitSet kept) {

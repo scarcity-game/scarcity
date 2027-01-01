@@ -20,6 +20,9 @@ Contract: `docs/areas.md` ("Shapes", "Walls", "Cells").
 - Clip cells to the box with `BoxClip`, and keep every sliver that has any area.
   Dropping one leaves its neighbours an edge with no cell across it.
 - Generators see only `CellGraph`, so any generator runs on any tessellation.
+- A `Site` (`Patch`, `Fortress`) is the part of a cave that isn't caved. A `Fortress` is rock to the cave, its rooms
+  opened after, so the cave's ways and stairs never need it; give it cells of at least `Fortress.leastSide`, or the
+  passer doesn't fit its one-square doors.
 - **A generator places one stairs up and one down.** `MoreStairs` adds the rest the
   same way for every generator, and draws nothing.
 - Don't infer that a creature fits from cell size or `minEdge`: that holds for

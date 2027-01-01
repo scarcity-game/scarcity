@@ -17,7 +17,6 @@ import com.pessimisticit.scarcity.world.model.Segment;
 import com.pessimisticit.scarcity.world.model.mob.Variant;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.random.RandomGenerator;
 
@@ -86,7 +85,7 @@ record AltarSite(Patch patch, Patch clearing, Position middle, double inradius) 
          * the patch in it ({@link AltarSite#draw}). Empty if none fits.
          */
         Optional<Laying> withAltar(CaveGenerator.Settings settings, Need need, Chance chance) {
-            WorldGen.Frame drawn = new WorldGen.Frame(frame.width(), frame.height(), frame.side(), new Drawn(
+            WorldGen.Frame drawn = new WorldGen.Frame(frame.width(), frame.height(), frame.side(), new Outline.Drawn(
                     frame.outline(), frame.outline().draw(frame.width(), frame.height(), chance)));
             return draw(drawn, need, chance).map(site -> new Laying(drawn,
                     new Tessellation.Inlaid(tessellation, new Tessellation.Hexagons(), site.patch()),
@@ -95,8 +94,8 @@ record AltarSite(Patch patch, Patch clearing, Position middle, double inradius) 
     }
 
     /**
-     * A patch drawn for {@code need} in {@code frame}, whose outline is drawn already ({@link Drawn}): its sides, the
-     * radius of its circle, its turn and its middle, near the box's; empty if none of those drawn fits.
+     * A patch drawn for {@code need} in {@code frame}, whose outline is drawn already ({@link Outline.Drawn}): its
+     * sides, the radius of its circle, its turn and its middle, near the box's; empty if none of those drawn fits.
      */
     private static Optional<AltarSite> draw(WorldGen.Frame frame, Need need, Chance chance) {
         List<Position> outline = polygon(frame, chance);
@@ -193,29 +192,5 @@ record AltarSite(Patch patch, Patch clearing, Position middle, double inradius) 
                 .toList();
         return new Layout(layout.walls(), cells, layout.outer(), layout.openCells(), layout.ups(), layout.downs(),
                 layout.spawns());
-    }
-
-    /** An outline drawn already, kept as its own kind says it in the log. */
-    record Drawn(Outline outline, List<Position> polygon) implements Outline {
-
-        @Override
-        public String type() {
-            return outline.type();
-        }
-
-        @Override
-        public Map<String, Object> params() {
-            return outline.params();
-        }
-
-        @Override
-        public List<Position> draw(double width, double height, Chance chance) {
-            return polygon;
-        }
-
-        @Override
-        public double leastShare() {
-            return outline.leastShare();
-        }
     }
 }

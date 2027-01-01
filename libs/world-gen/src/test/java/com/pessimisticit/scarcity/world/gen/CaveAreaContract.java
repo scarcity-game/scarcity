@@ -51,6 +51,15 @@ abstract class CaveAreaContract {
         return 250;
     }
 
+    /** The box the layout fills; {@link #layout} makes it this size. */
+    double width() {
+        return W;
+    }
+
+    double height() {
+        return H;
+    }
+
     static LongStream seeds() {
         return LongStream.range(0, 40);
     }
@@ -191,7 +200,7 @@ abstract class CaveAreaContract {
         for (List<Position> cell : layout.openCells()) {
             // A point past the box's side is no hole: a sliver of a cell can be a few millimetres wide there.
             assertThat(outsideOfEveryEdge(cell).stream()
-                    .filter(point -> point.x() >= 0 && point.x() <= W && point.y() >= 0 && point.y() <= H)
+                    .filter(point -> point.x() >= 0 && point.x() <= width() && point.y() >= 0 && point.y() <= height())
                     .toList())
                     .as("just past an open cell's edge")
                     .allSatisfy(point -> assertThat(covered(open, walls, point)).isTrue());

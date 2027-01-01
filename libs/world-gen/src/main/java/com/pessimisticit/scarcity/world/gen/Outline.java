@@ -195,6 +195,33 @@ public interface Outline {
         }
     }
 
+    /**
+     * {@code outline} drawn already, as {@code polygon}, for what must know an area's shape before it is made; it says
+     * in the log what the outline does.
+     */
+    record Drawn(Outline outline, List<Position> polygon) implements Outline {
+
+        @Override
+        public String type() {
+            return outline.type();
+        }
+
+        @Override
+        public Map<String, Object> params() {
+            return outline.params();
+        }
+
+        @Override
+        public List<Position> draw(double width, double height, Chance chance) {
+            return polygon;
+        }
+
+        @Override
+        public double leastShare() {
+            return outline.leastShare();
+        }
+    }
+
     /** Whether {@code position} is inside {@code polygon} (even-odd rule; a simple polygon, either way round). */
     static boolean contains(List<Position> polygon, Position position) {
         boolean inside = false;
