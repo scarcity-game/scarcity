@@ -44,6 +44,20 @@ public class SubscriptionsHandler extends TextWebSocketHandler {
         return clients.values();
     }
 
+    /** Passes a chat frame (docs/chat.md), unchanged, to the users' sockets that are in its game's room. */
+    void chat(String frame) {
+        JsonNode parsed = parse(frame);
+        if (parsed == null || !parsed.path("game").isTextual()) {
+            LOG.warn("chat frame without a game ignored");
+            return;
+        }
+        String game = parsed.get("game").asText();
+        TextMessage message = text(frame);
+        for (Client client : clients.values()) {
+            client.chat(game, message);
+        }
+    }
+
     @Override
     public void afterConnectionEstablished(WebSocketSession session) {
         Client client = new Client(session, Client.socketArea(session), subscriptionsProperties);

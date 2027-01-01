@@ -4,8 +4,9 @@ import java.time.Duration;
 import java.util.concurrent.CompletableFuture;
 
 /**
- * Receives committed batches published by any service on the same database: the batches of the areas it
- * {@link #listen}s to (docs/resources.md, "Change notifications").
+ * Receives what any service on the same database commits: the batches of the areas it {@link #listen}s to
+ * (docs/resources.md, "Change notifications"), and the payloads of the named channels it
+ * {@link #subscribe}s to.
  */
 public interface ChangeSubscriber {
     /** {@code listener} gets every batch of the areas listened to. */
@@ -17,6 +18,15 @@ public interface ChangeSubscriber {
      * it, so nothing falls between). It never fails; while the connection is down it waits for the reconnect.
      */
     CompletableFuture<Void> listen(String areaId);
+
+    /**
+     * Gives {@code listener} every payload of the named channel {@code channel}, as sent, for as long as this
+     * subscriber lives. It runs on the LISTEN thread, so it must not block. The future completes as
+     * {@link #listen}'s does.
+     *
+     * @throws IllegalArgumentException for an area's channel
+     */
+    CompletableFuture<Void> subscribe(Channel channel, PayloadListener listener);
 
     /** Undoes one {@link #listen} of {@code areaId}; the last one stops its batches. */
     void unlisten(String areaId);

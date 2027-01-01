@@ -33,6 +33,7 @@ This is a monorepo. Each top-level group holds **modules**. A module is a librar
 ```
 services/      independently deployed microservices (Java 25 / Spring Boot 4 by default)
   auth/        users, bcrypt passwords, JWT minting + JWKS
+  chat/        player chat (OOC)
 libs/          shared libraries (e.g. the game rules, area generation, the resource model)
 content/       art and other content (the sprites)
 clients/       game clients

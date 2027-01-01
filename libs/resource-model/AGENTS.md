@@ -1,7 +1,7 @@
 # AGENTS.md: libs/resource-model
 
 The resource store, change notifications and the read-only resource API, as Spring
-auto-configuration. Contract: `docs/resources.md`. The resource classes themselves
+auto-configuration, and raw payloads on named channels. Contract: `docs/resources.md`. The resource classes themselves
 are in `libs/world-model`.
 
 - **Never call `pg_notify` or `LISTEN` yourself, do version arithmetic, or write a
@@ -23,6 +23,12 @@ are in `libs/world-model`.
 - The resource API makes no JWT checks. The service secures it.
 - `src/test/resources/golden/version-checksums.json` is shared with `clients/web`'s
   tests. Change both sides together.
+
+## Named channels
+- Besides areas' batches: `ChannelPublisher` and `ChangeSubscriber.subscribe` carry raw payloads, under
+  Postgres's 8000 bytes, on a `Channel` whose name can't be an area's.
+- A service with no resources excludes `ResourceModelAutoConfiguration` and `ResourceApiAutoConfiguration`;
+  publishing on named channels stays.
 
 ## Wiring in a service
 1. Depend on `resource-model`, and add `libs/resource-model` to the service's

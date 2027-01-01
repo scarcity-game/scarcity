@@ -119,14 +119,18 @@ final class TestSupport {
         return String.format("area:00000000-0000-4000-8000-%012d", number);
     }
 
+    static String gameId(int number) {
+        return String.format("game:00000000-0000-4000-8000-%012d", number);
+    }
+
     static String entityId(int number) {
         return String.format("entity:00000000-0000-4000-8000-%012d", number);
     }
 
     /**
      * A tiny stand-in for world's resource API: {@code GET /api/world/resources/{id}},
-     * {@code /children?size=&page=} and {@code /versions}. Requires a Bearer token. Area ids registered with
-     * {@link #area}; {@code 401}/{@code 500} behaviours by magic area numbers.
+     * {@code /children?size=&page=}, {@code /versions} and {@code ?type=game&child=}. Requires a Bearer token. Area
+     * ids registered with {@link #area}; {@code 401}/{@code 500} behaviours by magic area numbers.
      */
     static final class StubWorld {
         static final int UNAUTHORIZED_AREA = 998;
@@ -138,6 +142,8 @@ final class TestSupport {
         final Map<String, ObjectNode> states;
         final Map<String, AtomicInteger> calls;
         final List<String> authHeaders;
+        /** The game that holds an area, for {@code ?type=game&child=}; absent: none is listed. */
+        final Map<String, String> games;
         /** An area's log head for {@code /versions}; absent: left out of the answer. */
         final Map<String, Long> logSeqs;
 
@@ -147,9 +153,11 @@ final class TestSupport {
             this.states = new ConcurrentHashMap<>();
             this.calls = new ConcurrentHashMap<>();
             this.authHeaders = new CopyOnWriteArrayList<>();
+            this.games = new ConcurrentHashMap<>();
             this.logSeqs = new ConcurrentHashMap<>();
             server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
             server.createContext("/api/world/resources/", this::handle);
+            server.createContext("/api/world/resources", this::listGames);
             server.start();
         }
 
@@ -180,6 +188,22 @@ final class TestSupport {
                 }
             }
             return path;
+        }
+
+        private void listGames(HttpExchange ex) throws IOException {
+            authHeaders.add(ex.getRequestHeaders().getFirst("Authorization"));
+            Map<String, String> query = new LinkedHashMap<>();
+            for (String parameter : ex.getRequestURI().getQuery().split("&")) {
+                String[] pair = parameter.split("=", 2);
+                query.put(pair[0], pair[1]);
+            }
+            ObjectNode out = JSON.createObjectNode();
+            ArrayNode items = out.putArray("items");
+            String game = games.get(query.get("child"));
+            if ("game".equals(query.get("type")) && game != null) {
+                items.addObject().put("resourceKind", "game").put("id", game);
+            }
+            reply(ex, 200, out.toString());
         }
 
         private void handle(HttpExchange ex) throws IOException {

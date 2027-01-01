@@ -13,9 +13,13 @@ import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 
 /** One channel per area, LISTENed only while wanted (#378). */
 class AreaChannelsTest extends AbstractDbTest {
+
+    @Autowired
+    ChannelPublisher channelPublisher;
 
     private final BlockingQueue<ChangeBatch> received = new LinkedBlockingQueue<>();
 
@@ -88,5 +92,24 @@ class AreaChannelsTest extends AbstractDbTest {
             }
         }
         throw new AssertionError("no batch for " + area);
+    }
+
+    @Test
+    void aNamedChannelsPayloadsArriveAsSent() throws Exception {
+        BlockingQueue<String> payloads = new LinkedBlockingQueue<>();
+        Channel channel = new Channel("named_" + unique().replace("-", ""));
+        subscriber.subscribe(channel, payloads::add).get(10, TimeUnit.SECONDS);
+
+        tx.executeWithoutResult(status -> channelPublisher.publish(channel, "not {a batch"));
+
+        assertThat(payloads.poll(10, TimeUnit.SECONDS)).isEqualTo("not {a batch");
+    }
+
+    @Test
+    void namedChannelsAndAreasChannelsCannotStandInForEachOther() {
+        assertThatThrownBy(() -> new Channel("area_mine")).isInstanceOf(IllegalArgumentException.class);
+        Channel area = Channel.ofArea("area:1");
+        assertThatThrownBy(() -> subscriber.subscribe(area, payload -> { }))
+                .isInstanceOf(IllegalArgumentException.class);
     }
 }

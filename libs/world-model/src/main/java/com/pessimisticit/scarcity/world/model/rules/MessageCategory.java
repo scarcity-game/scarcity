@@ -9,7 +9,5 @@ public enum MessageCategory implements WireNamed {
     /** The server's notices. */
     SERVER,
     /** What happens in an area: the area log. */
-    GAME,
-    /** Out of character: chat. */
-    OOC;
+    GAME;
 }

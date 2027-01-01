@@ -243,6 +243,20 @@ modules:
     context: .
     image: ghcr.io/scarcity-game/scarcity-subscriptions
 
+  # Player chat (OOC): one room per game; subscriptions delivers it live.
+  - name: chat
+    kind: service
+    path: services/chat
+    paths: [pom.xml, .mvn, config/lint, libs/resource-model, libs/observability]
+    toolchain: java
+    test: |
+      mvn -B -ntp -q -f ../../pom.xml -pl services/chat -am install -Dtest=NoSuchTest -Dsurefire.failIfNoSpecifiedTests=false -Dcheckstyle.skip -Dpmd.skip
+      mvn -B -ntp -q -f ../../pom.xml -pl services/chat verify
+    deploy: true
+    dockerfile: services/chat/Dockerfile
+    context: .
+    image: ghcr.io/scarcity-game/scarcity-chat
+
   # Plays the unthinking creatures (mice, oozes, zombies, insects) in every area: an intelligence service, world POSTs
   # it each turn.
   - name: microbe

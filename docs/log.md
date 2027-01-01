@@ -113,8 +113,8 @@ Traps:
 
 ## Messages: category, type and level
 Every entry reads as one of the player's messages:
-- `category`: always `"game"` in the area log. The others (`client`, `server`,
-  `ooc`) are messages that are not in the log.
+- `category`: always `"game"` in the area log. The others (`client`, `server`)
+  are messages that are not in the log.
 - `type`: what it is about. A client colours by it, and shows an unknown type
   like any other.
 - `level`: 0 to 11, how much it matters. A client hides those under a level the

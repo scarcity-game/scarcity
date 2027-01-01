@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import org.postgresql.PGConnection;
 import org.postgresql.PGNotification;
@@ -20,7 +21,8 @@ import org.slf4j.LoggerFactory;
 
 /**
  * LISTENs over its own connection, polled on a daemon thread, on each area's channel ({@link Channel#ofArea})
- * while that area is {@link #listen}ed to. The wanted channels are counted under one lock;
+ * while that area is {@link #listen}ed to, and on each named channel {@link #subscribe}d to. The wanted channels
+ * are counted under one lock;
  * the poll thread brings the connection's LISTENs in line with them every
  * {@value #POLL_MS} ms, and on a reconnect issues them all again. A dropped connection is reopened with
  * exponential backoff (250 ms to 10 s). Notifications sent while disconnected are lost (NOTIFY is not
@@ -36,11 +38,13 @@ public class PostgresChangeSubscriber implements ChangeSubscriber {
 
     private final ListenConnectionFactory listenConnectionFactory;
     private final List<ChangeListener> listeners;
+    /** Named channel's name to who gets its payloads. */
+    private final Map<String, List<PayloadListener>> rawListeners;
     /** Guards {@link #wanted}, {@link #active} and {@link #waiting}. */
     private final Object lock;
-    /** Area channel to how many {@link #listen}s want it. */
+    /** Channel to how many {@link #listen}s and {@link #subscribe}s want it. */
     private final Map<Channel, Integer> wanted;
-    /** Area channels LISTENed on the current connection. */
+    /** Channels LISTENed on the current connection. */
     private final Set<Channel> active;
     /** Futures of {@link #listen} calls whose channel isn't active yet. */
     private final Map<Channel, List<CompletableFuture<Void>>> waiting;
@@ -51,6 +55,7 @@ public class PostgresChangeSubscriber implements ChangeSubscriber {
 
     public PostgresChangeSubscriber(ListenConnectionFactory listenConnectionFactory) {
         this.listeners = new CopyOnWriteArrayList<>();
+        this.rawListeners = new ConcurrentHashMap<>();
         this.lock = new Object();
         this.wanted = new HashMap<>();
         this.active = new HashSet<>();
@@ -65,7 +70,19 @@ public class PostgresChangeSubscriber implements ChangeSubscriber {
 
     @Override
     public CompletableFuture<Void> listen(String areaId) {
-        Channel channel = Channel.ofArea(areaId);
+        return want(Channel.ofArea(areaId));
+    }
+
+    @Override
+    public CompletableFuture<Void> subscribe(Channel channel, PayloadListener listener) {
+        if (channel.ofAnArea()) {
+            throw new IllegalArgumentException("an area's channel carries batches: " + channel.name());
+        }
+        rawListeners.computeIfAbsent(channel.name(), name -> new CopyOnWriteArrayList<>()).add(listener);
+        return want(channel);
+    }
+
+    private CompletableFuture<Void> want(Channel channel) {
         synchronized (lock) {
             wanted.merge(channel, 1, Integer::sum);
             if (active.contains(channel)) {
@@ -126,7 +143,7 @@ public class PostgresChangeSubscriber implements ChangeSubscriber {
         return listening;
     }
 
-    /** The area channels LISTENed on the current connection; for tests. */
+    /** The channels LISTENed on the current connection; for tests. */
     Set<Channel> activeChannels() {
         synchronized (lock) {
             return Set.copyOf(active);
@@ -186,7 +203,7 @@ public class PostgresChangeSubscriber implements ChangeSubscriber {
             PGNotification[] ns = pg.getNotifications(POLL_MS);
             if (ns != null) {
                 for (PGNotification n : ns) {
-                    dispatch(n.getParameter());
+                    dispatch(n.getName(), n.getParameter());
                 }
             }
             if (System.nanoTime() - lastCheck > KEEPALIVE_NANOS) {
@@ -246,11 +263,20 @@ public class PostgresChangeSubscriber implements ChangeSubscriber {
 
     private static void execute(Connection connection, String verb, Channel channel) throws SQLException {
         try (Statement s = connection.createStatement()) {
-            s.execute(verb + " " + channel.name());
+            s.execute(verb + " \"" + channel.name() + "\"");
         }
     }
 
-    private void dispatch(String payload) {
+    private void dispatch(String channelName, String payload) {
+        List<PayloadListener> raw = rawListeners.get(channelName);
+        if (raw == null) {
+            dispatchBatch(payload);
+        } else {
+            raw.forEach(listener -> guarded(() -> listener.onPayload(payload)));
+        }
+    }
+
+    private void dispatchBatch(String payload) {
         ChangeBatch batch;
         try {
             batch = Json.MAPPER.readValue(payload, ChangeBatch.class);

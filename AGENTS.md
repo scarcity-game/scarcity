@@ -15,6 +15,7 @@ needs** of the contracts:
 |an action's or effect's rules|[`docs/action-types.md`](docs/action-types.md)|
 |the area log, or writing game state|[`docs/log.md`](docs/log.md)|
 |the subscription WebSocket|[`docs/websocket.md`](docs/websocket.md)|
+|player chat (OOC)|[`docs/chat.md`](docs/chat.md)|
 |names, tone or art|[`docs/setting.md`](docs/setting.md)|
 |deployment|[`k8s-resources/README.md`](k8s-resources/README.md)|
 |changing a rule whose reason isn't clear|[`docs/decisions.md`](docs/decisions.md)|

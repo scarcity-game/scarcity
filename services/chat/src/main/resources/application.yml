@@ -1,0 +1,67 @@
+spring:
+  application:
+    name: scarcity-chat
+  config:
+    # Tracing, trace-correlated logs, metrics and the management port.
+    import: classpath:scarcity-observability.yml
+  datasource:
+    # Local-dev defaults; k8s overrides via SPRING_DATASOURCE_URL/USERNAME/PASSWORD.
+    url: jdbc:postgresql://localhost:5432/scarcity
+    username: scarcity
+    password: scarcity
+    hikari:
+      data-source-properties:
+        # A failed statement's error must not carry the row, and so the text, into a log.
+        logServerErrorDetail: false
+  flyway:
+    schemas: chat
+    default-schema: chat
+    create-schemas: true
+  mvc:
+    problemdetails:
+      enabled: true
+    servlet:
+      load-on-startup: 1
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          # auth's public keys. Fetched lazily on the first token, so startup doesn't need auth.
+          jwk-set-uri: ${AUTH_JWKS_URI:http://localhost:8080/api/auth/.well-known/jwks.json}
+  web:
+    error:
+      whitelabel:
+        enabled: false
+
+server:
+  port: 8080
+
+management:
+  # Port 8081, exposure (health, prometheus): see scarcity-observability.yml (libs/observability).
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      group:
+        readiness:
+          include: readinessState,db
+
+scarcity:
+  observability:
+    # OTel service.name, ECS service.name and the `application` metric tag.
+    service-name: chat
+  chat:
+    # Expected JWT issuer (auth's `iss`).
+    jwt-issuer: scarcity-auth
+    limit:
+      messages: 5
+      window: 10s
+    history:
+      size: 100
+      retention: 30d
+      cleanup-interval: 10m
+    # world's resource API, called with the caller's JWT.
+    world:
+      url: ${WORLD_URL:http://localhost:8080}
+      connect-timeout: 3s
+      read-timeout: 10s

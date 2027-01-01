@@ -1,6 +1,7 @@
 package com.pessimisticit.scarcity.subscriptions;
 
 import com.pessimisticit.scarcity.resourcemodel.ChangeSubscriber;
+import com.pessimisticit.scarcity.resourcemodel.Channel;
 import jakarta.annotation.PostConstruct;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -42,7 +43,8 @@ public class WebSocketConfig implements WebSocketConfigurer {
     }
 
     /**
-     * Wires the LISTEN source (area batches) to the registry, and runs the periodic checksum and ping.
+     * Wires the LISTEN source (area batches to the registry, chat frames to the sockets), and runs the periodic
+     * checksum and ping.
      */
     @Component
     static class Wiring {
@@ -60,6 +62,7 @@ public class WebSocketConfig implements WebSocketConfigurer {
         @PostConstruct
         void register() {
             changeSubscriber.addListener(areaRegistry::onBatch);
+            changeSubscriber.subscribe(Channel.CHAT, subscriptionsHandler::chat);
         }
 
         @Scheduled(initialDelayString = "${scarcity.subscriptions.checksum-interval}",

@@ -4,12 +4,15 @@ import static com.pessimisticit.scarcity.subscriptions.TestSupport.JSON;
 import static com.pessimisticit.scarcity.subscriptions.TestSupport.WORLD;
 import static com.pessimisticit.scarcity.subscriptions.TestSupport.areaId;
 import static com.pessimisticit.scarcity.subscriptions.TestSupport.entityId;
+import static com.pessimisticit.scarcity.subscriptions.TestSupport.gameId;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.pessimisticit.scarcity.resourcemodel.ChangeBatch;
 import com.pessimisticit.scarcity.resourcemodel.ChangeBatch.Change.Delta;
 import com.pessimisticit.scarcity.resourcemodel.ChangeBatch.Change.ResourceVersion;
 import com.pessimisticit.scarcity.resourcemodel.ChangePublisher;
+import com.pessimisticit.scarcity.resourcemodel.Channel;
+import com.pessimisticit.scarcity.resourcemodel.ChannelPublisher;
 import com.pessimisticit.scarcity.resourcemodel.VersionChecksum;
 import com.pessimisticit.scarcity.subscriptions.TestSupport.WsClient;
 import com.pessimisticit.scarcity.world.model.ResourceKind;
@@ -56,6 +59,7 @@ class SubscriptionsIntegrationTest {
     }
 
     @Autowired ChangePublisher publisher;
+    @Autowired ChannelPublisher channelPublisher;
     @Autowired TransactionTemplate tx;
     @Autowired AreaRegistry registry;
     @LocalServerPort int port;
@@ -117,6 +121,118 @@ class SubscriptionsIntegrationTest {
         assertThat(get(port, "/resources?type=game").statusCode()).isEqualTo(404);
         assertThat(get(port, "/api/subscriptions/resources?type=game").statusCode()).isEqualTo(404);
         assertThat(get(mgmtPort, "/actuator/prometheus").statusCode()).isEqualTo(200);
+    }
+
+    // ---- chat ----
+
+    static String chatFrame(String game, int revision) {
+        return "{\"type\":\"chat\",\"game\":\"" + game + "\",\"message\":{\"id\":7,\"revision\":" + revision
+                + ",\"speaker\":\"ann\",\"text\":\"hi\"}}";
+    }
+
+    void chat(String frame) {
+        tx.executeWithoutResult(status -> channelPublisher.publish(Channel.CHAT, frame));
+    }
+
+    static void awaitChat(WsClient client, String game, int revision) throws Exception {
+        client.await(frame -> game.equals(frame.path("game").asText())
+                && frame.path("message").path("revision").asInt() == revision, 8000);
+    }
+
+    static List<String> chats(WsClient client) {
+        return client.raw.stream().filter(frame -> frame.startsWith("{\"type\":\"chat\"")).toList();
+    }
+
+    void subscribe(WsClient socket, String area, String game) throws Exception {
+        WORLD.games.put(area, game);
+        WORLD.area(area, 1, Map.of());
+        socket.send("{\"type\":\"subscribe\",\"area\":\"" + area + "\"}");
+        socket.awaitType("checksum");
+    }
+
+    @Test
+    void aGamesChatReachesOnlyTheSocketsInItsAreasUnchanged() throws Exception {
+        String one = gameId(700);
+        String two = gameId(701);
+        WsClient inOne = authed();
+        subscribe(inOne, areaId(700), one);
+        WsClient inTwo = authed();
+        subscribe(inTwo, areaId(701), two);
+
+        for (int revision = 1; revision <= 2; revision++) {
+            chat(chatFrame(one, revision));
+            chat(chatFrame(two, revision));
+        }
+
+        awaitChat(inOne, one, 2);
+        awaitChat(inTwo, two, 2);
+        assertThat(chats(inOne)).containsExactly(chatFrame(one, 1), chatFrame(one, 2));
+        assertThat(chats(inTwo)).containsExactly(chatFrame(two, 1), chatFrame(two, 2));
+    }
+
+    @Test
+    void everyAreaOfAGameIsInItsRoomAndASocketHearsItOnce() throws Exception {
+        String game = gameId(710);
+        WsClient first = authed();
+        subscribe(first, areaId(710), game);
+        WsClient second = authed();
+        subscribe(second, areaId(711), game);
+        WsClient both = authed();
+        subscribe(both, areaId(710), game);
+        subscribe(both, areaId(711), game);
+
+        chat(chatFrame(game, 1));
+        chat(chatFrame(game, 2));
+
+        for (WsClient socket : List.of(first, second, both)) {
+            awaitChat(socket, game, 2);
+            assertThat(chats(socket)).containsExactly(chatFrame(game, 1), chatFrame(game, 2));
+        }
+    }
+
+    @Test
+    void chatIsHeardFromSubscribedUntilUnsubscribed() throws Exception {
+        String game = gameId(720);
+        String area = areaId(720);
+        WsClient witness = authed();
+        subscribe(witness, area, game);
+        WsClient socket = authed();
+
+        chat(chatFrame(game, 1));
+        awaitChat(witness, game, 1);
+        subscribe(socket, area, game);
+        chat(chatFrame(game, 2));
+        awaitChat(socket, game, 2);
+        socket.send("{\"type\":\"unsubscribe\",\"area\":\"" + area + "\"}");
+        socket.awaitType("unsubscribed");
+        chat(chatFrame(game, 3));
+        awaitChat(witness, game, 3);
+        socket.send("{\"type\":\"ping\"}");
+        socket.awaitType("pong");
+
+        assertThat(chats(socket)).containsExactly(chatFrame(game, 2));
+        assertThat(socket.seen).extracting(frame -> frame.path("type").asText())
+                .containsSubsequence("ready", "subscribed", "chat", "unsubscribed");
+    }
+
+    @Test
+    void aServicesSocketGetsNoChat() throws Exception {
+        String game = gameId(730);
+        WsClient service = WsClient.connect(port);
+        service.auth(TestSupport.serviceToken("microbe"));
+        service.awaitType("ready");
+        subscribe(service, areaId(730), game);
+        WsClient user = authed();
+        subscribe(user, areaId(730), game);
+
+        chat(chatFrame(game, 1));
+        // Once the second frame is out, the first one's fan-out is over.
+        chat(chatFrame(game, 2));
+        awaitChat(user, game, 2);
+        service.send("{\"type\":\"ping\"}");
+        service.awaitType("pong");
+
+        assertThat(chats(service)).isEmpty();
     }
 
     // ---- auth ----

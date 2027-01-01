@@ -4,7 +4,9 @@ import java.io.IOException;
 import java.net.URI;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ScheduledFuture;
@@ -36,6 +38,12 @@ final class Client {
     private final String area;
     /** Areas this socket is subscribed to. */
     private final Set<String> areas;
+    /**
+     * For a user's socket, the game of each area it has had {@code subscribed} for: whose chat rooms it is in.
+     * Guarded by this object's monitor, so that no chat frame overtakes {@code subscribed} or follows
+     * {@code unsubscribed}.
+     */
+    private final Map<String, String> rooms;
     private volatile boolean closed;
     /** Who the socket authenticated as; null until it has. */
     private volatile Login login;
@@ -45,6 +53,7 @@ final class Client {
     Client(WebSocketSession session, String area, SubscriptionsProperties subscriptionsProperties) {
         this.area = area;
         this.areas = ConcurrentHashMap.newKeySet();
+        this.rooms = new HashMap<>();
         this.out = new ConcurrentWebSocketSessionDecorator(session,
                 (int) subscriptionsProperties.sendTimeLimit().toMillis(), subscriptionsProperties.sendBufferBytes());
     }
@@ -63,7 +72,8 @@ final class Client {
     }
 
     /** Returns true if the socket was subscribed to {@code areaId}. */
-    boolean left(String areaId) {
+    synchronized boolean left(String areaId) {
+        rooms.remove(areaId);
         return areas.remove(areaId);
     }
 
@@ -79,6 +89,24 @@ final class Client {
 
     void logIn(Login authenticated) {
         login = authenticated;
+    }
+
+    /**
+     * Sends the area's {@code subscribed}; a user's socket is in the chat room of {@code gameId} (null: none) from then
+     * on.
+     */
+    synchronized void subscribed(String areaId, String gameId, TextMessage subscribed) {
+        send(subscribed);
+        if (gameId != null && !login.service()) {
+            rooms.put(areaId, gameId);
+        }
+    }
+
+    /** Sends a chat frame of {@code gameId}'s room, if the socket is in it. */
+    synchronized void chat(String gameId, TextMessage frame) {
+        if (rooms.containsValue(gameId)) {
+            send(frame);
+        }
     }
 
     /** The timer that closes the socket when its token expires. */
