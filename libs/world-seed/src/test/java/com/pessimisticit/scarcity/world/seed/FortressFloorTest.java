@@ -13,7 +13,6 @@ import com.pessimisticit.scarcity.world.model.rules.SpawnTable;
 import com.pessimisticit.scarcity.world.seed.GeneratedAreas.GeneratedArea;
 import java.lang.reflect.Proxy;
 import java.util.ArrayDeque;
-import java.util.ArrayList;
 import java.util.Deque;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -31,7 +30,7 @@ class FortressFloorTest {
 
     private static final String WAY = "penrose-fortress";
 
-    private static final List<Integer> DEPTHS = List.of(0, 3, 6, 9, 12, 15);
+    private static final List<Integer> DEPTHS = List.of(0, 3, 6, 9, 12, 16);
 
     /** How many areas of the fortress' way are made at each depth. */
     private static final int AREAS = 16;
@@ -77,13 +76,11 @@ class FortressFloorTest {
         all = new HashMap<>();
         int next = 0;
         for (int depth : DEPTHS) {
-            List<Made> made = new ArrayList<>();
-            for (; made.size() < AREAS; next++) {
-                if (WAY.equals(way(next))) {
-                    made.add(new Made(next, GeneratedAreas.mainDungeon().make(depth, new SplittableRandom(next))));
-                }
-            }
-            all.put(depth, made);
+            List<Integer> seeds = IntStream.iterate(next, seed -> seed + 1)
+                    .filter(seed -> WAY.equals(way(seed))).limit(AREAS).boxed().toList();
+            next = seeds.getLast() + 1;
+            all.put(depth, seeds.parallelStream().map(seed -> new Made(seed,
+                    GeneratedAreas.mainDungeon().make(depth, new SplittableRandom(seed)))).toList());
         }
         fortresses = DEPTHS.stream().flatMap(depth -> all.get(depth).stream()).filter(Made::fortress).toList();
     }
@@ -181,7 +178,8 @@ class FortressFloorTest {
         assertThat(fortresses).allSatisfy(made -> {
             GeneratedArea generated = made.generated();
             Set<String> shut = new HashSet<>();
-            generated.cells().stream().filter(cell -> made.inside(cell.position())).forEach(c -> shut.add(c.id()));
+            generated.cells().stream().filter(cell -> made.inside(cell.position()))
+                    .forEach(cell -> shut.add(cell.id()));
             Set<String> round = reached(generated, generated.passage(), shut);
             assertThat(stairs(generated)).as(made.which()).allSatisfy(at -> {
                 assertThat(made.inside(at)).isFalse();

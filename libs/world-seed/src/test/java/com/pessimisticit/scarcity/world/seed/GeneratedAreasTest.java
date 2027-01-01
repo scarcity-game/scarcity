@@ -39,6 +39,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.SplittableRandom;
 import java.util.function.ToDoubleFunction;
+import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import org.assertj.core.api.InstanceOfAssertFactories;
@@ -196,7 +197,10 @@ class GeneratedAreasTest {
         made.remove(Scenery.ALTAR);
         branch.altarFixtures().values().forEach(made.keySet()::removeAll);
         // What only a fortress has is FortressFloorTest's.
-        branch.fortressFittings().values().forEach(pieces -> pieces.values().forEach(made.keySet()::removeAll));
+        Set<String> usual = Stream.of(branch.scenery(), branch.marks()).map(Map::values).flatMap(Collection::stream)
+                .flatMap(List::stream).collect(Collectors.toSet());
+        branch.fortressFittings().values().forEach(pieces -> pieces.values()
+                .forEach(fittings -> fittings.stream().filter(name -> !usual.contains(name)).forEach(made::remove)));
         assertThat(made).containsOnlyKeys(Stream.of(branch.scenery(), branch.marks()).map(Map::values)
                 .flatMap(Collection::stream).flatMap(List::stream)
                 .filter(name -> branch.altarFixtures().values().stream().noneMatch(fixtures -> fixtures.contains(name)))

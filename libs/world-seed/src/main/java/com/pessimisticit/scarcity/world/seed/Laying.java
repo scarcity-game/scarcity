@@ -19,7 +19,7 @@ import java.util.Optional;
 record Laying(WorldGen.Frame frame, Tessellation tessellation, Generator generator, InlaidSite site) {
 
     /**
-     * How many times the floor of the box drawn the box of an area has whose fortress doesn't fit the one drawn: square,
+     * How many times the floor of the box drawn the box of an area has whose fortress doesn't fit that one: square,
      * as the fortress is about as high as wide. Its mobs, finds and scenery are still counted for the box drawn.
      */
     private static final double FORTRESS_GROWTH = 1.5;
@@ -42,7 +42,7 @@ record Laying(WorldGen.Frame frame, Tessellation tessellation, Generator generat
     }
 
     /**
-     * These caves of {@code settings} round a fortress for a passer of {@code passer}: the cells are no smaller than its
+     * Caves of {@code settings} round a fortress for a passer of {@code passer}: the cells are no smaller than its
      * doors need, the outline is drawn now, then the fortress in it ({@link Fortress#fit}). One that doesn't fit is
      * tried again in a square box of {@link #FORTRESS_GROWTH} times the floor. Empty if none fits that either.
      */

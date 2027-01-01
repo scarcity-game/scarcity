@@ -272,6 +272,8 @@ how a theme gets its look**. Depth doesn't matter.
 | `banner` | on a wall's face |
 | `altar`, `candle-stand`, `standard` | round an altar only (below), solid, seen over |
 | `offering-bowl`, `kneeling-stone` | round an altar only, walked over |
+| `bunk`, `weapon-rack`, `barrel`, `crate`, `table` | in a fortress only (below), solid, seen over. Nothing can be taken from them |
+| `tapestry` | on a wall's face, in a fortress only |
 | `reeds`, `hot-pool`, `lava` | on the ground, walked through. Lava is crusted over and burns nobody |
 
 - `opaque: true`: it hides what is behind it, for everyone, as a wall does
@@ -288,6 +290,21 @@ how a theme gets its look**. Depth doesn't matter.
   `scorch`, `scuffs`, `floor-crack`, `weeds`, `fern`, `puddle`, `pebbles`. On walls:
   `gargoyle`, `wall-altar`, `wall-crack`, `damp`, `ivy`. No rule reads them: a cracked wall
   is as strong as any. A crafted floor has none, as it is always the same.
+
+## Fortresses
+1 in 10 new areas of a branch with `fortressFittings` (the main dungeon) is made the way `penrose-fortress`: Penrose
+caves round a walled **patch**, a regular polygon of the rhombitrihexagonal tiling, of rooms round a hall with an
+altar in it. One with no room for it, even in a box half as large again, is an ordinary Penrose cave.
+
+- **The wall** is whole but for 2 or 3 gates, of `brick` (`granite` in a cave of brick). The floor inside is
+  `flagstone`; the area's own floor is another. Rooms may have smaller cells than the caves, just wide enough for the
+  area's widest creature to pass a doorway.
+- **It is optional:** the caves' ways between the stairs never lead through it.
+- **Guards:** 5 to 8 of the area's mobs, not more of them, of one faction, drawn as an altar's (below): one inside each
+  gate, the others round the altar. No stairs up is within 5 m of them. Other mobs start outside.
+- **Finds** lie inside as anywhere, no more and no better.
+- Its furnishings (`fortressFittings`) stand by the walls of its rooms, by the drawn kind of room (barracks, store or
+  mess), with hangings on its walls. Of the area's other scenery only marks are inside.
 
 ## Altars
 1 in 10 new areas of a branch with `altarFixtures` (the main dungeon) is made the way `voronoi-altar`: a Voronoi cave

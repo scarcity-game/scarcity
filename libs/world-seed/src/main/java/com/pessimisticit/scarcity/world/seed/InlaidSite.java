@@ -56,11 +56,15 @@ sealed interface InlaidSite permits AltarSite, FortressSite {
 
     /** {@code layout} with its floor cells floored with {@link #FLOOR}, its others {@link #built}. */
     default Layout paved(Layout layout) {
-        List<Cell> cells = layout.cells().stream()
-                .map(cell -> !cell.kind().open() ? built(cell)
-                        : patch().covers(cell.position()) ? cell.withFloor(FLOOR) : cell)
-                .toList();
+        List<Cell> cells = layout.cells().stream().map(this::paved).toList();
         return new Layout(layout.walls(), cells, layout.outer(), layout.openCells(), layout.ups(), layout.downs(),
                 layout.spawns());
+    }
+
+    private Cell paved(Cell cell) {
+        if (!cell.kind().open()) {
+            return built(cell);
+        }
+        return patch().covers(cell.position()) ? cell.withFloor(FLOOR) : cell;
     }
 }
