@@ -26,6 +26,8 @@ record FortressDraft(List<Position> outline, double side, double roomSide) {
     private static final double MOST_SHARE = 0.48;
     /** How many cells of cave are left between the patch's corners and the outline, at least, in cell sides. */
     private static final double BAND = 2.5;
+    /** The same in metres, at least: narrow cells pinch a strip of few small ones shut. */
+    private static final double LEAST_BAND = 4.5;
     /** How far the middle may be from the outline's along each axis, in metres. */
     private static final double OFF_MIDDLE = 3.0;
     private static final int ATTEMPTS = 8;
@@ -65,7 +67,7 @@ record FortressDraft(List<Position> outline, double side, double roomSide) {
         for (int rings = MOST_RINGS; rings >= LEAST_RINGS; rings--) {
             Patch patch = patch(sides, middle, rings);
             double area = new ConvexOutline(patch.corners()).area();
-            if (area <= MOST_SHARE * whole && inside(patch, middle, BAND * side)) {
+            if (area <= MOST_SHARE * whole && inside(patch, middle, Math.max(BAND * side, LEAST_BAND))) {
                 return area >= LEAST_SHARE * whole ? rings : 0;
             }
         }

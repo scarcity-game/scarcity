@@ -19,10 +19,10 @@ import java.util.Optional;
 record Laying(WorldGen.Frame frame, Tessellation tessellation, Generator generator, InlaidSite site) {
 
     /**
-     * How much longer each side of the box of an area with a fortress that doesn't fit the box drawn is, for the cave
-     * round it: 1.5 times the floor. Its mobs, finds and scenery are still counted for the box drawn.
+     * How many times the floor of the box drawn the box of an area has whose fortress doesn't fit the one drawn: square,
+     * as the fortress is about as high as wide. Its mobs, finds and scenery are still counted for the box drawn.
      */
-    private static final double FORTRESS_GROWTH = Math.sqrt(1.5);
+    private static final double FORTRESS_GROWTH = 1.5;
 
     /**
      * How often a cave round a fortress is drawn: fewer than another, as one that fails mostly does for the fortress'
@@ -44,16 +44,17 @@ record Laying(WorldGen.Frame frame, Tessellation tessellation, Generator generat
     /**
      * These caves of {@code settings} round a fortress for a passer of {@code passer}: the cells are no smaller than its
      * doors need, the outline is drawn now, then the fortress in it ({@link Fortress#fit}). One that doesn't fit is
-     * tried again in a box grown by {@link #FORTRESS_GROWTH}. Empty if none fits that either.
+     * tried again in a square box of {@link #FORTRESS_GROWTH} times the floor. Empty if none fits that either.
      */
     Optional<Laying> withFortress(CaveGenerator.Settings settings, double passer, Chance chance) {
-        return fortress(settings, passer, 1.0, chance)
-                .or(() -> fortress(settings, passer, FORTRESS_GROWTH, chance));
+        double square = Math.sqrt(FORTRESS_GROWTH * frame.width() * frame.height());
+        return fortress(settings, passer, frame.width(), frame.height(), chance)
+                .or(() -> fortress(settings, passer, square, square, chance));
     }
 
-    private Optional<Laying> fortress(CaveGenerator.Settings settings, double passer, double growth, Chance chance) {
-        WorldGen.Frame box = new WorldGen.Frame(frame.width() * growth, frame.height() * growth, frame.side(),
-                new Outline.Box());
+    private Optional<Laying> fortress(CaveGenerator.Settings settings, double passer, double width, double height,
+            Chance chance) {
+        WorldGen.Frame box = new WorldGen.Frame(width, height, frame.side(), new Outline.Box());
         WorldGen.Frame drawn = new Laying(box, tessellation, generator, null)
                 .drawn(Math.max(frame.side(), Fortress.leastSide(passer)), chance);
         List<Position> outline = drawn.outline().draw(drawn.width(), drawn.height(), chance);

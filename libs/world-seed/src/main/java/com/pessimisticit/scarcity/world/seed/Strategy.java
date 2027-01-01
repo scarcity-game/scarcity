@@ -14,8 +14,8 @@ record Strategy(String name, TessellationOf tessellation, Openness openness, dou
 
     /** With the others' sum of 13, an altar's way is about 1 in 10 areas of a branch that has altars and fortresses. */
     private static final double ALTAR_WEIGHT = 5.0 / 3;
-    /** A little more than 1 in 10: a few floors drawn this way have no room for a fortress and are plain ones. */
-    private static final double FORTRESS_WEIGHT = 1.75;
+    /** As likely as an altar's: a fortress has room on all but the odd floor. */
+    private static final double FORTRESS_WEIGHT = ALTAR_WEIGHT;
 
     /**
      * How likely each number of Lloyd relaxation rounds is for a Voronoi area (#424), indexed by the

@@ -195,6 +195,8 @@ class GeneratedAreasTest {
         // What only an altar has is AltarTest's.
         made.remove(Scenery.ALTAR);
         branch.altarFixtures().values().forEach(made.keySet()::removeAll);
+        // What only a fortress has is FortressFloorTest's.
+        branch.fortressFittings().values().forEach(pieces -> pieces.values().forEach(made.keySet()::removeAll));
         assertThat(made).containsOnlyKeys(Stream.of(branch.scenery(), branch.marks()).map(Map::values)
                 .flatMap(Collection::stream).flatMap(List::stream)
                 .filter(name -> branch.altarFixtures().values().stream().noneMatch(fixtures -> fixtures.contains(name)))
