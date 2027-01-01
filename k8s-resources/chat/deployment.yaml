@@ -1,0 +1,105 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: chat
+  labels:
+    app: chat
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: chat
+  template:
+    metadata:
+      labels:
+        app: chat
+      annotations:
+        # Scraped by Prometheus job app-pods on the container port named `metrics`.
+        prometheus.io/path: /actuator/prometheus
+    spec:
+      enableServiceLinks: false
+      imagePullSecrets:
+        - name: ghcr-example-image-pull-secret
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: chat
+          image: chat-image
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          ports:
+            - name: http
+              containerPort: 8080
+            # Actuator (health, prometheus). Not in the Service, not routed publicly.
+            - name: metrics
+              containerPort: 8081
+          env:
+            - name: SPRING_PROFILES_ACTIVE
+              value: k8s
+            - name: SPRING_DATASOURCE_URL
+              value: jdbc:postgresql://postgres-service:5432/scarcity
+            - name: SPRING_DATASOURCE_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: postgres-secrets
+                  key: username
+            - name: SPRING_DATASOURCE_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: postgres-secrets
+                  key: password
+            # Where auth publishes the keys its JWTs verify against (Service DNS).
+            - name: AUTH_JWKS_URI
+              value: http://auth:8080/api/auth/.well-known/jwks.json
+            # Who may delete messages: usernames, comma separated (never a real one in this public repo).
+            - name: CHAT_ADMINS
+              value: ""
+            # Tracing: OTLP/HTTP to the cluster collector (Alloy). Leave the
+            # endpoint unset to disable export; never set it to "".
+            - name: MANAGEMENT_OPENTELEMETRY_TRACING_EXPORT_OTLP_ENDPOINT
+              value: http://alloy.observability.svc:4318/v1/traces
+            - name: POD_NAMESPACE
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.namespace
+            - name: POD_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+            - name: OTEL_RESOURCE_ATTRIBUTES
+              value: k8s.namespace.name=$(POD_NAMESPACE),k8s.pod.name=$(POD_NAME)
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+          resources:
+            requests:
+              memory: 256Mi
+              cpu: 20m
+            limits:
+              memory: 512Mi
+              cpu: 1000m
+          startupProbe:
+            httpGet:
+              port: metrics
+              path: /actuator/health
+            periodSeconds: 5
+            failureThreshold: 36
+          readinessProbe:
+            httpGet:
+              port: metrics
+              path: /actuator/health/readiness
+          livenessProbe:
+            httpGet:
+              port: metrics
+              path: /actuator/health/liveness
+      volumes:
+        - name: tmp
+          emptyDir:
+            sizeLimit: 64Mi

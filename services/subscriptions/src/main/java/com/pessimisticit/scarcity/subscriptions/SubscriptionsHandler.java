@@ -44,6 +44,16 @@ public class SubscriptionsHandler extends TextWebSocketHandler {
         return clients.values();
     }
 
+    /** Passes a chat frame (docs/chat.md), unchanged, to every user's socket that has had its {@code ready}. */
+    void chat(String frame) {
+        TextMessage message = text(frame);
+        for (Client client : clients.values()) {
+            if (client.takesChat()) {
+                client.send(message);
+            }
+        }
+    }
+
     @Override
     public void afterConnectionEstablished(WebSocketSession session) {
         Client client = new Client(session, Client.socketArea(session), subscriptionsProperties);
@@ -81,7 +91,7 @@ public class SubscriptionsHandler extends TextWebSocketHandler {
             ready.put("type", "ready");
             ready.put("user", login.user());
             ready.put("username", login.username());
-            client.send(text(ready.toString()));
+            client.ready(text(ready.toString()));
         });
     }
 

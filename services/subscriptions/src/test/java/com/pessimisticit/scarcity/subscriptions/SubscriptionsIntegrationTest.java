@@ -10,6 +10,8 @@ import com.pessimisticit.scarcity.resourcemodel.ChangeBatch;
 import com.pessimisticit.scarcity.resourcemodel.ChangeBatch.Change.Delta;
 import com.pessimisticit.scarcity.resourcemodel.ChangeBatch.Change.ResourceVersion;
 import com.pessimisticit.scarcity.resourcemodel.ChangePublisher;
+import com.pessimisticit.scarcity.resourcemodel.Channel;
+import com.pessimisticit.scarcity.resourcemodel.ChannelPublisher;
 import com.pessimisticit.scarcity.resourcemodel.VersionChecksum;
 import com.pessimisticit.scarcity.subscriptions.TestSupport.WsClient;
 import com.pessimisticit.scarcity.world.model.ResourceKind;
@@ -56,6 +58,7 @@ class SubscriptionsIntegrationTest {
     }
 
     @Autowired ChangePublisher publisher;
+    @Autowired ChannelPublisher channelPublisher;
     @Autowired TransactionTemplate tx;
     @Autowired AreaRegistry registry;
     @LocalServerPort int port;
@@ -117,6 +120,69 @@ class SubscriptionsIntegrationTest {
         assertThat(get(port, "/resources?type=game").statusCode()).isEqualTo(404);
         assertThat(get(port, "/api/subscriptions/resources?type=game").statusCode()).isEqualTo(404);
         assertThat(get(mgmtPort, "/actuator/prometheus").statusCode()).isEqualTo(200);
+    }
+
+    // ---- chat ----
+
+    static final String CHAT = "{\"type\":\"chat\",\"message\":{\"id\":7,\"username\":\"ann\",\"text\":\"hi\"}}";
+    static final String CHAT_DELETED = "{\"type\":\"chat-deleted\",\"id\":7}";
+
+    void chat(String frame) {
+        tx.executeWithoutResult(status -> channelPublisher.publish(Channel.CHAT, frame));
+    }
+
+    @Test
+    void aUsersSocketGetsChatFramesUnchangedWithoutSubscribing() throws Exception {
+        WsClient user = authed();
+
+        chat(CHAT);
+        chat(CHAT_DELETED);
+
+        user.awaitType("chat-deleted");
+        assertThat(user.raw).filteredOn(frame -> frame.contains("chat")).containsExactly(CHAT, CHAT_DELETED);
+    }
+
+    @Test
+    void aSocketGetsNoChatBeforeItsReady() throws Exception {
+        WsClient witness = authed();
+        WsClient late = WsClient.connect(port);
+
+        chat(CHAT);
+        witness.awaitType("chat");
+        late.auth(TestSupport.validToken());
+
+        assertThat(late.next().path("type").asText()).isEqualTo("ready");
+        chat(CHAT_DELETED);
+        assertThat(late.next().path("type").asText()).isEqualTo("chat-deleted");
+    }
+
+    @Test
+    void aServicesSocketGetsNoChat() throws Exception {
+        WsClient user = authed();
+        WsClient service = WsClient.connect(port);
+        service.auth(TestSupport.serviceToken("microbe"));
+        service.awaitType("ready");
+
+        chat(CHAT);
+        // Once the second frame is out, the first one's fan-out is over.
+        chat(CHAT_DELETED);
+        user.awaitType("chat-deleted");
+        service.send("{\"type\":\"ping\"}");
+
+        assertThat(service.next().path("type").asText()).isEqualTo("pong");
+    }
+
+    @Test
+    void anAreaSocketGetsBothItsBatchesAndChat() throws Exception {
+        String area = areaId(700);
+        String entity = entityId(700);
+        WsClient socket = subscribedAuthed(area, 1, Map.of(entity, 1L));
+
+        chat(CHAT);
+        socket.awaitType("chat");
+        publish(area, entity, 2, 1.5);
+
+        assertThat(socket.awaitType("changes").path("area").asText()).isEqualTo(area);
     }
 
     // ---- auth ----

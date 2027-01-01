@@ -1,2 +1,3 @@
+com.pessimisticit.scarcity.resourcemodel.autoconfigure.ChannelAutoConfiguration
 com.pessimisticit.scarcity.resourcemodel.autoconfigure.ResourceModelAutoConfiguration
 com.pessimisticit.scarcity.resourcemodel.autoconfigure.ResourceApiAutoConfiguration

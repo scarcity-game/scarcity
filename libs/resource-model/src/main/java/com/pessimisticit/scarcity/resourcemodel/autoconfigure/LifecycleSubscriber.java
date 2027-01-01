@@ -2,6 +2,8 @@ package com.pessimisticit.scarcity.resourcemodel.autoconfigure;
 
 import com.pessimisticit.scarcity.resourcemodel.ChangeListener;
 import com.pessimisticit.scarcity.resourcemodel.ChangeSubscriber;
+import com.pessimisticit.scarcity.resourcemodel.Channel;
+import com.pessimisticit.scarcity.resourcemodel.PayloadListener;
 import com.pessimisticit.scarcity.resourcemodel.PostgresChangeSubscriber;
 import java.time.Duration;
 import java.util.concurrent.CompletableFuture;
@@ -24,6 +26,11 @@ final class LifecycleSubscriber implements ChangeSubscriber, SmartLifecycle {
     @Override
     public CompletableFuture<Void> listen(String areaId) {
         return postgresChangeSubscriber.listen(areaId);
+    }
+
+    @Override
+    public CompletableFuture<Void> subscribe(Channel channel, PayloadListener listener) {
+        return postgresChangeSubscriber.subscribe(channel, listener);
     }
 
     @Override

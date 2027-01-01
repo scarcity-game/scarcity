@@ -23,11 +23,11 @@ public class PostgresChangePublisher implements ChangePublisher {
 
     private static final Logger LOG = LoggerFactory.getLogger(PostgresChangePublisher.class);
 
-    private final JdbcTemplate jdbc;
+    private final ChannelPublisher channelPublisher;
     private final TraceparentSource traceparentSource;
 
     public PostgresChangePublisher(JdbcTemplate jdbc, TraceparentSource traceparentSource) {
-        this.jdbc = jdbc;
+        this.channelPublisher = new PostgresChannelPublisher(jdbc);
         this.traceparentSource = traceparentSource;
     }
 
@@ -50,16 +50,16 @@ public class PostgresChangePublisher implements ChangePublisher {
     private void sendBatch(ChangeBatch batch) {
         Channel channel = Channel.ofArea(batch.area());
         if (batch.reloading()) {
-            send(channel, json(batch));
+            channelPublisher.publish(channel, json(batch));
             return;
         }
         List<List<ChangeBatch.Change>> parts = split(batch);
         if (parts.size() == 1) {
-            send(channel, json(batch.withChanges(parts.getFirst())));
+            channelPublisher.publish(channel, json(batch.withChanges(parts.getFirst())));
             return;
         }
         for (int i = 0; i < parts.size(); i++) {
-            send(channel, json(batch.part(parts.get(i), i + 1, parts.size())));
+            channelPublisher.publish(channel, json(batch.part(parts.get(i), i + 1, parts.size())));
         }
     }
 
@@ -102,10 +102,5 @@ public class PostgresChangePublisher implements ChangePublisher {
         } catch (JacksonException e) {
             throw new IllegalArgumentException("batch not serialisable", e);
         }
-    }
-
-    private void send(Channel channel, String payload) {
-        jdbc.query("SELECT pg_notify(?, ?)", rs -> {
-        }, channel.name(), payload);
     }
 }

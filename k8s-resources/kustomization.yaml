@@ -16,6 +16,7 @@ resources:
   - client-web
   - world
   - subscriptions
+  - chat
   - microbe
   - brawler
   - predator
@@ -30,6 +31,9 @@ images:
     newTag: latest
   - name: subscriptions-image
     newName: ghcr.io/scarcity-game/scarcity-subscriptions
+    newTag: latest
+  - name: chat-image
+    newName: ghcr.io/scarcity-game/scarcity-chat
     newTag: latest
   - name: microbe-image
     newName: ghcr.io/scarcity-game/scarcity-microbe

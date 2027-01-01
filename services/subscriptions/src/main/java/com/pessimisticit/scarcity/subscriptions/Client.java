@@ -39,6 +39,8 @@ final class Client {
     private volatile boolean closed;
     /** Who the socket authenticated as; null until it has. */
     private volatile Login login;
+    /** Set with the {@code ready} frame of a user's socket, under this object's monitor. */
+    private boolean chatting;
     private volatile ScheduledFuture<?> authTimer;
     private volatile ScheduledFuture<?> expiryTimer;
 
@@ -79,6 +81,17 @@ final class Client {
 
     void logIn(Login authenticated) {
         login = authenticated;
+    }
+
+    /** Sends {@code ready}; a user's socket takes chat from then on, never before it. */
+    synchronized void ready(TextMessage ready) {
+        send(ready);
+        chatting = !login.service();
+    }
+
+    /** Whether the socket gets chat frames; waits while its {@code ready} is being sent. */
+    synchronized boolean takesChat() {
+        return chatting;
     }
 
     /** The timer that closes the socket when its token expires. */

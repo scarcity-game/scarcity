@@ -1,7 +1,9 @@
 # AGENTS.md: services/subscriptions
 
 Holds the clients' WebSockets and passes each one the change batches of its areas,
-unchanged, with a checksum on subscribe and at every `checksum-interval`.
+unchanged, with a checksum on subscribe and at every `checksum-interval`. It passes the chat room's frames
+([`docs/chat.md`](../../docs/chat.md)) on to every user's socket the same way: the pod LISTENs on `chat` for as
+long as it runs, whatever is subscribed.
 Protocol: [`docs/websocket.md`](../../docs/websocket.md); versions and batches:
 [`docs/resources.md`](../../docs/resources.md). It owns no schema, never reads
 `world`'s tables and doesn't serve `/resources`. It listens only through

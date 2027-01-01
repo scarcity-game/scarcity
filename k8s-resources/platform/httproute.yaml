@@ -35,6 +35,13 @@ spec:
     - matches:
         - path:
             type: PathPrefix
+            value: /api/chat
+      backendRefs:
+        - name: chat
+          port: 8080
+    - matches:
+        - path:
+            type: PathPrefix
             value: /
       backendRefs:
         - name: client-web
