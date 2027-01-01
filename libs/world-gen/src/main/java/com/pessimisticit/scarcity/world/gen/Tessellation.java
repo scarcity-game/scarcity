@@ -173,16 +173,30 @@ public interface Tessellation {
      * hexagons of one edge, of mean area {@code side²}. A period of one hexagon, three squares and two triangles has
      * area {@code (3 + 2 √3) edge²}, so the edge is {@code side √(6 / (3 + 2 √3))}, about 0.96 {@code side}. A hexagon
      * is 6 times a triangle and a square 2.3 times; triangles are too narrow for a passer, so ways through them are
-     * widened as everywhere.
+     * widened as everywhere. A hexagon is centred on {@code anchor}; with none, where the lattice is is drawn.
      */
-    record Rhombitrihexagonal() implements LatticeTiling {
+    record Rhombitrihexagonal(Position anchor) implements LatticeTiling {
 
         /** The edge, in units of {@code side}, for a mean cell area of {@code side²}: about 0.96. */
         public static final double EDGE = Math.sqrt(6 / (3 + 2 * Math.sqrt(3)));
 
+        /** The tiling with its lattice drawn. */
+        public Rhombitrihexagonal() {
+            this(null);
+        }
+
         @Override
         public String type() {
             return "rhombitrihexagonal";
+        }
+
+        @Override
+        public Map<String, Object> params(double width, double height, double side) {
+            Map<String, Object> params = LatticeTiling.super.params(width, height, side);
+            if (anchor != null) {
+                params.put("anchor", anchor);
+            }
+            return params;
         }
 
         @Override
@@ -192,8 +206,10 @@ public interface Tessellation {
 
         @Override
         public CellGraph make(double width, double height, double side, Chance chance) {
-            return latticeGraph(new RhombitrihexagonalLattice(width, height, EDGE * side, chance).cells(),
-                    width, height);
+            RhombitrihexagonalLattice lattice = anchor == null
+                    ? new RhombitrihexagonalLattice(width, height, EDGE * side, chance)
+                    : new RhombitrihexagonalLattice(width, height, EDGE * side, anchor);
+            return latticeGraph(lattice.cells(), width, height);
         }
     }
 

@@ -48,7 +48,19 @@ class LayoutCellsTest {
             new Tiling("rhombitrihexagonal", seed -> cavesOn(new Tessellation.Rhombitrihexagonal(), seed)),
             new Tiling("inlaid", seed -> layout(new Tessellation.Inlaid(Tessellation.Voronoi.DEFAULT,
                     new Tessellation.Hexagons(), PATCH), new CaveGenerator(CaveGenerator.Settings.DEFAULT, PATCH),
-                    seed)));
+                    seed)),
+            new Tiling("fortress", LayoutCellsTest::fortified));
+
+    private static Layout fortified(long seed) {
+        double box = 36.0;
+        double side = Fortress.leastSide(MOVER);
+        Fortress fortress = Fortress.fit(List.of(new Position(0.0, 0.0), new Position(box, 0.0),
+                new Position(box, box), new Position(0.0, box)), side, MOVER,
+                new Chance(new SplittableRandom(seed))).orElseThrow();
+        return new WorldGen(fortress.tessellation(Tessellation.Penrose.DEFAULT),
+                new CaveGenerator(CaveGenerator.Settings.DEFAULT, fortress))
+                .make(new WorldGen.Frame(box, box, side, new Outline.Box()), MOVER, new SplittableRandom(seed));
+    }
 
     private static Layout cavesOn(Tessellation tessellation, long seed) {
         return layout(tessellation, new CaveGenerator(CaveGenerator.Settings.DEFAULT), seed);
