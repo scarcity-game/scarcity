@@ -56,9 +56,9 @@ state. A client loads the area and what is in it by `GET`
   on a turn once. A second intent on the same version gets a 409.
 - `{"type":"unsubscribed","area":"…"}`, `{"type":"pong"}`.
 - `{"type":"error","message":"…"}`: something failed. The socket stays open.
-- `{"type":"chat","message":{…}}`: a message of the chat room that is new, edited or
-  deleted ([`chat.md`](chat.md)). Every user's socket gets these from its `ready` on, with
-  or without a subscription.
+- `{"type":"chat","game":"game:…","message":{…}}`: a message of the game's chat room that
+  is new, edited or deleted ([`chat.md`](chat.md)). Every user's socket gets its area's
+  game's, from `subscribed` on.
 
 `system` is reserved for server messages (#261). A client ignores it until its
 contract is written.
