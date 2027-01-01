@@ -42,8 +42,8 @@ Contracts: [`docs/resources.md`](../../docs/resources.md) (resource API),
 - world checks no API keys: a service exchanges its key at auth.
 
 ## Intelligence services
-- `world.intelligence.services` maps a principal to its URL and range
-  (`WORLD_INTELLIGENCE_SERVICES_<PRINCIPAL>_BASEURL` and `_RANGE`). A principal
+- `world.intelligence.services` maps a principal to its URL
+  (`WORLD_INTELLIGENCE_SERVICES_<PRINCIPAL>_BASEURL`). A principal
   that isn't registered gets `turn` frames instead. Registering any needs
   `WORLD_API_KEY`.
 - An advance asks the service for these turns itself, with the area locked, and

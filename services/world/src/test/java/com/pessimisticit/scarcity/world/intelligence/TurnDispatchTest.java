@@ -84,7 +84,6 @@ class TurnDispatchTest extends WorldTest {
     static void intelligence(DynamicPropertyRegistry registry) {
         String base = "http://127.0.0.1:" + STUB.getAddress().getPort();
         registry.add("world.intelligence.services.hermit.base-url", () -> base);
-        registry.add("world.intelligence.services.hermit.range", () -> "8.0");
         registry.add("world.intelligence.auth-url", () -> base);
         registry.add("world.intelligence.api-key", () -> "test-key");
         registry.add("world.intelligence.backoff", () -> "10ms");
@@ -119,7 +118,7 @@ class TurnDispatchTest extends WorldTest {
         assertThat(asked.path("entity").asText()).isEqualTo(TestRoom.HERMIT);
         assertThat(asked.path("self").path("id").asText()).isEqualTo(TestRoom.HERMIT);
         assertThat(asked.path("area").asText()).isEqualTo(TestRoom.AREA);
-        assertThat(asked.path("range").asDouble()).isEqualTo(8.0);
+        assertThat(asked.path("range").asDouble()).isEqualTo(asked.path("self").path("vision").asDouble());
         assertThat(asked.path("version").asLong()).isPositive();
         assertThat(asked.path("cells").isArray()).isTrue();
         // world's own service token, a JWT from the exchange.

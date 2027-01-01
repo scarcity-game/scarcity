@@ -64,9 +64,8 @@ scarcity:
     jwt-issuer: scarcity-auth
 world:
   # Intelligence services (docs/actions.md, "Intelligence services"; #373). The registry maps a
-  # service principal to its base URL and the range (metres) of the context its turns carry; a
-  # principal not in it is asked nothing. Empty here: k8s registers microbe through env
-  # (WORLD_INTELLIGENCE_SERVICES_MICROBE_BASEURL, ..._RANGE).
+  # service principal to its base URL; a principal not in it is asked nothing. Empty here: k8s
+  # registers the services through env (WORLD_INTELLIGENCE_SERVICES_<PRINCIPAL>_BASEURL).
   intelligence:
     services: {}
     # Where world exchanges its key for its service token (sub=world). Needed once a service is

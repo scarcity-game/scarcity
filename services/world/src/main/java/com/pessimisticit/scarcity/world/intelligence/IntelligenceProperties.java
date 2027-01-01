@@ -2,7 +2,6 @@ package com.pessimisticit.scarcity.world.intelligence;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.AssertTrue;
-import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import java.net.URI;
@@ -16,7 +15,7 @@ import org.springframework.validation.annotation.Validated;
  * {@code world.intelligence}: the intelligence services world POSTs turns to (docs/actions.md,
  * "Intelligence services"; #373), and how it dispatches them.
  *
- * @param services the registry: principal to its base URL, range and whether it is sent overlapping
+ * @param services the registry: principal to its base URL and whether it is sent overlapping
  *     entities. Empty: no turn is dispatched
  * @param authUrl auth's base URL, where world exchanges {@code apiKey} for its service token
  * @param apiKey world's service principal key (env {@code WORLD_API_KEY}); required when
@@ -47,11 +46,10 @@ public record IntelligenceProperties(
         @NotNull @DurationMin(millis = 1) Duration advanceBudget) {
 
     /**
-     * One intelligence service: where it listens, how far the context of its turns reaches, and whether
-     * that context holds the entities others may stand on or over ({@code overlap}: blood, corpses, stairs,
-     * stashes). Off unless set (#592).
+     * One intelligence service: where it listens, and whether the context of its turns holds the entities others may
+     * stand on or over ({@code overlap}: blood, corpses, stairs, stashes). Off unless set (#592).
      */
-    record Service(@NotNull URI baseUrl, @DecimalMin("0.0") double range, boolean overlapping) {
+    record Service(@NotNull URI baseUrl, boolean overlapping) {
     }
 
     public IntelligenceProperties {

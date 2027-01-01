@@ -84,7 +84,7 @@ final class Den {
             told.put(wall.id(), wall);
             walls.add(new Shape.Polygon(cell.polygon()));
         });
-        Sight sight = new Sight(self, 8.0, walls);
+        Sight sight = new Sight(self, self.sightAt(time), walls);
         List<Entity> foes = new ArrayList<>();
         for (Entity other : others) {
             if (sight.perceives(other)) {

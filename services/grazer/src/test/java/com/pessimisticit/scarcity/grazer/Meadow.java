@@ -57,7 +57,6 @@ final class Meadow implements Decider {
     static final String HERO = "entity:00000000-0000-4000-8000-000000000001";
     static final String SELF = "entity:00000000-0000-4000-8000-0000000000e1";
     private static final Controller USER = new Controller.User("00000000-0000-4000-8000-0000000000aa");
-    private static final double RANGE = 8.0;
     private static final String PEBBLE = "item:00000000-0000-4000-8000-000000000008";
     private static final Map<String, Cell> CELLS = cells();
 
@@ -205,7 +204,7 @@ final class Meadow implements Decider {
     }
 
     private static LookRound look(Entity self, double time, Map<String, Entity> all) {
-        return new LookRound(self, RANGE, time, all.values(), List.of());
+        return new LookRound(self, time, all.values(), List.of());
     }
 
     private static Map<String, Cell> cells() {

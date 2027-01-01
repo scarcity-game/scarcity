@@ -100,7 +100,6 @@ class StuckTurnTest extends WorldTest {
     static void intelligence(DynamicPropertyRegistry registry) {
         String base = "http://127.0.0.1:" + STUB.getAddress().getPort();
         registry.add("world.intelligence.services.hermit.base-url", () -> base);
-        registry.add("world.intelligence.services.hermit.range", () -> "8.0");
         registry.add("world.intelligence.auth-url", () -> base);
         registry.add("world.intelligence.api-key", () -> "test-key");
         registry.add("world.intelligence.backoff", () -> "10ms");
