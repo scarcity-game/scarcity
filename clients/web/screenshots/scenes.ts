@@ -7,7 +7,9 @@ import { drunkFrame, drunkLog } from './potions.ts';
 import {
   chatConversation,
   chatDeleting,
+  chatEditDeleted,
   chatEditing,
+  chatKeysHeld,
   chatRefused,
   chatUnread,
   chatUnreadTab,
@@ -1575,4 +1577,6 @@ export const scenes: Scene[] = [
   { name: 'chat-unread-tab', show: chatUnreadTab },
   { name: 'chat-edit', show: chatEditing },
   { name: 'chat-delete', show: chatDeleting },
+  { name: 'chat-edit-deleted', show: chatEditDeleted },
+  { name: 'chat-keys-held', show: chatKeysHeld },
 ];

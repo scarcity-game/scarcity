@@ -1,6 +1,8 @@
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { apiRequest } from '../api/client.ts';
 import type { ChatMessage } from '../chat/chatApi.ts';
+import { signInChat } from '../chat/chatStore.ts';
 import { ALICE, json } from '../test/mockApi.ts';
 import { StubWebSocket } from '../test/stubWebSocket.ts';
 import { openMap, stubSocket, walkWorld } from '../test/walkWorld.ts';
@@ -48,6 +50,11 @@ function receive(frame: Record<string, unknown>) {
   act(() => StubWebSocket.last.receive(frame));
 }
 
+/** Long enough for a key's step to have been posted, if it was going to be. */
+function settle() {
+  return act(() => new Promise((resolve) => setTimeout(resolve, 80)));
+}
+
 function openOoc() {
   fireEvent.click(screen.getByRole('button', { name: 'Expand Log' }));
   fireEvent.click(screen.getByRole('tab', { name: /^OOC/ }));
@@ -60,8 +67,8 @@ function lines() {
 /** Neither an edit of what was seen nor a message deleted unseen is new. */
 function sayNothingNew() {
   receive({ type: 'chat', message: { ...message(1, 'bob', 'x'), version: 2 } });
-  receive({ type: 'chat', message: message(0, 'carol', 'oops') });
-  receive({ type: 'chat', message: deleted(0, 'carol') });
+  receive({ type: 'chat', message: message(6, 'carol', 'oops') });
+  receive({ type: 'chat', message: deleted(6, 'carol') });
 }
 
 describe('the OOC tab', () => {
@@ -164,10 +171,10 @@ describe('the OOC tab', () => {
     expect(screen.getByRole('tab', { name: 'OOC' })).toHaveAttribute('aria-selected', 'true');
     fireEvent.click(screen.getByRole('tab', { name: 'Narrative' }));
     expect(screen.getByRole('tab', { name: 'OOC' })).toBeInTheDocument();
-    receive({ type: 'chat', message: message(6, 'bob', 'again') });
+    receive({ type: 'chat', message: message(7, 'bob', 'again') });
     const tab = screen.getByRole('tab', { name: /OOC/ });
     expect(within(tab).getByText('1')).toBeInTheDocument();
-    expect(window.localStorage.getItem(`scarcity.chatSeen.${ALICE.id}.v1`)).toBe('5');
+    expect(window.localStorage.getItem(`scarcity.chatSeen.${ALICE.id}.v1`)).toBe('6');
   });
 
   it('says so when it can not be loaded, and tries again', async () => {
@@ -201,7 +208,7 @@ describe('the chat field', () => {
     fireEvent.keyDown(field, { key: 'Escape' });
     expect(field).not.toHaveFocus();
     expect(screen.getByRole('tab', { name: 'OOC' })).toBeInTheDocument();
-    await act(() => new Promise((resolve) => setTimeout(resolve, 80)));
+    await settle();
     expect(world.steps).toHaveLength(0);
     expect(world.otherActions).toHaveLength(0);
   });
@@ -226,6 +233,13 @@ describe('the chat field', () => {
     expect(screen.getByText('Too long: 501 of 500 characters.')).toBeInTheDocument();
   });
 });
+
+/** The own line says it was deleted, and the field is still there with what was typed. */
+function expectKept(field: HTMLElement) {
+  expect(lines()[1]).toHaveTextContent('message deleted');
+  expect(field).toHaveFocus();
+  expect(field).toHaveValue('half typ');
+}
 
 describe('editing a message', () => {
   const PUT = 'PUT /api/chat/messages/2';
@@ -295,15 +309,48 @@ describe('editing a message', () => {
     expect(field).toHaveValue('hello');
   });
 
-  it('keeps the field through frames, until the message is deleted elsewhere', async () => {
-    const { field, type } = await startEdit();
+  it('keeps the field and the keys when the message is deleted elsewhere', async () => {
+    const { world, calls, field, type, press } = await startEdit();
     type('half typ');
     receive({ type: 'chat', message: message(3, 'bob', 'yo') });
     receive({ type: 'chat', message: { ...edited, text: 'from my other tab' } });
     expect(screen.getByRole('textbox', { name: 'Edit message' })).toBe(field);
     expect(field).toHaveValue('half typ');
     receive({ type: 'chat', message: { ...deleted(2, ALICE.username), version: 3 } });
+    expectKept(field);
+    press('Enter');
+    press('ArrowUp');
+    await settle();
+    expect(puts(calls)).toHaveLength(0);
+    expect(world.steps).toHaveLength(0);
+    press('Escape');
     expect(field).not.toBeInTheDocument();
-    expect(lines()[1]).toHaveTextContent('message deleted');
+  });
+
+  it('holds the keys when the field is taken away, until the player clicks', async () => {
+    const { world, field } = await startEdit();
+    act(() => signInChat({ id: 'u2', username: 'carol' }, apiRequest));
+    await act(async () => {});
+    expect(field).not.toBeInTheDocument();
+    expect(screen.getByText(/Keys are off/)).toBeInTheDocument();
+    fireEvent.keyDown(document.body, { key: 'ArrowUp' });
+    await settle();
+    expect(world.steps).toHaveLength(0);
+    fireEvent.pointerDown(document.body);
+    expect(screen.queryByText(/Keys are off/)).not.toBeInTheDocument();
+    fireEvent.keyDown(document.body, { key: 'ArrowUp' });
+    await waitFor(() => expect(world.steps).toHaveLength(1));
+  });
+
+  it('leaves the composer in place and focused when the room reloads or the user changes', async () => {
+    await openChat();
+    openOoc();
+    const composer = screen.getByRole('textbox', { name: 'Chat message' });
+    composer.focus();
+    receive({ type: 'ready' });
+    act(() => signInChat({ id: 'u2', username: 'carol' }, apiRequest));
+    await act(async () => {});
+    expect(screen.getByRole('textbox', { name: 'Chat message' })).toBe(composer);
+    expect(composer).toHaveFocus();
   });
 });

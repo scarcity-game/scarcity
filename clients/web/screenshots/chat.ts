@@ -74,6 +74,22 @@ export async function chatEditing(page: Page): Promise<void> {
   await page.getByRole('textbox', { name: 'Edit message' }).fill('next time I bring a door');
 }
 
+export async function chatEditDeleted(page: Page): Promise<void> {
+  await chatEditing(page);
+  const message = { id: 7, version: 2, username: USER.username, sentAt: at(9), deletedAt: at(10) };
+  for (const socket of socketControl.sockets)
+    socket.send(JSON.stringify({ type: 'chat', message }));
+  await page.getByText('This message was deleted').waitFor();
+}
+
+export async function chatKeysHeld(page: Page): Promise<void> {
+  await openOoc(page);
+  await page.getByRole('textbox', { name: 'Chat message' }).focus();
+  // A click that doesn't take the focus first, so the field goes with the focus in it.
+  await page.getByRole('tab', { name: 'Narrative' }).dispatchEvent('click');
+  await page.getByText('Keys are off').waitFor();
+}
+
 export async function chatDeleting(page: Page): Promise<void> {
   await openOoc(page);
   await ownLine(page).getByRole('button', { name: 'Delete' }).click();

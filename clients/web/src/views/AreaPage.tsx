@@ -17,6 +17,7 @@ import { parentOf } from '../inspector/Inspector.tsx';
 import { useSelection, type Selection } from '../inspector/useSelection.ts';
 import { AreaScreen } from '../layout/AreaScreen.tsx';
 import { PageBar } from '../layout/PageBar.tsx';
+import { KeysHeldNotice } from '../log/KeysHeldNotice.tsx';
 import { LogDock, useLogPlace, type LogPlace } from '../log/LogDock.tsx';
 import type { LogPanelProps } from '../log/LogPanel.tsx';
 import { useLogError, type LogStore } from '../log/logStore.ts';
@@ -413,6 +414,7 @@ function LeftColumn({ page, ...props }: AreaPageProps & { page: Page }) {
       <ReplaySection replay={replay} />
       <AreaControls {...{ control, scene, following, selection, windows }} />
       <LogDock place={logPlace} log={log} error={logError} />
+      <KeysHeldNotice />
     </>
   );
 }

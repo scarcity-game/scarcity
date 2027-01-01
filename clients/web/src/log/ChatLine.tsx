@@ -9,12 +9,21 @@ import { ChatTime } from './ChatTime.tsx';
 
 type Action = 'edit' | 'delete';
 
+interface LineProps {
+  message: ChatMessage;
+  own: boolean;
+}
+
 /** What is being done to one's own message, and which control to give the focus back to. */
-function useAction() {
+function useAction({ message, own }: LineProps) {
   const [action, setAction] = useState<Action | null>(null);
   const [back, setBack] = useState<Action | null>(null);
+  // A deletion takes the controls and the question with it, but not the field: only the user closes that.
+  const mine = own && !message.deletedAt;
   return {
-    action,
+    controls: mine && action === null,
+    editing: own && action === 'edit',
+    asking: mine && action === 'delete',
     back,
     start: setAction,
     stop(focused: boolean) {
@@ -79,42 +88,35 @@ interface BodyProps {
 
 /** What was said, or the field that changes it. */
 function Body({ message, editing, onDone, open, toggle }: BodyProps) {
-  if (editing) return <ChatEditor message={message} onDone={onDone} />;
   return (
     <>
-      <span className="chat-text">{message.text}</span>{' '}
-      <Mark message={message} open={open} toggle={toggle} />
+      {!editing && <span className="chat-text">{message.text}</span>}{' '}
+      {/* A deleted line says so above the field too. */}
+      {(!editing || message.deletedAt) && <Mark message={message} open={open} toggle={toggle} />}
+      {editing && <ChatEditor message={message} onDone={onDone} />}
     </>
   );
 }
 
-interface LineProps {
-  message: ChatMessage;
-  own: boolean;
-}
-
 export const ChatLine = memo(function ChatLine({ message, own }: LineProps) {
   const [open, setOpen] = useState(false);
-  const { action, back, start, stop } = useAction();
-  // A deleted message takes the field or the question with it.
-  const mine = own && !message.deletedAt;
-  const doing = mine ? action : null;
+  const { controls, editing, asking, back, start, stop } = useAction({ message, own });
   return (
     <li
       className="log-entry chat-line"
       data-own={own ? true : undefined}
       style={messageStyle('ooc', 'chat')}
     >
-      {mine && !doing && <OwnControls focus={back} onStart={start} />}
+      {controls && <OwnControls focus={back} onStart={start} />}
       <Said message={message} own={own} />{' '}
       <Body
         message={message}
-        editing={doing === 'edit'}
+        editing={editing}
         onDone={stop}
         open={open}
         toggle={() => setOpen(!open)}
       />
-      {doing === 'delete' && <DeleteQuestion id={message.id} onCancel={() => stop(true)} />}
+      {asking && <DeleteQuestion id={message.id} onCancel={() => stop(true)} />}
       {open && <ChatHistory id={message.id} version={message.version} />}
     </li>
   );

@@ -208,7 +208,9 @@ Read [`docs/log-and-replay.md`](docs/log-and-replay.md) before touching
 The OOC tab (`src/chat/`, `src/log/ChatTab.tsx`; contract `docs/chat.md`) is not part of the area's
 log: its store lasts the session, across areas and replays. A message's text is shown as text and
 never goes into a client message or a span. What was said before this browser first loaded the room
-is not new; after that the last id seen, kept per user, says what is.
+is not new; after that the last id seen, kept per user, says what is. A focused chat field must never
+hand its keys to the game: only the user closes one (which blurs it first), and one removed with the
+focus in it holds the page's keys (`keyHold.ts`).
 
 ## Preferences
 

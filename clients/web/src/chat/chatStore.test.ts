@@ -80,6 +80,18 @@ describe('merging what is loaded with what arrives', () => {
     expect(getChat().messages).toEqual([deleted(1, 3)]);
   });
 
+  it('ignores an edit of a message older than any held, but not a new one', async () => {
+    const answer = holdGet();
+    const loading = loadChat();
+    receiveChat(message(9));
+    receiveChat({ ...message(1, 'edited'), version: 2 });
+    answer(listing(5, 6));
+    await loading;
+    receiveChat(deleted(2));
+    receiveChat(message(3));
+    expect(ids()).toEqual([3, 5, 6, 9]);
+  });
+
   it('forgets the chat when another user signs in, and drops the answer asked for before', async () => {
     receiveChat(message(1));
     const answer = holdGet();

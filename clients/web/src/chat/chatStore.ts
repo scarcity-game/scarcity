@@ -14,6 +14,7 @@ import {
   type ChatListing,
   type ChatMessage,
 } from './chatApi.ts';
+import { releaseKeys } from './keyHold.ts';
 import { merged } from './merge.ts';
 import { chatProblem, sendable } from './problems.ts';
 import { markSeenAtLoad } from './seen.ts';
@@ -49,12 +50,14 @@ const EMPTY: ChatState = {
 /** What is one user's: an answer to a request made for another one is dropped. */
 interface Session {
   request: Request | null;
+  /** Whether a GET has answered yet. */
+  loaded: boolean;
   /** The newest GET: only its outcome says whether the room is loaded. */
   load: number;
 }
 
 function newSession(): Session {
-  return { request: null, load: 0 };
+  return { request: null, load: 0, loaded: false };
 }
 
 let session = newSession();
@@ -78,18 +81,35 @@ export function signInChat(user: Pick<User, 'id' | 'username'>, request: Request
 /** Empties the store (tests only). */
 export function clearChat(): void {
   session = newSession();
+  releaseKeys();
   publish(EMPTY);
+}
+
+/**
+ * An edit or a deletion of a message older than all that are held: taking it would show it with a gap
+ * under it.
+ */
+function isFromBefore(message: ChatMessage, oldest: number | undefined): boolean {
+  return message.version > 1 && oldest !== undefined && message.id < oldest;
 }
 
 /** A message from a frame or an answer: whichever is first, there is one line. */
 export function receiveChat(message: ChatMessage): void {
+  // Until a GET has answered, what is held doesn't say how far back the room reaches.
+  if (session.loaded && isFromBefore(message, state.messages[0]?.id)) return;
   const messages = merged(state.messages, [message]);
   if (messages !== state.messages) publish({ messages });
 }
 
 function loaded(listing: ChatListing): void {
+  const oldest = listing.messages[0]?.id;
+  // What came before the first answer is held to the same rule, now that the answer says how far back.
+  const held = session.loaded
+    ? state.messages
+    : state.messages.filter((message) => !isFromBefore(message, oldest));
+  session.loaded = true;
   publish({
-    messages: merged(state.messages, listing.messages),
+    messages: merged(held, listing.messages),
     status: 'loaded',
     loadError: null,
   });

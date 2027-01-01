@@ -299,6 +299,19 @@ body.popup .log-panel {
   margin: 0.25rem 0;
 }
 
+/* Above the windows: it is about the whole page's keys. */
+.keys-held {
+  position: fixed;
+  z-index: 100;
+  top: 2.5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0.35rem 0.75rem;
+  border: 1px solid var(--flame);
+  border-radius: 0.25rem;
+  background: var(--paper);
+}
+
 .chat-composer {
   display: flex;
   flex-direction: column;

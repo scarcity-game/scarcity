@@ -1,5 +1,6 @@
 // The text field of the chat, for a new message and for editing one: the same rules for both.
-import { useId, type KeyboardEvent } from 'react';
+import { useId, useLayoutEffect, useRef, type KeyboardEvent } from 'react';
+import { holdKeys } from '../chat/keyHold.ts';
 import { textProblem } from '../chat/problems.ts';
 
 /** An IME is composing: the key is its own. Safari says so only by the code 229. */
@@ -14,6 +15,8 @@ interface ChatFieldProps {
   value: string;
   /** On its way: the text can't be changed. */
   busy: boolean;
+  /** Can't be changed, though nothing is on its way. */
+  locked?: boolean;
   /** Why it wasn't taken. */
   error: string | null;
   onChange: (value: string) => void;
@@ -34,14 +37,31 @@ function handleKey(
   onEnter(event.currentTarget);
 }
 
+/** Holds the game's keys if the field is removed with the focus in it; closing it blurs it first. */
+function useHoldKeysOnRemoval() {
+  const ref = useRef<HTMLInputElement>(null);
+  useLayoutEffect(() => {
+    const input = ref.current!;
+    return () => {
+      if (input.ownerDocument.activeElement !== input) return;
+      queueMicrotask(() => {
+        if (!input.isConnected) holdKeys();
+      });
+    };
+  }, []);
+  return ref;
+}
+
 /** A field with why its text can't be, or wasn't, taken under it. */
 export function ChatField(props: ChatFieldProps) {
-  const { label, placeholder, autoFocus, value, busy, error, onChange } = props;
+  const { label, placeholder, autoFocus, value, busy, locked, error, onChange } = props;
+  const ref = useHoldKeysOnRemoval();
   const problemId = useId();
   const tooLong = textProblem(value);
   return (
     <>
       <input
+        ref={ref}
         type="text"
         aria-label={label}
         aria-invalid={tooLong !== null}
@@ -51,7 +71,7 @@ export function ChatField(props: ChatFieldProps) {
         autoComplete="off"
         autoFocus={autoFocus}
         value={value}
-        readOnly={busy}
+        readOnly={busy || locked}
         onChange={(event) => onChange(event.target.value)}
         onKeyDown={(event) => handleKey(event, props)}
       />
