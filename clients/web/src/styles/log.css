@@ -210,12 +210,7 @@ body.popup .log-panel {
 }
 
 .chat-line {
-  position: relative;
   border-left: 3px solid transparent;
-}
-
-.chat-line:has(.chat-delete, .chat-confirm) {
-  padding-right: 1.75rem;
 }
 
 .chat-line[data-own] {
@@ -230,22 +225,66 @@ body.popup .log-panel {
   white-space: pre-wrap;
 }
 
-.chat-delete {
-  position: absolute;
-  top: 0;
-  right: 0.25rem;
+/* Floated, so that the room they take is there whether they show or not. Only see-through until
+   pointed at or focused, so that the keyboard still reaches them. */
+.chat-actions {
+  float: right;
+  margin-left: 0.5rem;
+  opacity: 0;
+}
+
+.chat-line:hover .chat-actions,
+.chat-line:focus-within .chat-actions {
+  opacity: 1;
+}
+
+.chat-actions button,
+.chat-mark {
   padding: 0 0.25rem;
   border: none;
   background: none;
-  font: inherit;
   color: inherit;
-  opacity: 0.6;
+  font: inherit;
+  font-size: 0.75rem;
+  text-decoration: underline dotted;
+  opacity: 0.65;
   cursor: pointer;
 }
 
-.chat-delete:hover,
-.chat-delete:focus-visible {
+.chat-actions button:hover,
+.chat-actions button:focus-visible,
+.chat-mark:hover,
+.chat-mark:focus-visible,
+.chat-mark[aria-expanded='true'] {
   opacity: 1;
+}
+
+.chat-mark[data-deleted] {
+  padding-left: 0;
+  font-style: italic;
+}
+
+.chat-editor {
+  display: flex;
+  flex-direction: column;
+  padding: 0.15rem 0;
+}
+
+.chat-editor input {
+  font: inherit;
+  min-width: 0;
+}
+
+.chat-hint {
+  font-size: 0.75rem;
+  opacity: 0.65;
+}
+
+.chat-history {
+  margin: 0.15rem 0 0.25rem 0.5rem;
+  padding: 0 0 0 0.5rem;
+  border-left: 2px solid color-mix(in srgb, currentColor 30%, transparent);
+  list-style: none;
 }
 
 .chat-confirm {
@@ -271,7 +310,8 @@ body.popup .log-panel {
   min-width: 0;
 }
 
-.chat-composer input[aria-invalid='true'] {
+.chat-composer input[aria-invalid='true'],
+.chat-editor input[aria-invalid='true'] {
   border-color: var(--flame);
 }
 

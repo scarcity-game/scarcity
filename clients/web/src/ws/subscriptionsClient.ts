@@ -16,8 +16,6 @@ export interface ServerMessage extends Partial<ChangeBatch> {
   checksum?: string;
   /** Text in an `error` frame, a chat message in a `chat` one. */
   message?: unknown;
-  /** Of a `chat-deleted` frame. */
-  id?: unknown;
 }
 
 export interface SubscriptionsHandlers {
@@ -31,7 +29,6 @@ export interface SubscriptionsHandlers {
   onReady?(): void;
   /** Of the chat room (docs/chat.md), with or without a subscription. */
   onChat?(message: ChatMessage): void;
-  onChatDeleted?(id: number): void;
   onSubscribed?(area: string): void;
   onUnsubscribed?(area: string): void;
   onError?(message: string): void;
@@ -265,9 +262,6 @@ export class SubscriptionsClient {
     chat: (frame) => {
       const message = chatMessageOf(frame.message);
       if (message) this.options.handlers?.onChat?.(message);
-    },
-    'chat-deleted': (frame) => {
-      if (typeof frame.id === 'number') this.options.handlers?.onChatDeleted?.(frame.id);
     },
     subscribed: (frame) => {
       if (frame.area) this.options.handlers?.onSubscribed?.(frame.area);

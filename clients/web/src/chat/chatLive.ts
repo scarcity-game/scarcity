@@ -2,12 +2,11 @@
 import { useEffect } from 'react';
 import { useAuth } from '../auth/AuthProvider.tsx';
 import type { SubscriptionsHandlers } from '../ws/subscriptionsClient.ts';
-import { forgetChat, loadChat, receiveChat, signInChat } from './chatStore.ts';
+import { loadChat, receiveChat, signInChat } from './chatStore.ts';
 
 export const chatHandlers: SubscriptionsHandlers = {
   onReady: () => void loadChat(),
   onChat: receiveChat,
-  onChatDeleted: forgetChat,
 };
 
 /** Gives the chat to the signed-in user; for a view behind `RequireAuth` that runs the socket. */

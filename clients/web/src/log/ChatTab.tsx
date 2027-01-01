@@ -1,100 +1,9 @@
-import { memo, useEffect, useState } from 'react';
-import { errorMessage } from '../api/client.ts';
-import type { ChatMessage } from '../chat/chatApi.ts';
-import { loadChat, removeChat, useChat, type ChatState } from '../chat/chatStore.ts';
+import { useEffect } from 'react';
+import { loadChat, useChat, type ChatState } from '../chat/chatStore.ts';
 import { markSeen } from '../chat/seen.ts';
-import { messageStyle } from '../prefs/messages.ts';
 import { ChatComposer } from './ChatComposer.tsx';
+import { ChatLine } from './ChatLine.tsx';
 import { useStickToBottom } from './useStickToBottom.ts';
-
-interface Deletion {
-  asking: boolean;
-  busy: boolean;
-  error: string | null;
-  ask: () => void;
-  cancel: () => void;
-  confirm: () => void;
-}
-
-function useDelete(id: number): Deletion {
-  const [asking, setAsking] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  function confirm() {
-    setBusy(true);
-    setError(null);
-    removeChat(id).catch((err: unknown) => {
-      setBusy(false);
-      setError(errorMessage(err));
-    });
-  }
-  function cancel() {
-    setAsking(false);
-    setError(null);
-  }
-  return { asking, busy, error, ask: () => setAsking(true), cancel, confirm };
-}
-
-function DeleteQuestion({ busy, error, cancel, confirm }: Deletion) {
-  return (
-    <span className="chat-confirm" role="group" aria-label="Delete this message">
-      Delete this message?{' '}
-      <button type="button" className="danger" disabled={busy} onClick={confirm}>
-        {busy ? 'Deleting…' : 'Delete'}
-      </button>{' '}
-      {/* Focused so that it is scrolled into sight, and so that Enter does no harm. */}
-      <button type="button" autoFocus disabled={busy} onClick={cancel}>
-        Cancel
-      </button>
-      {error && (
-        <span className="form-error" role="alert">
-          {error}
-        </span>
-      )}
-    </span>
-  );
-}
-
-/** The button on a line, and the question before it does anything. */
-function DeleteControl({ message }: { message: ChatMessage }) {
-  const deletion = useDelete(message.id);
-  if (deletion.asking) return <DeleteQuestion {...deletion} />;
-  return (
-    <button
-      type="button"
-      className="chat-delete"
-      aria-label={`Delete message from ${message.username}`}
-      title="Delete this message"
-      onClick={deletion.ask}
-    >
-      ✕
-    </button>
-  );
-}
-
-interface LineProps {
-  message: ChatMessage;
-  own: boolean;
-  mayDelete: boolean;
-}
-
-const ChatLine = memo(function ChatLine({ message, own, mayDelete }: LineProps) {
-  const sent = new Date(message.sentAt);
-  return (
-    <li
-      className="log-entry chat-line"
-      data-own={own || undefined}
-      style={messageStyle('ooc', 'chat')}
-    >
-      <time className="log-time" dateTime={message.sentAt} title={sent.toLocaleString()}>
-        {sent.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false })}
-      </time>{' '}
-      <span className="chat-user">{own ? `${message.username} (you)` : message.username}</span>{' '}
-      <span className="chat-text">{message.text}</span>
-      {mayDelete && <DeleteControl message={message} />}
-    </li>
-  );
-});
 
 function LoadProblem({ error }: { error: string }) {
   return (
@@ -115,7 +24,7 @@ const EMPTY_TEXT = {
 };
 
 function ChatLines({ chat }: { chat: ChatState }) {
-  const { messages, username, mayDelete, status } = chat;
+  const { messages, username, status } = chat;
   if (messages.length === 0) {
     const text = EMPTY_TEXT[status];
     return text && <p className="log-empty">{text}</p>;
@@ -123,12 +32,7 @@ function ChatLines({ chat }: { chat: ChatState }) {
   return (
     <ul className="log-rows">
       {messages.map((message) => (
-        <ChatLine
-          key={message.id}
-          message={message}
-          own={message.username === username}
-          mayDelete={mayDelete}
-        />
+        <ChatLine key={message.id} message={message} own={message.username === username} />
       ))}
     </ul>
   );

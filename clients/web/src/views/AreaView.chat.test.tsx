@@ -9,7 +9,12 @@ beforeEach(stubSocket);
 afterEach(() => vi.unstubAllGlobals());
 
 function message(id: number, username: string, text: string): ChatMessage {
-  return { id, username, text, sentAt: '2026-12-31T10:00:00Z' };
+  return { id, version: 1, username, text, sentAt: '2026-12-31T10:00:00Z' };
+}
+
+function deleted(id: number, username: string): ChatMessage {
+  const { sentAt } = message(id, username, '');
+  return { id, version: 2, username, sentAt, deletedAt: '2026-12-31T10:05:00Z' };
 }
 
 const HISTORY = [
@@ -17,16 +22,21 @@ const HISTORY = [
   message(2, ALICE.username, 'hi'),
 ];
 
+/** What the chat's API answers to all but the GET of the room; a test may replace one. */
+type Answers = Record<string, () => Response | Promise<Response>>;
+
+const WRITTEN = '2026-12-31T10:00:00Z';
+
 /** The area, with a chat room of `messages` behind the world's API. */
-async function openChat(messages = HISTORY, mayDelete = false) {
+async function openChat(messages = HISTORY, answers: Answers = {}) {
   const world = walkWorld();
   const calls: string[] = [];
   const worldFetch = globalThis.fetch;
   vi.stubGlobal('fetch', (path: string, init: RequestInit = {}) => {
     if (!path.startsWith('/api/chat/')) return worldFetch(path, init);
-    calls.push(`${init.method} ${path}`);
-    if (init.method === 'DELETE') return Promise.resolve(new Response(null, { status: 204 }));
-    return Promise.resolve(json(200, { messages, mayDelete }));
+    const call = `${init.method} ${path}`;
+    calls.push(call);
+    return Promise.resolve(answers[call]?.() ?? json(200, { messages }));
   });
   await openMap();
   receive({ type: 'ready' });
@@ -47,34 +57,98 @@ function lines() {
   return Array.from(document.querySelectorAll('.chat-line'));
 }
 
+/** Neither an edit of what was seen nor a message deleted unseen is new. */
+function sayNothingNew() {
+  receive({ type: 'chat', message: { ...message(1, 'bob', 'x'), version: 2 } });
+  receive({ type: 'chat', message: message(0, 'carol', 'oops') });
+  receive({ type: 'chat', message: deleted(0, 'carol') });
+}
+
 describe('the OOC tab', () => {
-  it('shows markup as text, marks own lines, and offers no delete', async () => {
+  it('shows markup as text, and offers Edit and Delete on own lines only', async () => {
     await openChat();
     openOoc();
     await waitFor(() => expect(lines()).toHaveLength(2));
     expect(lines()[0]).toHaveTextContent('<b>bold</b> <img src=x onerror=alert(1)>');
     expect(lines()[0]!.querySelector('b, img')).toBeNull();
+    expect(within(lines()[0] as HTMLElement).queryByRole('button')).not.toBeInTheDocument();
     expect(lines()[1]).toHaveTextContent(`${ALICE.username} (you)`);
-    expect(screen.queryByRole('button', { name: /Delete message/ })).not.toBeInTheDocument();
+    expect(
+      within(lines()[1] as HTMLElement).getByRole('button', { name: 'Edit' }),
+    ).toBeInTheDocument();
+    expect(
+      within(lines()[1] as HTMLElement).getByRole('button', { name: 'Delete' }),
+    ).toBeInTheDocument();
   });
 
-  it('deletes after a confirmation, for who may', async () => {
-    const { calls } = await openChat(HISTORY, true);
+  it('deletes after a question, and leaves the line saying so', async () => {
+    const { calls } = await openChat(HISTORY, {
+      'DELETE /api/chat/messages/2': () => json(200, deleted(2, ALICE.username)),
+    });
     openOoc();
-    fireEvent.click(await screen.findByRole('button', { name: 'Delete message from bob' }));
-    expect(calls).not.toContain('DELETE /api/chat/messages/1');
+    fireEvent.click(await screen.findByRole('button', { name: 'Delete' }));
+    expect(screen.getByRole('group', { name: 'Delete this message' })).toHaveTextContent(
+      'stays readable',
+    );
+    expect(calls).not.toContain('DELETE /api/chat/messages/2');
     fireEvent.click(screen.getByRole('button', { name: 'Delete' }));
-    await waitFor(() => expect(lines()).toHaveLength(1));
-    expect(calls).toContain('DELETE /api/chat/messages/1');
+    expect(await screen.findByRole('button', { name: 'message deleted' })).toBeInTheDocument();
+    expect(lines()[1]).not.toHaveTextContent('hi');
+    expect(screen.queryByRole('button', { name: 'Edit' })).not.toBeInTheDocument();
   });
 
-  it('adds and removes lines as the frames say', async () => {
+  it('shows the history of another user’s message until clicked again', async () => {
+    const { calls } = await openChat([{ ...message(1, 'bob', 'new'), editedAt: WRITTEN }], {
+      'GET /api/chat/messages/1/history': () =>
+        json(200, { texts: [{ text: '<i>old</i>', writtenAt: WRITTEN }] }),
+    });
+    openOoc();
+    const mark = await screen.findByRole('button', { name: 'edited' });
+    expect(calls).not.toContain('GET /api/chat/messages/1/history');
+    fireEvent.click(mark);
+    const history = await screen.findByRole('list', { name: 'History of this message' });
+    expect(history).toHaveTextContent('<i>old</i>');
+    expect(history.querySelector('i')).toBeNull();
+    fireEvent.click(mark);
+    expect(screen.queryByRole('list', { name: /History/ })).not.toBeInTheDocument();
+  });
+
+  it('loads an open history again when the message changes', async () => {
+    const answer: { deletedAt?: string } = {};
+    await openChat([{ ...message(1, 'bob', 'new'), editedAt: WRITTEN }], {
+      'GET /api/chat/messages/1/history': () =>
+        json(200, { texts: [{ text: 'old', writtenAt: WRITTEN }], ...answer }),
+    });
+    openOoc();
+    fireEvent.click(await screen.findByRole('button', { name: 'edited' }));
+    const history = await screen.findByRole('list', { name: 'History of this message' });
+    answer.deletedAt = WRITTEN;
+    receive({ type: 'chat', message: deleted(1, 'bob') });
+    await waitFor(() => expect(history).toHaveTextContent(/\d\d:\d\d deleted/));
+  });
+
+  it('says when a history can not be loaded, and tries again', async () => {
+    let up = false;
+    await openChat([deleted(1, 'bob')], {
+      'GET /api/chat/messages/1/history': () =>
+        up ? json(200, { texts: [{ text: 'gone', writtenAt: WRITTEN }] }) : json(503, {}),
+    });
+    openOoc();
+    fireEvent.click(await screen.findByRole('button', { name: 'message deleted' }));
+    expect(await screen.findByText(/History not loaded/)).toBeInTheDocument();
+    up = true;
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(await screen.findByText('gone')).toBeInTheDocument();
+  });
+
+  it('adds and changes lines as the frames say', async () => {
     await openChat();
     openOoc();
     receive({ type: 'chat', message: message(3, 'carol', 'yo') });
     await waitFor(() => expect(lines()).toHaveLength(3));
-    receive({ type: 'chat-deleted', id: 1 });
-    expect(lines()).toHaveLength(2);
+    receive({ type: 'chat', message: deleted(1, 'bob') });
+    expect(lines()).toHaveLength(3);
+    expect(lines()[0]).toHaveTextContent('message deleted');
   });
 
   it('counts what others said since it was looked at, and opens from the small log', async () => {
@@ -84,6 +158,8 @@ describe('the OOC tab', () => {
     receive({ type: 'chat', message: message(3, 'bob', 'there?') });
     receive({ type: 'chat', message: message(4, ALICE.username, 'from my other window') });
     receive({ type: 'chat', message: message(5, 'carol', 'hello') });
+    // Neither an edit of what was seen nor a message deleted unseen is new.
+    sayNothingNew();
     fireEvent.click(screen.getByRole('button', { name: '2 new in OOC' }));
     expect(screen.getByRole('tab', { name: 'OOC' })).toHaveAttribute('aria-selected', 'true');
     fireEvent.click(screen.getByRole('tab', { name: 'Narrative' }));
@@ -148,5 +224,86 @@ describe('the chat field', () => {
     const field = screen.getByRole('textbox', { name: 'Chat message' });
     fireEvent.change(field, { target: { value: '🐀'.repeat(501) } });
     expect(screen.getByText('Too long: 501 of 500 characters.')).toBeInTheDocument();
+  });
+});
+
+describe('editing a message', () => {
+  const PUT = 'PUT /api/chat/messages/2';
+  const edited = { ...message(2, ALICE.username, 'hello'), version: 2, editedAt: WRITTEN };
+
+  async function startEdit(answers: Answers = {}) {
+    const chat = await openChat(HISTORY, answers);
+    openOoc();
+    fireEvent.click(await screen.findByRole('button', { name: 'Edit' }));
+    const field = screen.getByRole('textbox', { name: 'Edit message' });
+    expect(field).toHaveFocus();
+    expect(field).toHaveValue('hi');
+    function type(value: string) {
+      fireEvent.change(field, { target: { value } });
+    }
+    function press(key: string) {
+      fireEvent.keyDown(field, { key });
+    }
+    return { ...chat, field, type, press };
+  }
+
+  function puts(calls: string[]) {
+    return calls.filter((call) => call === PUT);
+  }
+
+  it('saves once on Enter and gives the focus back to Edit', async () => {
+    const { calls, type, press } = await startEdit({ [PUT]: () => json(200, edited) });
+    type('hello');
+    press('Enter');
+    press('Enter');
+    expect(await screen.findByRole('button', { name: 'edited' })).toBeInTheDocument();
+    expect(puts(calls)).toHaveLength(1);
+    expect(lines()[1]).toHaveTextContent('hello');
+    expect(screen.getByRole('button', { name: 'Edit' })).toHaveFocus();
+  });
+
+  it('asks nothing for the same text, a blank one, one too long, or after Escape', async () => {
+    const { calls, field, type, press } = await startEdit();
+    type('  ');
+    press('Enter');
+    type('a'.repeat(501));
+    press('Enter');
+    expect(screen.getByText('Too long: 501 of 500 characters.')).toBeInTheDocument();
+    fireEvent.keyDown(field, { key: 'Enter', keyCode: 229 });
+    press('Escape');
+    expect(screen.queryByRole('textbox', { name: 'Edit message' })).not.toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'OOC' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Edit' }));
+    fireEvent.keyDown(screen.getByRole('textbox', { name: 'Edit message' }), { key: 'Enter' });
+    expect(screen.queryByRole('textbox', { name: 'Edit message' })).not.toBeInTheDocument();
+    expect(puts(calls)).toHaveLength(0);
+  });
+
+  it.each([
+    [429, 'Not saved: too many messages. Try again in 7 s.'],
+    [409, 'Not saved: the message was deleted meanwhile.'],
+    [403, 'Not saved: it is not your message.'],
+    [404, 'Not saved: the message is gone.'],
+  ])('keeps the field and its text after a %i and says why', async (status, words) => {
+    function refuse() {
+      return new Response(null, { status, headers: { 'Retry-After': '7' } });
+    }
+    const { field, type, press } = await startEdit({ [PUT]: refuse });
+    type('hello');
+    press('Enter');
+    expect(await screen.findByText(words)).toBeInTheDocument();
+    expect(field).toHaveValue('hello');
+  });
+
+  it('keeps the field through frames, until the message is deleted elsewhere', async () => {
+    const { field, type } = await startEdit();
+    type('half typ');
+    receive({ type: 'chat', message: message(3, 'bob', 'yo') });
+    receive({ type: 'chat', message: { ...edited, text: 'from my other tab' } });
+    expect(screen.getByRole('textbox', { name: 'Edit message' })).toBe(field);
+    expect(field).toHaveValue('half typ');
+    receive({ type: 'chat', message: { ...deleted(2, ALICE.username), version: 3 } });
+    expect(field).not.toBeInTheDocument();
+    expect(lines()[1]).toHaveTextContent('message deleted');
   });
 });

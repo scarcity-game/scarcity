@@ -2,24 +2,21 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { apiRequest, type RequestOptions } from '../api/client.ts';
 import { deferred, json, mockApi } from '../test/mockApi.ts';
 import type { ChatListing, ChatMessage } from './chatApi.ts';
-import {
-  forgetChat,
-  getChat,
-  loadChat,
-  receiveChat,
-  sendChat,
-  setChatDraft,
-  signInChat,
-} from './chatStore.ts';
+import { getChat, loadChat, receiveChat, sendChat, setChatDraft, signInChat } from './chatStore.ts';
 
 const ME = { id: 'u1', username: 'alice' };
 
 function message(id: number, text = `m${id}`, username = 'bob'): ChatMessage {
-  return { id, username, text, sentAt: '2026-12-31T10:00:00Z' };
+  return { id, version: 1, username, text, sentAt: '2026-12-31T10:00:00Z' };
+}
+
+function deleted(id: number, version = 2): ChatMessage {
+  const { sentAt, username } = message(id);
+  return { id, version, username, sentAt, deletedAt: '2026-12-31T10:05:00Z' };
 }
 
 function listing(...ids: number[]): ChatListing {
-  return { messages: ids.map((id) => message(id)), mayDelete: false };
+  return { messages: ids.map((id) => message(id)) };
 }
 
 function request<T>(path: string, options?: Omit<RequestOptions, 'token'>): Promise<T> {
@@ -48,37 +45,39 @@ describe('merging what is loaded with what arrives', () => {
     expect(ids()).toEqual([1, 2, 9]);
   });
 
-  it('does not undo a delete that arrived while the GET ran', async () => {
+  it('does not undo a newer frame with an older copy from the GET', async () => {
+    receiveChat(message(1));
     const answer = holdGet();
     const loading = loadChat();
-    forgetChat(2);
-    answer(listing(1, 2, 3));
+    receiveChat({ ...message(1, 'edited'), version: 2 });
+    receiveChat(deleted(2));
+    answer(listing(1, 2));
     await loading;
-    expect(ids()).toEqual([1, 3]);
+    expect(getChat().messages.map((each) => each.text)).toEqual(['edited', undefined]);
   });
 
-  it('after a reconnect replaces all from the oldest returned id up, keeping what is older', async () => {
+  it('takes what changed while nobody listened, keeping what the GET no longer reaches', async () => {
     mockApi({
-      'GET /api/chat/messages': [() => json(200, listing(1, 2, 3)), () => json(200, listing(2, 4))],
+      'GET /api/chat/messages': [
+        () => json(200, listing(1, 2, 3)),
+        () => json(200, { messages: [message(2), deleted(3), message(4)] }),
+      ],
     });
     await loadChat();
     await loadChat();
-    // 3 was deleted while nobody listened; 1 is older than the answer reaches.
-    expect(ids()).toEqual([1, 2, 4]);
-  });
-
-  it('holds nothing of an emptied room', async () => {
-    mockApi({
-      'GET /api/chat/messages': [() => json(200, listing(1)), () => json(200, listing())],
-    });
-    await loadChat();
-    await loadChat();
-    expect(ids()).toEqual([]);
+    expect(ids()).toEqual([1, 2, 3, 4]);
+    expect(getChat().messages[2]).toEqual(deleted(3));
   });
 
   it('keeps ids in order and one of each, a lower one arriving late too', () => {
     [5, 7, 6, 7].forEach((id) => receiveChat(message(id)));
     expect(ids()).toEqual([5, 6, 7]);
+  });
+
+  it('ignores a lower version that arrives late', () => {
+    receiveChat(deleted(1, 3));
+    receiveChat({ ...message(1, 'edited'), version: 2 });
+    expect(getChat().messages).toEqual([deleted(1, 3)]);
   });
 
   it('forgets the chat when another user signs in, and drops the answer asked for before', async () => {

@@ -1,14 +1,21 @@
 // The chat room as this page knows it (docs/chat.md): kept in memory for the session, across areas,
 // and emptied when another user signs in. Filled by GET after every `ready` of the live socket, then
-// by its `chat` and `chat-deleted` frames. It is no part of the area's log, and no replay touches it.
+// by its `chat` frames. It is no part of the area's log, and no replay touches it.
 import { useSyncExternalStore } from 'react';
 import { errorMessage } from '../api/client.ts';
 import type { User } from '../api/auth.ts';
 import { Listeners } from '../listeners.ts';
 import type { Request } from '../resources/worldApi.ts';
-import { deleteChat, fetchChat, postChat, type ChatListing, type ChatMessage } from './chatApi.ts';
-import { mergeListing, withMessage } from './merge.ts';
-import { sendProblem, textProblem } from './problems.ts';
+import {
+  deleteChat,
+  fetchChat,
+  postChat,
+  putChat,
+  type ChatListing,
+  type ChatMessage,
+} from './chatApi.ts';
+import { merged } from './merge.ts';
+import { chatProblem, sendable } from './problems.ts';
 import { markSeenAtLoad } from './seen.ts';
 
 /** `idle`: the socket hasn't been ready yet, so nothing was asked. */
@@ -20,7 +27,6 @@ export interface ChatState {
   username: string | null;
   /** In order of id. */
   messages: readonly ChatMessage[];
-  mayDelete: boolean;
   status: ChatStatus;
   loadError: string | null;
   /** What is in the text field; it stays there until it was sent. */
@@ -33,7 +39,6 @@ const EMPTY: ChatState = {
   userId: null,
   username: null,
   messages: [],
-  mayDelete: false,
   status: 'idle',
   loadError: null,
   draft: '',
@@ -44,14 +49,12 @@ const EMPTY: ChatState = {
 /** What is one user's: an answer to a request made for another one is dropped. */
 interface Session {
   request: Request | null;
-  /** Ids are never used again, so what was deleted once stays away, whoever still brings it. */
-  deleted: Set<number>;
-  /** The ids that arrived since the newest GET was sent; null while none runs. */
-  arrived: Set<number> | null;
+  /** The newest GET: only its outcome says whether the room is loaded. */
+  load: number;
 }
 
 function newSession(): Session {
-  return { request: null, deleted: new Set(), arrived: null };
+  return { request: null, load: 0 };
 }
 
 let session = newSession();
@@ -78,59 +81,52 @@ export function clearChat(): void {
   publish(EMPTY);
 }
 
-function loaded(listing: ChatListing, arrived: ReadonlySet<number>): void {
+/** A message from a frame or an answer: whichever is first, there is one line. */
+export function receiveChat(message: ChatMessage): void {
+  const messages = merged(state.messages, [message]);
+  if (messages !== state.messages) publish({ messages });
+}
+
+function loaded(listing: ChatListing): void {
   publish({
-    messages: mergeListing(state.messages, listing.messages, arrived, session.deleted),
-    mayDelete: listing.mayDelete,
+    messages: merged(state.messages, listing.messages),
     status: 'loaded',
     loadError: null,
   });
   if (state.userId !== null) markSeenAtLoad(state.userId, listing.messages.at(-1)?.id ?? 0);
 }
 
-/** Whether the load gathering `arrived` still counts: a newer one, or another user, makes it worthless. */
-function isNewest(mine: Session, arrived: Set<number>): boolean {
-  return mine === session && mine.arrived === arrived;
-}
-
 /** Loads the room; after every `ready` frame, and when the player tries again. */
 export async function loadChat(): Promise<void> {
   const mine = session;
   if (mine.request === null) return;
-  const arrived = new Set<number>();
-  mine.arrived = arrived;
+  const load = ++mine.load;
   publish({ status: 'loading', loadError: null });
   try {
     const listing = await fetchChat(mine.request);
-    if (!isNewest(mine, arrived)) return;
-    mine.arrived = null;
-    loaded(listing, arrived);
+    if (mine === session && load === mine.load) loaded(listing);
   } catch (err) {
-    if (!isNewest(mine, arrived)) return;
-    mine.arrived = null;
-    publish({ status: 'failed', loadError: errorMessage(err) });
+    if (mine === session && load === mine.load) {
+      publish({ status: 'failed', loadError: errorMessage(err) });
+    }
   }
 }
 
-/** A message from a frame, or the answer to one's own: whichever is first, there is one line. */
-export function receiveChat(message: ChatMessage): void {
-  if (session.deleted.has(message.id)) return;
-  session.arrived?.add(message.id);
-  const messages = withMessage(state.messages, message);
-  if (messages !== state.messages) publish({ messages });
-}
-
-export function forgetChat(id: number): void {
-  session.deleted.add(id);
-  publish({ messages: state.messages.filter((message) => message.id !== id) });
-}
-
-/** Deletes a message for everyone; rejects when it can't. */
-export async function removeChat(id: number): Promise<void> {
+/** Makes a change to a message and takes the answer; rejects when it can't. */
+async function change(call: (request: Request) => Promise<ChatMessage>): Promise<void> {
   const mine = session;
   if (mine.request === null) return;
-  await deleteChat(mine.request, id);
-  if (mine === session) forgetChat(id);
+  const message = await call(mine.request);
+  if (mine === session) receiveChat(message);
+}
+
+export function editChat(id: number, text: string): Promise<void> {
+  return change((request) => putChat(request, id, text));
+}
+
+/** Deletes one's own message; its history stays. */
+export function removeChat(id: number): Promise<void> {
+  return change((request) => deleteChat(request, id));
 }
 
 export function setChatDraft(draft: string): void {
@@ -141,7 +137,7 @@ export function setChatDraft(draft: string): void {
 export async function sendChat(): Promise<void> {
   const mine = session;
   const { draft, sending } = state;
-  if (mine.request === null || sending || draft.trim() === '' || textProblem(draft)) return;
+  if (mine.request === null || sending || !sendable(draft)) return;
   publish({ sending: true, sendError: null });
   try {
     const message = await postChat(mine.request, draft);
@@ -149,7 +145,7 @@ export async function sendChat(): Promise<void> {
     receiveChat(message);
     publish({ sending: false, draft: '' });
   } catch (err) {
-    if (mine === session) publish({ sending: false, sendError: sendProblem(err) });
+    if (mine === session) publish({ sending: false, sendError: chatProblem('Not sent', err) });
   }
 }
 

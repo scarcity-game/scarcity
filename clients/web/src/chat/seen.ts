@@ -26,14 +26,16 @@ export function markSeenAtLoad(userId: string, newest: number): void {
   if (readPreference(preference) === NEVER) writePreference(preference, newest);
 }
 
-/** How many of others' messages are newer than what was seen. */
+/** How many of others' messages are newer than what was seen. An edit or a deletion is not new. */
 export function unreadCount(
   messages: readonly ChatMessage[],
   username: string | null,
   seen: number,
 ): number {
   if (seen === NEVER) return 0;
-  return messages.filter((message) => message.id > seen && message.username !== username).length;
+  return messages.filter(
+    (message) => message.id > seen && message.username !== username && !message.deletedAt,
+  ).length;
 }
 
 export function useUnread(chat: {
