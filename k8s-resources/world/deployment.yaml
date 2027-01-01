@@ -71,23 +71,15 @@ spec:
             # service token (sub=world, #374) from auth for the key in service-api-keys.
             - name: WORLD_INTELLIGENCE_SERVICES_MICROBE_BASEURL
               value: http://microbe:8080
-            - name: WORLD_INTELLIGENCE_SERVICES_MICROBE_RANGE
-              value: "8.0"
-            # brawler plays the fighters (#454): it sees as far as microbe.
+            # brawler plays the fighters (#454).
             - name: WORLD_INTELLIGENCE_SERVICES_BRAWLER_BASEURL
               value: http://brawler:8080
-            - name: WORLD_INTELLIGENCE_SERVICES_BRAWLER_RANGE
-              value: "8.0"
             # predator plays the hunting beasts (#1511).
             - name: WORLD_INTELLIGENCE_SERVICES_PREDATOR_BASEURL
               value: http://predator:8080
-            - name: WORLD_INTELLIGENCE_SERVICES_PREDATOR_RANGE
-              value: "8.0"
             # grazer plays the creatures that wander until confronted (#1512).
             - name: WORLD_INTELLIGENCE_SERVICES_GRAZER_BASEURL
               value: http://grazer:8080
-            - name: WORLD_INTELLIGENCE_SERVICES_GRAZER_RANGE
-              value: "8.0"
             - name: AUTH_URL
               value: http://auth:8080
             - name: WORLD_API_KEY

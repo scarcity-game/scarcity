@@ -253,7 +253,7 @@ the context it needs, and the response carries the chosen action.
   pause, …; [`libs/behaviour`](../libs/behaviour/AGENTS.md)). What tells one from another
   is which it has, in what order, and how it draws among them.
 - **The registry** (`world.intelligence.services`) maps each principal to
-  `{base-url, range, overlapping}`. `world` asks a service that isn't in it
+  `{base-url, overlapping}`. `world` asks a service that isn't in it
   nothing: its turn waits for an intent, as a player's does.
 - **The turn request.** `POST <base-url>/turn` with `world`'s service token
   (`sub=world`, `kind=service`) as `Authorization: Bearer`. The service rejects
@@ -262,11 +262,11 @@ the context it needs, and the response carries the chosen action.
   ```json
   {
     "area": "area:…", "entity": "entity:…", "version": 812, "since": 12.0,
-    "range": 8.0,
+    "range": 12.0,
     "self": { …the entity… },
     "items": [ …what it carries, in the order it holds it… ],
-    "entities": [ …the walls in range, and the other entities it perceives… ],
-    "cells": [ …the cells in range that it perceives or has seen… ],
+    "entities": [ …the walls of those cells, and the other entities it perceives… ],
+    "cells": [ …the cells within `range` that it perceives or has seen… ],
     "factions": { "goblin": {"hostileTo": ["player"]}, "…": "…" },
     "memory": { "lastSeen": [ {"entity": "entity:…", "position": {"x": 3.5, "y": 5.5}, "time": 11.0} ],
                 "heard": [ {"kind": "fight", "loudness": 2.4, "direction": "north-east", "time": 11.5} ],
@@ -276,6 +276,8 @@ the context it needs, and the response carries the chosen action.
   }
   ```
 
+  - `range` is how far the context reaches: as far as the entity sees then
+    ("Line of sight").
   - Resources are in their full JSON, as the resource API returns them. Walls
     name their cell, unresolved. `items` is absent for a mob that carries nothing.
     What others carry isn't sent, only what shows on them (`wearing`, `wielding`).
@@ -322,8 +324,7 @@ the context it needs, and the response carries the chosen action.
 
 ### Line of sight
 `self` perceives an entity it sees or feels (`Sight`, `libs/world-model`):
-- It **sees** one whose position is within the service's `range` and its own
-  `vision`, when a straight line from its centre reaches the entity's centre or
+- It **sees** one whose position is within its `vision`, when a straight line from its centre reaches the entity's centre or
   either side of it without meeting a wall. Only walls hide things, and opaque
   scenery ([`areas.md`](areas.md), "Scenery").
 - It **feels** one within 0.1 m of it, edge to edge, whatever is between. A
@@ -386,7 +387,7 @@ per attack, with no draw. **Never who, how far away or where.**
 - **`unseenAttack`** is the latest attack by one it didn't perceive ("Unseen
   attacks"): `direction` (absent when from right there) and `time`. It is kept
   and saved as a noise is, and left out when there is none.
-- **Cells** a mob has been sent are sent again whenever they are in range. No
+- **Cells** a mob has been sent are sent again whenever they are within `range`. No
   mob knows an area from the start. A new area's warm-up is its time to look
   round. A cell that gets a new id has to be seen again.
 - **`mind`** is what the mob is about. Its service decides it and `world` only

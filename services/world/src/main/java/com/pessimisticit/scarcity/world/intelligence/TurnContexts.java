@@ -24,14 +24,14 @@ import java.util.stream.Stream;
 
 /**
  * What an intelligence service is told of a turn (docs/actions.md, "Intelligence services"): the entity and what it
- * carries, the cells within range of it that it sees or has seen (and any wall between it and one it perceives), the
- * walls of those cells, the other entities in range that it perceives ({@link LookRound}), and the faction
+ * carries, the cells as near as it sees that it sees or has seen (and any wall between it and one it perceives), the
+ * walls of those cells, the other entities that it perceives ({@link LookRound}), and the faction
  * relations. Entities others may stand on or over ({@code overlap}: blood, corpses, stashes) are sent
  * only to a service registered with {@code overlapping} (#592): an area's marks pile up into hundreds, and no service
  * that plays fighters looks at them. Stairs it perceives are sent to all, as a mob may follow someone by them, and a
  * stash with a prize in it, which mobs go for.
  *
- * @param service whose turn it is: how far it sees, and what it is sent
+ * @param service whose turn it is: what it is sent
  * @param areaMemories what the area's mobs remembered before this turn; a request has its entity's with this turn's
  *     look round
  */
@@ -77,13 +77,12 @@ record TurnContexts(IntelligenceProperties.Service service, AreaMemories areaMem
 
     private Optional<TurnRequest> of(String areaId, Collection<Entity> all, Collection<Cell> allCells,
             String entity, Reach reach) {
-        double range = service.range();
         Optional<Entity> found = all.stream().filter(candidate -> candidate.id().equals(entity)).findFirst();
         if (found.isEmpty()) {
             return Optional.empty();
         }
         Entity self = found.get();
-        LookRound look = new LookRound(self, range, reach.time(), all, allCells);
+        LookRound look = new LookRound(self, reach.time(), all, allCells);
         List<Entity> perceived = all.stream()
                 .filter(candidate -> !candidate.id().equals(entity) && sends(candidate) && look.perceives(candidate))
                 .toList();
@@ -94,8 +93,8 @@ record TurnContexts(IntelligenceProperties.Service service, AreaMemories areaMem
         List<Entity> entities = Stream.concat(perceived.stream(),
                 all.stream().filter(wall -> wall.cell() != null && cellIds.contains(wall.cell()))).toList();
         return Optional.of(TurnRequest.builder().area(areaId).entity(entity).version(self.version())
-                .since(reach.since()).range(range).self(self).items(reach.carried()).entities(entities).cells(cells)
-                .factions(reach.factions())
+                .since(reach.since()).range(look.range()).self(self).items(reach.carried()).entities(entities)
+                .cells(cells).factions(reach.factions())
                 .memory(reach.remembered(self, entities, look.sight(), areaMemories.of(self.id())))
                 .passage(reach.passage()).build());
     }

@@ -60,7 +60,7 @@ class SightTest {
     }
 
     private static boolean sees(Entity other, Entity... there) {
-        return new LookRound(goblin(0.0, 0.0), 8.0, 0.0, List.of(there), List.of()).perceives(other);
+        return new LookRound(goblin(0.0, 0.0), 0.0, List.of(there), List.of()).perceives(other);
     }
 
     @Test

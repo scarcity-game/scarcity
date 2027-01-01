@@ -1,7 +1,6 @@
 package com.pessimisticit.scarcity.world.engine;
 
 import com.pessimisticit.scarcity.world.model.Area;
-import com.pessimisticit.scarcity.world.model.Capacity;
 import com.pessimisticit.scarcity.world.model.Cell;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Placeholder;
@@ -23,17 +22,11 @@ import java.util.Set;
  */
 public final class Fog {
 
-    /** How far, in metres, a character with no {@code vision} of its own sees. */
-    static final double SIGHT = 10.0;
-
     private final TrueArea truth;
     private final Area areaBefore;
     private final View view;
     /** The character's last look round; null while it isn't in the area. */
     private LookRound look;
-    /** How far it saw then, in metres. */
-    private double range;
-
     private Fog(AreaSnapshot snapshot, SeenArea known) {
         this.truth = new TrueArea(snapshot);
         this.areaBefore = known.area();
@@ -84,7 +77,7 @@ public final class Fog {
             again |= truth.apply(change) || look != null && change.id().equals(look.sight().viewer().id());
         }
         if (again || look == null
-                || range(truth.entity(look.sight().viewer().id()).orElseThrow(), entry.time()) != range) {
+                || truth.entity(look.sight().viewer().id()).orElseThrow().sightAt(entry.time()) != look.range()) {
             lookRound(entry.time());
         } else {
             entry.changes().forEach(this::glance);
@@ -95,19 +88,13 @@ public final class Fog {
         return new Perceived(entry, view.takeChanges(), inSight, after);
     }
 
-    private static double range(Entity viewer, double time) {
-        return viewer.changed(Capacity.VISION, viewer.vision() == null ? SIGHT : viewer.vision(), time);
-    }
-
     /**
      * Looks at everything again: the character moved or sees farther or less far, or something it can't see through
      * moved.
      */
     private void lookRound(double time) {
-        look = truth.viewer().map(viewer -> {
-            range = range(viewer, time);
-            return new LookRound(viewer, range, time, truth.entities(), truth.cells());
-        }).orElse(null);
+        look = truth.viewer().map(viewer -> new LookRound(viewer, time, truth.entities(), truth.cells()))
+                .orElse(null);
         Set<String> seen = look == null ? Set.of() : showAll();
         for (String id : view.ids()) {
             if (!seen.contains(id) && ResourceKind.ofId(id) != ResourceKind.ITEM) {

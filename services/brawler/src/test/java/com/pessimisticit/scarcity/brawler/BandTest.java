@@ -52,7 +52,6 @@ class BandTest {
     private static final String HERO = "entity:00000000-0000-4000-8000-000000000001";
     private static final Controller USER = new Controller.User("00000000-0000-4000-8000-0000000000aa");
     private static final int GOBLINS = 5;
-    private static final double RANGE = 8.0;
 
     /** The room, moved on by one advance after another. */
     private static final class Band implements Decider {
@@ -103,7 +102,7 @@ class BandTest {
             turns++;
             String id = turn.entity();
             Entity self = view.peek(id).withId(id);
-            LookRound look = new LookRound(self, RANGE, view.time(), view.entities().values(), List.of());
+            LookRound look = new LookRound(self, view.time(), view.entities().values(), List.of());
             Map<String, Entity> told = new TreeMap<>();
             view.entities().forEach((other, entity) -> {
                 if (!other.equals(id) && !entity.overlap() && (entity.polygon() != null || look.perceives(entity))) {

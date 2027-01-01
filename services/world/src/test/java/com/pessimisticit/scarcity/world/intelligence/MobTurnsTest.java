@@ -59,7 +59,6 @@ class MobTurnsTest extends WorldTest {
     static void intelligence(DynamicPropertyRegistry registry) {
         String base = "http://127.0.0.1:" + STUB.getAddress().getPort();
         registry.add("world.intelligence.services.brawler.base-url", () -> base);
-        registry.add("world.intelligence.services.brawler.range", () -> "8.0");
         registry.add("world.intelligence.auth-url", () -> base);
         registry.add("world.intelligence.api-key", () -> "test-key");
         registry.add("world.intelligence.timeout", () -> "2s");

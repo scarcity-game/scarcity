@@ -136,9 +136,14 @@ public abstract class Entity extends Affectable {
         // Derived again from the prototype.
     }
 
-    /** How far it sees, in metres, from its prototype; null if it doesn't see. Nothing reads it yet (#238). */
+    /** How far it sees, in metres, from its prototype; null with no sight of its own. */
     public Double vision() {
         return vision;
+    }
+
+    /** How far it sees at game time {@code time}: its {@code vision} as changed then, of 10 m if it has none. */
+    public double sightAt(double time) {
+        return changed(Capacity.VISION, vision == null ? 10.0 : vision, time);
     }
 
     /** Metres; null on a placeholder. */

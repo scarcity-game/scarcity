@@ -14,10 +14,10 @@ import java.util.List;
  * @param entity the entity whose turn it is
  * @param version the entity's version the turn is for; the answer is applied with it as {@code ifVersion}
  * @param since the game time the entity became idle
- * @param range how far the context reaches from {@code self}'s position, in metres
+ * @param range how far the context reaches from {@code self}'s position, in metres: as far as it sees
  * @param self the entity as world holds it
  * @param items what {@code self} carries, in the order it holds it; absent reads as nothing
- * @param entities the other entities in range that {@code self} perceives ({@code rules.Sight}), and
+ * @param entities the other entities that {@code self} perceives ({@code rules.Sight}), and
  *     the walls of the cells in range, unresolved
  * @param cells the cells whose polygon comes within {@code range} of {@code self}'s position
  * @param factions the faction relations (docs/creatures.md, "Factions"); absent reads as

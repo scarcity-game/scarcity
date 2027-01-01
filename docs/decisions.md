@@ -24,6 +24,10 @@ controllers of different intelligence, all through the same intents API.
 - **The area lock is held while an intelligence service thinks.** The turn is
   part of the advance, so nobody can see or change the area between a mob's
   turn and its action.
+- **A mob is told as far as it sees**, not a range set for its service.
+  Rejected: such a range, 8 m for all, which left a farther-sighted mob deaf to
+  a foe the rules count it as seeing, so an attack from there was free. The turn
+  request still says `range`, which a pod of the version before requires.
 - **`world` doesn't walk its areas at startup.** The turn outbox is durable.
   A sweep over all areas took minutes per pod and fought live play for locks.
 - **An area left by stairs runs on only while a mob is after the traveller.**
