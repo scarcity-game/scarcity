@@ -57,10 +57,10 @@ describe('message preferences', () => {
   });
 
   it('ignores a stored level outside 0 to 11', () => {
-    window.localStorage.setItem('scarcity.minLevel.ooc.v1', '12');
-    expect(readMinLevel('ooc')).toBe(DEFAULT_MIN_LEVEL);
-    window.localStorage.setItem('scarcity.minLevel.ooc.v1', '"x"');
-    expect(readMinLevel('ooc')).toBe(DEFAULT_MIN_LEVEL);
+    window.localStorage.setItem('scarcity.minLevel.server.v1', '12');
+    expect(readMinLevel('server')).toBe(DEFAULT_MIN_LEVEL);
+    window.localStorage.setItem('scarcity.minLevel.server.v1', '"x"');
+    expect(readMinLevel('server')).toBe(DEFAULT_MIN_LEVEL);
   });
 
   it('messageColours gives the default, the player choice, or the category fallback', () => {
@@ -75,17 +75,17 @@ describe('message preferences', () => {
 
   it('forgets the colours chosen before there was a pair for each mode', () => {
     const old = JSON.stringify({ fg: '#000000', bg: '#ffffff' });
-    window.localStorage.setItem('scarcity.messageColours.ooc.chat.v1', old);
-    const chat = MESSAGE_TYPES.find((messageType) => messageType.id === 'chat')!;
-    expect(messageColours('ooc', 'chat')).toEqual(chat.defaults);
+    window.localStorage.setItem('scarcity.messageColours.server.system.v1', old);
+    const system = MESSAGE_TYPES.find((messageType) => messageType.id === 'system')!;
+    expect(messageColours('server', 'system')).toEqual(system.defaults);
   });
 
   it('ignores stored colours that are not #rrggbb', () => {
-    const chat = MESSAGE_TYPES.find((messageType) => messageType.id === 'chat')!;
+    const system = MESSAGE_TYPES.find((messageType) => messageType.id === 'system')!;
     window.localStorage.setItem(
-      'scarcity.messageColours.light.ooc.chat.v2',
+      'scarcity.messageColours.light.server.system.v2',
       JSON.stringify({ fg: 'red', bg: '#ffffff' }),
     );
-    expect(messageColours('ooc', 'chat')).toEqual(chat.defaults);
+    expect(messageColours('server', 'system')).toEqual(system.defaults);
   });
 });

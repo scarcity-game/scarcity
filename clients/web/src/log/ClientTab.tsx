@@ -3,7 +3,7 @@ import { useClientMessages, type ClientMessage } from './clientMessages.ts';
 import { LogEntryItem, type EntryView } from './LogEntryItem.tsx';
 import type { LogIndex } from './logIndex.ts';
 import { identityKey } from './identityKey.ts';
-import { useStickToBottom } from './useStickToBottom.ts';
+import { useStickToBottom } from '../useStickToBottom.ts';
 import {
   MinLevelControl,
   emptyText,

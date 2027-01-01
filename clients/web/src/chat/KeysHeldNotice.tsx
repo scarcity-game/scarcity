@@ -1,4 +1,4 @@
-import { releaseKeys, useKeysHeld } from '../chat/keyHold.ts';
+import { releaseKeys, useKeysHeld } from './keyHold.ts';
 
 /** Says why the keys do nothing. */
 export function KeysHeldNotice() {

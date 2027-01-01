@@ -19,13 +19,13 @@ const GAME = 'game:a';
 const OTHER = 'game:b';
 const ROOM = '/api/chat/games/game%3Aa/messages';
 
-function message(id: number, text = `m${id}`, username = 'bob'): ChatMessage {
-  return { id, version: 1, username, text, sentAt: '2026-12-31T10:00:00Z' };
+function message(id: number, text = `m${id}`, speaker = 'bob'): ChatMessage {
+  return { id, revision: 1, speaker, text, sentAt: '2026-12-31T10:00:00Z' };
 }
 
-function deleted(id: number, version = 2): ChatMessage {
-  const { sentAt, username } = message(id);
-  return { id, version, username, sentAt, deletedAt: '2026-12-31T10:05:00Z' };
+function deleted(id: number, revision = 2): ChatMessage {
+  const { sentAt, speaker } = message(id);
+  return { id, revision, speaker, sentAt, deletedAt: '2026-12-31T10:05:00Z' };
 }
 
 function listing(...ids: number[]): ChatListing {
@@ -62,7 +62,7 @@ describe('merging what is loaded with what arrives', () => {
     receiveChat(message(1));
     const answer = holdGet();
     const loading = loadChat();
-    receiveChat({ ...message(1, 'edited'), version: 2 });
+    receiveChat({ ...message(1, 'edited'), revision: 2 });
     receiveChat(deleted(2));
     answer(listing(1, 2));
     await loading;
@@ -87,9 +87,9 @@ describe('merging what is loaded with what arrives', () => {
     expect(ids()).toEqual([5, 6, 7]);
   });
 
-  it('ignores a lower version that arrives late', () => {
+  it('ignores a lower revision that arrives late', () => {
     receiveChat(deleted(1, 3));
-    receiveChat({ ...message(1, 'edited'), version: 2 });
+    receiveChat({ ...message(1, 'edited'), revision: 2 });
     expect(getChat().messages).toEqual([deleted(1, 3)]);
   });
 
@@ -97,7 +97,7 @@ describe('merging what is loaded with what arrives', () => {
     const answer = holdGet();
     const loading = loadChat();
     receiveChat(message(9));
-    receiveChat({ ...message(1, 'edited'), version: 2 });
+    receiveChat({ ...message(1, 'edited'), revision: 2 });
     answer(listing(5, 6));
     await loading;
     receiveChat(deleted(2));
@@ -150,7 +150,7 @@ describe('another game', () => {
     const saving = saveEdit(1);
     enterChat(ME, OTHER, request);
     loadAnswer.resolve(json(200, listing(1, 2)));
-    saveAnswer.resolve(json(200, { ...message(1, 'm1', 'alice'), version: 2 }));
+    saveAnswer.resolve(json(200, { ...message(1, 'm1', 'alice'), revision: 2 }));
     await loading;
     expect(await saving).toBe(false);
     expect(getChat()).toMatchObject({ messages: [], status: 'idle' });

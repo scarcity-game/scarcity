@@ -2,7 +2,7 @@
 export function ChatTime({ at }: { at: string }) {
   const time = new Date(at);
   return (
-    <time className="log-time" dateTime={at} title={time.toLocaleString()}>
+    <time className="chat-time" dateTime={at} title={time.toLocaleString()}>
       {time.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false })}
     </time>
   );

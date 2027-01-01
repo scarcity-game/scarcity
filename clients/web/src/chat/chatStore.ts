@@ -111,7 +111,7 @@ export function clearChat(): void {
  * under it.
  */
 function isFromBefore(message: ChatMessage, oldest: number | undefined): boolean {
-  return message.version > 1 && oldest !== undefined && message.id < oldest;
+  return message.revision > 1 && oldest !== undefined && message.id < oldest;
 }
 
 /** A message of this room, from a frame or an answer: whichever is first, there is one line. */

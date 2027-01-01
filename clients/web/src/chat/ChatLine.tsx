@@ -1,8 +1,7 @@
 // One message of the room, with what its reader can do about it.
 import { memo, useState } from 'react';
-import type { ChatMessage } from '../chat/chatApi.ts';
-import { closeEdit, startEdit, useChatEdit } from '../chat/chatStore.ts';
-import { messageStyle } from '../prefs/messages.ts';
+import type { ChatMessage } from './chatApi.ts';
+import { closeEdit, startEdit, useChatEdit } from './chatStore.ts';
 import { DeleteQuestion } from './ChatDelete.tsx';
 import { ChatEditor } from './ChatEditor.tsx';
 import { ChatHistory } from './ChatHistory.tsx';
@@ -102,7 +101,7 @@ function Said({ message, own }: LineProps) {
   return (
     <>
       <ChatTime at={message.sentAt} />{' '}
-      <span className="chat-user">{own ? `${message.username} (you)` : message.username}</span>
+      <span className="chat-speaker">{own ? `${message.speaker} (you)` : message.speaker}</span>
     </>
   );
 }
@@ -131,16 +130,12 @@ export const ChatLine = memo(function ChatLine({ message, own }: LineProps) {
   const [open, setOpen] = useState(false);
   const action = useAction({ message, own });
   return (
-    <li
-      className="log-entry chat-line"
-      data-own={own ? true : undefined}
-      style={messageStyle('ooc', 'chat')}
-    >
+    <li className="chat-line" data-own={own ? true : undefined}>
       {action.controls && <OwnControls focus={action.back} onStart={action.start} />}
       <Said message={message} own={own} />{' '}
       <Body message={message} action={action} open={open} toggle={() => setOpen(!open)} />
       {action.asking && <DeleteQuestion id={message.id} onCancel={action.stopAsking} />}
-      {open && <ChatHistory id={message.id} version={message.version} />}
+      {open && <ChatHistory id={message.id} revision={message.revision} />}
     </li>
   );
 });

@@ -1,7 +1,7 @@
 // A message of one's own, being edited in its line.
-import type { ChatMessage } from '../chat/chatApi.ts';
-import { saveEdit, setEditDraft, type ChatEdit } from '../chat/chatStore.ts';
-import { sendable } from '../chat/problems.ts';
+import type { ChatMessage } from './chatApi.ts';
+import { saveEdit, setEditDraft, type ChatEdit } from './chatStore.ts';
+import { sendable } from './problems.ts';
 import { ChatField } from './ChatField.tsx';
 import { intoSight } from './intoSight.ts';
 

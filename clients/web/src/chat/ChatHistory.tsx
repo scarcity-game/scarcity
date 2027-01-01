@@ -1,8 +1,8 @@
 // Every text a message has had, for any reader (docs/chat.md, "History").
 import { useEffect, useState } from 'react';
-import type { ChatHistory as History } from '../chat/chatApi.ts';
-import { loadChatHistory } from '../chat/chatStore.ts';
-import { chatProblem } from '../chat/problems.ts';
+import type { ChatHistory as History } from './chatApi.ts';
+import { loadChatHistory } from './chatStore.ts';
+import { chatProblem } from './problems.ts';
 import { ChatTime } from './ChatTime.tsx';
 import { intoSight } from './intoSight.ts';
 
@@ -11,8 +11,8 @@ interface Loaded {
   error?: string;
 }
 
-/** Asked for when opened, again when the message's `version` changes, and again on `retry`. */
-function useHistory(id: number, version: number) {
+/** Asked for when opened, again when the message's `revision` changes, and again on `retry`. */
+function useHistory(id: number, revision: number) {
   const [loaded, setLoaded] = useState<Loaded>({});
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
@@ -24,7 +24,7 @@ function useHistory(id: number, version: number) {
     return () => {
       current = false;
     };
-  }, [id, version, attempt]);
+  }, [id, revision, attempt]);
   function retry() {
     setLoaded({});
     setAttempt((count) => count + 1);
@@ -35,8 +35,8 @@ function useHistory(id: number, version: number) {
 function Texts({ history }: { history: History }) {
   return (
     <ol className="chat-history" aria-label="History of this message" ref={intoSight}>
-      {history.texts.map(({ text, writtenAt }) => (
-        <li key={writtenAt}>
+      {history.revisions.map(({ revision, text, writtenAt }) => (
+        <li key={revision}>
           <ChatTime at={writtenAt} /> <span className="chat-text">{text}</span>
         </li>
       ))}
@@ -49,8 +49,8 @@ function Texts({ history }: { history: History }) {
   );
 }
 
-export function ChatHistory({ id, version }: { id: number; version: number }) {
-  const { history, error, retry } = useHistory(id, version);
+export function ChatHistory({ id, revision }: { id: number; revision: number }) {
+  const { history, error, retry } = useHistory(id, revision);
   if (error) {
     return (
       <div className="chat-history form-error" role="alert">

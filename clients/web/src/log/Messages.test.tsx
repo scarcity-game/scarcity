@@ -49,7 +49,7 @@ describe('Messages panel', () => {
     render(<LogPanel entries={LEVELS} resources={new Map()} />);
     expect(screen.getByRole('region', { name: 'Messages' })).toBeInTheDocument();
     const tabs = screen.getAllByRole('tab').map((tab) => tab.textContent);
-    expect(tabs).toEqual(['Game', 'Narrative', 'Client', 'Server', 'OOC']);
+    expect(tabs).toEqual(['Game', 'Narrative', 'Client', 'Server']);
     expect(screen.getByRole('tab', { name: 'Narrative' })).toHaveAttribute('aria-selected', 'true');
     expect(screen.getByRole('tabpanel', { name: 'Narrative' })).toBeInTheDocument();
   });

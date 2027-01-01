@@ -17,6 +17,7 @@ export const COMMANDS = [
   { id: 'skills', label: 'Skills', group: 'View', key: '4' },
   { id: 'nearby', label: 'Nearby', group: 'View', key: '5' },
   { id: 'log', label: 'Log', group: 'View', key: '6' },
+  { id: 'chat', label: 'Chat', group: 'View', key: '7' },
   { id: 'next-target', label: 'Next foe', group: 'View', key: 'Tab' },
   { id: 'centre', label: 'Centre', group: 'View', key: 'c' },
   { id: 'zoom-in', label: 'Zoom in', group: 'Map', key: '+' },

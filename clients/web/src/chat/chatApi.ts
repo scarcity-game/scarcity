@@ -6,8 +6,9 @@ export interface ChatMessage {
   /** The order and the identity of a message; it rises with every one. */
   id: number;
   /** Rises with every edit and the deletion; of two copies, the higher one is the message. */
-  version: number;
-  username: string;
+  revision: number;
+  /** The sender's username. */
+  speaker: string;
   /** Plain text, never markup. A deleted message has none. */
   text?: string;
   /** ISO 8601 UTC, as are the two below. */
@@ -23,18 +24,18 @@ export interface ChatListing {
 
 export interface ChatHistory {
   /** Every text the message has had, oldest first. */
-  texts: { text: string; writtenAt: string }[];
+  revisions: { revision: number; text: string; writtenAt: string }[];
   deletedAt?: string;
 }
 
 /** What every message has, deleted or not; undefined when `value` lacks some of it. */
 function headOf(value: unknown) {
   const id = numberField(value, 'id');
-  const version = numberField(value, 'version');
-  const username = textField(value, 'username');
+  const revision = numberField(value, 'revision');
+  const speaker = textField(value, 'speaker');
   const sentAt = textField(value, 'sentAt');
-  if (id === undefined || version === undefined || !username || !sentAt) return undefined;
-  return { id, version, username, sentAt };
+  if (id === undefined || revision === undefined || !speaker || !sentAt) return undefined;
+  return { id, revision, speaker, sentAt };
 }
 
 /** The message of a socket frame; undefined when it isn't one. */

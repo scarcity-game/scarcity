@@ -1,7 +1,7 @@
 // The text field of the chat, for a new message and for editing one: the same rules for both.
 import { useId, useLayoutEffect, useRef, type KeyboardEvent } from 'react';
-import { holdKeys } from '../chat/keyHold.ts';
-import { textProblem } from '../chat/problems.ts';
+import { holdKeys } from './keyHold.ts';
+import { textProblem } from './problems.ts';
 
 /** An IME is composing: the key is its own. Safari says so only by the code 229. */
 function isComposing({ nativeEvent, keyCode }: KeyboardEvent): boolean {

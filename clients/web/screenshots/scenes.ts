@@ -11,9 +11,10 @@ import {
   chatEditing,
   chatEmpty,
   chatKeysHeld,
+  chatFloating,
   chatRefused,
+  chatSpectator,
   chatUnread,
-  chatUnreadTab,
 } from './chat.ts';
 import { busySheet } from './sheets.ts';
 import {
@@ -911,6 +912,9 @@ async function scoresEnd(page: Page): Promise<void> {
   await page.getByRole('navigation', { name: 'Pages' }).scrollIntoViewIfNeeded();
 }
 
+/** The descent's player, who has the View toolbar. */
+const PLAYER = { path: `${DESCENT_BASE}1${DESCENT_AREA}`, title: 'Dungeon 2' };
+
 export const scenes: Scene[] = [
   {
     name: 'preferences-general',
@@ -1572,13 +1576,14 @@ export const scenes: Scene[] = [
   { name: 'moving', show: walking },
   { name: 'moving-on', show: walkingOn },
   { name: 'interrupted', show: interrupted },
-  { name: 'chat', show: chatConversation },
-  { name: 'chat-empty', show: chatEmpty },
-  { name: 'chat-refused', show: chatRefused },
-  { name: 'chat-unread', show: chatUnread },
-  { name: 'chat-unread-tab', show: chatUnreadTab },
-  { name: 'chat-edit', show: chatEditing },
-  { name: 'chat-delete', show: chatDeleting },
-  { name: 'chat-edit-deleted', show: chatEditDeleted },
-  { name: 'chat-keys-held', show: chatKeysHeld },
+  { name: 'chat', ...PLAYER, show: chatConversation },
+  { name: 'chat-empty', ...PLAYER, show: chatEmpty },
+  { name: 'chat-refused', ...PLAYER, show: chatRefused },
+  { name: 'chat-unread', ...PLAYER, show: chatUnread },
+  { name: 'chat-spectator', show: chatSpectator },
+  { name: 'chat-floating', ...PLAYER, show: chatFloating },
+  { name: 'chat-edit', ...PLAYER, show: chatEditing },
+  { name: 'chat-delete', ...PLAYER, show: chatDeleting },
+  { name: 'chat-edit-deleted', ...PLAYER, show: chatEditDeleted },
+  { name: 'chat-keys-held', ...PLAYER, show: chatKeysHeld },
 ];

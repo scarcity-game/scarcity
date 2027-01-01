@@ -4,6 +4,7 @@ import { apiRequest } from '../api/client.ts';
 import type { ChatMessage } from '../chat/chatApi.ts';
 import { enterChat } from '../chat/chatStore.ts';
 import { ALICE, json } from '../test/mockApi.ts';
+import { fakePopup } from '../test/fakePopup.ts';
 import { renderAt } from '../test/renderAt.tsx';
 import { StubWebSocket } from '../test/stubWebSocket.ts';
 import { openMap, stubSocket, walkWorld } from '../test/walkWorld.ts';
@@ -16,13 +17,13 @@ const AREA = 'area:00000000-0000-4000-8000-000000000002';
 const ROOM = `/api/chat/games/${encodeURIComponent(GAME)}/messages`;
 const SUBSCRIBED = { type: 'subscribed', area: AREA };
 
-function message(id: number, username: string, text: string): ChatMessage {
-  return { id, version: 1, username, text, sentAt: '2026-12-31T10:00:00Z' };
+function message(id: number, speaker: string, text: string): ChatMessage {
+  return { id, revision: 1, speaker, text, sentAt: '2026-12-31T10:00:00Z' };
 }
 
-function deleted(id: number, username: string): ChatMessage {
-  const { sentAt } = message(id, username, '');
-  return { id, version: 2, username, sentAt, deletedAt: '2026-12-31T10:05:00Z' };
+function deleted(id: number, speaker: string): ChatMessage {
+  const { sentAt } = message(id, speaker, '');
+  return { id, revision: 2, speaker, sentAt, deletedAt: '2026-12-31T10:05:00Z' };
 }
 
 const HISTORY = [
@@ -62,9 +63,16 @@ function settle() {
   return act(() => new Promise((resolve) => setTimeout(resolve, 80)));
 }
 
-function openOoc() {
-  fireEvent.click(screen.getByRole('button', { name: 'Expand Log' }));
-  fireEvent.click(screen.getByRole('tab', { name: /^OOC/ }));
+function chatButton() {
+  return screen.getByRole('button', { name: /^Chat( \(\d+\))?$/ });
+}
+
+function showChat() {
+  fireEvent.click(chatButton());
+}
+
+function chatWindow() {
+  return screen.queryByRole('region', { name: 'Chat' });
 }
 
 function lines() {
@@ -73,15 +81,15 @@ function lines() {
 
 /** Neither an edit of what was seen nor a message deleted unseen is new. */
 function sayNothingNew() {
-  receive({ type: 'chat', game: GAME, message: { ...message(1, 'bob', 'x'), version: 2 } });
+  receive({ type: 'chat', game: GAME, message: { ...message(1, 'bob', 'x'), revision: 2 } });
   receive({ type: 'chat', game: GAME, message: message(6, 'carol', 'oops') });
   receive({ type: 'chat', game: GAME, message: deleted(6, 'carol') });
 }
 
-describe('the OOC tab', () => {
+describe('the chat window', () => {
   it('shows markup as text, and offers Edit and Delete on own lines only', async () => {
     await openChat();
-    openOoc();
+    showChat();
     await waitFor(() => expect(lines()).toHaveLength(2));
     expect(lines()[0]).toHaveTextContent('<b>bold</b> <img src=x onerror=alert(1)>');
     expect(lines()[0]!.querySelector('b, img')).toBeNull();
@@ -99,7 +107,7 @@ describe('the OOC tab', () => {
     const { calls } = await openChat(HISTORY, {
       [`DELETE ${ROOM}/2`]: () => json(200, deleted(2, ALICE.username)),
     });
-    openOoc();
+    showChat();
     fireEvent.click(await screen.findByRole('button', { name: 'Delete' }));
     expect(screen.getByRole('group', { name: 'Delete this message' })).toHaveTextContent(
       'stays readable',
@@ -114,9 +122,9 @@ describe('the OOC tab', () => {
   it('shows the history of another user’s message until clicked again', async () => {
     const { calls } = await openChat([{ ...message(1, 'bob', 'new'), editedAt: WRITTEN }], {
       [`GET ${ROOM}/1/history`]: () =>
-        json(200, { texts: [{ text: '<i>old</i>', writtenAt: WRITTEN }] }),
+        json(200, { revisions: [{ revision: 1, text: '<i>old</i>', writtenAt: WRITTEN }] }),
     });
-    openOoc();
+    showChat();
     const mark = await screen.findByRole('button', { name: 'edited' });
     expect(calls).not.toContain(`GET ${ROOM}/1/history`);
     fireEvent.click(mark);
@@ -131,9 +139,9 @@ describe('the OOC tab', () => {
     const answer: { deletedAt?: string } = {};
     await openChat([{ ...message(1, 'bob', 'new'), editedAt: WRITTEN }], {
       [`GET ${ROOM}/1/history`]: () =>
-        json(200, { texts: [{ text: 'old', writtenAt: WRITTEN }], ...answer }),
+        json(200, { revisions: [{ revision: 1, text: 'old', writtenAt: WRITTEN }], ...answer }),
     });
-    openOoc();
+    showChat();
     fireEvent.click(await screen.findByRole('button', { name: 'edited' }));
     const history = await screen.findByRole('list', { name: 'History of this message' });
     answer.deletedAt = WRITTEN;
@@ -145,9 +153,11 @@ describe('the OOC tab', () => {
     let up = false;
     await openChat([deleted(1, 'bob')], {
       [`GET ${ROOM}/1/history`]: () =>
-        up ? json(200, { texts: [{ text: 'gone', writtenAt: WRITTEN }] }) : json(503, {}),
+        up
+          ? json(200, { revisions: [{ revision: 1, text: 'gone', writtenAt: WRITTEN }] })
+          : json(503, {}),
     });
-    openOoc();
+    showChat();
     fireEvent.click(await screen.findByRole('button', { name: 'message deleted' }));
     expect(await screen.findByText(/History not loaded/)).toBeInTheDocument();
     up = true;
@@ -157,7 +167,7 @@ describe('the OOC tab', () => {
 
   it('adds and changes lines as the frames say', async () => {
     await openChat();
-    openOoc();
+    showChat();
     receive({ type: 'chat', game: GAME, message: message(3, 'carol', 'yo') });
     await waitFor(() => expect(lines()).toHaveLength(3));
     receive({ type: 'chat', game: GAME, message: deleted(1, 'bob') });
@@ -165,10 +175,33 @@ describe('the OOC tab', () => {
     expect(lines()[0]).toHaveTextContent('message deleted');
   });
 
-  it('counts what others said since it was looked at, and opens from the small log', async () => {
+  it('opens by its button or key with the cursor in the field, which the key stays out of', async () => {
+    await openChat();
+    expect(chatWindow()).not.toBeInTheDocument();
+    showChat();
+    const field = screen.getByRole('textbox', { name: 'Chat message' });
+    expect(field).toHaveFocus();
+    showChat();
+    expect(chatWindow()).not.toBeInTheDocument();
+    // A key that isn't handled would be typed into the field that has the focus by then.
+    expect(fireEvent.keyDown(document.body, { key: '7' })).toBe(false);
+    expect(screen.getByRole('textbox', { name: 'Chat message' })).toHaveFocus();
+    expect(screen.getByRole('textbox', { name: 'Chat message' })).toHaveValue('');
+  });
+
+  it('closes on Escape outside a field', async () => {
+    await openChat();
+    showChat();
+    fireEvent.keyDown(screen.getByRole('textbox', { name: 'Chat message' }), { key: 'Escape' });
+    expect(chatWindow()).toBeInTheDocument();
+    fireEvent.keyDown(document.body, { key: 'Escape' });
+    expect(chatWindow()).not.toBeInTheDocument();
+  });
+
+  it('counts on its button what others said since it was looked at', async () => {
     await openChat();
     await waitFor(() => expect(window.localStorage.length).toBeGreaterThan(0));
-    expect(screen.queryByRole('button', { name: /new in OOC/ })).not.toBeInTheDocument();
+    expect(chatButton()).toHaveAccessibleName('Chat');
     receive({ type: 'chat', game: GAME, message: message(3, 'bob', 'there?') });
     receive({
       type: 'chat',
@@ -178,16 +211,49 @@ describe('the OOC tab', () => {
     receive({ type: 'chat', game: GAME, message: message(5, 'carol', 'hello') });
     // Neither an edit of what was seen nor a message deleted unseen is new.
     sayNothingNew();
-    fireEvent.click(screen.getByRole('button', { name: '2 new in OOC' }));
-    expect(screen.getByRole('tab', { name: 'OOC' })).toHaveAttribute('aria-selected', 'true');
-    fireEvent.click(screen.getByRole('tab', { name: 'Narrative' }));
-    expect(screen.getByRole('tab', { name: 'OOC' })).toBeInTheDocument();
+    expect(chatButton()).toHaveAccessibleName('Chat (2)');
+    showChat();
+    expect(chatButton()).toHaveAccessibleName('Chat');
     receive({ type: 'chat', game: GAME, message: message(7, 'bob', 'again') });
-    const tab = screen.getByRole('tab', { name: /OOC/ });
-    expect(within(tab).getByText('1')).toBeInTheDocument();
+    expect(chatButton()).toHaveAccessibleName('Chat');
     expect(window.localStorage.getItem('scarcity.chatSeen.v1')).toBe(
-      JSON.stringify([[`${ALICE.id} ${GAME}`, 6]]),
+      JSON.stringify([[`${ALICE.id} ${GAME}`, 7]]),
     );
+  });
+
+  it('counts what arrives while the user reads further up, until its end is in sight', async () => {
+    await openChat();
+    showChat();
+    const list = document.querySelector('.chat-scroll')!;
+    Object.defineProperty(list, 'scrollHeight', { value: 500 });
+    Object.defineProperty(list, 'clientHeight', { value: 100 });
+    list.scrollTop = 0;
+    fireEvent.scroll(list);
+    receive({ type: 'chat', game: GAME, message: message(3, 'bob', 'there?') });
+    expect(chatButton()).toHaveAccessibleName('Chat (1)');
+    list.scrollTop = 400;
+    fireEvent.scroll(list);
+    expect(chatButton()).toHaveAccessibleName('Chat');
+  });
+
+  it('takes no game key from a browser window of its own', async () => {
+    const popup = fakePopup();
+    const { world } = await openChat();
+    showChat();
+    fireEvent.click(screen.getByRole('button', { name: 'Chat in its own browser window' }));
+    expect(chatWindow()).not.toBeInTheDocument();
+    const inPopup = within(popup.document.body);
+    const field = inPopup.getByLabelText('Chat message');
+    for (const target of [field, popup.document.body]) {
+      // The popup's document has no window of its own here, which `fireEvent` insists on.
+      for (const key of ['ArrowUp', '6', '7', 's']) {
+        act(() => void target.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true })));
+      }
+    }
+    await settle();
+    expect(world.steps).toHaveLength(0);
+    expect(world.otherActions).toHaveLength(0);
+    expect(inPopup.getByLabelText('Chat message')).toBe(field);
   });
 
   it('says so when it can not be loaded, and tries again', async () => {
@@ -201,7 +267,7 @@ describe('the OOC tab', () => {
     await openMap();
     receive({ type: 'ready' });
     receive(SUBSCRIBED);
-    openOoc();
+    showChat();
     expect(await screen.findByText(/Chat could not be loaded/)).toBeInTheDocument();
     up = true;
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
@@ -212,7 +278,7 @@ describe('the OOC tab', () => {
 describe('the room of the page’s game', () => {
   it('ignores a frame of another game', async () => {
     await openChat();
-    openOoc();
+    showChat();
     receive({ type: 'chat', game: 'game:elsewhere', message: message(3, 'carol', 'yo') });
     receive({ type: 'chat', game: GAME, message: message(4, 'carol', 'here') });
     await waitFor(() => expect(lines()).toHaveLength(3));
@@ -221,7 +287,7 @@ describe('the room of the page’s game', () => {
 
   it('is another one on the page of another game', async () => {
     const { calls, unmount } = await openChat();
-    openOoc();
+    showChat();
     fireEvent.change(screen.getByRole('textbox', { name: 'Chat message' }), {
       target: { value: 'for the first game' },
     });
@@ -229,7 +295,7 @@ describe('the room of the page’s game', () => {
     const other = '00000000-0000-4000-8000-000000000099';
     renderAt(`/games/${other}/areas/${AREA.slice('area:'.length)}`);
     await screen.findByRole('heading', { level: 1, name: 'Dungeon' });
-    openOoc();
+    showChat();
     expect(lines()).toHaveLength(0);
     expect(screen.getByRole('textbox', { name: 'Chat message' })).toHaveValue('');
     act(() => StubWebSocket.last.open());
@@ -243,7 +309,7 @@ describe('the room of the page’s game', () => {
 describe('the chat field', () => {
   it('keeps its keys from the game, and Escape leaves it without closing the window', async () => {
     const { world } = await openChat();
-    openOoc();
+    showChat();
     const field = screen.getByRole('textbox', { name: 'Chat message' });
     field.focus();
     // Arrows step; 6 is the Log button's key; Tab and letters are commands' keys.
@@ -252,7 +318,7 @@ describe('the chat field', () => {
     }
     fireEvent.keyDown(field, { key: 'Escape' });
     expect(field).not.toHaveFocus();
-    expect(screen.getByRole('tab', { name: 'OOC' })).toBeInTheDocument();
+    expect(chatWindow()).toBeInTheDocument();
     await settle();
     expect(world.steps).toHaveLength(0);
     expect(world.otherActions).toHaveLength(0);
@@ -260,7 +326,7 @@ describe('the chat field', () => {
 
   it('sends on Enter, but not on the Enter that ends an IME composition', async () => {
     const { calls } = await openChat();
-    openOoc();
+    showChat();
     const field = screen.getByRole('textbox', { name: 'Chat message' });
     fireEvent.change(field, { target: { value: 'にほん' } });
     fireEvent.keyDown(field, { key: 'Enter', isComposing: true });
@@ -272,7 +338,7 @@ describe('the chat field', () => {
 
   it('says why a text is too long', async () => {
     await openChat();
-    openOoc();
+    showChat();
     const field = screen.getByRole('textbox', { name: 'Chat message' });
     fireEvent.change(field, { target: { value: '🐀'.repeat(501) } });
     expect(screen.getByText('Too long: 501 of 500 characters.')).toBeInTheDocument();
@@ -288,11 +354,11 @@ function expectKept(field: HTMLElement) {
 
 describe('editing a message', () => {
   const PUT = `PUT ${ROOM}/2`;
-  const edited = { ...message(2, ALICE.username, 'hello'), version: 2, editedAt: WRITTEN };
+  const edited = { ...message(2, ALICE.username, 'hello'), revision: 2, editedAt: WRITTEN };
 
   async function startEdit(answers: Answers = {}) {
     const chat = await openChat(HISTORY, answers);
-    openOoc();
+    showChat();
     fireEvent.click(await screen.findByRole('button', { name: 'Edit' }));
     const field = screen.getByRole('textbox', { name: 'Edit message' });
     expect(field).toHaveFocus();
@@ -331,7 +397,7 @@ describe('editing a message', () => {
     fireEvent.keyDown(field, { key: 'Enter', keyCode: 229 });
     press('Escape');
     expect(screen.queryByRole('textbox', { name: 'Edit message' })).not.toBeInTheDocument();
-    expect(screen.getByRole('tab', { name: 'OOC' })).toBeInTheDocument();
+    expect(chatWindow()).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Edit' }));
     fireEvent.keyDown(screen.getByRole('textbox', { name: 'Edit message' }), { key: 'Enter' });
     expect(screen.queryByRole('textbox', { name: 'Edit message' })).not.toBeInTheDocument();
@@ -361,7 +427,7 @@ describe('editing a message', () => {
     receive({ type: 'chat', game: GAME, message: { ...edited, text: 'from my other tab' } });
     expect(screen.getByRole('textbox', { name: 'Edit message' })).toBe(field);
     expect(field).toHaveValue('half typ');
-    receive({ type: 'chat', game: GAME, message: { ...deleted(2, ALICE.username), version: 3 } });
+    receive({ type: 'chat', game: GAME, message: { ...deleted(2, ALICE.username), revision: 3 } });
     expectKept(field);
     press('Enter');
     press('ArrowUp');
@@ -389,7 +455,7 @@ describe('editing a message', () => {
 
   it('leaves the composer in place and focused when the room reloads or the user changes', async () => {
     await openChat();
-    openOoc();
+    showChat();
     const composer = screen.getByRole('textbox', { name: 'Chat message' });
     composer.focus();
     receive(SUBSCRIBED);

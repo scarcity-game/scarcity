@@ -205,15 +205,16 @@ Read [`docs/log-and-replay.md`](docs/log-and-replay.md) before touching
 
 ## Chat
 
-The OOC tab (`src/chat/`, `src/log/ChatTab.tsx`; contract `docs/chat.md`) is not part of the area's
-log. Its store holds the room of the game the page shows: what is in it, unsent text and open edits
-included, lasts across that game's areas and replays, and is dropped when another game is shown. So
-what must outlast an area change is in the store, not in a component. A message's text is shown as
-text and never goes into a client message or a span. What was said before this browser first loaded a
-room is not new; after that the last id seen, kept per user and game for the rooms looked at last
-(`seen.ts`), says what is. A focused chat field must never
-hand its keys to the game: only the user closes one (which blurs it first), and one removed with the
-focus in it holds the page's keys (`keyHold.ts`).
+The chat (`src/chat/`; contract `docs/chat.md`) is a window of its own, no part of the area's log.
+Its store holds the room of the game the page shows: what is in it, unsent text and open edits
+included, lasts across that game's areas and replays, and is dropped when another game is shown. The
+window closes with the page on an area change, as every window does, so what must outlast that is in
+the store, not in a component. A message's text is shown as text and never goes into a client message
+or a span. What was said before this browser first loaded a room is not new; after that the last id
+seen, kept per user and game for the rooms looked at last (`seen.ts`), says what is, and a line is
+seen only while it is in sight. A focused chat field must never hand its keys to the game: only the
+user closes one (which blurs it first), and one removed with the focus in it holds the page's keys
+(`keyHold.ts`).
 
 ## Preferences
 

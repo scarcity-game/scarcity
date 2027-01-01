@@ -1,3 +1,4 @@
+import { ChatButton } from '../../chat/ChatButton.tsx';
 import { CommandButton } from '../../keys/CommandButton.tsx';
 import type { LogPlace } from '../../log/LogDock.tsx';
 import { PREFS } from '../../prefs/catalogue.ts';
@@ -58,8 +59,18 @@ export function OwnViews(props: OwnViewsProps) {
         onAct={() => setNearbyHidden(!nearbyHidden)}
       />
       <CommandButton command="log" expanded={log.isShown} onAct={log.toggle} />
+      <ChatButton windows={windows} />
       <CommandButton command="next-target" onAct={nextOf(props)} />
       <CommandButton command="centre" pressed={centred} onAct={onCentre} />
+    </div>
+  );
+}
+
+/** What a user without a character here has of it: the chat. */
+export function SpectatorViews({ windows }: { windows: Windows }) {
+  return (
+    <div className="view-grid" role="toolbar" aria-label="View">
+      <ChatButton windows={windows} />
     </div>
   );
 }

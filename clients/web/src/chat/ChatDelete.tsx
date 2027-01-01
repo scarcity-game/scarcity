@@ -1,7 +1,7 @@
 // The question before a message of one's own is deleted.
 import { useState } from 'react';
-import { removeChat } from '../chat/chatStore.ts';
-import { chatProblem } from '../chat/problems.ts';
+import { removeChat } from './chatStore.ts';
+import { chatProblem } from './problems.ts';
 
 interface DeleteQuestionProps {
   id: number;

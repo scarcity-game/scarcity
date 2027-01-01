@@ -2,13 +2,12 @@ import type { CSSProperties } from 'react';
 import { type Preference, readPreference, usePreference } from './store.ts';
 
 /** A message's category: one tab of the Messages panel (epic #261). */
-export type MessageCategory = 'game' | 'client' | 'server' | 'ooc';
+export type MessageCategory = 'game' | 'client' | 'server';
 
 export const MESSAGE_CATEGORIES: { id: MessageCategory; label: string }[] = [
   { id: 'game', label: 'Game' },
   { id: 'client', label: 'Client' },
   { id: 'server', label: 'Server' },
-  { id: 'ooc', label: 'OOC' },
 ];
 
 export const MIN_LEVEL = 0;
@@ -43,7 +42,6 @@ export const CATEGORY_COLOURS: Record<MessageCategory, ModeColours> = {
   game: { light: pair('#374151', '#f3f4f6'), dark: pair('#d1d5db', '#23262b') },
   client: { light: pair('#7f1d1d', '#fee2e2'), dark: pair('#fecaca', '#4a1515') },
   server: { light: pair('#713f12', '#fef9c3'), dark: pair('#fef08a', '#3a2c0a') },
-  ooc: { light: pair('#1f2937', '#e0f2fe'), dark: pair('#e0f2fe', '#12303f') },
 };
 
 /**
@@ -159,18 +157,6 @@ export const MESSAGE_TYPES: MessageType[] = [
     label: 'System',
     category: 'server',
     defaults: { light: pair('#713f12', '#fef08a'), dark: pair('#fef08a', '#3d2f0a') },
-  },
-  {
-    id: 'chat',
-    label: 'Chat',
-    category: 'ooc',
-    defaults: { light: pair('#1f2937', '#e0f2fe'), dark: pair('#e0f2fe', '#12303f') },
-  },
-  {
-    id: 'direct-message',
-    label: 'Direct message',
-    category: 'ooc',
-    defaults: { light: pair('#4c1d95', '#ede9fe'), dark: pair('#ddd6fe', '#2c1a5c') },
   },
 ];
 

@@ -67,7 +67,7 @@ export function unreadCount(
 ): number {
   if (seen === NEVER) return 0;
   return messages.filter(
-    (message) => message.id > seen && message.username !== username && !message.deletedAt,
+    (message) => message.id > seen && message.speaker !== username && !message.deletedAt,
   ).length;
 }
 

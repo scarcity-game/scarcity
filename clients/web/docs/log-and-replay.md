@@ -11,9 +11,6 @@ own and goes with the page. Or hidden. It is in one place at a time.
 
 ## Area log panel
 
-- **The OOC tab is not the log:** it is the chat room (`docs/chat.md`; `AGENTS.md`, "Chat"), live
-  in a replay too. With another tab open it is marked when others said something new, and so is the
-  title bar of the log under the actions, whose button opens the large log on it.
 - `LogStore` keeps only the newest entries (`MAX_ENTRIES`), and its first load
   starts that far from the end. It knows nothing about the view.
 - **Following:** with a live socket it reads when a frame's `logSeq` is past what
