@@ -1,4 +1,5 @@
 import { useAuth } from '../auth/AuthProvider.tsx';
+import { ChatWindow } from '../chat/ChatWindow.tsx';
 import type { Option } from '../api/options.ts';
 import { optionOf } from '../game/control/choices.ts';
 import type { Picked } from '../game/control/EquipmentPanel.tsx';
@@ -210,6 +211,7 @@ function OpenWindow({ spec, ...props }: AreaWindowsProps & { spec: WindowSpec })
   const name = keyOfWindow(spec);
   const frame = { name, windows, onClose: () => windows.close(name) };
   if (spec.kind === 'log') return <LogFrame {...props} />;
+  if (spec.kind === 'chat') return <ChatWindow {...frame} />;
   if (spec.kind === 'settings')
     return (
       <WindowFrame {...frame} title={`${labelOf(spec.of)}: settings`}>

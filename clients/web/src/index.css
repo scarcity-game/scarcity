@@ -8,5 +8,6 @@
 @import './styles/room.css';
 @import './styles/entity-panel.css';
 @import './styles/log.css';
+@import './styles/chat.css';
 @import './styles/replay.css';
 @import './styles/prefs.css';

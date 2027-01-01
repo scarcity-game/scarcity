@@ -3,6 +3,7 @@ import { AreaPage, type AreaConnection, type AreaReplay } from './AreaPage.tsx';
 import { useParams } from 'react-router';
 import { useFollowing } from './useFollowing.ts';
 import { errorMessage, isAbortError } from '../api/client.ts';
+import { chatHandlers, useChatSession } from '../chat/chatLive.ts';
 import { useAuth } from '../auth/AuthProvider.tsx';
 import { SpriteClockContext, useOwnedSpriteClock } from '../sprites/clock.ts';
 import { SpriteSheets } from '../sprites/Sprite.tsx';
@@ -63,6 +64,7 @@ interface SocketContext {
 
 function socketHandlers(context: SocketContext): SubscriptionsHandlers {
   return {
+    ...chatHandlers,
     onStatus: (status, err) => {
       context.logStore.setLive(status === 'live');
       context.setStatus(status);
@@ -234,6 +236,7 @@ function AreaLoaded({ gameId, areaId }: { gameId: string; areaId: string }) {
   const logStore = useAreaLogStore(authRequest, areaId);
   const logEntries = useLogEntries(logStore);
   const animation = useAreaAnimation(areaId);
+  useChatSession(gameId);
   const connection = useAreaConnection({ areaId, store, logStore, animation });
   const replay = useAreaReplay(authRequest, areaId);
   const following = useFollowing({ resources, areaId, gameId });

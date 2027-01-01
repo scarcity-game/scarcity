@@ -26,6 +26,7 @@ services on ports of their own:
 ```bash
 SCARCITY_API_TARGET=http://localhost:8081 \
 VITE_WORLD_PROXY=http://localhost:8082 \
+VITE_CHAT_PROXY=http://localhost:8084 \
 VITE_SUBSCRIPTIONS_PROXY=http://localhost:8083 \
 npm run dev
 ```

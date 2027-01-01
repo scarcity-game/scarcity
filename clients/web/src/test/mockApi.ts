@@ -39,6 +39,12 @@ function nextHandler(queue: Handler[] | undefined): Handler | undefined {
   return queue && (queue.length > 1 ? queue.shift() : queue[0]);
 }
 
+// Every area view loads its game's chat once subscribed: an empty room, unless a test says else.
+const CHAT_ROOM = /^GET \/api\/chat\/games\/[^/]+\/messages$/;
+function emptyRoom(): Response {
+  return json(200, { messages: [] });
+}
+
 export function mockApi(routes: Record<string, Handler | Handler[]>) {
   const requests: RecordedRequest[] = [];
   const unmatched: string[] = [];
@@ -51,7 +57,8 @@ export function mockApi(routes: Record<string, Handler | Handler[]>) {
     const request = requestOf(input, init);
     requests.push(request);
     const key = `${request.method} ${request.path}`;
-    const handler = nextHandler(queues.get(key) ?? queues.get(key.split('?')[0]!));
+    const queue = queues.get(key) ?? queues.get(key.split('?')[0]!);
+    const handler = nextHandler(queue) ?? (CHAT_ROOM.test(key) ? emptyRoom : undefined);
     if (!handler) {
       unmatched.push(key);
       throw new TypeError(`Unmocked request: ${key}`);

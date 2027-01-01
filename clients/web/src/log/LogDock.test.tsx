@@ -74,7 +74,7 @@ describe('the log under the actions', () => {
     render(<Page />);
     press('Expand Log');
     const large = screen.getByRole('region', { name: 'Log' });
-    expect(within(large).getAllByRole('tab')).toHaveLength(5);
+    expect(within(large).getAllByRole('tab')).toHaveLength(4);
     expect(lines()).toEqual(BOTH); // only there
     fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'WOLF' } });
     expect(lines()).toEqual(['the wolf dies!']);

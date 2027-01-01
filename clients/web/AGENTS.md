@@ -77,6 +77,7 @@ Versions are pinned exactly; jsdom stays on 29.x and TypeScript on 5.x
 | `SCARCITY_API_TARGET`      | dev                    | Where Vite proxies `/api`. Default `http://localhost:8080`. An empty value breaks the proxy; unset it instead.                                                                |
 | `VITE_WORLD_PROXY`         | dev                    | The same for `/api/world`.                                                                                                                                                    |
 | `VITE_SUBSCRIPTIONS_PROXY` | dev                    | The same for `/api/subscriptions` (WebSocket).                                                                                                                                |
+| `VITE_CHAT_PROXY`          | dev                    | The same for `/api/chat`.                                                                                                                                                     |
 | `SCARCITY_TRACING`         | build, dev, Docker arg | `on`, `off` or `console` (spans to the browser console). Default `on` for a build, `off` for dev and tests. `off` leaves the OTel chunk out. Any other value fails the build. |
 | `SCARCITY_OTLP_URL`        | build, dev             | Where spans are POSTed. Default `/otlp/v1/traces`.                                                                                                                            |
 | `SCARCITY_OTLP_TARGET`     | dev                    | Proxies `/otlp/x` to `/x` on a local collector. Unset: no proxy.                                                                                                              |
@@ -201,6 +202,19 @@ Read [`docs/log-and-replay.md`](docs/log-and-replay.md) before touching
 - `findBy*` and `waitFor` already wait 10 s (`src/test/setup.ts`), enough for a
   file's slow first render. To reproduce load flakes, run the suite beside a few dozen
   `yes > /dev/null`.
+
+## Chat
+
+The chat (`src/chat/`; contract `docs/chat.md`) is a window of its own, no part of the area's log.
+Its store holds the room of the game the page shows: what is in it, unsent text and open edits
+included, lasts across that game's areas and replays, and is dropped when another game is shown. The
+window closes with the page on an area change, as every window does, so what must outlast that is in
+the store, not in a component. A message's text is shown as text and never goes into a client message
+or a span. What was said before this browser first loaded a room is not new; after that the last id
+seen, kept per user and game for the rooms looked at last (`seen.ts`), says what is, and a line is
+seen only while it is in sight. A focused chat field must never hand its keys to the game: only the
+user closes one (which blurs it first), and one removed with the focus in it holds the page's keys
+(`keyHold.ts`).
 
 ## Preferences
 

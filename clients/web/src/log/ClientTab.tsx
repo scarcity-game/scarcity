@@ -1,9 +1,9 @@
-import { useLayoutEffect, useRef } from 'react';
 import { messageStyle, useMinLevel } from '../prefs/messages.ts';
 import { useClientMessages, type ClientMessage } from './clientMessages.ts';
 import { LogEntryItem, type EntryView } from './LogEntryItem.tsx';
 import type { LogIndex } from './logIndex.ts';
 import { identityKey } from './identityKey.ts';
+import { useStickToBottom } from '../useStickToBottom.ts';
 import {
   MinLevelControl,
   emptyText,
@@ -53,21 +53,6 @@ function ClientMessageItem({ message }: { message: ClientMessage }) {
   );
 }
 
-// Keeps the list at its bottom, where the newest message is, while the player is there.
-function useStickToBottom(count: number) {
-  const ref = useRef<HTMLDivElement>(null);
-  const stuck = useRef(true);
-  useLayoutEffect(() => {
-    const el = ref.current;
-    if (el && stuck.current) el.scrollTop = el.scrollHeight;
-  }, [count]);
-  function onScroll() {
-    const el = ref.current;
-    if (el) stuck.current = el.scrollHeight - el.scrollTop - el.clientHeight < 8;
-  }
-  return { ref, onScroll };
-}
-
 function ClientRows(props: { rows: Row[]; view: EntryView }) {
   return (
     <ul className="log-rows">
@@ -95,7 +80,7 @@ export function ClientTab(props: TabProps & { full: LogIndex }) {
   const shown = messages.filter((message) => message.level >= minLevel);
   const rows = mergeRows(index.rows, shown);
   const view = entryView({ props, full, onSelect: select });
-  const { ref, onScroll } = useStickToBottom(rows.length);
+  const { ref, onScroll } = useStickToBottom();
   const hidden = total + messages.length - rows.length;
   return (
     <>

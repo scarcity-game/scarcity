@@ -114,9 +114,9 @@ describe('PreferencesPage', () => {
     expect(window.localStorage.getItem('scarcity.minLevel.game.v1')).toBe('2');
     fireEvent.change(level, { target: { value: '5' } });
     expect(window.localStorage.getItem('scarcity.minLevel.game.v1')).toBeNull();
-    expect(within(screen.getByRole('group', { name: 'OOC' })).getAllByRole('option')).toHaveLength(
-      12,
-    );
+    expect(
+      within(screen.getByRole('group', { name: 'Server' })).getAllByRole('option'),
+    ).toHaveLength(12);
   });
 
   it('Messages: lists every type under its category with a sample', () => {

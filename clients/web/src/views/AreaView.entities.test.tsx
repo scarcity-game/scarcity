@@ -100,7 +100,9 @@ describe('area view entities appear and disappear', () => {
       expect(container.querySelector('[data-entity-id="' + HERMIT + '"]')).not.toBeNull(),
     ); // children loaded
     function notLog() {
-      return api.requests.filter((request) => !request.path.startsWith('/api/world/log'));
+      return api.requests.filter(
+        ({ path }) => path.startsWith('/api/world/') && !path.startsWith('/api/world/log'),
+      );
     }
     const beforeLength = notLog().length;
     const ws = StubWebSocket.last;

@@ -141,7 +141,8 @@
   margin-top: 0;
 }
 
-.game-status button.danger {
+.game-status button.danger,
+.chat-confirm button.danger {
   color: var(--paper);
   background: var(--flame);
   border: 1px solid var(--flame);

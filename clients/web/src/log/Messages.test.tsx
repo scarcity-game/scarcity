@@ -49,7 +49,7 @@ describe('Messages panel', () => {
     render(<LogPanel entries={LEVELS} resources={new Map()} />);
     expect(screen.getByRole('region', { name: 'Messages' })).toBeInTheDocument();
     const tabs = screen.getAllByRole('tab').map((tab) => tab.textContent);
-    expect(tabs).toEqual(['Game', 'Narrative', 'Client', 'Server', 'OOC']);
+    expect(tabs).toEqual(['Game', 'Narrative', 'Client', 'Server']);
     expect(screen.getByRole('tab', { name: 'Narrative' })).toHaveAttribute('aria-selected', 'true');
     expect(screen.getByRole('tabpanel', { name: 'Narrative' })).toBeInTheDocument();
   });
@@ -66,8 +66,8 @@ describe('Messages panel', () => {
 
   it('shows an empty state for a category with no messages', () => {
     show(LEVELS);
-    fireEvent.click(screen.getByRole('tab', { name: 'OOC' }));
-    expect(screen.getByText('No OOC messages yet.')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('tab', { name: 'Server' }));
+    expect(screen.getByText('No Server messages yet.')).toBeInTheDocument();
     expect(screen.getByText('None hidden')).toBeInTheDocument();
   });
 });

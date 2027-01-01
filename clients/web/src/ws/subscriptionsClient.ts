@@ -1,3 +1,4 @@
+import { chatMessageOf, type ChatMessage } from '../chat/chatApi.ts';
 import { reportConnection, reportSocketError } from '../log/clientMessages.ts';
 import { numberField } from '../resources/fields.ts';
 import type { Change, ChangeBatch } from '../resources/sync.ts';
@@ -13,7 +14,10 @@ export interface ServerMessage extends Partial<ChangeBatch> {
   type: string;
   area?: string;
   checksum?: string;
-  message?: string;
+  /** Of a `chat` frame. */
+  game?: string;
+  /** Text in an `error` frame, a chat message in a `chat` one. */
+  message?: unknown;
 }
 
 export interface SubscriptionsHandlers {
@@ -23,6 +27,8 @@ export interface SubscriptionsHandlers {
   onChanges?(area: string, batch: ChangeBatch): void;
   /** Load the area afresh (an entity arrived by stairs, or its batch was too big). */
   onReload?(area: string, logSeq?: number): void;
+  /** Of the chat room of `game` (docs/chat.md), that of the subscribed area. */
+  onChat?(game: string, message: ChatMessage): void;
   onSubscribed?(area: string): void;
   onUnsubscribed?(area: string): void;
   onError?(message: string): void;
@@ -253,6 +259,10 @@ export class SubscriptionsClient {
 
   private readonly frameHandlers: Record<string, (frame: ServerMessage) => void> = {
     ready: () => this.onReady(),
+    chat: (frame) => {
+      const message = chatMessageOf(frame.message);
+      if (frame.game && message) this.options.handlers?.onChat?.(frame.game, message);
+    },
     subscribed: (frame) => {
       if (frame.area) this.options.handlers?.onSubscribed?.(frame.area);
     },
@@ -278,7 +288,7 @@ export class SubscriptionsClient {
     },
     pong: () => this.options.handlers?.onPong?.(),
     error: (frame) => {
-      this.lastError = frame.message ?? 'Server error';
+      this.lastError = typeof frame.message === 'string' ? frame.message : 'Server error';
       this.options.handlers?.onError?.(this.lastError);
       this.setStatus(this.status);
     },

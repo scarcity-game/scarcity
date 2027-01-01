@@ -4,7 +4,7 @@ import { useAuth } from '../auth/AuthProvider.tsx';
 import { GameTimeReadout } from '../components/GameTimeReadout.tsx';
 import type { MaterialPatterns } from '../components/materials.ts';
 import { OwnControls } from '../game/control/OwnControls.tsx';
-import { OwnViews } from '../game/control/OwnViews.tsx';
+import { OwnViews, SpectatorViews } from '../game/control/OwnViews.tsx';
 import { ActingContext } from '../game/control/ThingActs.tsx';
 import { useOptions } from '../game/control/useOptions.ts';
 import { useOwnActions } from '../game/control/useOwnActions.ts';
@@ -17,6 +17,7 @@ import { parentOf } from '../inspector/Inspector.tsx';
 import { useSelection, type Selection } from '../inspector/useSelection.ts';
 import { AreaScreen } from '../layout/AreaScreen.tsx';
 import { PageBar } from '../layout/PageBar.tsx';
+import { KeysHeldNotice } from '../chat/KeysHeldNotice.tsx';
 import { LogDock, useLogPlace, type LogPlace } from '../log/LogDock.tsx';
 import type { LogPanelProps } from '../log/LogPanel.tsx';
 import { useLogError, type LogStore } from '../log/logStore.ts';
@@ -178,13 +179,14 @@ function heldFor({ scene, following }: Pick<AreaControlsProps, 'scene' | 'follow
   return { heights: following.heights, holding: scene.live && following.crossing !== null };
 }
 
-/** The windows of the user's own things, the next target, and the camera. */
+/** The windows of the user's own things, the chat, the next target, and the camera. */
 function AreaViews(props: AreaControlsProps & { windows: Windows; log: LogPlace }) {
   const { control, scene, following, selection, windows, log } = props;
   const { own } = control;
+  const held = heldFor(props);
   return (
-    <HeldPlace {...heldFor(props)} part="views">
-      {own && (
+    <HeldPlace {...held} part="views">
+      {own ? (
         <OwnViews
           {...{ entity: own.entity, view: scene.view, windows, log }}
           selectedId={selection.selectedId}
@@ -192,6 +194,8 @@ function AreaViews(props: AreaControlsProps & { windows: Windows; log: LogPlace 
           centred={following.followedId === own.entity.id}
           onCentre={() => following.follow(own.entity.id)}
         />
+      ) : (
+        !held.holding && <SpectatorViews windows={windows} />
       )}
     </HeldPlace>
   );
@@ -413,6 +417,7 @@ function LeftColumn({ page, ...props }: AreaPageProps & { page: Page }) {
       <ReplaySection replay={replay} />
       <AreaControls {...{ control, scene, following, selection, windows }} />
       <LogDock place={logPlace} log={log} error={logError} />
+      <KeysHeldNotice />
     </>
   );
 }
