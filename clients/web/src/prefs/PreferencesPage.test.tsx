@@ -114,9 +114,10 @@ describe('PreferencesPage', () => {
     expect(window.localStorage.getItem('scarcity.minLevel.game.v1')).toBe('2');
     fireEvent.change(level, { target: { value: '5' } });
     expect(window.localStorage.getItem('scarcity.minLevel.game.v1')).toBeNull();
-    expect(within(screen.getByRole('group', { name: 'OOC' })).getAllByRole('option')).toHaveLength(
-      12,
-    );
+    // Chat has no levels.
+    expect(
+      within(screen.getByRole('group', { name: 'OOC' })).queryByRole('combobox'),
+    ).not.toBeInTheDocument();
   });
 
   it('Messages: lists every type under its category with a sample', () => {

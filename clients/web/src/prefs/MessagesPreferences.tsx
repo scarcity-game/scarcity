@@ -137,7 +137,8 @@ export function MessagesPreferences() {
       {MESSAGE_CATEGORIES.map(({ id, label }) => (
         <fieldset key={id} className="pref-section">
           <legend>{label}</legend>
-          <MinLevel category={id} label={label} />
+          {/* Chat has no levels. */}
+          {id !== 'ooc' && <MinLevel category={id} label={label} />}
           <ModeHeadings />
           <ul className="pref-types">
             {MESSAGE_TYPES.filter((messageType) => messageType.category === id).map(

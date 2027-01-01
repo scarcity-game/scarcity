@@ -35,12 +35,15 @@ export class ApiError extends Error {
   readonly fieldErrors: ProblemFieldError[];
   /** The whole parsed problem body, for extension members not modelled above. */
   readonly problem?: Record<string, unknown>;
+  /** The seconds of a `Retry-After` header, if the response had one. */
+  readonly retryAfter?: number;
 
   constructor(init: {
     kind: ApiErrorKind;
     status: number;
     message?: string;
     problem?: Record<string, unknown>;
+    retryAfter?: number;
     cause?: unknown;
   }) {
     const problem = init.problem;
@@ -55,6 +58,7 @@ export class ApiError extends Error {
     this.detail = detail;
     this.fieldErrors = parseFieldErrors(problem?.['errors']);
     this.problem = problem;
+    this.retryAfter = init.retryAfter;
   }
 
   /** The world's `{"error": "…"}` of a refused request, if it said one. */
@@ -147,12 +151,19 @@ async function perform<T>(path: string, options: RequestOptions): Promise<T> {
       kind: 'http',
       status: response.status,
       problem: await readProblem(response),
+      retryAfter: retryAfterOf(response),
     });
   }
   if (response.status === 204) {
     return undefined as T;
   }
   return readJson<T>(response);
+}
+
+// Our services send seconds, never the header's date form.
+function retryAfterOf(response: Response): number | undefined {
+  const value = response.headers.get('Retry-After') ?? '';
+  return /^\d+$/.test(value) ? Number(value) : undefined;
 }
 
 function buildHeaders(options: RequestOptions): Headers {

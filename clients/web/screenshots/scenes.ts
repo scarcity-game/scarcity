@@ -4,6 +4,7 @@ import type { Page, Locator } from '@playwright/test';
 import { socketControl, stuckTurn, wayControl } from './mock.ts';
 import { itemFrame, itemLog } from './itemLines.ts';
 import { drunkFrame, drunkLog } from './potions.ts';
+import { chatAdmin, chatConversation, chatRefused, chatUnread, chatUnreadTab } from './chat.ts';
 import { busySheet } from './sheets.ts';
 import {
   VAULT_OTHER,
@@ -1561,4 +1562,9 @@ export const scenes: Scene[] = [
   { name: 'moving', show: walking },
   { name: 'moving-on', show: walkingOn },
   { name: 'interrupted', show: interrupted },
+  { name: 'chat', show: chatConversation },
+  { name: 'chat-refused', show: chatRefused },
+  { name: 'chat-unread', show: chatUnread },
+  { name: 'chat-unread-tab', show: chatUnreadTab },
+  { name: 'chat-admin', show: chatAdmin },
 ];

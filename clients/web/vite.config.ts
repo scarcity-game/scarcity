@@ -10,10 +10,11 @@ import { buildNames } from './src/build/buildNames';
 // In production the Gateway routes /api/* to the services, not to nginx.
 const apiTarget = process.env.SCARCITY_API_TARGET ?? 'http://localhost:8080';
 
-// /api/world and /api/subscriptions (WebSocket) can be proxied to their own
-// local services; the generic /api proxy (auth) comes after them. Override
-// with VITE_WORLD_PROXY and VITE_SUBSCRIPTIONS_PROXY.
+// /api/world, /api/chat and /api/subscriptions (WebSocket) can be proxied to
+// their own local services; the generic /api proxy (auth) comes after them.
+// Override with VITE_WORLD_PROXY, VITE_CHAT_PROXY and VITE_SUBSCRIPTIONS_PROXY.
 const worldTarget = process.env.VITE_WORLD_PROXY ?? 'http://localhost:8080';
+const chatTarget = process.env.VITE_CHAT_PROXY ?? 'http://localhost:8080';
 const subscriptionsTarget = process.env.VITE_SUBSCRIPTIONS_PROXY ?? 'http://localhost:8080';
 
 type TracingMode = 'on' | 'off' | 'console';
@@ -87,6 +88,24 @@ function otlpProxy(otlpTarget: string | undefined): Record<string, ProxyOptions>
   };
 }
 
+function serviceProxies(): Record<string, ProxyOptions> {
+  return {
+    '^/api/world(/|\\?|$)': {
+      target: worldTarget,
+      changeOrigin: true,
+    },
+    '^/api/chat(/|\\?|$)': {
+      target: chatTarget,
+      changeOrigin: true,
+    },
+    '^/api/subscriptions(/|\\?|$)': {
+      target: subscriptionsTarget,
+      changeOrigin: true,
+      ws: true,
+    },
+  };
+}
+
 function devServer(otlpTarget: string | undefined): ServerOptions {
   return {
     // Not 8080: that is where the services listen locally.
@@ -95,15 +114,7 @@ function devServer(otlpTarget: string | undefined): ServerOptions {
     // The sprites are read from content/sprites (src/sprites/manifest.ts), outside this module.
     fs: { allow: [fileURLToPath(new URL('../..', import.meta.url))] },
     proxy: {
-      '^/api/world(/|\\?|$)': {
-        target: worldTarget,
-        changeOrigin: true,
-      },
-      '^/api/subscriptions(/|\\?|$)': {
-        target: subscriptionsTarget,
-        changeOrigin: true,
-        ws: true,
-      },
+      ...serviceProxies(),
       // Regex key (tested against path + query): /api, /api/..., /api?..., not /apiary.
       '^/api(/|\\?|$)': {
         target: apiTarget,

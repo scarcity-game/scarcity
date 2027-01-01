@@ -119,7 +119,7 @@ function LogFrame({ windows, log, logPlace }: AreaWindowsProps) {
       onDock={() => windows.close('log')}
       onClose={logPlace.hide}
     >
-      <LogPanel {...log} />
+      <LogPanel {...log} initialTab={logPlace.initialTab} />
     </WindowFrame>
   );
 }

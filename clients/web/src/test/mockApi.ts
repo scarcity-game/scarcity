@@ -43,7 +43,9 @@ export function mockApi(routes: Record<string, Handler | Handler[]>) {
   const requests: RecordedRequest[] = [];
   const unmatched: string[] = [];
   const queues = new Map<string, Handler[]>();
-  for (const [key, value] of Object.entries(routes)) {
+  // Every area view loads the chat when its socket is ready: an empty room, unless a test says else.
+  const all = { 'GET /api/chat/messages': () => json(200, { messages: [] }), ...routes };
+  for (const [key, value] of Object.entries(all)) {
     queues.set(key, Array.isArray(value) ? [...value] : [value]);
   }
 

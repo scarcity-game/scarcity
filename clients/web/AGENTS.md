@@ -77,6 +77,7 @@ Versions are pinned exactly; jsdom stays on 29.x and TypeScript on 5.x
 | `SCARCITY_API_TARGET`      | dev                    | Where Vite proxies `/api`. Default `http://localhost:8080`. An empty value breaks the proxy; unset it instead.                                                                |
 | `VITE_WORLD_PROXY`         | dev                    | The same for `/api/world`.                                                                                                                                                    |
 | `VITE_SUBSCRIPTIONS_PROXY` | dev                    | The same for `/api/subscriptions` (WebSocket).                                                                                                                                |
+| `VITE_CHAT_PROXY`          | dev                    | The same for `/api/chat`.                                                                                                                                                     |
 | `SCARCITY_TRACING`         | build, dev, Docker arg | `on`, `off` or `console` (spans to the browser console). Default `on` for a build, `off` for dev and tests. `off` leaves the OTel chunk out. Any other value fails the build. |
 | `SCARCITY_OTLP_URL`        | build, dev             | Where spans are POSTed. Default `/otlp/v1/traces`.                                                                                                                            |
 | `SCARCITY_OTLP_TARGET`     | dev                    | Proxies `/otlp/x` to `/x` on a local collector. Unset: no proxy.                                                                                                              |
@@ -201,6 +202,13 @@ Read [`docs/log-and-replay.md`](docs/log-and-replay.md) before touching
 - `findBy*` and `waitFor` already wait 10 s (`src/test/setup.ts`), enough for a
   file's slow first render. To reproduce load flakes, run the suite beside a few dozen
   `yes > /dev/null`.
+
+## Chat
+
+The OOC tab (`src/chat/`, `src/log/ChatTab.tsx`; contract `docs/chat.md`) is not part of the area's
+log: its store lasts the session, across areas and replays. A message's text is shown as text and
+never goes into a client message or a span. What was said before this browser first loaded the room
+is not new; after that the last id seen, kept per user, says what is.
 
 ## Preferences
 

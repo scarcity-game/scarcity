@@ -101,6 +101,8 @@ function placed(place: Place | undefined, layer: number): CSSProperties | undefi
     left: `min(${place.x}px, 100% - ${KEPT_PX}px)`,
     top: `min(${place.y}px, 100% - ${KEPT_PX}px)`,
     zIndex: 10 + layer,
+    // For a window whose height makes room for what is under its top (the log's).
+    ['--window-top' as string]: `${place.y}px`,
   };
 }
 

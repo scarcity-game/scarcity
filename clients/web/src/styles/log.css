@@ -47,7 +47,8 @@ button.log-name {
 .window[data-window='log'].floating {
   width: 42rem;
   max-width: calc(100cqw - 1rem);
-  height: 32rem;
+  /* Its end, where the chat's field is, stays on the screen in the smallest window too. */
+  height: clamp(15rem, 100cqh - var(--window-top) - 0.5rem, 32rem);
 }
 
 .window[data-window='log'] .window-body {
@@ -201,4 +202,101 @@ body.popup .log-panel {
 
 .log-entry[tabindex] {
   cursor: default;
+}
+
+/* The chat (OOC tab). Plain text: spaces are the sender's, long words break. */
+.chat-scroll {
+  min-height: 3rem;
+}
+
+.chat-line {
+  position: relative;
+  border-left: 3px solid transparent;
+}
+
+.chat-line:has(.chat-delete, .chat-confirm) {
+  padding-right: 1.75rem;
+}
+
+.chat-line[data-own] {
+  border-left-color: var(--mark);
+}
+
+.chat-user {
+  font-weight: bold;
+}
+
+.chat-text {
+  white-space: pre-wrap;
+}
+
+.chat-delete {
+  position: absolute;
+  top: 0;
+  right: 0.25rem;
+  padding: 0 0.25rem;
+  border: none;
+  background: none;
+  font: inherit;
+  color: inherit;
+  opacity: 0.6;
+  cursor: pointer;
+}
+
+.chat-delete:hover,
+.chat-delete:focus-visible {
+  opacity: 1;
+}
+
+.chat-confirm {
+  display: block;
+}
+
+.chat-confirm .form-error {
+  margin-left: 0.5rem;
+}
+
+.chat-load-error {
+  margin: 0.25rem 0;
+}
+
+.chat-composer {
+  display: flex;
+  flex-direction: column;
+  padding-top: 0.35rem;
+}
+
+.chat-composer input {
+  font: inherit;
+  min-width: 0;
+}
+
+.chat-composer input[aria-invalid='true'] {
+  border-color: var(--flame);
+}
+
+.chat-problem {
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+.tab-unread {
+  padding: 0 0.3rem;
+  border-radius: 0.6rem;
+  background: var(--mark);
+  color: var(--paper);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.chat-new {
+  margin-right: 0.5rem;
+  padding: 0 0.4rem;
+  border: 1px solid var(--mark);
+  border-radius: 4px;
+  background: none;
+  color: var(--mark);
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
 }

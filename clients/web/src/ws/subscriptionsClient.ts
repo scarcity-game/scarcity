@@ -1,3 +1,4 @@
+import { chatMessageOf, type ChatMessage } from '../chat/chatApi.ts';
 import { reportConnection, reportSocketError } from '../log/clientMessages.ts';
 import { numberField } from '../resources/fields.ts';
 import type { Change, ChangeBatch } from '../resources/sync.ts';
@@ -13,7 +14,10 @@ export interface ServerMessage extends Partial<ChangeBatch> {
   type: string;
   area?: string;
   checksum?: string;
-  message?: string;
+  /** Text in an `error` frame, a chat message in a `chat` one. */
+  message?: unknown;
+  /** Of a `chat-deleted` frame. */
+  id?: unknown;
 }
 
 export interface SubscriptionsHandlers {
@@ -23,6 +27,11 @@ export interface SubscriptionsHandlers {
   onChanges?(area: string, batch: ChangeBatch): void;
   /** Load the area afresh (an entity arrived by stairs, or its batch was too big). */
   onReload?(area: string, logSeq?: number): void;
+  /** On every `ready`, the first and each after a reconnect. */
+  onReady?(): void;
+  /** Of the chat room (docs/chat.md), with or without a subscription. */
+  onChat?(message: ChatMessage): void;
+  onChatDeleted?(id: number): void;
   onSubscribed?(area: string): void;
   onUnsubscribed?(area: string): void;
   onError?(message: string): void;
@@ -253,6 +262,13 @@ export class SubscriptionsClient {
 
   private readonly frameHandlers: Record<string, (frame: ServerMessage) => void> = {
     ready: () => this.onReady(),
+    chat: (frame) => {
+      const message = chatMessageOf(frame.message);
+      if (message) this.options.handlers?.onChat?.(message);
+    },
+    'chat-deleted': (frame) => {
+      if (typeof frame.id === 'number') this.options.handlers?.onChatDeleted?.(frame.id);
+    },
     subscribed: (frame) => {
       if (frame.area) this.options.handlers?.onSubscribed?.(frame.area);
     },
@@ -278,7 +294,7 @@ export class SubscriptionsClient {
     },
     pong: () => this.options.handlers?.onPong?.(),
     error: (frame) => {
-      this.lastError = frame.message ?? 'Server error';
+      this.lastError = typeof frame.message === 'string' ? frame.message : 'Server error';
       this.options.handlers?.onError?.(this.lastError);
       this.setStatus(this.status);
     },
@@ -295,6 +311,7 @@ export class SubscriptionsClient {
     if (this.pingTimer !== null) this.timers.clearInterval(this.pingTimer);
     this.pingTimer = this.timers.setInterval(() => this.send({ type: 'ping' }), PING_INTERVAL_MS);
     for (const area of this.wanted) this.send({ type: 'subscribe', area });
+    this.options.handlers?.onReady?.();
   }
 
   private send(frame: Record<string, unknown>): void {

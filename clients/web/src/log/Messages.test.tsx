@@ -66,8 +66,8 @@ describe('Messages panel', () => {
 
   it('shows an empty state for a category with no messages', () => {
     show(LEVELS);
-    fireEvent.click(screen.getByRole('tab', { name: 'OOC' }));
-    expect(screen.getByText('No OOC messages yet.')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('tab', { name: 'Server' }));
+    expect(screen.getByText('No Server messages yet.')).toBeInTheDocument();
     expect(screen.getByText('None hidden')).toBeInTheDocument();
   });
 });

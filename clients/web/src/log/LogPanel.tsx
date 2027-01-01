@@ -1,7 +1,11 @@
 import { useMemo, useState } from 'react';
+import { useChat } from '../chat/chatStore.ts';
+import { useUnread } from '../chat/seen.ts';
+import { formatNumber } from '../format/units.ts';
 import { MESSAGE_CATEGORIES, type MessageCategory } from '../prefs/messages.ts';
 import type { Resource } from '../resources/cache.ts';
 import { buildLogIndex, type LogIndex } from './logIndex.ts';
+import { ChatTab } from './ChatTab.tsx';
 import { ClientTab } from './ClientTab.tsx';
 import { MessagesTab, type TabProps } from './MessagesTab.tsx';
 import { NarrativeTab } from './NarrativeTab.tsx';
@@ -20,10 +24,12 @@ export interface LogPanelProps {
   onSelectEntity?: (entityId: string) => void;
   /** The signed-in user (`sub`): their entity is "you" in the narrative. */
   userId?: string;
+  /** The tab it opens on; Narrative when not said. */
+  initialTab?: TabId;
 }
 
 /** The tabs: the message categories, and the narrative, which is the Game category's log told as a story. */
-type TabId = MessageCategory | 'narrative';
+export type TabId = MessageCategory | 'narrative';
 
 const TABS: { id: TabId; label: string }[] = MESSAGE_CATEGORIES.flatMap((category) =>
   category.id === 'game' ? [category, { id: 'narrative', label: 'Narrative' }] : [category],
@@ -39,6 +45,7 @@ function panelId(category: TabId): string {
 
 function Tabs(props: { active: TabId; onChange: (tab: TabId) => void }) {
   const { active, onChange } = props;
+  const unread = useUnread(useChat());
   return (
     <div role="tablist" aria-label="Message categories" className="messages-tabs">
       {TABS.map(({ id, label }) => (
@@ -53,6 +60,14 @@ function Tabs(props: { active: TabId; onChange: (tab: TabId) => void }) {
           onClick={() => onChange(id)}
         >
           {label}
+          {id === 'ooc' && unread > 0 && (
+            <>
+              {' '}
+              <span className="tab-unread" aria-label={`${formatNumber(unread)} new`}>
+                {formatNumber(unread)}
+              </span>
+            </>
+          )}
         </button>
       ))}
     </div>
@@ -65,6 +80,7 @@ type BodyProps = TabProps & { active: TabId; userId?: string; search: string; fu
 function TabBody({ active, userId, search, ...props }: BodyProps) {
   if (active === 'client') return <ClientTab {...props} />;
   if (active === 'narrative') return <NarrativeTab {...props} {...{ userId, search }} />;
+  if (active === 'ooc') return <ChatTab />;
   const label = TABS.find((tab) => tab.id === active)?.label ?? '';
   return <MessagesTab key={active} {...props} category={active} label={label} />;
 }
@@ -82,10 +98,13 @@ function SearchField({ search, onChange }: { search: string; onChange: (search: 
   );
 }
 
-/** The whole log (#263): a tab per category, each with its own minimum level, and the narrative, which can be searched. */
+/**
+ * The whole log (#263): a tab per category, each with its own minimum level, the narrative, which can be
+ * searched, and in OOC the chat, which is no part of the log.
+ */
 export function LogPanel(props: LogPanelProps) {
-  const { entries, ...rest } = props;
-  const [active, setActive] = useState<TabId>('narrative');
+  const { entries, initialTab = 'narrative', ...rest } = props;
+  const [active, setActive] = useState(initialTab);
   const [search, setSearch] = useState('');
   const full = useMemo(() => buildLogIndex(entries), [entries]);
   return (
