@@ -6,30 +6,17 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import java.time.Duration;
-import java.util.Locale;
-import java.util.Set;
-import java.util.stream.Collectors;
 import org.hibernate.validator.constraints.time.DurationMin;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.validation.annotation.Validated;
 
-/** {@code scarcity.chat.*}; the defaults are in application.yml. Admins are kept lowercased. */
+/** {@code scarcity.chat.*}; the defaults are in application.yml. */
 @Validated
 @ConfigurationProperties("scarcity.chat")
-public record ChatProperties(@NotNull Set<@NotBlank String> admins, @NotBlank String jwtIssuer,
-        @NotNull @Valid Limit limit, @NotNull @Valid History history) {
+public record ChatProperties(@NotBlank String jwtIssuer, @NotNull @Valid Limit limit,
+        @NotNull @Valid History history) {
 
-    public ChatProperties {
-        admins = admins == null ? null
-                : admins.stream().map(name -> name.toLowerCase(Locale.ROOT)).collect(Collectors.toUnmodifiableSet());
-    }
-
-    /** Whether {@code username} may delete messages; auth's usernames are unique case-insensitively. */
-    boolean isAdmin(String username) {
-        return admins.contains(username.toLowerCase(Locale.ROOT));
-    }
-
-    /** Each user may send {@code messages} in {@code window}. */
+    /** Each user may post and edit {@code messages} times in {@code window}. */
     public record Limit(@Min(1) int messages, @NotNull @DurationMin(seconds = 1) Duration window) {
     }
 

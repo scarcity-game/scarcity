@@ -51,8 +51,6 @@ scarcity:
     # OTel service.name, ECS service.name and the `application` metric tag.
     service-name: chat
   chat:
-    # Usernames who may delete messages, comma separated.
-    admins: ${CHAT_ADMINS:}
     # Expected JWT issuer (auth's `iss`).
     jwt-issuer: scarcity-auth
     limit:

@@ -11,10 +11,10 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.server.ResponseStatusException;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
@@ -28,18 +28,21 @@ class ChatController {
     private static final int MAX_BODY_BYTES = 64 * 1024;
 
     private final ChatRoom chatRoom;
-    private final ChatProperties chatProperties;
     private final ObjectMapper json;
 
-    ChatController(ChatRoom chatRoom, ChatProperties chatProperties, ObjectMapper json) {
+    ChatController(ChatRoom chatRoom, ObjectMapper json) {
         this.chatRoom = chatRoom;
-        this.chatProperties = chatProperties;
         this.json = json;
     }
 
     @GetMapping
-    Listing newest(@AuthenticationPrincipal Jwt jwt) {
-        return new Listing(chatRoom.history(), chatProperties.isAdmin(sender(jwt).username()));
+    Listing newest() {
+        return new Listing(chatRoom.newest());
+    }
+
+    @GetMapping("/{id}/history")
+    MessageHistory historyOf(@PathVariable("id") long id) {
+        return chatRoom.historyOf(id);
     }
 
     /**
@@ -52,14 +55,15 @@ class ChatController {
         return chatRoom.post(sender(jwt), text(body.readNBytes(MAX_BODY_BYTES)));
     }
 
+    @PutMapping(path = "/{id}", consumes = MediaType.APPLICATION_JSON_VALUE)
+    ChatMessage edit(@AuthenticationPrincipal Jwt jwt, @PathVariable("id") long id, InputStream body)
+            throws IOException {
+        return chatRoom.edit(id, sender(jwt), text(body.readNBytes(MAX_BODY_BYTES)));
+    }
+
     @DeleteMapping("/{id}")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    void delete(@AuthenticationPrincipal Jwt jwt, @PathVariable("id") long id) {
-        Sender sender = sender(jwt);
-        if (!chatProperties.isAdmin(sender.username())) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "only an admin deletes messages");
-        }
-        chatRoom.delete(id, sender);
+    ChatMessage delete(@AuthenticationPrincipal Jwt jwt, @PathVariable("id") long id) {
+        return chatRoom.delete(id, sender(jwt));
     }
 
     private MessageText text(byte[] body) {
@@ -80,6 +84,6 @@ class ChatController {
         return new Sender(jwt.getSubject(), jwt.getClaimAsString("username"));
     }
 
-    record Listing(List<ChatMessage> messages, boolean mayDelete) {
+    record Listing(List<ChatMessage> messages) {
     }
 }

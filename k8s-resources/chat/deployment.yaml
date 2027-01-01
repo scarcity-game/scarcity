@@ -58,9 +58,6 @@ spec:
             # Where auth publishes the keys its JWTs verify against (Service DNS).
             - name: AUTH_JWKS_URI
               value: http://auth:8080/api/auth/.well-known/jwks.json
-            # Who may delete messages: usernames, comma separated (never a real one in this public repo).
-            - name: CHAT_ADMINS
-              value: ""
             # Tracing: OTLP/HTTP to the cluster collector (Alloy). Leave the
             # endpoint unset to disable export; never set it to "".
             - name: MANAGEMENT_OPENTELEMETRY_TRACING_EXPORT_OTLP_ENDPOINT

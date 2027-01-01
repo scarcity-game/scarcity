@@ -20,7 +20,6 @@ import tools.jackson.databind.node.ObjectNode;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = {
         "management.server.port=0",
-        "scarcity.chat.admins=Chief, deputy",
         "scarcity.chat.history.cleanup-interval=1h"})
 class ChatIntegrationTest extends AbstractChatTest {
 
@@ -86,20 +85,25 @@ class ChatIntegrationTest extends AbstractChatTest {
     }
 
     @Test
-    void theSixthMessageInTenSecondsWaitsForTheFirstToAge() throws Exception {
+    void theSixthPostOrEditInTenSecondsWaitsForTheFirstToAge() throws Exception {
         String token = TOKENS.user("ann");
-        for (int i = 0; i < 5; i++) {
-            assertThat(post(token, "message " + i).statusCode()).isEqualTo(201);
-        }
-        jdbc.sql("UPDATE chat.messages SET sent_at = sent_at - interval '7 seconds' WHERE text = 'message 0'")
+        long id = answer(post(token, "message 0")).path("id").asLong();
+        post(token, "message 1");
+        post(token, "message 2");
+        edit(token, id, "edit 1");
+        assertThat(edit(token, id, "edit 2").statusCode()).isEqualTo(200);
+        jdbc.sql("UPDATE chat.texts SET written_at = written_at - interval '7 seconds' WHERE text = 'message 0'")
                 .update();
 
         HttpResponse<String> refused = post(token, "too many");
 
         assertThat(refused.statusCode()).isEqualTo(429);
         assertThat(refused.headers().firstValue("Retry-After")).hasValue("3");
+        assertThat(edit(token, id, "edit 3").statusCode()).isEqualTo(429);
+        assertThat(edit(token, id, "edit 2").statusCode()).as("the same text writes nothing").isEqualTo(200);
         assertThat(post(TOKENS.user("bob"), "not limited").statusCode()).isEqualTo(201);
-        jdbc.sql("UPDATE chat.messages SET sent_at = sent_at - interval '3 seconds'").update();
+        assertThat(delete(token, id).statusCode()).as("deletes aren't limited").isEqualTo(200);
+        jdbc.sql("UPDATE chat.texts SET written_at = written_at - interval '3 seconds'").update();
         assertThat(post(token, "again").statusCode()).isEqualTo(201);
     }
 
@@ -124,62 +128,143 @@ class ChatIntegrationTest extends AbstractChatTest {
     @Test
     void onlyUsersOfAuthGetIn() throws Exception {
         long id = stored("stays", Duration.ZERO);
+        String one = MESSAGES + "/" + id;
         for (String[] request : new String[][] {{"GET", MESSAGES, null}, {"POST", MESSAGES, "{\"text\":\"x\"}"},
-                {"DELETE", MESSAGES + "/" + id, null}}) {
+                {"PUT", one, "{\"text\":\"x\"}"}, {"DELETE", one, null}, {"GET", one + "/history", null}}) {
             assertThat(send(request[0], request[1], null, request[2]).statusCode()).isEqualTo(401);
             assertThat(send(request[0], request[1], TOKENS.from("someone-else"), request[2]).statusCode())
                     .isEqualTo(401);
-            assertThat(send(request[0], request[1], TOKENS.service("chief"), request[2]).statusCode()).isEqualTo(403);
+            assertThat(send(request[0], request[1], TOKENS.service("someone"), request[2]).statusCode()).isEqualTo(403);
         }
         assertThat(texts(TOKENS.user("ann"))).containsExactly("stays");
     }
 
     @Test
-    void anAdminDeletesAndDeletingAgainIsFine() throws Exception {
-        long id = stored("rude", Duration.ZERO);
-        String admin = TOKENS.user("cHIEF");
-        assertThat(history(admin).path("mayDelete").asBoolean()).isTrue();
-        assertThat(history(TOKENS.user("deputy")).path("mayDelete").asBoolean()).isTrue();
+    void anEditKeepsTheMessagesPlaceAndRaisesItsVersion() throws Exception {
+        String ann = TOKENS.user("ann");
+        JsonNode sent = answer(post(ann, "frist"));
+        post(ann, "second");
 
-        assertThat(send("DELETE", MESSAGES + "/" + id, admin, null).statusCode()).isEqualTo(204);
-        assertThat(send("DELETE", MESSAGES + "/" + id, admin, null).statusCode()).isEqualTo(204);
-        assertThat(texts(admin)).isEmpty();
+        HttpResponse<String> edited = edit(ann, sent.path("id").asLong(), " first ");
+
+        assertThat(sent.path("version").asInt()).isEqualTo(1);
+        assertThat(sent.has("editedAt")).isFalse();
+        assertThat(edited.statusCode()).isEqualTo(200);
+        assertThat(answer(edited).path("version").asInt()).isEqualTo(2);
+        assertThat(answer(edited).path("sentAt")).isEqualTo(sent.path("sentAt"));
+        assertThat(answer(edited).has("editedAt")).isTrue();
+        assertThat(history(ann).path("messages").get(0)).isEqualTo(answer(edited));
+        assertThat(texts(ann)).containsExactly("first", "second");
+        assertThat(edit(ann, sent.path("id").asLong(), "bad\u0000").statusCode()).isEqualTo(400);
     }
 
     @Test
-    void anotherUserMayNotDelete() throws Exception {
-        long id = stored("stays", Duration.ZERO);
+    void anotherUserMayNeitherEditNorDelete() throws Exception {
+        String ann = TOKENS.user("ann");
+        long id = answer(post(ann, "mine")).path("id").asLong();
+        // The same name is not the same user: ownership goes by the token's sub.
         String other = TOKENS.user("ann");
 
-        assertThat(send("DELETE", MESSAGES + "/" + id, other, null).statusCode()).isEqualTo(403);
-        assertThat(history(other).path("mayDelete").asBoolean()).isFalse();
-        assertThat(texts(other)).containsExactly("stays");
+        assertThat(edit(other, id, "yours").statusCode()).isEqualTo(403);
+        assertThat(delete(other, id).statusCode()).isEqualTo(403);
+        assertThat(texts(ann)).containsExactly("mine");
+    }
+
+    @Test
+    void aDeletedMessageKeepsItsPlaceWithoutTextAndStaysDeleted() throws Exception {
+        String ann = TOKENS.user("ann");
+        long id = answer(post(ann, "regret")).path("id").asLong();
+
+        JsonNode deleted = answer(delete(ann, id));
+        HttpResponse<String> again = delete(ann, id);
+
+        assertThat(deleted.path("version").asInt()).isEqualTo(2);
+        assertThat(deleted.has("deletedAt")).isTrue();
+        assertThat(deleted.has("text")).isFalse();
+        assertThat(again.statusCode()).isEqualTo(200);
+        assertThat(answer(again)).isEqualTo(deleted);
+        assertThat(edit(ann, id, "regret").statusCode()).isEqualTo(409);
+        assertThat(history(ann).path("messages").valueStream()).containsExactly(deleted);
+    }
+
+    @Test
+    void anyUserReadsEveryTextAMessageHasHad() throws Exception {
+        String ann = TOKENS.user("ann");
+        String bob = TOKENS.user("bob");
+        long id = answer(post(ann, "one")).path("id").asLong();
+        edit(ann, id, "two");
+        edit(ann, id, "one");
+
+        JsonNode before = answer(historyOf(bob, id));
+        delete(ann, id);
+        JsonNode after = answer(historyOf(bob, id));
+
+        assertThat(before.path("texts").valueStream().map(text -> text.path("text").asString()))
+                .containsExactly("one", "two", "one");
+        assertThat(before.path("texts").valueStream().map(text -> Instant.parse(text.path("writtenAt").asString())))
+                .isSorted();
+        assertThat(before.has("deletedAt")).isFalse();
+        assertThat(after.path("texts")).isEqualTo(before.path("texts"));
+        assertThat(after.has("deletedAt")).isTrue();
+    }
+
+    @Test
+    void editsAtOnceWithADeletionEachGetAVersionOfTheirOwn() throws Exception {
+        String ann = TOKENS.user("ann");
+        long id = answer(post(ann, "start")).path("id").asLong();
+        List<Callable<Integer>> changes = new ArrayList<>();
+        changes.add(() -> delete(ann, id).statusCode());
+        for (int i = 0; i < 4; i++) {
+            String text = "edit " + i;
+            changes.add(() -> edit(ann, id, text).statusCode());
+        }
+        try (var executor = Executors.newVirtualThreadPerTaskExecutor()) {
+            for (Future<Integer> status : executor.invokeAll(changes)) {
+                assertThat(status.get()).isIn(200, 409);
+            }
+        }
+
+        int textsWritten = answer(historyOf(ann, id)).path("texts").size();
+        // The texts' versions and one for the deletion, which nothing follows.
+        assertThat(history(ann).path("messages").get(0).path("version").asInt()).isEqualTo(textsWritten + 1);
     }
 
     @Test
     void messagesOlderThanThirtyDaysAreNeitherServedNorKept() throws Exception {
-        stored("expired", Duration.ofDays(30).plusMinutes(1));
+        String ann = TOKENS.user("ann");
+        long expired = stored("expired", Duration.ofDays(30).plusMinutes(1));
         stored("kept", Duration.ofDays(30).minusMinutes(1));
 
-        assertThat(texts(TOKENS.user("ann"))).containsExactly("kept");
+        assertThat(texts(ann)).containsExactly("kept");
+        assertThat(historyOf(ann, expired).statusCode()).isEqualTo(404);
+        assertThat(edit(ann, expired, "new").statusCode()).isEqualTo(404);
+        assertThat(delete(ann, expired).statusCode()).isEqualTo(404);
         chatRoom.deleteExpired();
-        assertThat(jdbc.sql("SELECT text FROM chat.messages").query(String.class).list()).containsExactly("kept");
+        assertThat(jdbc.sql("SELECT text FROM chat.texts").query(String.class).list()).containsExactly("kept");
+        assertThat(jdbc.sql("SELECT count(*) FROM chat.messages").query(Long.class).single()).isEqualTo(1);
     }
 
     @Test
-    void aNewAndADeletedMessageGoOutOnTheChatChannel() throws Exception {
+    void eachChangeGoesOutAsTheMessageThatItLeft() throws Exception {
+        String ann = TOKENS.user("ann");
         try (ChatListener listener = new ChatListener()) {
-            JsonNode sent = json.readTree(post(TOKENS.user("ann"), "hello").body());
-            send("DELETE", MESSAGES + "/" + sent.path("id").asLong(), TOKENS.user("chief"), null);
+            JsonNode sent = answer(post(ann, "hello"));
+            long id = sent.path("id").asLong();
+            JsonNode edited = answer(edit(ann, id, "hello all"));
+            edit(ann, id, "hello all");
+            JsonNode deleted = answer(delete(ann, id));
+            delete(ann, id);
+            JsonNode last = answer(post(ann, "bye"));
 
-            List<String> frames = listener.await(2);
-
-            ObjectNode added = json.createObjectNode().put("type", "chat");
-            added.set("message", sent);
-            assertThat(json.readTree(frames.get(0))).isEqualTo(added);
-            assertThat(frames.get(1))
-                    .isEqualTo("{\"type\":\"chat-deleted\",\"id\":" + sent.path("id").asLong() + "}");
+            assertThat(listener.await(4)).map(json::readTree)
+                    .containsExactly(frame(sent), frame(edited), frame(deleted), frame(last));
         }
+    }
+
+    private ObjectNode frame(JsonNode message) {
+        ObjectNode frame = json.createObjectNode().put("type", "chat");
+        frame.set("message", message);
+        return frame;
     }
 
     @Test
@@ -187,8 +272,11 @@ class ChatIntegrationTest extends AbstractChatTest {
         try (ChatListener listener = new ChatListener()) {
             // Four bytes of UTF-8 each; the two that JSON escapes take two.
             for (String text : List.of(EMOJI.repeat(500), "\"\\".repeat(250))) {
-                assertThat(post(TOKENS.user("u".repeat(64)), text).statusCode()).isEqualTo(201);
-                assertThat(json.readTree(listener.await(1).getFirst()).path("message").path("text").asString())
+                String token = TOKENS.user("u".repeat(64));
+                long id = answer(post(token, "short")).path("id").asLong();
+                // Edited, the frame is at its longest.
+                assertThat(edit(token, id, text).statusCode()).isEqualTo(200);
+                assertThat(json.readTree(listener.await(2).getLast()).path("message").path("text").asString())
                         .isEqualTo(text);
             }
         }

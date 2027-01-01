@@ -1,13 +1,24 @@
 -- The chat room (docs/chat.md).
 CREATE TABLE messages (
-    id       bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    user_id  text        NOT NULL,
-    username text        NOT NULL,
-    text     text        NOT NULL,
-    sent_at  timestamptz NOT NULL
+    id         bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    user_id    text        NOT NULL,
+    username   text        NOT NULL,
+    version    integer     NOT NULL,
+    sent_at    timestamptz NOT NULL,
+    deleted_at timestamptz
 );
 
--- The rate limit counts one user's recent messages.
-CREATE INDEX messages_user_sent_at ON messages (user_id, sent_at);
--- Expiry deletes by age. The history reads the primary key backwards.
+-- Every text a message has had, by the version it became the text. A deletion adds none.
+CREATE TABLE texts (
+    message_id bigint      NOT NULL REFERENCES messages ON DELETE CASCADE,
+    version    integer     NOT NULL,
+    user_id    text        NOT NULL,
+    text       text        NOT NULL,
+    written_at timestamptz NOT NULL,
+    PRIMARY KEY (message_id, version)
+);
+
+-- The rate limit counts one user's recent posts and edits.
+CREATE INDEX texts_user_written_at ON texts (user_id, written_at);
+-- Expiry deletes by age. The newest messages are read from the primary key backwards.
 CREATE INDEX messages_sent_at ON messages (sent_at);

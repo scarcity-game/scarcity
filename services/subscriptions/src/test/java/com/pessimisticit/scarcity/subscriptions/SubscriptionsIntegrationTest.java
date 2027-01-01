@@ -125,10 +125,15 @@ class SubscriptionsIntegrationTest {
     // ---- chat ----
 
     static final String CHAT = "{\"type\":\"chat\",\"message\":{\"id\":7,\"username\":\"ann\",\"text\":\"hi\"}}";
-    static final String CHAT_DELETED = "{\"type\":\"chat-deleted\",\"id\":7}";
+    static final String CHAT_DELETED =
+            "{\"type\":\"chat\",\"message\":{\"id\":7,\"version\":2,\"deletedAt\":\"2030-01-01T00:00:00Z\"}}";
 
     void chat(String frame) {
         tx.executeWithoutResult(status -> channelPublisher.publish(Channel.CHAT, frame));
+    }
+
+    void awaitChat(WsClient client, int version) throws Exception {
+        client.await(frame -> frame.path("message").path("version").asInt() == version, 8000);
     }
 
     @Test
@@ -138,7 +143,7 @@ class SubscriptionsIntegrationTest {
         chat(CHAT);
         chat(CHAT_DELETED);
 
-        user.awaitType("chat-deleted");
+        awaitChat(user, 2);
         assertThat(user.raw).filteredOn(frame -> frame.contains("chat")).containsExactly(CHAT, CHAT_DELETED);
     }
 
@@ -153,7 +158,7 @@ class SubscriptionsIntegrationTest {
 
         assertThat(late.next().path("type").asText()).isEqualTo("ready");
         chat(CHAT_DELETED);
-        assertThat(late.next().path("type").asText()).isEqualTo("chat-deleted");
+        assertThat(late.next().path("message").path("version").asInt()).isEqualTo(2);
     }
 
     @Test
@@ -166,7 +171,7 @@ class SubscriptionsIntegrationTest {
         chat(CHAT);
         // Once the second frame is out, the first one's fan-out is over.
         chat(CHAT_DELETED);
-        user.awaitType("chat-deleted");
+        awaitChat(user, 2);
         service.send("{\"type\":\"ping\"}");
 
         assertThat(service.next().path("type").asText()).isEqualTo("pong");

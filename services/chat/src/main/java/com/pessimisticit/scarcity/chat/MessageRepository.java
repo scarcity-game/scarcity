@@ -1,6 +1,9 @@
 package com.pessimisticit.scarcity.chat;
 
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.time.Duration;
+import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -8,14 +11,26 @@ import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
-/** {@code chat.messages}. All times are the database's, so that every pod agrees on them. */
+/**
+ * {@code chat.messages} and every text they have had, {@code chat.texts}. All times are the database's, so that
+ * every pod agrees on them.
+ */
 @Repository
 class MessageRepository {
 
-    private static final String COLUMNS = "id, username, text, sent_at";
+    /** Each message with its latest text. */
+    private static final String MESSAGES = """
+            SELECT m.id, m.version, m.username, CASE WHEN m.deleted_at IS NULL THEN t.text END AS text, m.sent_at,
+                   CASE WHEN t.version > 1 THEN t.written_at END AS edited_at, m.deleted_at
+            FROM chat.messages m CROSS JOIN LATERAL
+                 (SELECT version, text, written_at FROM chat.texts
+                  WHERE message_id = m.id ORDER BY version DESC LIMIT 1) t
+            """;
+    /** Still kept, given the retention in seconds. */
+    private static final String KEPT = "m.sent_at > statement_timestamp() - make_interval(secs => ?)";
     private static final RowMapper<ChatMessage> MESSAGE = (row, number) -> new ChatMessage(row.getLong("id"),
-            row.getString("username"), row.getString("text"),
-            row.getObject("sent_at", OffsetDateTime.class).toInstant());
+            row.getInt("version"), row.getString("username"), row.getString("text"), instant(row, "sent_at"),
+            instant(row, "edited_at"), instant(row, "deleted_at"));
 
     private final JdbcClient jdbc;
 
@@ -23,18 +38,18 @@ class MessageRepository {
         this.jdbc = jdbc;
     }
 
-    /** Holds back {@code userId}'s other posts, on every pod, until the transaction ends. */
+    /** Holds back {@code userId}'s other posts and edits, on every pod, until the transaction ends. */
     void lockSender(String userId) {
         jdbc.sql("SELECT pg_advisory_xact_lock(hashtext('chat'), hashtext(?))").param(userId).query().singleRow();
     }
 
-    /** How long until {@code userId} may send again under {@code limit}; empty if it may now. */
+    /** How long until {@code userId} may write again under {@code limit}; empty if it may now. */
     Optional<Duration> waitFor(String userId, ChatProperties.Limit limit) {
         return jdbc.sql("""
-                        SELECT extract(epoch FROM sent_at + make_interval(secs => :window) - statement_timestamp())
-                        FROM chat.messages
-                        WHERE user_id = :user AND sent_at > statement_timestamp() - make_interval(secs => :window)
-                        ORDER BY sent_at DESC OFFSET :newer LIMIT 1
+                        SELECT extract(epoch FROM written_at + make_interval(secs => :window) - statement_timestamp())
+                        FROM chat.texts
+                        WHERE user_id = :user AND written_at > statement_timestamp() - make_interval(secs => :window)
+                        ORDER BY written_at DESC OFFSET :newer LIMIT 1
                         """)
                 .param("window", seconds(limit.window()))
                 .param("user", userId)
@@ -44,28 +59,77 @@ class MessageRepository {
                 .map(left -> Duration.ofMillis((long) Math.ceil(left * 1000)));
     }
 
-    ChatMessage insert(Sender sender, MessageText messageText) {
-        return jdbc.sql("INSERT INTO chat.messages (user_id, username, text, sent_at) "
-                        + "VALUES (?, ?, ?, statement_timestamp()) RETURNING " + COLUMNS)
+    /** The new message's id. */
+    long insert(Sender sender, MessageText messageText) {
+        return jdbc.sql("""
+                        WITH message AS (
+                            INSERT INTO chat.messages (user_id, username, version, sent_at)
+                            VALUES (?, ?, 1, statement_timestamp()) RETURNING id, version, user_id, sent_at)
+                        INSERT INTO chat.texts (message_id, version, user_id, text, written_at)
+                        SELECT id, version, user_id, ?, sent_at FROM message RETURNING message_id
+                        """)
                 .params(sender.userId(), sender.username(), messageText.value())
-                .query(MESSAGE)
+                .query(Long.class)
                 .single();
+    }
+
+    /**
+     * The sender's user id of a kept message, whose row is then locked until the transaction ends; empty if there
+     * is no such message. Read the message after this, to see what whoever held the lock before did.
+     */
+    Optional<String> lock(long id, Duration retention) {
+        return jdbc.sql("SELECT user_id FROM chat.messages m WHERE id = ? AND " + KEPT + " FOR UPDATE")
+                .params(id, seconds(retention))
+                .query(String.class)
+                .optional();
+    }
+
+    ChatMessage get(long id) {
+        return jdbc.sql(MESSAGES + "WHERE m.id = ?").param(id).query(MESSAGE).single();
+    }
+
+    /** Gives a locked message its next version, with this text. */
+    void addText(long id, MessageText messageText) {
+        jdbc.sql("""
+                        WITH message AS (
+                            UPDATE chat.messages SET version = version + 1 WHERE id = ?
+                            RETURNING id, version, user_id)
+                        INSERT INTO chat.texts (message_id, version, user_id, text, written_at)
+                        SELECT id, version, user_id, ?, statement_timestamp() FROM message
+                        """)
+                .params(id, messageText.value())
+                .update();
+    }
+
+    /** Gives a locked message its next, deleted, version; its texts stay. */
+    void markDeleted(long id) {
+        jdbc.sql("UPDATE chat.messages SET version = version + 1, deleted_at = statement_timestamp() WHERE id = ?")
+                .param(id)
+                .update();
     }
 
     /** The newest {@code history.size()} messages that are still kept, newest first. */
     List<ChatMessage> newest(ChatProperties.History history) {
-        return jdbc.sql("SELECT " + COLUMNS + " FROM chat.messages "
-                        + "WHERE sent_at > statement_timestamp() - make_interval(secs => ?) ORDER BY id DESC LIMIT ?")
+        return jdbc.sql(MESSAGES + "WHERE " + KEPT + " ORDER BY m.id DESC LIMIT ?")
                 .params(seconds(history.retention()), history.size())
                 .query(MESSAGE)
                 .list();
     }
 
-    /** True if there was such a message. */
-    boolean delete(long id) {
-        return jdbc.sql("DELETE FROM chat.messages WHERE id = ?").param(id).update() > 0;
+    /** Empty if there is no such message: a kept one has at least one text. */
+    Optional<MessageHistory> historyOf(long id, Duration retention) {
+        List<Row> rows = jdbc.sql("SELECT t.text, t.written_at, m.deleted_at FROM chat.messages m "
+                        + "JOIN chat.texts t ON t.message_id = m.id WHERE m.id = ? AND " + KEPT
+                        + " ORDER BY t.version")
+                .params(id, seconds(retention))
+                .query((row, number) -> new Row(new WrittenText(row.getString("text"), instant(row, "written_at")),
+                        instant(row, "deleted_at")))
+                .list();
+        return rows.stream().findFirst()
+                .map(first -> new MessageHistory(rows.stream().map(Row::writtenText).toList(), first.deletedAt()));
     }
 
+    /** Their texts go with them. */
     int deleteOlderThan(Duration retention) {
         return jdbc.sql("DELETE FROM chat.messages WHERE sent_at <= statement_timestamp() - make_interval(secs => ?)")
                 .param(seconds(retention))
@@ -74,5 +138,13 @@ class MessageRepository {
 
     private static double seconds(Duration duration) {
         return duration.toMillis() / 1000.0;
+    }
+
+    private static Instant instant(ResultSet row, String column) throws SQLException {
+        OffsetDateTime time = row.getObject(column, OffsetDateTime.class);
+        return time == null ? null : time.toInstant();
+    }
+
+    private record Row(WrittenText writtenText, Instant deletedAt) {
     }
 }

@@ -23,7 +23,6 @@ import org.springframework.context.annotation.Import;
 /** docs/chat.md: a message's text is in no log line, span or metric, even with debug logging on. */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = {
         "management.server.port=0",
-        "scarcity.chat.admins=chief",
         "logging.level.com.pessimisticit=DEBUG",
         "logging.level.org.springframework.web=DEBUG",
         "logging.level.org.springframework.jdbc=DEBUG",
@@ -46,7 +45,8 @@ class TextNeverLoggedTest extends AbstractChatTest {
     @Test
     void neitherAcceptedNorRefusedTextShowsUp(CapturedOutput output) throws Exception {
         String ann = TOKENS.user("ann");
-        String id = json.readTree(post(ann, SECRET).body()).path("id").asString();
+        long id = answer(post(ann, SECRET)).path("id").asLong();
+        edit(ann, id, SECRET + " edited");
         for (int i = 0; i < 5; i++) {
             post(ann, SECRET);
         }
@@ -56,7 +56,10 @@ class TextNeverLoggedTest extends AbstractChatTest {
         send("POST", MESSAGES, ann, SECRET);
         send("POST", MESSAGES, ann, "{\"text\":\"" + SECRET);
         send("POST", MESSAGES, ann, "{\"text\":[\"" + SECRET + "\"]}");
-        send("DELETE", MESSAGES + "/" + id, TOKENS.user("chief"), null);
+        edit(TOKENS.user("bob"), id, SECRET);
+        delete(ann, id);
+        edit(ann, id, SECRET);
+        historyOf(ann, id);
 
         HttpResponse<String> metrics = http.send(
                 HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + managementPort + "/actuator/prometheus"))

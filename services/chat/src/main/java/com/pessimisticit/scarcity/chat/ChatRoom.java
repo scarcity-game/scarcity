@@ -3,17 +3,21 @@ package com.pessimisticit.scarcity.chat;
 import com.pessimisticit.scarcity.resourcemodel.Channel;
 import com.pessimisticit.scarcity.resourcemodel.ChannelPublisher;
 import java.util.List;
+import java.util.Objects;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpStatus;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.node.ObjectNode;
 
 /**
  * The room. A change and its frame on the {@code chat} channel (docs/chat.md, "Live") are one transaction, so
- * subscribers hear exactly what was committed.
+ * subscribers hear exactly what was committed. A message is changed only under its row's lock, so no version is
+ * lost or written twice.
  */
 @Service
 public class ChatRoom {
@@ -34,8 +38,13 @@ public class ChatRoom {
     }
 
     /** The newest messages, oldest first. */
-    List<ChatMessage> history() {
+    List<ChatMessage> newest() {
         return messageRepository.newest(chatProperties.history()).reversed();
+    }
+
+    /** Any user may read any message's. */
+    MessageHistory historyOf(long id) {
+        return messageRepository.historyOf(id, chatProperties.history().retention()).orElseThrow(ChatRoom::notFound);
     }
 
     /**
@@ -43,24 +52,38 @@ public class ChatRoom {
      */
     @Transactional
     public ChatMessage post(Sender sender, MessageText messageText) {
-        messageRepository.lockSender(sender.userId());
-        messageRepository.waitFor(sender.userId(), chatProperties.limit()).ifPresent(wait -> {
-            throw new TooManyMessagesException(wait);
-        });
-        ChatMessage chatMessage = messageRepository.insert(sender, messageText);
-        ObjectNode frame = frame("chat");
-        frame.set("message", json.valueToTree(chatMessage));
-        publish(frame);
-        return chatMessage;
+        countAgainstLimit(sender);
+        return announce(messageRepository.insert(sender, messageText));
     }
 
-    /** Deletes the message, if it is still there. */
+    /**
+     * The same text again changes nothing, and counts for nothing.
+     *
+     * @throws TooManyMessagesException over the sender's limit
+     */
     @Transactional
-    public void delete(long id, Sender admin) {
-        if (messageRepository.delete(id)) {
-            publish(frame("chat-deleted").put("id", id));
-            LOG.info("message {} deleted by user {}", id, admin.userId());
+    public ChatMessage edit(long id, Sender sender, MessageText messageText) {
+        ChatMessage chatMessage = own(id, sender);
+        if (chatMessage.deletedAt() != null) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "the message is deleted");
         }
+        if (Objects.equals(chatMessage.text(), messageText.value())) {
+            return chatMessage;
+        }
+        countAgainstLimit(sender);
+        messageRepository.addText(id, messageText);
+        return announce(id);
+    }
+
+    /** Deleting a deleted message changes nothing. */
+    @Transactional
+    public ChatMessage delete(long id, Sender sender) {
+        ChatMessage chatMessage = own(id, sender);
+        if (chatMessage.deletedAt() != null) {
+            return chatMessage;
+        }
+        messageRepository.markDeleted(id);
+        return announce(id);
     }
 
     /** Every pod runs this; the rows go once. */
@@ -72,11 +95,33 @@ public class ChatRoom {
         }
     }
 
-    private ObjectNode frame(String type) {
-        return json.createObjectNode().put("type", type);
+    /** The sender's own message, locked for the rest of the transaction. */
+    private ChatMessage own(long id, Sender sender) {
+        String owner = messageRepository.lock(id, chatProperties.history().retention())
+                .orElseThrow(ChatRoom::notFound);
+        if (!owner.equals(sender.userId())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "the message is another user's");
+        }
+        return messageRepository.get(id);
     }
 
-    private void publish(ObjectNode frame) {
+    private void countAgainstLimit(Sender sender) {
+        messageRepository.lockSender(sender.userId());
+        messageRepository.waitFor(sender.userId(), chatProperties.limit()).ifPresent(wait -> {
+            throw new TooManyMessagesException(wait);
+        });
+    }
+
+    /** Publishes the message as it is now, and returns it. */
+    private ChatMessage announce(long id) {
+        ChatMessage chatMessage = messageRepository.get(id);
+        ObjectNode frame = json.createObjectNode().put("type", "chat");
+        frame.set("message", json.valueToTree(chatMessage));
         channelPublisher.publish(Channel.CHAT, json.writeValueAsString(frame));
+        return chatMessage;
+    }
+
+    private static ResponseStatusException notFound() {
+        return new ResponseStatusException(HttpStatus.NOT_FOUND, "no such message");
     }
 }

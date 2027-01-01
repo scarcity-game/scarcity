@@ -73,7 +73,28 @@ abstract class AbstractChatTest {
     }
 
     HttpResponse<String> post(String token, String text) throws Exception {
-        return send("POST", MESSAGES, token, json.createObjectNode().put("text", text).toString());
+        return send("POST", MESSAGES, token, body(text));
+    }
+
+    HttpResponse<String> edit(String token, long id, String text) throws Exception {
+        return send("PUT", MESSAGES + "/" + id, token, body(text));
+    }
+
+    HttpResponse<String> delete(String token, long id) throws Exception {
+        return send("DELETE", MESSAGES + "/" + id, token, null);
+    }
+
+    HttpResponse<String> historyOf(String token, long id) throws Exception {
+        return send("GET", MESSAGES + "/" + id + "/history", token, null);
+    }
+
+    /** The message a request answered with. */
+    JsonNode answer(HttpResponse<String> response) {
+        return json.readTree(response.body());
+    }
+
+    private String body(String text) {
+        return json.createObjectNode().put("text", text).toString();
     }
 
     JsonNode history(String token) throws Exception {
@@ -84,11 +105,14 @@ abstract class AbstractChatTest {
         return history(token).path("messages").valueStream().map(message -> message.path("text").asString()).toList();
     }
 
-    /** A message stored {@code age} ago, without going through the service. */
+    /** A message of someone's stored {@code age} ago, without going through the service. */
     long stored(String text, Duration age) {
-        return jdbc.sql("INSERT INTO chat.messages (user_id, username, text, sent_at) "
-                        + "VALUES ('someone', 'someone', ?, now() - make_interval(secs => ?)) RETURNING id")
-                .params(text, (double) age.toSeconds())
+        return jdbc.sql("WITH message AS (INSERT INTO chat.messages (user_id, username, version, sent_at) "
+                        + "VALUES ('someone', 'someone', 1, now() - make_interval(secs => ?)) "
+                        + "RETURNING id, version, user_id, sent_at) "
+                        + "INSERT INTO chat.texts (message_id, version, user_id, text, written_at) "
+                        + "SELECT id, version, user_id, ?, sent_at FROM message RETURNING message_id")
+                .params((double) age.toSeconds(), text)
                 .query(Long.class)
                 .single();
     }
