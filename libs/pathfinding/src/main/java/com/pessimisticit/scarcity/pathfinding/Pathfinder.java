@@ -90,6 +90,19 @@ public final class Pathfinder {
     }
 
     /**
+     * The shortest way to {@code to} round whatever is near the straight leg there, walls and creatures, by a
+     * visibility graph and not the floor's cells: for a short hop in a crowd, where the cells are too coarse and lead
+     * far round a gap the mover fits through. Empty when there is none; the last leg is checked as {@link #path}'s.
+     */
+    public Optional<List<Position>> hop(Position to) {
+        Position from = probe.mover().position();
+        if (!from.equals(to) && probe.clear(from, to, true)) {
+            return Optional.of(List.of(to));
+        }
+        return new Mender(probe).round(from, to);
+    }
+
+    /**
      * The area without the creatures the mover would touch at {@code to}. As obstacles they would shut the cells round
      * them, and so the near side of the very one walked to; the same area if there are none.
      */

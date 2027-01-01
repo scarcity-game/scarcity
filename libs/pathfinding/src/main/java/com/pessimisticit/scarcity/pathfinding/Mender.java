@@ -62,6 +62,11 @@ final class Mender {
         return List.copyOf(path);
     }
 
+    /** The way from {@code from} to {@code to} round what is near the straight leg there; empty when there is none. */
+    Optional<List<Position>> round(Position from, Position to) {
+        return nearby(from, List.of(to)).search(from, to, true);
+    }
+
     private static void add(List<Position> path, Position at, Position next) {
         if (!next.equals(at)) {
             path.add(next);
