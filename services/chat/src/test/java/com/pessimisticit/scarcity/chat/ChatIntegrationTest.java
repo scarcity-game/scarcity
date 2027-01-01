@@ -38,7 +38,7 @@ class ChatIntegrationTest extends AbstractChatTest {
         assertThat(first.statusCode()).isEqualTo(201);
         JsonNode messages = history(TOKENS.user("cat")).path("messages");
         assertThat(messages.get(0)).isEqualTo(json.readTree(first.body()));
-        assertThat(messages.get(0).path("username").asString()).isEqualTo("ann");
+        assertThat(messages.get(0).path("speaker").asString()).isEqualTo("ann");
         assertThat(Instant.parse(messages.get(0).path("sentAt").asString()))
                 .isBetween(Instant.now().minusSeconds(60), Instant.now().plusSeconds(60));
         assertThat(messages.get(1).path("text").asString()).isEqualTo("hi ann");
@@ -182,7 +182,7 @@ class ChatIntegrationTest extends AbstractChatTest {
         post(token, "message 2");
         edit(token, id, "edit 1");
         assertThat(edit(token, id, "edit 2").statusCode()).isEqualTo(200);
-        jdbc.sql("UPDATE chat.texts SET written_at = written_at - interval '7 seconds' WHERE text = 'message 0'")
+        jdbc.sql("UPDATE chat.revisions SET written_at = written_at - interval '7 seconds' WHERE text = 'message 0'")
                 .update();
 
         HttpResponse<String> refused = post(token, "too many");
@@ -193,7 +193,7 @@ class ChatIntegrationTest extends AbstractChatTest {
         assertThat(edit(token, id, "edit 2").statusCode()).as("the same text writes nothing").isEqualTo(200);
         assertThat(post(TOKENS.user("bob"), "not limited").statusCode()).isEqualTo(201);
         assertThat(delete(token, id).statusCode()).as("deletes aren't limited").isEqualTo(200);
-        jdbc.sql("UPDATE chat.texts SET written_at = written_at - interval '3 seconds'").update();
+        jdbc.sql("UPDATE chat.revisions SET written_at = written_at - interval '3 seconds'").update();
         assertThat(post(token, "again").statusCode()).isEqualTo(201);
     }
 
@@ -230,17 +230,17 @@ class ChatIntegrationTest extends AbstractChatTest {
     }
 
     @Test
-    void anEditKeepsTheMessagesPlaceAndRaisesItsVersion() throws Exception {
+    void anEditKeepsTheMessagesPlaceAndRaisesItsRevision() throws Exception {
         String ann = TOKENS.user("ann");
         JsonNode sent = answer(post(ann, "frist"));
         post(ann, "second");
 
         HttpResponse<String> edited = edit(ann, sent.path("id").asLong(), " first ");
 
-        assertThat(sent.path("version").asInt()).isEqualTo(1);
+        assertThat(sent.path("revision").asInt()).isEqualTo(1);
         assertThat(sent.has("editedAt")).isFalse();
         assertThat(edited.statusCode()).isEqualTo(200);
-        assertThat(answer(edited).path("version").asInt()).isEqualTo(2);
+        assertThat(answer(edited).path("revision").asInt()).isEqualTo(2);
         assertThat(answer(edited).path("sentAt")).isEqualTo(sent.path("sentAt"));
         assertThat(answer(edited).has("editedAt")).isTrue();
         assertThat(history(ann).path("messages").get(0)).isEqualTo(answer(edited));
@@ -268,7 +268,7 @@ class ChatIntegrationTest extends AbstractChatTest {
         JsonNode deleted = answer(delete(ann, id));
         HttpResponse<String> again = delete(ann, id);
 
-        assertThat(deleted.path("version").asInt()).isEqualTo(2);
+        assertThat(deleted.path("revision").asInt()).isEqualTo(2);
         assertThat(deleted.has("deletedAt")).isTrue();
         assertThat(deleted.has("text")).isFalse();
         assertThat(again.statusCode()).isEqualTo(200);
@@ -289,17 +289,20 @@ class ChatIntegrationTest extends AbstractChatTest {
         delete(ann, id);
         JsonNode after = answer(historyOf(bob, id));
 
-        assertThat(before.path("texts").valueStream().map(text -> text.path("text").asString()))
+        assertThat(before.path("revisions").valueStream().map(revision -> revision.path("text").asString()))
                 .containsExactly("one", "two", "one");
-        assertThat(before.path("texts").valueStream().map(text -> Instant.parse(text.path("writtenAt").asString())))
+        assertThat(before.path("revisions").valueStream().map(revision -> revision.path("revision").asInt()))
+                .containsExactly(1, 2, 3);
+        assertThat(before.path("revisions").valueStream().map(revision ->
+                        Instant.parse(revision.path("writtenAt").asString())))
                 .isSorted();
         assertThat(before.has("deletedAt")).isFalse();
-        assertThat(after.path("texts")).isEqualTo(before.path("texts"));
+        assertThat(after.path("revisions")).isEqualTo(before.path("revisions"));
         assertThat(after.has("deletedAt")).isTrue();
     }
 
     @Test
-    void editsAtOnceWithADeletionEachGetAVersionOfTheirOwn() throws Exception {
+    void editsAtOnceWithADeletionEachGetARevisionOfTheirOwn() throws Exception {
         String ann = TOKENS.user("ann");
         long id = answer(post(ann, "start")).path("id").asLong();
         List<Callable<Integer>> changes = new ArrayList<>();
@@ -314,9 +317,9 @@ class ChatIntegrationTest extends AbstractChatTest {
             }
         }
 
-        int textsWritten = answer(historyOf(ann, id)).path("texts").size();
-        // The texts' versions and one for the deletion, which nothing follows.
-        assertThat(history(ann).path("messages").get(0).path("version").asInt()).isEqualTo(textsWritten + 1);
+        int revisionsWritten = answer(historyOf(ann, id)).path("revisions").size();
+        // The revisions of the text and one for the deletion, which nothing follows.
+        assertThat(history(ann).path("messages").get(0).path("revision").asInt()).isEqualTo(revisionsWritten + 1);
     }
 
     @Test
@@ -330,7 +333,7 @@ class ChatIntegrationTest extends AbstractChatTest {
         assertThat(edit(ann, expired, "new").statusCode()).isEqualTo(404);
         assertThat(delete(ann, expired).statusCode()).isEqualTo(404);
         chatRoom.deleteExpired();
-        assertThat(jdbc.sql("SELECT text FROM chat.texts").query(String.class).list()).containsExactly("kept");
+        assertThat(jdbc.sql("SELECT text FROM chat.revisions").query(String.class).list()).containsExactly("kept");
         assertThat(jdbc.sql("SELECT count(*) FROM chat.messages").query(Long.class).single()).isEqualTo(1);
     }
 

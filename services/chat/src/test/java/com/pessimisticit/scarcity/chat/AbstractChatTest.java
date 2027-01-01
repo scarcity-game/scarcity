@@ -119,11 +119,11 @@ abstract class AbstractChatTest {
     }
 
     long stored(String game, String text, Duration age) {
-        return jdbc.sql("WITH message AS (INSERT INTO chat.messages (game_id, user_id, username, version, sent_at) "
+        return jdbc.sql("WITH message AS (INSERT INTO chat.messages (game_id, user_id, speaker, revision, sent_at) "
                         + "VALUES (?, 'someone', 'someone', 1, now() - make_interval(secs => ?)) "
-                        + "RETURNING id, version, user_id, sent_at) "
-                        + "INSERT INTO chat.texts (message_id, version, user_id, text, written_at) "
-                        + "SELECT id, version, user_id, ?, sent_at FROM message RETURNING message_id")
+                        + "RETURNING id, revision, user_id, sent_at) "
+                        + "INSERT INTO chat.revisions (message_id, revision, user_id, text, written_at) "
+                        + "SELECT id, revision, user_id, ?, sent_at FROM message RETURNING message_id")
                 .params(game, (double) age.toSeconds(), text)
                 .query(Long.class)
                 .single();

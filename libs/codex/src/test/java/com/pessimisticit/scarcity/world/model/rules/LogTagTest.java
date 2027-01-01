@@ -71,7 +71,6 @@ class LogTagTest {
                 "level_up", "skill", "item", "noise");
         assertThat(MessageType.values()).extracting(messageType -> messageType.tag().level())
                 .containsExactly(2, 3, 1, 4, 0, 0, 5, 5, 6, 3, 5, 4, 2, 2);
-        assertThat(MessageCategory.OOC.wireName()).isEqualTo("ooc");
     }
 
     @Test

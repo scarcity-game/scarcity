@@ -8,11 +8,11 @@ import java.time.Instant;
  * {@code toString} leaves it out.
  */
 @JsonInclude(JsonInclude.Include.NON_NULL)
-public record ChatMessage(long id, int version, String username, String text, Instant sentAt, Instant editedAt,
+public record ChatMessage(long id, int revision, String speaker, String text, Instant sentAt, Instant editedAt,
         Instant deletedAt) {
 
     @Override
     public String toString() {
-        return "ChatMessage[id=" + id + ", version=" + version + "]";
+        return "ChatMessage[id=" + id + ", revision=" + revision + "]";
     }
 }

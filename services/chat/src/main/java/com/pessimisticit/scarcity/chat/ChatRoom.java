@@ -17,7 +17,7 @@ import tools.jackson.databind.node.ObjectNode;
 /**
  * The rooms, one per game. A change and its frame on the {@code chat} channel (docs/chat.md, "Live") are one
  * transaction, so subscribers hear exactly what was committed. A message is changed only under its row's lock, so no
- * version is lost or written twice.
+ * revision is lost or written twice.
  */
 @Service
 public class ChatRoom {
@@ -72,7 +72,7 @@ public class ChatRoom {
             return chatMessage;
         }
         countAgainstLimit(sender);
-        messageRepository.addText(id, messageText);
+        messageRepository.addRevision(id, messageText);
         return announce(gameId, id);
     }
 

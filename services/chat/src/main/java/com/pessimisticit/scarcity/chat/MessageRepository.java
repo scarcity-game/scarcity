@@ -12,7 +12,7 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
 /**
- * {@code chat.messages} and every text they have had, {@code chat.texts}. All times are the database's, so that
+ * {@code chat.messages} and every revision of their text, {@code chat.revisions}. All times are the database's, so that
  * every pod agrees on them.
  */
 @Repository
@@ -20,16 +20,16 @@ class MessageRepository {
 
     /** Each message with its latest text. */
     private static final String MESSAGES = """
-            SELECT m.id, m.version, m.username, CASE WHEN m.deleted_at IS NULL THEN t.text END AS text, m.sent_at,
-                   CASE WHEN t.version > 1 THEN t.written_at END AS edited_at, m.deleted_at
+            SELECT m.id, m.revision, m.speaker, CASE WHEN m.deleted_at IS NULL THEN t.text END AS text, m.sent_at,
+                   CASE WHEN t.revision > 1 THEN t.written_at END AS edited_at, m.deleted_at
             FROM chat.messages m CROSS JOIN LATERAL
-                 (SELECT version, text, written_at FROM chat.texts
-                  WHERE message_id = m.id ORDER BY version DESC LIMIT 1) t
+                 (SELECT revision, text, written_at FROM chat.revisions
+                  WHERE message_id = m.id ORDER BY revision DESC LIMIT 1) t
             """;
     /** Still kept, given the retention in seconds. */
     private static final String KEPT = "m.sent_at > statement_timestamp() - make_interval(secs => ?)";
     private static final RowMapper<ChatMessage> MESSAGE = (row, number) -> new ChatMessage(row.getLong("id"),
-            row.getInt("version"), row.getString("username"), row.getString("text"), instant(row, "sent_at"),
+            row.getInt("revision"), row.getString("speaker"), row.getString("text"), instant(row, "sent_at"),
             instant(row, "edited_at"), instant(row, "deleted_at"));
 
     private final JdbcClient jdbc;
@@ -47,7 +47,7 @@ class MessageRepository {
     Optional<Duration> waitFor(String userId, ChatProperties.Limit limit) {
         return jdbc.sql("""
                         SELECT extract(epoch FROM written_at + make_interval(secs => :window) - statement_timestamp())
-                        FROM chat.texts
+                        FROM chat.revisions
                         WHERE user_id = :user AND written_at > statement_timestamp() - make_interval(secs => :window)
                         ORDER BY written_at DESC OFFSET :newer LIMIT 1
                         """)
@@ -63,12 +63,12 @@ class MessageRepository {
     long insert(String gameId, Sender sender, MessageText messageText) {
         return jdbc.sql("""
                         WITH message AS (
-                            INSERT INTO chat.messages (game_id, user_id, username, version, sent_at)
-                            VALUES (?, ?, ?, 1, statement_timestamp()) RETURNING id, version, user_id, sent_at)
-                        INSERT INTO chat.texts (message_id, version, user_id, text, written_at)
-                        SELECT id, version, user_id, ?, sent_at FROM message RETURNING message_id
+                            INSERT INTO chat.messages (game_id, user_id, speaker, revision, sent_at)
+                            VALUES (?, ?, ?, 1, statement_timestamp()) RETURNING id, revision, user_id, sent_at)
+                        INSERT INTO chat.revisions (message_id, revision, user_id, text, written_at)
+                        SELECT id, revision, user_id, ?, sent_at FROM message RETURNING message_id
                         """)
-                .params(gameId, sender.userId(), sender.username(), messageText.value())
+                .params(gameId, sender.userId(), sender.speaker(), messageText.value())
                 .query(Long.class)
                 .single();
     }
@@ -89,22 +89,22 @@ class MessageRepository {
         return jdbc.sql(MESSAGES + "WHERE m.id = ?").param(id).query(MESSAGE).single();
     }
 
-    /** Gives a locked message its next version, with this text. */
-    void addText(long id, MessageText messageText) {
+    /** Gives a locked message its next revision, with this text. */
+    void addRevision(long id, MessageText messageText) {
         jdbc.sql("""
                         WITH message AS (
-                            UPDATE chat.messages SET version = version + 1 WHERE id = ?
-                            RETURNING id, version, user_id)
-                        INSERT INTO chat.texts (message_id, version, user_id, text, written_at)
-                        SELECT id, version, user_id, ?, statement_timestamp() FROM message
+                            UPDATE chat.messages SET revision = revision + 1 WHERE id = ?
+                            RETURNING id, revision, user_id)
+                        INSERT INTO chat.revisions (message_id, revision, user_id, text, written_at)
+                        SELECT id, revision, user_id, ?, statement_timestamp() FROM message
                         """)
                 .params(id, messageText.value())
                 .update();
     }
 
-    /** Gives a locked message its next, deleted, version; its texts stay. */
+    /** Gives a locked message its next, deleted, revision; its earlier ones stay. */
     void markDeleted(long id) {
-        jdbc.sql("UPDATE chat.messages SET version = version + 1, deleted_at = statement_timestamp() WHERE id = ?")
+        jdbc.sql("UPDATE chat.messages SET revision = revision + 1, deleted_at = statement_timestamp() WHERE id = ?")
                 .param(id)
                 .update();
     }
@@ -117,20 +117,21 @@ class MessageRepository {
                 .list();
     }
 
-    /** Empty if the game has no such message: a kept one has at least one text. */
+    /** Empty if the game has no such message: a kept one has at least one revision. */
     Optional<MessageHistory> historyOf(String gameId, long id, Duration retention) {
-        List<Row> rows = jdbc.sql("SELECT t.text, t.written_at, m.deleted_at FROM chat.messages m "
-                        + "JOIN chat.texts t ON t.message_id = m.id WHERE m.id = ? AND m.game_id = ? AND " + KEPT
-                        + " ORDER BY t.version")
+        List<Row> rows = jdbc.sql("SELECT t.revision, t.text, t.written_at, m.deleted_at FROM chat.messages m "
+                        + "JOIN chat.revisions t ON t.message_id = m.id WHERE m.id = ? AND m.game_id = ? AND " + KEPT
+                        + " ORDER BY t.revision")
                 .params(id, gameId, seconds(retention))
-                .query((row, number) -> new Row(new WrittenText(row.getString("text"), instant(row, "written_at")),
+                .query((row, number) -> new Row(
+                        new Revision(row.getInt("revision"), row.getString("text"), instant(row, "written_at")),
                         instant(row, "deleted_at")))
                 .list();
         return rows.stream().findFirst()
-                .map(first -> new MessageHistory(rows.stream().map(Row::writtenText).toList(), first.deletedAt()));
+                .map(first -> new MessageHistory(rows.stream().map(Row::revision).toList(), first.deletedAt()));
     }
 
-    /** Their texts go with them. */
+    /** Their revisions go with them. */
     int deleteOlderThan(Duration retention) {
         return jdbc.sql("DELETE FROM chat.messages WHERE sent_at <= statement_timestamp() - make_interval(secs => ?)")
                 .param(seconds(retention))
@@ -146,6 +147,6 @@ class MessageRepository {
         return time == null ? null : time.toInstant();
     }
 
-    private record Row(WrittenText writtenText, Instant deletedAt) {
+    private record Row(Revision revision, Instant deletedAt) {
     }
 }

@@ -125,18 +125,18 @@ class SubscriptionsIntegrationTest {
 
     // ---- chat ----
 
-    static String chatFrame(String game, int version) {
-        return "{\"type\":\"chat\",\"game\":\"" + game + "\",\"message\":{\"id\":7,\"version\":" + version
-                + ",\"username\":\"ann\",\"text\":\"hi\"}}";
+    static String chatFrame(String game, int revision) {
+        return "{\"type\":\"chat\",\"game\":\"" + game + "\",\"message\":{\"id\":7,\"revision\":" + revision
+                + ",\"speaker\":\"ann\",\"text\":\"hi\"}}";
     }
 
     void chat(String frame) {
         tx.executeWithoutResult(status -> channelPublisher.publish(Channel.CHAT, frame));
     }
 
-    static void awaitChat(WsClient client, String game, int version) throws Exception {
+    static void awaitChat(WsClient client, String game, int revision) throws Exception {
         client.await(frame -> game.equals(frame.path("game").asText())
-                && frame.path("message").path("version").asInt() == version, 8000);
+                && frame.path("message").path("revision").asInt() == revision, 8000);
     }
 
     static List<String> chats(WsClient client) {
@@ -159,9 +159,9 @@ class SubscriptionsIntegrationTest {
         WsClient inTwo = authed();
         subscribe(inTwo, areaId(701), two);
 
-        for (int version = 1; version <= 2; version++) {
-            chat(chatFrame(one, version));
-            chat(chatFrame(two, version));
+        for (int revision = 1; revision <= 2; revision++) {
+            chat(chatFrame(one, revision));
+            chat(chatFrame(two, revision));
         }
 
         awaitChat(inOne, one, 2);
