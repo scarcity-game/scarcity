@@ -6,40 +6,54 @@ the world hears it.
 
 There is **one room for every signed-in user**, whatever game or area they look at.
 `services/chat` owns the messages (schema `chat`); `subscriptions` passes them on.
+There are no roles: **a user edits and deletes their own messages, and nobody else's.**
 
 ## A message
-`{"id":<integer>,"username":"…","text":"…","sentAt":"<ISO 8601 UTC>"}`
+`{"id":<integer>,"version":<integer>,"username":"…","text":"…","sentAt":"<ISO 8601 UTC>","editedAt":"…","deletedAt":"…"}`
 
-- `id` rises with every message. It is the order and the identity: a client that gets one
-  twice keeps one. A lower id may arrive after a higher one.
-- `username` is the sender's, from the JWT when it was sent.
+- `id` rises with every message. It is the order and the identity. A lower id may arrive
+  after a higher one.
+- `version` is 1 when sent and +1 with each edit and the deletion. Of two copies of a
+  message, the higher version is the message.
+- `username` is the sender's, from the JWT when it was sent. Names are unique and never
+  change, so a client knows its user's own messages by it; the server checks the JWT's `sub`.
 - `text` is plain text, 1 to 500 code points after trimming, with no control characters: line breaks and
   tabs become spaces. A client shows it as text, never as markup.
+- `editedAt` is left out of a message that was never edited.
+- **A deletion is soft.** The message keeps its place, with `deletedAt` and without `text`. It
+  can't be edited or brought back.
+
+## History
+**Every version of a message's text stays readable by every signed-in user**, those of a
+deleted message too, as long as the message is kept. A client says so where a user deletes.
 
 ## HTTP
 Every request needs a user's JWT (`401` without one, `403` for a service token).
 
 |Method|Path|Request|Response|
 |---|---|---|---|
-|GET|`/api/chat/messages`| |`200 {"messages":[…],"mayDelete":<bool>}`: the newest 100, oldest first|
-|POST|`/api/chat/messages`|`{"text":"…"}`|`201` and the message; `400` invalid text; `429` with `Retry-After` over the limit|
-|DELETE|`/api/chat/messages/{id}`| |`204`, also when it is already gone; `403` unless the user is an admin|
+|GET|`/api/chat/messages`| |`200 {"messages":[…]}`: the newest 100, deleted ones included, oldest first|
+|POST|`/api/chat/messages`|`{"text":"…"}`|`201` and the message|
+|PUT|`/api/chat/messages/{id}`|`{"text":"…"}`|`200` and the message; the same text again changes nothing; `409` when it is deleted|
+|DELETE|`/api/chat/messages/{id}`| |`200` and the message, also when it is deleted already|
+|GET|`/api/chat/messages/{id}/history`| |`200 {"texts":[{"text":"…","writtenAt":"…"}],"deletedAt":"…"}`: every text it has had, oldest first; `deletedAt` only if it is deleted|
 
-- **Limit:** 5 messages in 10 s for each user, over every pod.
-- **Admins** are the usernames in the service's configuration. `mayDelete` says whether the
-  caller is one.
-- **Kept for 30 days.** An older message is never served, and is deleted soon after.
+- `400` for an invalid text, `403` for another user's message, `404` for one that isn't there.
+- **Limit:** 5 messages and edits together in 10 s for each user, over every pod; then `429`
+  with `Retry-After`.
+- **Kept for 30 days** from `sentAt`, whatever was edited since. An older message and its
+  history are never served, and are deleted for good soon after.
 
 ## Live
 Sent in the transaction that changes the room, on the Postgres channel `chat`; the payload is
 the WebSocket frame itself. `subscriptions` passes it unchanged to every socket a user has
 authenticated, subscribed to an area or not. Service sockets get none.
 
-- `{"type":"chat","message":{…}}`: a new message, to its sender too.
-- `{"type":"chat-deleted","id":<integer>}`: a message an admin deleted.
+`{"type":"chat","message":{…}}` is a message as it is now: a new one, an edited one or a deleted
+one. Its sender gets it too.
 
 Frames can be lost (a closed socket, a lost `NOTIFY`) and nothing repairs them. So a client
-loads `GET` after **every** `ready` frame, and what it returns replaces everything it holds
-from the oldest returned id up, except messages that arrived since it asked.
+loads `GET` after **every** `ready` frame, and merges whatever it gets, from either, by id and
+version.
 
 A message's text never goes in a log line, span or metric.
