@@ -276,6 +276,25 @@ public interface Tessellation {
         }
     }
 
+    /** {@code tiling} with cells of mean area {@code side²}, whatever side it is asked for: one with its own. */
+    record Sized(Tessellation tiling, double side) implements Tessellation {
+
+        @Override
+        public String type() {
+            return tiling.type();
+        }
+
+        @Override
+        public Map<String, Object> params(double width, double height, double asked) {
+            return tiling.params(width, height, side);
+        }
+
+        @Override
+        public CellGraph make(double width, double height, double asked, Chance chance) {
+            return tiling.make(width, height, side, chance);
+        }
+    }
+
     /**
      * A tiling of cells of one edge, {@link #edge()} in units of {@code side}: its log parameters are the box and that
      * edge.

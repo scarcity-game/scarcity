@@ -3,6 +3,7 @@ package com.pessimisticit.scarcity.world.seed;
 import com.pessimisticit.scarcity.world.gen.Chance;
 import com.pessimisticit.scarcity.world.gen.Generator;
 import com.pessimisticit.scarcity.world.gen.Layout;
+import com.pessimisticit.scarcity.world.gen.NoCave;
 import com.pessimisticit.scarcity.world.gen.Outline;
 import com.pessimisticit.scarcity.world.gen.WorldGen;
 import com.pessimisticit.scarcity.world.model.Materials;
@@ -32,12 +33,6 @@ record Grounds(AreaShape.Ranges ranges, SpawnTable spawnTable) {
      * bedrock ({@link Materials#BEDROCK}).
      */
     private static final List<Outline> OUTLINES = List.of(Outline.Polygon.DEFAULT, Outline.Star.DEFAULT);
-
-    /**
-     * How much longer each side of the box of an area with a fortress is, for the cave round it: 1.5 times the floor.
-     * Its mobs, finds and scenery are still counted for the box drawn.
-     */
-    private static final double FORTRESS_GROWTH = Math.sqrt(1.5);
 
     /**
      * A ground of {@code way} with at least the branch's {@code minFloorArea} of floor and room for all of the
@@ -97,16 +92,27 @@ record Grounds(AreaShape.Ranges ranges, SpawnTable spawnTable) {
             return null;
         }
         double passerRadius = population.get().passerRadius(GeneratedAreas.PASSER_RADIUS);
-        AreaShape.Box grown = way != Strategy.FORTRESS || large ? box
-                : new AreaShape.Box(box.width() * FORTRESS_GROWTH, box.height() * FORTRESS_GROWTH);
-        AreaShape shape = grown.shape(chance, passerRadius, ranges);
+        AreaShape shape = box.shape(chance, passerRadius, ranges);
         Optional<Laying> laying = laying(way, shape, population.get(), passerRadius, chance);
         return laying.map(as -> {
-            Layout layout = new WorldGen(as.tessellation(), as.generator())
-                    .make(as.frame(), stairs, passerRadius, rng);
-            AreaShape laid = new AreaShape(shape.width(), shape.height(), as.frame().side());
-            return new Ground(box, population.get(), passerRadius, laid, as, layout);
+            Optional<Layout> layout = laid(as, stairs, passerRadius, rng);
+            AreaShape laid = new AreaShape(as.frame().width(), as.frame().height(), as.frame().side());
+            return layout.map(made -> new Ground(box, population.get(), passerRadius, laid, as, made)).orElse(null);
         }).filter(Ground::clearOfGuards).filter(Ground::clearOfAltar).orElse(null);
+    }
+
+    /** The layout of {@code laying}; empty when what it has inlaid leaves no cave with room round it. */
+    private static Optional<Layout> laid(Laying laying, WorldGen.StairCount stairs, double passerRadius,
+            RandomGenerator rng) {
+        try {
+            return Optional.of(new WorldGen(laying.tessellation(), laying.generator())
+                    .make(laying.frame(), stairs, passerRadius, rng));
+        } catch (NoCave noCave) {
+            if (laying.site() == null) {
+                throw noCave;
+            }
+            return Optional.empty();
+        }
     }
 
     /** How {@code way} lays out {@code shape}; empty when what it has inlaid doesn't fit. */

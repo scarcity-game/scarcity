@@ -12,13 +12,10 @@ import java.util.List;
  */
 record Strategy(String name, TessellationOf tessellation, Openness openness, double weight) {
 
-    /** With the others' sum of 13, an altar's way is 1 in 10 areas of a branch that has altars and fortresses. */
+    /** With the others' sum of 13, an altar's way is about 1 in 10 areas of a branch that has altars and fortresses. */
     private static final double ALTAR_WEIGHT = 5.0 / 3;
-    /**
-     * More than 1 in 10: a fortress has no room on a floor with big mobs, as deep floors often are, so some of the
-     * areas drawn this way are plain ones.
-     */
-    private static final double FORTRESS_WEIGHT = 2.0;
+    /** A little more than 1 in 10: a few floors drawn this way have no room for a fortress and are plain ones. */
+    private static final double FORTRESS_WEIGHT = 1.75;
 
     /**
      * How likely each number of Lloyd relaxation rounds is for a Voronoi area (#424), indexed by the

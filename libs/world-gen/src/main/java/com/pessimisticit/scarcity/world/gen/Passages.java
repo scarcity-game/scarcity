@@ -50,8 +50,10 @@ final class Passages {
     BitSet join(double need) {
         // Each round joins one region to another or fills it in, so there are never more rounds than cells.
         int rounds = Math.max(ROUNDS, graph.size());
+        Navigation navigation = null;
         for (int round = 0; round < rounds; round++) {
-            List<BitSet> regions = new Navigation(graph, open, need).regions().stream()
+            navigation = navigation == null ? new Navigation(graph, open, need) : navigation.again();
+            List<BitSet> regions = navigation.regions().stream()
                     .filter(region -> anchors == null || region.intersects(anchors) && !apart.contains(region))
                     .toList();
             if (regions.isEmpty()) {

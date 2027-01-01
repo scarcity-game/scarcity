@@ -49,10 +49,16 @@ sealed interface InlaidSite permits AltarSite, FortressSite {
         return position.distanceTo(middle()) < altarRadius() + radius;
     }
 
-    /** {@code layout} with its floor cells floored with {@link #FLOOR}. */
+    /** The solid cell {@code cell} of the area as this has it. */
+    default Cell built(Cell cell) {
+        return cell;
+    }
+
+    /** {@code layout} with its floor cells floored with {@link #FLOOR}, its others {@link #built}. */
     default Layout paved(Layout layout) {
         List<Cell> cells = layout.cells().stream()
-                .map(cell -> cell.kind().open() && patch().covers(cell.position()) ? cell.withFloor(FLOOR) : cell)
+                .map(cell -> !cell.kind().open() ? built(cell)
+                        : patch().covers(cell.position()) ? cell.withFloor(FLOOR) : cell)
                 .toList();
         return new Layout(layout.walls(), cells, layout.outer(), layout.openCells(), layout.ups(), layout.downs(),
                 layout.spawns());

@@ -280,12 +280,15 @@ record Furnishing(SpawnTable spawnTable, double widest) {
         private final Set<String> used;
         /** For each radius a mover may have, the cells shut to it. */
         private final Map<Double, Set<String>> shut;
+        /** For each radius, the cells in reach with those shut; found when first asked for. */
+        private final Map<Double, Set<String>> reached;
 
         Ways(Layout layout, List<Position> taken) {
             this.open = layout.cells().stream().filter(cell -> cell.kind().open()).toList();
             this.reach = new Reach(layout);
             this.used = taken.stream().map(at -> OpenFloor.at(open, at).id()).collect(Collectors.toSet());
             this.shut = new HashMap<>();
+            this.reached = new HashMap<>();
             shut.put(GeneratedAreas.PASSER_RADIUS, Set.of());
             shut.put(widest, Set.of());
         }
@@ -293,6 +296,7 @@ record Furnishing(SpawnTable spawnTable, double widest) {
         /** Notes that a solid piece of {@code pieceRadius} stands {@code at} there. */
         void shut(Position at, double pieceRadius) {
             shut.replaceAll((radius, _) -> shutBy(at, pieceRadius, radius));
+            reached.clear();
         }
 
         /** Whether pieces of {@code kinds} by turns may stand at all of {@code places}. */
@@ -305,6 +309,7 @@ record Furnishing(SpawnTable spawnTable, double widest) {
                 shut(places.get(each), pieceRadius);
             }
             shut.putAll(before);
+            reached.clear();
             return open;
         }
 
@@ -312,9 +317,17 @@ record Furnishing(SpawnTable spawnTable, double widest) {
         boolean shutsNoWay(Position at, double pieceRadius) {
             return shut.keySet().stream().allMatch(radius -> {
                 Set<String> now = shutBy(at, pieceRadius, radius);
-                Set<String> wanted = reach.cells(radius, shut.get(radius));
+                if (!Collections.disjoint(now, used)) {
+                    return false;
+                }
+                // Nothing more shut leaves all in reach that was.
+                if (now.size() == shut.get(radius).size()) {
+                    return true;
+                }
+                Set<String> wanted = new HashSet<>(reached.computeIfAbsent(radius,
+                        _ -> reach.cells(radius, shut.get(radius))));
                 wanted.removeAll(now);
-                return Collections.disjoint(now, used) && reach.cells(radius, now).containsAll(wanted);
+                return reach.cells(radius, now).containsAll(wanted);
             });
         }
 

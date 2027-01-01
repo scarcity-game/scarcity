@@ -72,6 +72,16 @@ record FortressSite(Fortress fortress) implements InlaidSite {
         return false;
     }
 
+    /**
+     * A fortress's wall is whole: a solid cell of it that touches no floor, as in a corner, is a wall like the others
+     * and not rock.
+     */
+    @Override
+    public Cell built(Cell cell) {
+        return cell.kind() == Cell.Kind.ROCK && patch().covers(cell.position())
+                ? cell.with(Cell.Kind.WALL, cell.polygon(), cell.neighbours(), null) : cell;
+    }
+
     /** Its walls are brick, or granite in a cave whose rock is brick. */
     @Override
     public List<Entity> walls(Layout layout, Material material, Material edge) {

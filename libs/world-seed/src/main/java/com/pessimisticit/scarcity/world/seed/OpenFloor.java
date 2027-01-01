@@ -8,6 +8,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.random.RandomGenerator;
 
@@ -22,7 +23,7 @@ final class OpenFloor {
 
     private final Layout layout;
     private final List<Cell> cells;
-    private final List<Cell> walls;
+    private final List<Bounded> walls;
 
     /**
      * What a point must keep.
@@ -36,7 +37,7 @@ final class OpenFloor {
     OpenFloor(Layout layout) {
         this.layout = layout;
         this.cells = layout.cells().stream().filter(cell -> cell.kind().open()).toList();
-        this.walls = layout.cells().stream().filter(cell -> cell.kind() == Cell.Kind.WALL).toList();
+        this.walls = layout.cells().stream().filter(cell -> cell.kind() == Cell.Kind.WALL).map(Bounded::of).toList();
     }
 
     /** Its cells, in the layout's order. */
@@ -46,12 +47,30 @@ final class OpenFloor {
 
     /** The one of {@code cells} that {@code point} is in, or the nearest. */
     static Cell at(Collection<Cell> cells, Position point) {
-        return cells.stream().min(Comparator.comparingDouble(cell -> cell.distanceTo(point))).orElseThrow();
+        Cell nearest = null;
+        double least = Double.POSITIVE_INFINITY;
+        for (Cell cell : cells) {
+            double distance = cell.distanceTo(point);
+            if (distance == 0.0) {
+                return cell;
+            }
+            if (distance < least) {
+                nearest = cell;
+                least = distance;
+            }
+        }
+        return Objects.requireNonNull(nearest);
     }
 
     /** From {@code point} to the nearest wall, in metres. */
     double clearance(Position point) {
-        return walls.stream().mapToDouble(wall -> wall.distanceTo(point)).min().orElse(Double.POSITIVE_INFINITY);
+        double least = Double.POSITIVE_INFINITY;
+        for (Bounded wall : walls) {
+            if (wall.within(point, least)) {
+                least = Math.min(least, wall.cell().distanceTo(point));
+            }
+        }
+        return least;
     }
 
     /** A point of {@code cell}, any alike, with what it needs beside {@code taken}; empty if none tried has it. */

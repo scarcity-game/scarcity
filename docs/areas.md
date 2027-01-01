@@ -141,7 +141,7 @@ mover is inside the floor.
 
 | key | meaning |
 |---|---|
-| `kind` | `floor`: open. `wall`: solid, sharing an edge or a vertex with a floor cell; exactly one `wall` entity stands on it. `rock`: solid and touching no floor; it has no entity |
+| `kind` | `floor`: open. `wall`: solid, sharing an edge or a vertex with a floor cell, or part of a fortress ("Fortresses"), which is built all through; exactly one `wall` entity stands on it. `rock`: other solid cells; it has no entity |
 | `polygon` | as an entity's, but a vertex may lie on the straight line between its neighbours |
 | `position` | the polygon's centroid, written by the server |
 | `neighbours` | one entry per edge, in order: entry `i` is the edge from vertex `i` to the next. `cell` is the cell across it, absent where the tiling ends. `width` is present only between two floor cells |

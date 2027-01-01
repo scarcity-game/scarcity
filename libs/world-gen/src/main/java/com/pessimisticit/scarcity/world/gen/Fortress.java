@@ -28,7 +28,7 @@ public record Fortress(Patch patch, Hexes hexes, Rooms rooms, List<Gate> gates) 
     /** How far from a gate's line the middle of a cell of it is at most, in edges. */
     private static final double HALF_GATE = 1.5;
     /** How far from the patch the middle of a cell of the cleared ground round it is at most, in edges. */
-    private static final double CLEARED = 2.2;
+    private static final double CLEARED = 2.5;
     /** The radius of the open ground before a gate: in edges, but no less than this many metres. */
     private static final double FORECOURT = 2.5;
     /** How far beyond a narrow passer's way a door's sides are at least, in metres. */
@@ -50,7 +50,15 @@ public record Fortress(Patch patch, Hexes hexes, Rooms rooms, List<Gate> gates) 
      * made for, of radius {@code passerRadius}, must pass it.
      */
     public static double leastSide(double passerRadius) {
-        return Math.max(WorldGen.cellSize(passerRadius),
+        return Math.max(WorldGen.cellSize(passerRadius), roomSide(passerRadius));
+    }
+
+    /**
+     * The cell side of the rooms' tiling: the least with such doors. Rooms of a big passer are of smaller cells than
+     * the cave's, which must fit it in a single cell of any tiling.
+     */
+    static double roomSide(double passerRadius) {
+        return Math.max(WorldGen.MIN_CELL,
                 (2 * (passerRadius + WorldGen.MARGIN) + DOOR_SPARE) / Tessellation.Rhombitrihexagonal.EDGE);
     }
 
@@ -65,12 +73,15 @@ public record Fortress(Patch patch, Hexes hexes, Rooms rooms, List<Gate> gates) 
             throw new IllegalArgumentException("fortress: cell side " + side + " m is below " + leastSide(passerRadius)
                     + " m, the least with doors a passer of radius " + passerRadius + " m fits through");
         }
-        return new FortressDraft(outline, side).draw(chance);
+        return new FortressDraft(outline, side, roomSide(passerRadius)).draw(chance);
     }
 
-    /** {@code outer} with this fortress' tiling in its patch. */
+    /** {@code outer} with this fortress' tiling, of its own cell side, in its patch. */
     public Tessellation tessellation(Tessellation outer) {
-        return new Tessellation.Inlaid(outer, new Tessellation.Rhombitrihexagonal(hexes.anchor()), patch);
+        return new Tessellation.Inlaid(outer,
+                new Tessellation.Sized(new Tessellation.Rhombitrihexagonal(hexes.anchor()),
+                        hexes.edge() / Tessellation.Rhombitrihexagonal.EDGE),
+                patch);
     }
 
     /** Whether the cell of the patch with its middle at {@code position} is open floor. */

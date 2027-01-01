@@ -95,6 +95,19 @@ public record ConvexOutline(List<Position> vertices) {
         return best;
     }
 
+    /** Whether {@code segment} comes nearer than {@code reach}: {@code distance(segment) < reach}, but sooner. */
+    public boolean nearer(Segment segment, double reach) {
+        if (covers(segment.from()) || covers(segment.to())) {
+            return 0.0 < reach;
+        }
+        for (int i = 0; i < vertices.size(); i++) {
+            if (segment.distance(edge(i)) < reach) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /** The edge from vertex {@code i} to the next. */
     public Segment edge(int i) {
         return new Segment(vertices.get(i), vertices.get((i + 1) % vertices.size()));
