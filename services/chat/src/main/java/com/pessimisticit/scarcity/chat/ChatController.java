@@ -21,28 +21,33 @@ import tools.jackson.databind.ObjectMapper;
 
 /** docs/chat.md, "HTTP". {@link SecurityConfig} lets only users in. */
 @RestController
-@RequestMapping("/api/chat/messages")
+@RequestMapping("/api/chat/games/{gameId}/messages")
 class ChatController {
 
     /** Far above 500 code points with every one escaped. */
     private static final int MAX_BODY_BYTES = 64 * 1024;
 
     private final ChatRoom chatRoom;
+    private final GameDirectory gameDirectory;
     private final ObjectMapper json;
 
-    ChatController(ChatRoom chatRoom, ObjectMapper json) {
+    ChatController(ChatRoom chatRoom, GameDirectory gameDirectory, ObjectMapper json) {
         this.chatRoom = chatRoom;
+        this.gameDirectory = gameDirectory;
         this.json = json;
     }
 
     @GetMapping
-    Listing newest() {
-        return new Listing(chatRoom.newest());
+    Listing newest(@AuthenticationPrincipal Jwt jwt, @PathVariable("gameId") String gameId) {
+        gameDirectory.require(gameId, jwt.getTokenValue());
+        return new Listing(chatRoom.newest(gameId));
     }
 
     @GetMapping("/{id}/history")
-    MessageHistory historyOf(@PathVariable("id") long id) {
-        return chatRoom.historyOf(id);
+    MessageHistory historyOf(@AuthenticationPrincipal Jwt jwt, @PathVariable("gameId") String gameId,
+            @PathVariable("id") long id) {
+        gameDirectory.require(gameId, jwt.getTokenValue());
+        return chatRoom.historyOf(gameId, id);
     }
 
     /**
@@ -51,19 +56,24 @@ class ChatController {
      */
     @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
     @ResponseStatus(HttpStatus.CREATED)
-    ChatMessage post(@AuthenticationPrincipal Jwt jwt, InputStream body) throws IOException {
-        return chatRoom.post(sender(jwt), text(body.readNBytes(MAX_BODY_BYTES)));
+    ChatMessage post(@AuthenticationPrincipal Jwt jwt, @PathVariable("gameId") String gameId, InputStream body)
+            throws IOException {
+        gameDirectory.require(gameId, jwt.getTokenValue());
+        return chatRoom.post(gameId, sender(jwt), text(body.readNBytes(MAX_BODY_BYTES)));
     }
 
     @PutMapping(path = "/{id}", consumes = MediaType.APPLICATION_JSON_VALUE)
-    ChatMessage edit(@AuthenticationPrincipal Jwt jwt, @PathVariable("id") long id, InputStream body)
-            throws IOException {
-        return chatRoom.edit(id, sender(jwt), text(body.readNBytes(MAX_BODY_BYTES)));
+    ChatMessage edit(@AuthenticationPrincipal Jwt jwt, @PathVariable("gameId") String gameId,
+            @PathVariable("id") long id, InputStream body) throws IOException {
+        gameDirectory.require(gameId, jwt.getTokenValue());
+        return chatRoom.edit(gameId, id, sender(jwt), text(body.readNBytes(MAX_BODY_BYTES)));
     }
 
     @DeleteMapping("/{id}")
-    ChatMessage delete(@AuthenticationPrincipal Jwt jwt, @PathVariable("id") long id) {
-        return chatRoom.delete(id, sender(jwt));
+    ChatMessage delete(@AuthenticationPrincipal Jwt jwt, @PathVariable("gameId") String gameId,
+            @PathVariable("id") long id) {
+        gameDirectory.require(gameId, jwt.getTokenValue());
+        return chatRoom.delete(gameId, id, sender(jwt));
     }
 
     private MessageText text(byte[] body) {

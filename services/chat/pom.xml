@@ -13,12 +13,17 @@
 
   <artifactId>scarcity-chat</artifactId>
   <name>scarcity-chat</name>
-  <description>Player chat (OOC): one room for every signed-in user.</description>
+  <description>Player chat (OOC): one room per game.</description>
 
   <dependencies>
     <dependency>
       <groupId>org.springframework.boot</groupId>
       <artifactId>spring-boot-starter-webmvc</artifactId>
+    </dependency>
+    <!-- world's resource API. -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-restclient</artifactId>
     </dependency>
     <dependency>
       <groupId>org.springframework.boot</groupId>

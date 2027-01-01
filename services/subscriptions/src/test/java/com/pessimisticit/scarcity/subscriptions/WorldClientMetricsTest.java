@@ -60,12 +60,14 @@ class WorldClientMetricsTest {
     void uriTagIsTheTemplateForEveryArea() {
         worldClient.fetch("area:one", "t");
         worldClient.fetch("area:two", "t");
+        assertThat(worldClient.gameOf("area:one", "t")).as("world lists none").isNull();
 
         Set<String> uris = meterRegistry.find("http.client.requests").timers().stream()
                 .map(timer -> timer.getId().getTag("uri"))
                 .collect(Collectors.toSet());
         assertThat(uris).containsExactlyInAnyOrder(
                 "/api/world/resources/{id}/versions",
-                "/api/world/resources/{id}");
+                "/api/world/resources/{id}",
+                "/api/world/resources?type=game&child={area}");
     }
 }

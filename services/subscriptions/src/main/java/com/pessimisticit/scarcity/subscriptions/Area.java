@@ -29,6 +29,8 @@ final class Area {
     private long upVersion;
     private final Object loadLock;
     private boolean loaded;
+    /** The game the area is in; null until loaded, or if world lists none. */
+    private String game;
     /** Subscribers that are loading and will join; keeps the area alive. */
     private int pending;
     private boolean retired;
@@ -59,6 +61,10 @@ final class Area {
 
     boolean loaded() {
         return loaded;
+    }
+
+    String game() {
+        return game;
     }
 
     boolean has(Client client) {
@@ -120,7 +126,8 @@ final class Area {
     }
 
     /** The first load. Batches that arrived while loading are already in the map: keep the max. */
-    void load(WorldClient.Loaded fetched) {
+    void load(WorldClient.Loaded fetched, String gameId) {
+        game = gameId;
         fetched.versions().forEach((entryId, version) -> versions.merge(entryId, version, Math::max));
         readHead(fetched);
         loaded = true;

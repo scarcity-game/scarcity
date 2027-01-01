@@ -60,26 +60,27 @@ class MessageRepository {
     }
 
     /** The new message's id. */
-    long insert(Sender sender, MessageText messageText) {
+    long insert(String gameId, Sender sender, MessageText messageText) {
         return jdbc.sql("""
                         WITH message AS (
-                            INSERT INTO chat.messages (user_id, username, version, sent_at)
-                            VALUES (?, ?, 1, statement_timestamp()) RETURNING id, version, user_id, sent_at)
+                            INSERT INTO chat.messages (game_id, user_id, username, version, sent_at)
+                            VALUES (?, ?, ?, 1, statement_timestamp()) RETURNING id, version, user_id, sent_at)
                         INSERT INTO chat.texts (message_id, version, user_id, text, written_at)
                         SELECT id, version, user_id, ?, sent_at FROM message RETURNING message_id
                         """)
-                .params(sender.userId(), sender.username(), messageText.value())
+                .params(gameId, sender.userId(), sender.username(), messageText.value())
                 .query(Long.class)
                 .single();
     }
 
     /**
-     * The sender's user id of a kept message, whose row is then locked until the transaction ends; empty if there
-     * is no such message. Read the message after this, to see what whoever held the lock before did.
+     * The sender's user id of a kept message of the game, whose row is then locked until the transaction ends; empty
+     * if the game has no such message. Read the message after this, to see what whoever held the lock before did.
      */
-    Optional<String> lock(long id, Duration retention) {
-        return jdbc.sql("SELECT user_id FROM chat.messages m WHERE id = ? AND " + KEPT + " FOR UPDATE")
-                .params(id, seconds(retention))
+    Optional<String> lock(String gameId, long id, Duration retention) {
+        return jdbc.sql("SELECT user_id FROM chat.messages m WHERE id = ? AND game_id = ? AND " + KEPT
+                        + " FOR UPDATE")
+                .params(id, gameId, seconds(retention))
                 .query(String.class)
                 .optional();
     }
@@ -108,20 +109,20 @@ class MessageRepository {
                 .update();
     }
 
-    /** The newest {@code history.size()} messages that are still kept, newest first. */
-    List<ChatMessage> newest(ChatProperties.History history) {
-        return jdbc.sql(MESSAGES + "WHERE " + KEPT + " ORDER BY m.id DESC LIMIT ?")
-                .params(seconds(history.retention()), history.size())
+    /** The game's newest {@code history.size()} messages that are still kept, newest first. */
+    List<ChatMessage> newest(String gameId, ChatProperties.History history) {
+        return jdbc.sql(MESSAGES + "WHERE m.game_id = ? AND " + KEPT + " ORDER BY m.id DESC LIMIT ?")
+                .params(gameId, seconds(history.retention()), history.size())
                 .query(MESSAGE)
                 .list();
     }
 
-    /** Empty if there is no such message: a kept one has at least one text. */
-    Optional<MessageHistory> historyOf(long id, Duration retention) {
+    /** Empty if the game has no such message: a kept one has at least one text. */
+    Optional<MessageHistory> historyOf(String gameId, long id, Duration retention) {
         List<Row> rows = jdbc.sql("SELECT t.text, t.written_at, m.deleted_at FROM chat.messages m "
-                        + "JOIN chat.texts t ON t.message_id = m.id WHERE m.id = ? AND " + KEPT
+                        + "JOIN chat.texts t ON t.message_id = m.id WHERE m.id = ? AND m.game_id = ? AND " + KEPT
                         + " ORDER BY t.version")
-                .params(id, seconds(retention))
+                .params(id, gameId, seconds(retention))
                 .query((row, number) -> new Row(new WrittenText(row.getString("text"), instant(row, "written_at")),
                         instant(row, "deleted_at")))
                 .list();

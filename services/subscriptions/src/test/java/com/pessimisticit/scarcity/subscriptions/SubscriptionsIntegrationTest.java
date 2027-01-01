@@ -4,6 +4,7 @@ import static com.pessimisticit.scarcity.subscriptions.TestSupport.JSON;
 import static com.pessimisticit.scarcity.subscriptions.TestSupport.WORLD;
 import static com.pessimisticit.scarcity.subscriptions.TestSupport.areaId;
 import static com.pessimisticit.scarcity.subscriptions.TestSupport.entityId;
+import static com.pessimisticit.scarcity.subscriptions.TestSupport.gameId;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.pessimisticit.scarcity.resourcemodel.ChangeBatch;
@@ -124,70 +125,114 @@ class SubscriptionsIntegrationTest {
 
     // ---- chat ----
 
-    static final String CHAT = "{\"type\":\"chat\",\"message\":{\"id\":7,\"username\":\"ann\",\"text\":\"hi\"}}";
-    static final String CHAT_DELETED =
-            "{\"type\":\"chat\",\"message\":{\"id\":7,\"version\":2,\"deletedAt\":\"2030-01-01T00:00:00Z\"}}";
+    static String chatFrame(String game, int version) {
+        return "{\"type\":\"chat\",\"game\":\"" + game + "\",\"message\":{\"id\":7,\"version\":" + version
+                + ",\"username\":\"ann\",\"text\":\"hi\"}}";
+    }
 
     void chat(String frame) {
         tx.executeWithoutResult(status -> channelPublisher.publish(Channel.CHAT, frame));
     }
 
-    void awaitChat(WsClient client, int version) throws Exception {
-        client.await(frame -> frame.path("message").path("version").asInt() == version, 8000);
+    static void awaitChat(WsClient client, String game, int version) throws Exception {
+        client.await(frame -> game.equals(frame.path("game").asText())
+                && frame.path("message").path("version").asInt() == version, 8000);
+    }
+
+    static List<String> chats(WsClient client) {
+        return client.raw.stream().filter(frame -> frame.startsWith("{\"type\":\"chat\"")).toList();
+    }
+
+    void subscribe(WsClient socket, String area, String game) throws Exception {
+        WORLD.games.put(area, game);
+        WORLD.area(area, 1, Map.of());
+        socket.send("{\"type\":\"subscribe\",\"area\":\"" + area + "\"}");
+        socket.awaitType("checksum");
     }
 
     @Test
-    void aUsersSocketGetsChatFramesUnchangedWithoutSubscribing() throws Exception {
-        WsClient user = authed();
+    void aGamesChatReachesOnlyTheSocketsInItsAreasUnchanged() throws Exception {
+        String one = gameId(700);
+        String two = gameId(701);
+        WsClient inOne = authed();
+        subscribe(inOne, areaId(700), one);
+        WsClient inTwo = authed();
+        subscribe(inTwo, areaId(701), two);
 
-        chat(CHAT);
-        chat(CHAT_DELETED);
+        for (int version = 1; version <= 2; version++) {
+            chat(chatFrame(one, version));
+            chat(chatFrame(two, version));
+        }
 
-        awaitChat(user, 2);
-        assertThat(user.raw).filteredOn(frame -> frame.contains("chat")).containsExactly(CHAT, CHAT_DELETED);
+        awaitChat(inOne, one, 2);
+        awaitChat(inTwo, two, 2);
+        assertThat(chats(inOne)).containsExactly(chatFrame(one, 1), chatFrame(one, 2));
+        assertThat(chats(inTwo)).containsExactly(chatFrame(two, 1), chatFrame(two, 2));
     }
 
     @Test
-    void aSocketGetsNoChatBeforeItsReady() throws Exception {
+    void everyAreaOfAGameIsInItsRoomAndASocketHearsItOnce() throws Exception {
+        String game = gameId(710);
+        WsClient first = authed();
+        subscribe(first, areaId(710), game);
+        WsClient second = authed();
+        subscribe(second, areaId(711), game);
+        WsClient both = authed();
+        subscribe(both, areaId(710), game);
+        subscribe(both, areaId(711), game);
+
+        chat(chatFrame(game, 1));
+        chat(chatFrame(game, 2));
+
+        for (WsClient socket : List.of(first, second, both)) {
+            awaitChat(socket, game, 2);
+            assertThat(chats(socket)).containsExactly(chatFrame(game, 1), chatFrame(game, 2));
+        }
+    }
+
+    @Test
+    void chatIsHeardFromSubscribedUntilUnsubscribed() throws Exception {
+        String game = gameId(720);
+        String area = areaId(720);
         WsClient witness = authed();
-        WsClient late = WsClient.connect(port);
+        subscribe(witness, area, game);
+        WsClient socket = authed();
 
-        chat(CHAT);
-        witness.awaitType("chat");
-        late.auth(TestSupport.validToken());
+        chat(chatFrame(game, 1));
+        awaitChat(witness, game, 1);
+        subscribe(socket, area, game);
+        chat(chatFrame(game, 2));
+        awaitChat(socket, game, 2);
+        socket.send("{\"type\":\"unsubscribe\",\"area\":\"" + area + "\"}");
+        socket.awaitType("unsubscribed");
+        chat(chatFrame(game, 3));
+        awaitChat(witness, game, 3);
+        socket.send("{\"type\":\"ping\"}");
+        socket.awaitType("pong");
 
-        assertThat(late.next().path("type").asText()).isEqualTo("ready");
-        chat(CHAT_DELETED);
-        assertThat(late.next().path("message").path("version").asInt()).isEqualTo(2);
+        assertThat(chats(socket)).containsExactly(chatFrame(game, 2));
+        assertThat(socket.seen).extracting(frame -> frame.path("type").asText())
+                .containsSubsequence("ready", "subscribed", "chat", "unsubscribed");
     }
 
     @Test
     void aServicesSocketGetsNoChat() throws Exception {
-        WsClient user = authed();
+        String game = gameId(730);
         WsClient service = WsClient.connect(port);
         service.auth(TestSupport.serviceToken("microbe"));
         service.awaitType("ready");
+        subscribe(service, areaId(730), game);
+        WsClient user = authed();
+        subscribe(user, areaId(730), game);
 
-        chat(CHAT);
+        chat(chatFrame(game, 1));
         // Once the second frame is out, the first one's fan-out is over.
-        chat(CHAT_DELETED);
-        awaitChat(user, 2);
+        chat(chatFrame(game, 2));
+        awaitChat(user, game, 2);
         service.send("{\"type\":\"ping\"}");
+        service.awaitType("pong");
 
-        assertThat(service.next().path("type").asText()).isEqualTo("pong");
-    }
-
-    @Test
-    void anAreaSocketGetsBothItsBatchesAndChat() throws Exception {
-        String area = areaId(700);
-        String entity = entityId(700);
-        WsClient socket = subscribedAuthed(area, 1, Map.of(entity, 1L));
-
-        chat(CHAT);
-        socket.awaitType("chat");
-        publish(area, entity, 2, 1.5);
-
-        assertThat(socket.awaitType("changes").path("area").asText()).isEqualTo(area);
+        assertThat(chats(service)).isEmpty();
     }
 
     // ---- auth ----

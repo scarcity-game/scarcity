@@ -24,15 +24,21 @@ import org.testcontainers.utility.DockerImageName;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
-/** One real Postgres (as in prod) and JWKS for the test JVM; each test starts with an empty room. */
+/** One real Postgres (as in prod), JWKS and stub world for the test JVM; each test starts with empty rooms. */
 abstract class AbstractChatTest {
 
     static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer(DockerImageName.parse("postgres:18.6"));
     static final Tokens TOKENS = new Tokens();
-    static final String MESSAGES = "/api/chat/messages";
+    static final StubWorld WORLD = new StubWorld();
+    static final String GAME = WORLD.newGame();
+    static final String MESSAGES = messages(GAME);
 
     static {
         POSTGRES.start();
+    }
+
+    static String messages(String game) {
+        return "/api/chat/games/" + game + "/messages";
     }
 
     @LocalServerPort
@@ -54,6 +60,8 @@ abstract class AbstractChatTest {
         registry.add("spring.datasource.username", POSTGRES::getUsername);
         registry.add("spring.datasource.password", POSTGRES::getPassword);
         registry.add("spring.security.oauth2.resourceserver.jwt.jwk-set-uri", TOKENS::jwksUri);
+        registry.add("scarcity.chat.world.url", WORLD::url);
+        registry.add("scarcity.chat.world.read-timeout", () -> "1s");
     }
 
     @BeforeEach
@@ -105,14 +113,18 @@ abstract class AbstractChatTest {
         return history(token).path("messages").valueStream().map(message -> message.path("text").asString()).toList();
     }
 
-    /** A message of someone's stored {@code age} ago, without going through the service. */
+    /** A message of someone's stored {@code age} ago in {@link #GAME}, without going through the service. */
     long stored(String text, Duration age) {
-        return jdbc.sql("WITH message AS (INSERT INTO chat.messages (user_id, username, version, sent_at) "
-                        + "VALUES ('someone', 'someone', 1, now() - make_interval(secs => ?)) "
+        return stored(GAME, text, age);
+    }
+
+    long stored(String game, String text, Duration age) {
+        return jdbc.sql("WITH message AS (INSERT INTO chat.messages (game_id, user_id, username, version, sent_at) "
+                        + "VALUES (?, 'someone', 'someone', 1, now() - make_interval(secs => ?)) "
                         + "RETURNING id, version, user_id, sent_at) "
                         + "INSERT INTO chat.texts (message_id, version, user_id, text, written_at) "
                         + "SELECT id, version, user_id, ?, sent_at FROM message RETURNING message_id")
-                .params((double) age.toSeconds(), text)
+                .params(game, (double) age.toSeconds(), text)
                 .query(Long.class)
                 .single();
     }

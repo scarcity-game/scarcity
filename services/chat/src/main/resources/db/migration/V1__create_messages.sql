@@ -1,6 +1,7 @@
--- The chat room (docs/chat.md).
+-- The chat rooms, one per game (docs/chat.md).
 CREATE TABLE messages (
     id         bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    game_id    text        NOT NULL,
     user_id    text        NOT NULL,
     username   text        NOT NULL,
     version    integer     NOT NULL,
@@ -20,5 +21,7 @@ CREATE TABLE texts (
 
 -- The rate limit counts one user's recent posts and edits.
 CREATE INDEX texts_user_written_at ON texts (user_id, written_at);
--- Expiry deletes by age. The newest messages are read from the primary key backwards.
+-- A game's newest messages are read from this backwards.
+CREATE INDEX messages_game_id ON messages (game_id, id);
+-- Expiry deletes by age.
 CREATE INDEX messages_sent_at ON messages (sent_at);

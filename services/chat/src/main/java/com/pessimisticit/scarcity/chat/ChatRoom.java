@@ -15,9 +15,9 @@ import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.node.ObjectNode;
 
 /**
- * The room. A change and its frame on the {@code chat} channel (docs/chat.md, "Live") are one transaction, so
- * subscribers hear exactly what was committed. A message is changed only under its row's lock, so no version is
- * lost or written twice.
+ * The rooms, one per game. A change and its frame on the {@code chat} channel (docs/chat.md, "Live") are one
+ * transaction, so subscribers hear exactly what was committed. A message is changed only under its row's lock, so no
+ * version is lost or written twice.
  */
 @Service
 public class ChatRoom {
@@ -37,23 +37,24 @@ public class ChatRoom {
         this.json = json;
     }
 
-    /** The newest messages, oldest first. */
-    List<ChatMessage> newest() {
-        return messageRepository.newest(chatProperties.history()).reversed();
+    /** The game's newest messages, oldest first. */
+    List<ChatMessage> newest(String gameId) {
+        return messageRepository.newest(gameId, chatProperties.history()).reversed();
     }
 
     /** Any user may read any message's. */
-    MessageHistory historyOf(long id) {
-        return messageRepository.historyOf(id, chatProperties.history().retention()).orElseThrow(ChatRoom::notFound);
+    MessageHistory historyOf(String gameId, long id) {
+        return messageRepository.historyOf(gameId, id, chatProperties.history().retention())
+                .orElseThrow(ChatRoom::notFound);
     }
 
     /**
      * @throws TooManyMessagesException over the sender's limit
      */
     @Transactional
-    public ChatMessage post(Sender sender, MessageText messageText) {
+    public ChatMessage post(String gameId, Sender sender, MessageText messageText) {
         countAgainstLimit(sender);
-        return announce(messageRepository.insert(sender, messageText));
+        return announce(gameId, messageRepository.insert(gameId, sender, messageText));
     }
 
     /**
@@ -62,8 +63,8 @@ public class ChatRoom {
      * @throws TooManyMessagesException over the sender's limit
      */
     @Transactional
-    public ChatMessage edit(long id, Sender sender, MessageText messageText) {
-        ChatMessage chatMessage = own(id, sender);
+    public ChatMessage edit(String gameId, long id, Sender sender, MessageText messageText) {
+        ChatMessage chatMessage = own(gameId, id, sender);
         if (chatMessage.deletedAt() != null) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "the message is deleted");
         }
@@ -72,18 +73,18 @@ public class ChatRoom {
         }
         countAgainstLimit(sender);
         messageRepository.addText(id, messageText);
-        return announce(id);
+        return announce(gameId, id);
     }
 
     /** Deleting a deleted message changes nothing. */
     @Transactional
-    public ChatMessage delete(long id, Sender sender) {
-        ChatMessage chatMessage = own(id, sender);
+    public ChatMessage delete(String gameId, long id, Sender sender) {
+        ChatMessage chatMessage = own(gameId, id, sender);
         if (chatMessage.deletedAt() != null) {
             return chatMessage;
         }
         messageRepository.markDeleted(id);
-        return announce(id);
+        return announce(gameId, id);
     }
 
     /** Every pod runs this; the rows go once. */
@@ -95,9 +96,9 @@ public class ChatRoom {
         }
     }
 
-    /** The sender's own message, locked for the rest of the transaction. */
-    private ChatMessage own(long id, Sender sender) {
-        String owner = messageRepository.lock(id, chatProperties.history().retention())
+    /** The sender's own message of the game, locked for the rest of the transaction. */
+    private ChatMessage own(String gameId, long id, Sender sender) {
+        String owner = messageRepository.lock(gameId, id, chatProperties.history().retention())
                 .orElseThrow(ChatRoom::notFound);
         if (!owner.equals(sender.userId())) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "the message is another user's");
@@ -113,9 +114,9 @@ public class ChatRoom {
     }
 
     /** Publishes the message as it is now, and returns it. */
-    private ChatMessage announce(long id) {
+    private ChatMessage announce(String gameId, long id) {
         ChatMessage chatMessage = messageRepository.get(id);
-        ObjectNode frame = json.createObjectNode().put("type", "chat");
+        ObjectNode frame = json.createObjectNode().put("type", "chat").put("game", gameId);
         frame.set("message", json.valueToTree(chatMessage));
         channelPublisher.publish(Channel.CHAT, json.writeValueAsString(frame));
         return chatMessage;

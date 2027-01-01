@@ -1,9 +1,9 @@
 # AGENTS.md: services/subscriptions
 
 Holds the clients' WebSockets and passes each one the change batches of its areas,
-unchanged, with a checksum on subscribe and at every `checksum-interval`. It passes the chat room's frames
-([`docs/chat.md`](../../docs/chat.md)) on to every user's socket the same way: the pod LISTENs on `chat` for as
-long as it runs, whatever is subscribed.
+unchanged, with a checksum on subscribe and at every `checksum-interval`. It passes each game's chat frames
+([`docs/chat.md`](../../docs/chat.md)) on the same way, to the users' sockets subscribed to an area of that game:
+the pod LISTENs on `chat` for as long as it runs, whatever is subscribed.
 Protocol: [`docs/websocket.md`](../../docs/websocket.md); versions and batches:
 [`docs/resources.md`](../../docs/resources.md). It owns no schema, never reads
 `world`'s tables and doesn't serve `/resources`. It listens only through
@@ -13,7 +13,8 @@ Protocol: [`docs/websocket.md`](../../docs/websocket.md); versions and batches:
 - The first subscriber of an area makes the pod LISTEN on the area's channel,
   **then** load the area from world, with that subscriber's JWT: its versions and
   log head (`/versions`) and the area itself, for `activeEntity`. In the other
-  order a batch could fall between the two. The last socket to leave drops it all.
+  order a batch could fall between the two. The area's game, for chat, is read then too and never again (an area
+  never changes games). The last socket to leave drops it all.
 - Batches keep the map current. An update, `created` or stub sets a version, never
   lowering it; `deleted` removes it. `activeEntity` follows the area's updates,
   never an older area version. Checksums come from the map, without calling world.

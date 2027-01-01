@@ -60,3 +60,8 @@ scarcity:
       size: 100
       retention: 30d
       cleanup-interval: 10m
+    # world's resource API, called with the caller's JWT.
+    world:
+      url: ${WORLD_URL:http://localhost:8080}
+      connect-timeout: 3s
+      read-timeout: 10s

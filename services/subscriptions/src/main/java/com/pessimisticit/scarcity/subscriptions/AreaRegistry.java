@@ -105,7 +105,7 @@ public class AreaRegistry {
 
     /** Caller holds the area's monitor: {@code subscribed}, {@code checksum} and the turn, in one critical section. */
     private void welcome(Area area, Client client) {
-        client.send(subscribed(area.id()));
+        client.subscribed(area.id(), area.game(), subscribed(area.id()));
         client.send(area.checksum(json));
         area.turnFrames(json, client).forEach(client::send);
     }
@@ -147,11 +147,14 @@ public class AreaRegistry {
             }
             // Before the load, so a batch committed while loading is received and merged (keeping the max).
             areaListens.listen(area);
-            WorldClient.Loaded fetched = spans.in("subscriptions.load-area", Map.of("area", area.id()),
-                    () -> worldClient.fetch(area.id(), token));
-            synchronized (area) {
-                area.load(fetched);
-            }
+            spans.in("subscriptions.load-area", Map.of("area", area.id()), () -> {
+                WorldClient.Loaded fetched = worldClient.fetch(area.id(), token);
+                String game = worldClient.gameOf(area.id(), token);
+                synchronized (area) {
+                    area.load(fetched, game);
+                }
+                return null;
+            });
         }
     }
 

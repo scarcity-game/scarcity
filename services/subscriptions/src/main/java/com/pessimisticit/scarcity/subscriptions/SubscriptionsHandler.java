@@ -44,13 +44,17 @@ public class SubscriptionsHandler extends TextWebSocketHandler {
         return clients.values();
     }
 
-    /** Passes a chat frame (docs/chat.md), unchanged, to every user's socket that has had its {@code ready}. */
+    /** Passes a chat frame (docs/chat.md), unchanged, to the users' sockets that are in its game's room. */
     void chat(String frame) {
+        JsonNode parsed = parse(frame);
+        if (parsed == null || !parsed.path("game").isTextual()) {
+            LOG.warn("chat frame without a game ignored");
+            return;
+        }
+        String game = parsed.get("game").asText();
         TextMessage message = text(frame);
         for (Client client : clients.values()) {
-            if (client.takesChat()) {
-                client.send(message);
-            }
+            client.chat(game, message);
         }
     }
 
@@ -91,7 +95,7 @@ public class SubscriptionsHandler extends TextWebSocketHandler {
             ready.put("type", "ready");
             ready.put("user", login.user());
             ready.put("username", login.username());
-            client.ready(text(ready.toString()));
+            client.send(text(ready.toString()));
         });
     }
 

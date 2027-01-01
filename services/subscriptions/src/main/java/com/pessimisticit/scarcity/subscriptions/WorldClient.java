@@ -10,8 +10,8 @@ import tools.jackson.databind.JsonNode;
 
 /**
  * Reads, from world's resource API with the subscribing user's JWT, what a subscription starts from: an
- * area's versions ({@code GET …/{area}/versions}, everything under the area) and the area itself (for its
- * {@code activeEntity}).
+ * area's versions ({@code GET …/{area}/versions}, everything under the area), the area itself (for its
+ * {@code activeEntity}) and the game it is in.
  */
 @Component
 public class WorldClient {
@@ -58,6 +58,19 @@ public class WorldClient {
             long areaVersion = areaNode.path("version").asLong();
             versions.merge(area, areaVersion, Math::max);
             return new Loaded(versions, logSeq, areaVersion, areaNode.get("activeEntity"));
+        } catch (RestClientResponseException e) {
+            throw new WorldException(e.getStatusCode().value(), "world answered " + e.getStatusCode().value(), e);
+        }
+    }
+
+    /**
+     * The id of the game that holds {@code area}, or null if world lists none. An area never moves to another, so this
+     * is read on the first load only.
+     */
+    public String gameOf(String area, String token) {
+        try {
+            JsonNode game = get("/api/world/resources?type=game&child={area}", token, area).path("items").path(0);
+            return game.path("id").isString() ? game.path("id").asString() : null;
         } catch (RestClientResponseException e) {
             throw new WorldException(e.getStatusCode().value(), "world answered " + e.getStatusCode().value(), e);
         }

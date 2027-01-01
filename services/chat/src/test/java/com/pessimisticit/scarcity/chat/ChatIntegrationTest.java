@@ -48,9 +48,99 @@ class ChatIntegrationTest extends AbstractChatTest {
     @Test
     void onlyTheNewestHundredAreServed() throws Exception {
         IntStream.rangeClosed(1, 105).forEach(number -> stored("message " + number, Duration.ofMinutes(1)));
+        String other = WORLD.newGame();
+        IntStream.rangeClosed(1, 105).forEach(number -> stored(other, "newer " + number, Duration.ofSeconds(1)));
 
         assertThat(texts(TOKENS.user("ann")))
                 .isEqualTo(IntStream.rangeClosed(6, 105).mapToObj(number -> "message " + number).toList());
+    }
+
+    @Test
+    void eachGameHasARoomOfItsOwn() throws Exception {
+        String ann = TOKENS.user("ann");
+        String other = WORLD.newGame();
+        try (ChatListener listener = new ChatListener()) {
+            JsonNode here = answer(post(ann, "here"));
+            JsonNode there = answer(send("POST", messages(other), ann, "{\"text\":\"there\"}"));
+            String elsewhere = messages(other) + "/" + here.path("id").asLong();
+
+            assertThat(send("PUT", elsewhere, ann, "{\"text\":\"moved\"}").statusCode()).isEqualTo(404);
+            assertThat(send("DELETE", elsewhere, ann, null).statusCode()).isEqualTo(404);
+            assertThat(send("GET", elsewhere + "/history", ann, null).statusCode()).isEqualTo(404);
+            assertThat(send("DELETE", elsewhere, TOKENS.user("bob"), null).statusCode())
+                    .as("not there, before it is somebody else's").isEqualTo(404);
+            assertThat(history(ann).path("messages").valueStream()).containsExactly(here);
+            assertThat(json.readTree(send("GET", messages(other), ann, null).body()).path("messages").valueStream())
+                    .containsExactly(there);
+            assertThat(listener.await(2)).map(json::readTree)
+                    .containsExactly(frame(here), frame(other, there));
+        }
+    }
+
+    @Test
+    void theLimitIsAUsersOverAllGames() throws Exception {
+        String ann = TOKENS.user("ann");
+        String other = WORLD.newGame();
+        for (int i = 0; i < 3; i++) {
+            assertThat(post(ann, "here").statusCode()).isEqualTo(201);
+        }
+        for (int i = 0; i < 2; i++) {
+            assertThat(send("POST", messages(other), ann, "{\"text\":\"there\"}").statusCode()).isEqualTo(201);
+        }
+
+        assertThat(post(ann, "sixth").statusCode()).isEqualTo(429);
+        assertThat(send("POST", messages(other), ann, "{\"text\":\"sixth\"}").statusCode()).isEqualTo(429);
+    }
+
+    @Test
+    void aGameThatWorldDoesNotShowIsNotFound() throws Exception {
+        String ann = TOKENS.user("ann");
+        String malformed = "game:not-a-uuid";
+        String area = "area:00000000-0000-4000-8000-000000000001";
+        for (String game : List.of(StubWorld.unknownGame(), malformed, area)) {
+            assertEveryRoute(ann, game, 404);
+        }
+        assertThat(WORLD.callsFor(malformed) + WORLD.callsFor(area)).as("no game's id: world isn't asked").isZero();
+        assertThat(jdbc.sql("SELECT count(*) FROM chat.messages").query(Long.class).single()).isZero();
+    }
+
+    @Test
+    void withoutAnAnswerFromWorldItIsUnavailableUntilThereIsOne() throws Exception {
+        String ann = TOKENS.user("ann");
+        String game = StubWorld.unknownGame();
+        for (int status : new int[] {500, 503, 401}) {
+            WORLD.answer(game, status);
+            assertEveryRoute(ann, game, 503);
+        }
+        WORLD.answer(game, 0);
+        assertThat(send("GET", messages(game), ann, null).statusCode()).as("too slow").isEqualTo(503);
+        WORLD.answer(game, 200);
+
+        assertThat(send("GET", messages(game), ann, null).statusCode()).isEqualTo(200);
+    }
+
+    @Test
+    void worldIsAskedWithTheCallersTokenAndAGameOnceFoundIsRemembered() throws Exception {
+        String ann = TOKENS.user("ann");
+        String game = WORLD.newGame();
+
+        send("GET", messages(game), ann, null);
+        send("GET", messages(game), TOKENS.user("bob"), null);
+
+        assertThat(WORLD.calls).filteredOn(call -> call.id().equals(game))
+                .containsExactly(new StubWorld.Call(game, "Bearer " + ann));
+    }
+
+    private void assertEveryRoute(String token, String game, int status) throws Exception {
+        long id = stored("stays", Duration.ZERO);
+        String one = messages(game) + "/" + id;
+        for (String[] request : new String[][] {{"GET", messages(game), null},
+                {"POST", messages(game), "{\"text\":\"x\"}"}, {"PUT", one, "{\"text\":\"x\"}"},
+                {"DELETE", one, null}, {"GET", one + "/history", null}}) {
+            assertThat(send(request[0], request[1], token, request[2]).statusCode())
+                    .as(request[0] + " " + request[1]).isEqualTo(status);
+        }
+        jdbc.sql("DELETE FROM chat.messages").update();
     }
 
     @Test
@@ -262,7 +352,11 @@ class ChatIntegrationTest extends AbstractChatTest {
     }
 
     private ObjectNode frame(JsonNode message) {
-        ObjectNode frame = json.createObjectNode().put("type", "chat");
+        return frame(GAME, message);
+    }
+
+    private ObjectNode frame(String game, JsonNode message) {
+        ObjectNode frame = json.createObjectNode().put("type", "chat").put("game", game);
         frame.set("message", message);
         return frame;
     }
@@ -286,7 +380,7 @@ class ChatIntegrationTest extends AbstractChatTest {
     void aPostThatRollsBackIsNeitherStoredNorAnnounced() throws Exception {
         try (ChatListener listener = new ChatListener()) {
             transactions.executeWithoutResult(status -> {
-                chatRoom.post(new Sender("someone", "someone"), MessageText.of("never"));
+                chatRoom.post(GAME, new Sender("someone", "someone"), MessageText.of("never"));
                 status.setRollbackOnly();
             });
             post(TOKENS.user("ann"), "committed");
