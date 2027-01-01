@@ -6,6 +6,7 @@ import java.util.BitSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.OptionalInt;
 import java.util.function.Predicate;
 
 /**
@@ -27,7 +28,7 @@ public record Fortress(Patch patch, Hexes hexes, Rooms rooms, List<Gate> gates) 
     /** How far from a gate's line the middle of a cell of it is at most, in edges. */
     private static final double HALF_GATE = 1.5;
     /** How far from the patch the middle of a cell of the cleared ground round it is at most, in edges. */
-    private static final double CLEARED = 1.5;
+    private static final double CLEARED = 2.2;
     /** The radius of the open ground before a gate: in edges, but no less than this many metres. */
     private static final double FORECOURT = 2.5;
     /** How far beyond a narrow passer's way a door's sides are at least, in metres. */
@@ -76,6 +77,15 @@ public record Fortress(Patch patch, Hexes hexes, Rooms rooms, List<Gate> gates) 
     public boolean floor(Position position) {
         return patch.distance(position) >= WALL * hexes.edge() && rooms.floor(hexes.of(position))
                 || gates.stream().anyMatch(gate -> inGate(gate, position));
+    }
+
+    /** The room the floor at {@code position} is in, by its number; none in a wall, a doorway or a gate. */
+    public OptionalInt roomAt(Position position) {
+        if (!floor(position) || gates.stream().anyMatch(gate -> inGate(gate, position))) {
+            return OptionalInt.empty();
+        }
+        List<Integer> own = hexes.of(position).stream().map(rooms.of()::get).distinct().toList();
+        return own.size() == 1 ? OptionalInt.of(own.getFirst()) : OptionalInt.empty();
     }
 
     private boolean inGate(Gate gate, Position position) {

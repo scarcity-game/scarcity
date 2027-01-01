@@ -22,7 +22,7 @@ record FortressDraft(List<Position> outline, double side) {
     /** How far a ring of hexagons reaches beyond the one inside it towards a side, in edges. */
     private static final double RING = (Math.sqrt(3) + 1) * Math.sqrt(3) / 2;
     /** The patch's share of the area in the outline: at least, and at most. */
-    private static final double LEAST_SHARE = 0.25;
+    private static final double LEAST_SHARE = 0.2;
     private static final double MOST_SHARE = 0.48;
     /** How many cells of cave are left between the patch's corners and the outline, at least, in cell sides. */
     private static final double BAND = 3.0;

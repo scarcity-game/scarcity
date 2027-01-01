@@ -174,6 +174,49 @@ function banner({ body, accent, detail }) {
     + `<path d="M -3.4 -8.5 L -3.4 8.5" fill="none" stroke="${accent}"/>` + poly('-0.8,0 1.6,-3.4 4,0 1.6,3.4', accent);
 }
 
+// What furnishes a fortress: plain wood and iron, quieter than what lives or lies there.
+
+/** A bed in two tiers, a pillow at one end of each. */
+function bunk({ body, accent, detail }) {
+  const bed = (y) => rect(-12, y, 24, 4.6, body) + rect(-11, y - 2.6, 17, 2.6, detail) + rect(6, y - 3.4, 5.4, 3.4, accent);
+  return bed(-4) + bed(8) + rect(-13.4, -11, 2.8, 25, body) + rect(10.6, -11, 2.8, 25, body);
+}
+
+/** Spears in a frame, a round shield leaning on it. */
+function weaponRack({ body, accent, detail }) {
+  const spear = (x) => `<path d="M ${x} 11 L ${x} -9" fill="none" stroke-width="2.4"/>` + poly(`${x - 2},-9 ${x},-14.4 ${x + 2},-9`, accent);
+  return [-8.5, -3, 2.5, 8].map(spear).join('') + rect(-12, -5, 24, 2.8, body) + rect(-12, 9.6, 24, 3.4, body)
+    + circle(4, 5, 7, detail) + circle(4, 5, 2.4, accent);
+}
+
+/** An upright cask, two hoops about it. */
+function barrel({ body, accent, detail }) {
+  return '<path d="M -8 -10 C -12.6 -3 -12.6 5 -8 12 L 8 12 C 12.6 5 12.6 -3 8 -10 Z" fill="' + body + '"/>'
+    + rect(-10.6, -5.6, 21.2, 2.8, accent) + rect(-10.6, 4.6, 21.2, 2.8, accent)
+    + `<ellipse cx="0" cy="-10" rx="8" ry="3" fill="${detail}"/>`;
+}
+
+/** A square box of planks, braced corner to corner. */
+function crate({ body, accent, detail }) {
+  return poly('-11,-6 -6,-11 13,-11 8,-6', accent) + poly('8,-6 13,-11 13,7 8,12', detail) + rect(-11, -6, 19, 18, body)
+    + `<path d="M -8.4 9.4 L 5.4 -3.4" fill="none" stroke="${accent}" stroke-width="3"/>` + rect(-8.4, -3.4, 13.8, 12.8, 'none');
+}
+
+/** A long board on trestles, set with two bowls and a jug, a bench before it. */
+function table({ body, accent, detail }) {
+  return rect(-10.6, 0, 3, 8, detail) + rect(7.6, 0, 3, 8, detail) + poly('-14,-1 -10,-8 10,-8 14,-1', body) + rect(-14, -1, 28, 3, detail)
+    + circle(-6, -4.4, 2, accent) + circle(5, -4, 2, accent) + poly('-1.4,-4 -1,-10 2,-10 2.4,-4', accent)
+    + rect(-12, 7, 24, 3.2, body) + rect(-10, 10.2, 2.4, 3.4, detail) + rect(7.6, 10.2, 2.4, 3.4, detail);
+}
+
+// Seen from the floor as the banner, it hangs from a rod along the wall to its left: broad, with a woven figure.
+function tapestry({ body, accent, detail }) {
+  return rect(-9.4, -13, 3, 26, detail) + rect(-6.4, -11, 14.4, 22, body)
+    + `<path d="M -3.4 -8 L -3.4 8 M 5 -8 L 5 8" fill="none" stroke="${detail}"/>`
+    + poly('-1.8,0 1,-6 3.8,0 1,6', accent)
+    + [-9, -5, -1, 3, 7].map((y) => poly(`8,${y} 10.6,${y + 1} 8,${y + 2}`, accent)).join('');
+}
+
 // What stands round an altar. The altar catches the eye: pale stone, a dark cloth and two flames, with a faint glow.
 // The rest is quieter.
 
@@ -531,6 +574,12 @@ const SCENERY = {
   brazier: { draw: brazier, fallbackColor: '#e0762a' },
   banner: { draw: banner, fallbackColor: '#8a2a2a' },
   altar: { draw: altar, fallbackColor: '#c4bdae' },
+  bunk: { draw: bunk, fallbackColor: '#7a5a3a' },
+  'weapon-rack': { draw: weaponRack, fallbackColor: '#6a4a2a' },
+  barrel: { draw: barrel, fallbackColor: '#8a5a2e' },
+  crate: { draw: crate, fallbackColor: '#9a7340' },
+  table: { draw: table, fallbackColor: '#7a5230' },
+  tapestry: { draw: tapestry, fallbackColor: '#6a2a4a' },
   'candle-stand': { draw: candleStand, fallbackColor: '#5a5a62' },
   standard: { draw: standard, fallbackColor: '#7a2a44' },
   'offering-bowl': { draw: offeringBowl, fallbackColor: '#8a6a3a' },

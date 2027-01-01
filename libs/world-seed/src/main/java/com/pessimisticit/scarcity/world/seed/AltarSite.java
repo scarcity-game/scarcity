@@ -1,18 +1,11 @@
 package com.pessimisticit.scarcity.world.seed;
 
-import com.pessimisticit.scarcity.world.gen.CaveGenerator;
 import com.pessimisticit.scarcity.world.gen.Chance;
-import com.pessimisticit.scarcity.world.gen.Generator;
-import com.pessimisticit.scarcity.world.gen.Layout;
 import com.pessimisticit.scarcity.world.gen.Outline;
 import com.pessimisticit.scarcity.world.gen.Patch;
-import com.pessimisticit.scarcity.world.gen.Tessellation;
 import com.pessimisticit.scarcity.world.gen.WorldGen;
-import com.pessimisticit.scarcity.world.model.Cell;
 import com.pessimisticit.scarcity.world.model.ConvexOutline;
-import com.pessimisticit.scarcity.world.model.Floor;
 import com.pessimisticit.scarcity.world.model.Position;
-import com.pessimisticit.scarcity.world.model.Scenery;
 import com.pessimisticit.scarcity.world.model.Segment;
 import com.pessimisticit.scarcity.world.model.mob.Variant;
 import java.util.ArrayList;
@@ -26,10 +19,7 @@ import java.util.random.RandomGenerator;
  * guards, then the fixtures. The cave is kept open in the {@code clearing}, the patch and a margin of the cave's own
  * floor round it: a fixture near a wall would shut the ways that meet the patch.
  */
-record AltarSite(Patch patch, Patch clearing, Position middle, double inradius) {
-
-    /** What the patch's cells are floored with: the area's own floor is none of it. */
-    static final Floor FLOOR = Floor.FLAGSTONE;
+record AltarSite(Patch patch, Patch clearing, Position middle, double inradius) implements InlaidSite {
 
     /** How far the clearing's circle is beyond the patch's, in metres. */
     private static final double MARGIN = 2.0;
@@ -75,30 +65,11 @@ record AltarSite(Patch patch, Patch clearing, Position middle, double inradius) 
     }
 
     /**
-     * What an area is laid out with: its {@code frame}, {@code tessellation} and {@code generator}, and where its altar
-     * is, null without one.
-     */
-    record Laying(WorldGen.Frame frame, Tessellation tessellation, Generator generator, AltarSite altarSite) {
-
-        /**
-         * These caves of {@code settings} with an open patch of hexagons for an altar: the outline is drawn now, then
-         * the patch in it ({@link AltarSite#draw}). Empty if none fits.
-         */
-        Optional<Laying> withAltar(CaveGenerator.Settings settings, Need need, Chance chance) {
-            WorldGen.Frame drawn = new WorldGen.Frame(frame.width(), frame.height(), frame.side(), new Outline.Drawn(
-                    frame.outline(), frame.outline().draw(frame.width(), frame.height(), chance)));
-            return draw(drawn, need, chance).map(site -> new Laying(drawn,
-                    new Tessellation.Inlaid(tessellation, new Tessellation.Hexagons(), site.patch()),
-                    new CaveGenerator(settings, site.clearing()), site));
-        }
-    }
-
-    /**
      * A patch drawn for {@code need} in {@code frame}, whose outline is drawn already ({@link Outline.Drawn}): its
      * sides, the radius of its circle, its turn and its middle, near the box's; empty if none of those drawn fits.
      */
-    private static Optional<AltarSite> draw(WorldGen.Frame frame, Need need, Chance chance) {
-        List<Position> outline = polygon(frame, chance);
+    static Optional<AltarSite> draw(WorldGen.Frame frame, Need need, Chance chance) {
+        List<Position> outline = frame.outline().draw(frame.width(), frame.height(), chance);
         for (int attempt = 0; attempt < ATTEMPTS; attempt++) {
             int sides = LEAST_SIDES + chance.index(MOST_SIDES - LEAST_SIDES + 1);
             double radius = chance.truncatedGaussian(RADIUS_MEAN, RADIUS_SD, LEAST_RADIUS, MOST_RADIUS);
@@ -113,13 +84,6 @@ record AltarSite(Patch patch, Patch clearing, Position middle, double inradius) 
             }
         }
         return Optional.empty();
-    }
-
-    /** The outline of {@code frame}, drawn from {@code chance}: the box's corners when it is the whole box. */
-    private static List<Position> polygon(WorldGen.Frame frame, Chance chance) {
-        List<Position> drawn = frame.outline().draw(frame.width(), frame.height(), chance);
-        return drawn != null ? drawn : List.of(new Position(0.0, 0.0), new Position(frame.width(), 0.0),
-                new Position(frame.width(), frame.height()), new Position(0.0, frame.height()));
     }
 
     /** Whether the circle of {@code radius} about {@code middle} is inside {@code polygon}. */
@@ -137,22 +101,13 @@ record AltarSite(Patch patch, Patch clearing, Position middle, double inradius) 
      * other.
      */
     private boolean roomy(Need need) {
-        return fixtureRing() - FIXTURE_RADIUS - altarRadius() >= 2 * need.passer()
+        return fixtureRing() - FIXTURE_RADIUS - InlaidSite.altarRadius() >= 2 * need.passer()
                 && 2 * guardRing() * Math.sin(Math.PI / need.guards()) >= 2 * need.passer();
-    }
-
-    static double altarRadius() {
-        return Scenery.of(Scenery.ALTAR).radius();
-    }
-
-    /** Whether a mark of {@code radius} at {@code position} would lie partly under the altar. */
-    boolean covered(Position position, double radius) {
-        return position.distanceTo(middle) < altarRadius() + radius;
     }
 
     /** How far from the middle the guards stand: halfway from the altar to the fixtures. */
     double guardRing() {
-        return (altarRadius() + fixtureRing() - FIXTURE_RADIUS) / 2;
+        return (InlaidSite.altarRadius() + fixtureRing() - FIXTURE_RADIUS) / 2;
     }
 
     /** How far from the middle the solid fixtures stand. */
@@ -160,8 +115,8 @@ record AltarSite(Patch patch, Patch clearing, Position middle, double inradius) 
         return inradius - FIXTURE_IN;
     }
 
-    /** Whether every one of {@code arrivals} is at least {@code clear} metres from where the guards stand. */
-    boolean apart(List<Position> arrivals, double clear) {
+    @Override
+    public boolean apart(List<Position> arrivals, double clear) {
         return arrivals.stream().allMatch(arrival -> arrival.distanceTo(middle) >= guardRing() + clear);
     }
 
@@ -174,8 +129,15 @@ record AltarSite(Patch patch, Patch clearing, Position middle, double inradius) 
         return places;
     }
 
-    /** The guards, made and put evenly round the altar, turned by a drawn angle. */
-    List<Inhabitant> post(Population population, RandomGenerator rng) {
+    /** Finds don't lie in the patch. */
+    @Override
+    public boolean findsKeptOut(Position position) {
+        return patch.covers(position);
+    }
+
+    /** The guards stand evenly round the altar, turned by a drawn angle. */
+    @Override
+    public List<Inhabitant> post(Population population, RandomGenerator rng) {
         List<Variant> guards = population.guards();
         List<Position> places = ring(guards.size(), guardRing(), new Chance(rng).uniform(0.0, 2 * Math.PI));
         List<Inhabitant> posted = new ArrayList<>(guards.size());
@@ -183,14 +145,5 @@ record AltarSite(Patch patch, Patch clearing, Position middle, double inradius) 
             posted.add(population.at(guards.get(each), places.get(each), rng));
         }
         return posted;
-    }
-
-    /** {@code layout} with the floor cells in the patch floored with {@link #FLOOR}. */
-    Layout paved(Layout layout) {
-        List<Cell> cells = layout.cells().stream()
-                .map(cell -> cell.kind().open() && patch.covers(cell.position()) ? cell.withFloor(FLOOR) : cell)
-                .toList();
-        return new Layout(layout.walls(), cells, layout.outer(), layout.openCells(), layout.ups(), layout.downs(),
-                layout.spawns());
     }
 }

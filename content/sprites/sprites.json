@@ -9071,6 +9071,174 @@
           "frameMs": 0
         }
       }
+    },
+    "bunk": {
+      "kind": "static",
+      "file": "categories/bunk.svg",
+      "fallbackColor": "#7a5a3a",
+      "slots": {
+        "body": {
+          "paints": "the main mass",
+          "large": true
+        },
+        "accent": {
+          "paints": "the bright bit"
+        },
+        "detail": {
+          "paints": "shade or a second colour"
+        },
+        "outline": {
+          "paints": "the dark edge"
+        }
+      },
+      "states": {
+        "static": {
+          "frames": [
+            "bunk.static.0"
+          ],
+          "frameMs": 0
+        }
+      }
+    },
+    "weapon-rack": {
+      "kind": "static",
+      "file": "categories/weapon-rack.svg",
+      "fallbackColor": "#6a4a2a",
+      "slots": {
+        "body": {
+          "paints": "the main mass",
+          "large": true
+        },
+        "accent": {
+          "paints": "the bright bit"
+        },
+        "detail": {
+          "paints": "shade or a second colour"
+        },
+        "outline": {
+          "paints": "the dark edge"
+        }
+      },
+      "states": {
+        "static": {
+          "frames": [
+            "weapon-rack.static.0"
+          ],
+          "frameMs": 0
+        }
+      }
+    },
+    "barrel": {
+      "kind": "static",
+      "file": "categories/barrel.svg",
+      "fallbackColor": "#8a5a2e",
+      "slots": {
+        "body": {
+          "paints": "the main mass",
+          "large": true
+        },
+        "accent": {
+          "paints": "the bright bit"
+        },
+        "detail": {
+          "paints": "shade or a second colour"
+        },
+        "outline": {
+          "paints": "the dark edge"
+        }
+      },
+      "states": {
+        "static": {
+          "frames": [
+            "barrel.static.0"
+          ],
+          "frameMs": 0
+        }
+      }
+    },
+    "crate": {
+      "kind": "static",
+      "file": "categories/crate.svg",
+      "fallbackColor": "#9a7340",
+      "slots": {
+        "body": {
+          "paints": "the main mass",
+          "large": true
+        },
+        "accent": {
+          "paints": "the bright bit"
+        },
+        "detail": {
+          "paints": "shade or a second colour"
+        },
+        "outline": {
+          "paints": "the dark edge"
+        }
+      },
+      "states": {
+        "static": {
+          "frames": [
+            "crate.static.0"
+          ],
+          "frameMs": 0
+        }
+      }
+    },
+    "table": {
+      "kind": "static",
+      "file": "categories/table.svg",
+      "fallbackColor": "#7a5230",
+      "slots": {
+        "body": {
+          "paints": "the main mass",
+          "large": true
+        },
+        "accent": {
+          "paints": "the bright bit"
+        },
+        "detail": {
+          "paints": "shade or a second colour"
+        },
+        "outline": {
+          "paints": "the dark edge"
+        }
+      },
+      "states": {
+        "static": {
+          "frames": [
+            "table.static.0"
+          ],
+          "frameMs": 0
+        }
+      }
+    },
+    "tapestry": {
+      "kind": "static",
+      "file": "categories/tapestry.svg",
+      "fallbackColor": "#6a2a4a",
+      "slots": {
+        "body": {
+          "paints": "the main mass",
+          "large": true
+        },
+        "accent": {
+          "paints": "the bright bit"
+        },
+        "detail": {
+          "paints": "shade or a second colour"
+        },
+        "outline": {
+          "paints": "the dark edge"
+        }
+      },
+      "states": {
+        "static": {
+          "frames": [
+            "tapestry.static.0"
+          ],
+          "frameMs": 0
+        }
+      }
     }
   },
   "overlays": {
