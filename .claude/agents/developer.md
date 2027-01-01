@@ -35,11 +35,12 @@ before that, so your checks are the gate.
    as `/AGENTS.md` says ("A PR that changes what the UI shows"); if you
    can't take them, say so in the PR and in your report.
 6. **Set its state** as `/AGENTS.md` says ("Every change is a PR"). Finished,
-   with CI green and no question: mark it ready (`pr ready <n>`) and turn on
+   with CI green and no question: mark it ready (`pr ready <n>`), assign it to
+   the human (`pr edit <n> --add-assignee AndreasChristianson`) and turn on
    auto-merge (`pr merge <n> --auto --squash`); the human's approval then
-   merges it. Needs an answer from the human: mark it ready, leave auto-merge
-   off, and put the questions in the PR and in your report, for the root agent
-   to ask. Otherwise it stays a draft.
+   merges it. Needs an answer from the human: mark it ready and assign it, leave
+   auto-merge off, and put the questions in the PR and in your report, for the
+   root agent to ask. Otherwise it stays a draft.
 7. **Report** the PR URL, the test summary, open questions and any follow-ups
    (file them as issues with `area:` and `priority:` labels).
 

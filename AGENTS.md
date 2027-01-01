@@ -56,6 +56,8 @@ time.
   - **Ready, auto-merge on** (squash): a review. It is finished: no open
     question, no unanswered comment, tests run, CI green (the job `ci`), base
     `main`. The human's approval merges it.
+  - **Marking a PR ready includes assigning it to the human**, whichever of the
+    two it is: `gh pr edit <n> --add-assignee AndreasChristianson`.
 - Keep the state true: turn auto-merge off while you work on a review comment
   or have a new question, and back to draft if much is left to do.
   - GitHub keeps an approval when new commits are pushed. Before pushing a
