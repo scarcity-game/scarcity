@@ -24,14 +24,33 @@ final class Navigation {
     private final double need;
     private final double[] clearance;
     private final PolygonGrid walls;
+    /** The cells open when the clearances were taken: {@code open} may be dug further since. */
+    private final BitSet measured;
 
     Navigation(CellGraph graph, BitSet open, double need) {
+        this(graph, open, need, null);
+    }
+
+    private Navigation(CellGraph graph, BitSet open, double need, Navigation before) {
         this.graph = graph;
         this.open = open;
         this.need = need;
+        this.measured = (BitSet) open.clone();
         OpenCells openCells = new OpenCells(graph, open);
         this.walls = openCells.wallGrid();
-        this.clearance = openCells.clearance(walls);
+        this.clearance = before == null || !before.onlyOpened(open)
+                ? openCells.clearance(walls) : openCells.clearance(walls, before.measured, before.clearance);
+    }
+
+    /** The same over {@code open} as it is now, taking from this one the clearances the digging since can't change. */
+    Navigation again() {
+        return new Navigation(graph, open, need, this);
+    }
+
+    private boolean onlyOpened(BitSet now) {
+        BitSet closed = (BitSet) measured.clone();
+        closed.andNot(now);
+        return closed.isEmpty();
     }
 
     /** How far the cell's centroid is from the nearest wall; infinite for rock. */
@@ -103,7 +122,7 @@ final class Navigation {
         @Override
         public void visit(int wall) {
             if (!blocked) {
-                blocked = new ConvexOutline(walls.polygon(wall)).distance(way) < need;
+                blocked = new ConvexOutline(walls.polygon(wall)).nearer(way, need);
             }
         }
     }

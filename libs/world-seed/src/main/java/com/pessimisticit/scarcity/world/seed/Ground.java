@@ -7,21 +7,21 @@ import java.util.stream.DoubleStream;
 
 /** An area laid out, with nothing on it yet: its {@code layout}, what made it, and who will live there. */
 record Ground(AreaShape.Box box, Population population, double passerRadius, AreaShape shape,
-        AltarSite.Laying laying, Layout layout) {
+        Laying laying, Layout layout) {
 
-    /** Where its altar is; null without one. */
-    AltarSite altarSite() {
-        return laying.altarSite();
+    /** What is inlaid in it; null with nothing. */
+    InlaidSite site() {
+        return laying.site();
     }
 
-    /** Its layout with an altar's patch floored. */
+    /** Its layout with an inlaid part floored. */
     Layout paved() {
-        return altarSite() == null ? layout : altarSite().paved(layout);
+        return site() == null ? layout : site().paved(layout);
     }
 
-    /** Whether no stairs up is within {@link Population#ARRIVAL_CLEAR} of an altar's guards. */
+    /** Whether no stairs up is within {@link Population#ARRIVAL_CLEAR} of the guards of what is inlaid. */
     boolean clearOfGuards() {
-        return altarSite() == null || altarSite().apart(layout.ups(), Population.ARRIVAL_CLEAR);
+        return site() == null || site().apart(layout.ups(), Population.ARRIVAL_CLEAR);
     }
 
     /**
@@ -29,12 +29,12 @@ record Ground(AreaShape.Box box, Population population, double passerRadius, Are
      * is made for: the cells may be too big for the room the patch has.
      */
     boolean clearOfAltar() {
-        if (altarSite() == null) {
+        if (site() == null) {
             return true;
         }
         Reach reach = new Reach(layout);
         return DoubleStream.of(GeneratedAreas.PASSER_RADIUS, passerRadius).allMatch(radius -> reach.passes(
-                altarSite().middle(), AltarSite.altarRadius(), radius, layout.stairs()));
+                site().middle(), InlaidSite.altarRadius(), radius, layout.stairs()));
     }
 
     /** Whether it has {@code ups} stairs up and at least {@code leastDowns} down. */

@@ -1,7 +1,9 @@
 package com.pessimisticit.scarcity.world.seed;
 
 import com.pessimisticit.scarcity.world.gen.Chance;
+import com.pessimisticit.scarcity.world.gen.Fortress;
 import com.pessimisticit.scarcity.world.gen.Layout;
+import com.pessimisticit.scarcity.world.gen.Rooms;
 import com.pessimisticit.scarcity.world.model.Cell;
 import com.pessimisticit.scarcity.world.model.ConvexOutline;
 import com.pessimisticit.scarcity.world.model.Draws;
@@ -10,6 +12,7 @@ import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Scenery;
 import com.pessimisticit.scarcity.world.model.Segment;
 import com.pessimisticit.scarcity.world.model.rules.DungeonBranch;
+import com.pessimisticit.scarcity.world.model.rules.Fitting;
 import com.pessimisticit.scarcity.world.model.rules.SpawnTable;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -19,6 +22,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.OptionalInt;
 import java.util.Set;
 import java.util.random.RandomGenerator;
 import java.util.stream.Collectors;
@@ -82,6 +86,16 @@ record Furnishing(SpawnTable spawnTable, double widest) {
     /** How far from the altar's side the middle of what lies at its foot is, beyond its radius, in metres. */
     private static final double FOOT_GAP = 0.1;
 
+    /** What the rooms of a fortress may be. */
+    private static final List<Fitting> ROOM_KINDS = List.of(Fitting.BARRACKS, Fitting.STORE, Fitting.MESS);
+    /** A room has a piece to so many of its cells, and no more than so many. */
+    private static final int CELLS_PER_FITTING = 12;
+    private static final int MOST_FITTINGS = 4;
+    /** The least distance between the pieces of a room, in metres. */
+    private static final double FITTINGS_APART = 0.9;
+    /** How far from the wall the side of a room's piece is at most, in metres. */
+    private static final double BY_WALL = 0.5;
+
     /** Where a piece may be put. */
     private interface Allowed {
         boolean at(Position position);
@@ -106,10 +120,46 @@ record Furnishing(SpawnTable spawnTable, double widest) {
 
         /** {@code piece} put somewhere it {@code may} be, {@code apart} metres from all there is; empty if no room. */
         Optional<Entity> put(Scenery piece, double apart, Allowed may) {
+            return put(openFloor.cells(), piece, apart, may);
+        }
+
+        /** The same, in one of {@code cells} if it stands on the floor. */
+        private Optional<Entity> put(List<Cell> cells, Scenery piece, double apart, Allowed may) {
             Optional<Spot> drawn = piece.mounted() ? onWall(piece, apart, may)
-                    : onFloor(piece, new OpenFloor.Need(piece.overlap() ? SMALLEST * piece.radius()
+                    : onFloor(cells, piece, new OpenFloor.Need(piece.overlap() ? SMALLEST * piece.radius()
                             : piece.radius() + SPARE, apart), may);
             return drawn.map(spot -> take(piece, spot));
+        }
+
+        /**
+         * The altar in the middle of a fortress's hall, a few pieces by the walls of each room round it, as its drawn
+         * kind has them, and on the walls inside as many hangings as there are rooms. Nothing solid stands where a
+         * guard does inside a gate.
+         */
+        List<Entity> fortress(FortressSite site) {
+            Fortress fortress = site.fortress();
+            Chance chance = new Chance(rng);
+            List<Entity> made = new ArrayList<>();
+            made.add(take(Scenery.of(Scenery.ALTAR), new Spot(site.middle(), fortress.hexes().edge(), 0.0)));
+            fortress.gates().forEach(gate -> taken.add(gate.within()));
+            for (int room = Rooms.HALL + 1; room < fortress.rooms().count(); room++) {
+                furnishRoom(fortress, room, ROOM_KINDS.get(chance.index(ROOM_KINDS.size())), made);
+            }
+            for (int each = 0; each < fortress.rooms().count(); each++) {
+                put(spawnTable.fitting(rng, Fitting.HANGING), APART, site.patch()::covers).ifPresent(made::add);
+            }
+            return made;
+        }
+
+        private void furnishRoom(Fortress fortress, int room, Fitting kind, List<Entity> made) {
+            List<Cell> cells = openFloor.cells().stream()
+                    .filter(cell -> fortress.roomAt(cell.position()).equals(OptionalInt.of(room))).toList();
+            int pieces = cells.isEmpty() ? 0 : Math.min(MOST_FITTINGS, 1 + cells.size() / CELLS_PER_FITTING);
+            for (int each = 0; each < pieces; each++) {
+                Scenery piece = spawnTable.fitting(rng, kind);
+                put(cells, piece, FITTINGS_APART,
+                        at -> openFloor.clearance(at) <= piece.radius() + BY_WALL).ifPresent(made::add);
+            }
         }
 
         private Entity take(Scenery piece, Spot spot) {
@@ -154,7 +204,7 @@ record Furnishing(SpawnTable spawnTable, double widest) {
         }
 
         private List<Entity> atFoot(AltarSite site, Scenery piece, int count, Chance chance) {
-            double out = AltarSite.altarRadius() + piece.radius() + FOOT_GAP;
+            double out = InlaidSite.altarRadius() + piece.radius() + FOOT_GAP;
             List<Position> places = site.ring(count, out, chance.uniform(0.0, 2 * Math.PI));
             taken.addAll(places);
             return places.stream()
@@ -173,8 +223,7 @@ record Furnishing(SpawnTable spawnTable, double widest) {
             return Optional.empty();
         }
 
-        private Optional<Spot> onFloor(Scenery piece, OpenFloor.Need need, Allowed may) {
-            List<Cell> cells = openFloor.cells();
+        private Optional<Spot> onFloor(List<Cell> cells, Scenery piece, OpenFloor.Need need, Allowed may) {
             for (int attempt = 0; attempt < ATTEMPTS; attempt++) {
                 Optional<Position> at = openFloor.in(cells.get(new Chance(rng).index(cells.size())), need, taken, rng);
                 if (at.filter(may::at).isPresent() && (piece.overlap() || ways.shutsNoWay(at.get(), piece.radius()))) {
@@ -191,16 +240,21 @@ record Furnishing(SpawnTable spawnTable, double widest) {
      * {@link Population#count}, then for each which, its spot, anywhere there is room, and its size and turn. One
      * there is no room for is not made.
      *
-     * @param there     what stands or lies in the area already, but an altar's guards, who may move from where they are
-     * @param altarSite where its altar is, furnished first ({@link SpawnTable#altarFixture}); null without one
+     * @param there what stands or lies in the area already, but the guards of what is inlaid, who may move from where
+     *              they are
+     * @param site  what is inlaid in it, furnished first; null with nothing
      */
-    List<Entity> furnish(AreaShape.Box box, Layout layout, List<Entity> there, AltarSite altarSite,
+    List<Entity> furnish(AreaShape.Box box, Layout layout, List<Entity> there, InlaidSite site,
             RandomGenerator rng) {
         DungeonBranch branch = spawnTable.dungeonBranch();
         Place place = new Place(layout, there, rng);
-        // Furnishing keeps out of an altar's patch; a mark, only from under the altar itself.
-        Allowed offPatch = at -> altarSite == null || !altarSite.patch().covers(at);
-        List<Entity> made = new ArrayList<>(altarSite == null ? List.of() : place.altar(altarSite));
+        // Furnishing keeps out of what is inlaid; a mark, only from under its altar.
+        Allowed offPatch = at -> site == null || !site.patch().covers(at);
+        List<Entity> made = new ArrayList<>(switch (site) {
+            case null -> List.<Entity>of();
+            case AltarSite altarSite -> place.altar(altarSite);
+            case FortressSite fortressSite -> place.fortress(fortressSite);
+        });
         int pieces = branch.scenery().isEmpty() ? 0 : Population.count(box, branch.squareMetresPerScenery(), rng);
         for (int each = 0; each < pieces; each++) {
             place.put(spawnTable.scenery(rng), APART, offPatch).ifPresent(made::add);
@@ -208,7 +262,7 @@ record Furnishing(SpawnTable spawnTable, double widest) {
         int marks = branch.marks().isEmpty() ? 0 : Population.count(box, branch.squareMetresPerMark(), rng);
         for (int each = 0; each < marks; each++) {
             Scenery mark = spawnTable.mark(rng);
-            place.put(mark, MARKS_APART, at -> altarSite == null || !altarSite.covered(at, mark.radius()))
+            place.put(mark, MARKS_APART, at -> site == null || !site.covered(at, mark.radius()))
                     .ifPresent(made::add);
         }
         return made;
@@ -226,12 +280,15 @@ record Furnishing(SpawnTable spawnTable, double widest) {
         private final Set<String> used;
         /** For each radius a mover may have, the cells shut to it. */
         private final Map<Double, Set<String>> shut;
+        /** For each radius, the cells in reach with those shut; found when first asked for. */
+        private final Map<Double, Set<String>> reached;
 
         Ways(Layout layout, List<Position> taken) {
             this.open = layout.cells().stream().filter(cell -> cell.kind().open()).toList();
             this.reach = new Reach(layout);
             this.used = taken.stream().map(at -> OpenFloor.at(open, at).id()).collect(Collectors.toSet());
             this.shut = new HashMap<>();
+            this.reached = new HashMap<>();
             shut.put(GeneratedAreas.PASSER_RADIUS, Set.of());
             shut.put(widest, Set.of());
         }
@@ -239,6 +296,7 @@ record Furnishing(SpawnTable spawnTable, double widest) {
         /** Notes that a solid piece of {@code pieceRadius} stands {@code at} there. */
         void shut(Position at, double pieceRadius) {
             shut.replaceAll((radius, _) -> shutBy(at, pieceRadius, radius));
+            reached.clear();
         }
 
         /** Whether pieces of {@code kinds} by turns may stand at all of {@code places}. */
@@ -251,6 +309,7 @@ record Furnishing(SpawnTable spawnTable, double widest) {
                 shut(places.get(each), pieceRadius);
             }
             shut.putAll(before);
+            reached.clear();
             return open;
         }
 
@@ -258,9 +317,17 @@ record Furnishing(SpawnTable spawnTable, double widest) {
         boolean shutsNoWay(Position at, double pieceRadius) {
             return shut.keySet().stream().allMatch(radius -> {
                 Set<String> now = shutBy(at, pieceRadius, radius);
-                Set<String> wanted = reach.cells(radius, shut.get(radius));
+                if (!Collections.disjoint(now, used)) {
+                    return false;
+                }
+                // Nothing more shut leaves all in reach that was.
+                if (now.size() == shut.get(radius).size()) {
+                    return true;
+                }
+                Set<String> wanted = new HashSet<>(reached.computeIfAbsent(radius,
+                        _ -> reach.cells(radius, shut.get(radius))));
                 wanted.removeAll(now);
-                return Collections.disjoint(now, used) && reach.cells(radius, now).containsAll(wanted);
+                return reach.cells(radius, now).containsAll(wanted);
             });
         }
 

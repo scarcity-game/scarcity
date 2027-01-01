@@ -136,6 +136,24 @@ public final class Scenery extends Fixed {
     /** The prototype of a stone worn hollow by knees, which one walks over. */
     public static final String KNEELING_STONE = "kneeling-stone";
 
+    /** The prototype of a fortress's bunk, as solid as a brazier. */
+    public static final String BUNK = "bunk";
+
+    /** The prototype of a rack of weapons and shields, which nobody can take. */
+    public static final String WEAPON_RACK = "weapon-rack";
+
+    /** The prototype of a barrel, as solid as a brazier. */
+    public static final String BARREL = "barrel";
+
+    /** The prototype of a crate, as solid as a brazier. */
+    public static final String CRATE = "crate";
+
+    /** The prototype of a long table with its benches. */
+    public static final String TABLE = "table";
+
+    /** The prototype of a tapestry on a wall. */
+    public static final String TAPESTRY = "tapestry";
+
     /** The corners of the outline an opaque one hides things with, on the circle it is. */
     private static final int CORNERS = 8;
 

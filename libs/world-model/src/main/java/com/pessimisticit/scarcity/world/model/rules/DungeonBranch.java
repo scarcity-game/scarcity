@@ -173,6 +173,15 @@ public interface DungeonBranch {
         return Map.of();
     }
 
+    /**
+     * What the fortress of one of its floors is furnished with (docs/areas.md, "Fortresses"), by prototype name
+     * ({@code Scenery}), for each {@link Fitting} each under one rarity: the hangings all on a wall, the rest solid and
+     * on the floor. None, and its floors have no fortress.
+     */
+    default Map<Fitting, Map<Rarity, List<String>>> fortressFittings() {
+        return Map.of();
+    }
+
     /** The floor space per mark of wear, on average. */
     default double squareMetresPerMark() {
         return 30.0;

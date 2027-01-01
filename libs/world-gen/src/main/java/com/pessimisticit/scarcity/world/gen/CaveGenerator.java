@@ -97,6 +97,7 @@ public final class CaveGenerator implements Generator {
      * A cave with too little room for it is drawn again.
      *
      * @throws IllegalArgumentException if the site reaches the graph's edge, or holds no cell
+     * @throws NoCave if none of the caves drawn has the room
      */
     @Override
     public Plan generate(CellGraph graph, Chance chance, double need) {
@@ -116,7 +117,7 @@ public final class CaveGenerator implements Generator {
                 }
             }
         }
-        throw new IllegalStateException("caves: no cave with room for " + settings.minRoomy() + " cells in "
+        throw new NoCave("caves: no cave with room for " + settings.minRoomy() + " cells in "
                 + settings.attempts() + " attempts");
     }
 

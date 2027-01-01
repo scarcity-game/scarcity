@@ -18,7 +18,6 @@ import com.pessimisticit.scarcity.world.model.Scenery;
 import com.pessimisticit.scarcity.world.model.item.Armour;
 import com.pessimisticit.scarcity.world.model.item.Shield;
 import com.pessimisticit.scarcity.world.model.item.Weapon;
-import com.pessimisticit.scarcity.world.model.rules.DungeonBranch;
 import com.pessimisticit.scarcity.world.model.rules.Find;
 import com.pessimisticit.scarcity.world.model.rules.Promise;
 import com.pessimisticit.scarcity.world.model.rules.Rarity;
@@ -34,7 +33,7 @@ import java.util.stream.Stream;
  * The main dungeon: every mob there is, the ones a dungeon is known for the commonest, and the items of
  * {@link MainDungeonFinds}.
  */
-public final class MainDungeon implements DungeonBranch {
+public final class MainDungeon implements MainDungeonFittings {
 
     private static final Map<Rarity, List<String>> MOBS = Map.of(
             Rarity.COMMON, List.of(

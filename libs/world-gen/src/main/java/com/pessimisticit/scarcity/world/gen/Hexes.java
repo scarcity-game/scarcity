@@ -35,7 +35,7 @@ public record Hexes(Position anchor, double edge) {
     }
 
     /** The distance between neighbouring hexagons' centres. */
-    double apart() {
+    public double apart() {
         return (ROOT3 + 1) * edge;
     }
 

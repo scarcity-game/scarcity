@@ -1,6 +1,7 @@
 package com.pessimisticit.scarcity.world.gen;
 
 import com.pessimisticit.scarcity.world.model.Cell;
+import com.pessimisticit.scarcity.world.model.ConvexOutline;
 import com.pessimisticit.scarcity.world.model.Entity;
 import com.pessimisticit.scarcity.world.model.Position;
 import com.pessimisticit.scarcity.world.model.Prototypes;
@@ -23,6 +24,9 @@ import java.util.stream.IntStream;
  * it, and what the caller changes in it is seen here.
  */
 final class OpenCells {
+
+    /** More than rounding puts a distance out by, in metres. */
+    private static final double ROUNDING = 1e-9;
 
     private final CellGraph cellGraph;
     private final BitSet open;
@@ -85,6 +89,25 @@ final class OpenCells {
         double[] clearance = new double[cellGraph.size()];
         Arrays.fill(clearance, Double.POSITIVE_INFINITY);
         open.stream().forEach(cell -> clearance[cell] = walls.distanceTo(cellGraph.centroid(cell)));
+        return clearance;
+    }
+
+    /**
+     * {@link #clearance(PolygonGrid)} from what it was when only {@code before} were open, all of which still are: a
+     * cell's grows only when the wall nearest to it is opened, so it is kept where no cell opened since is that near.
+     */
+    double[] clearance(PolygonGrid walls, BitSet before, double[] was) {
+        BitSet opened = (BitSet) open.clone();
+        opened.andNot(before);
+        List<ConvexOutline> dug = opened.stream().mapToObj(cell -> new ConvexOutline(cellGraph.polygon(cell))).toList();
+        double[] clearance = new double[cellGraph.size()];
+        Arrays.fill(clearance, Double.POSITIVE_INFINITY);
+        open.stream().forEach(cell -> {
+            Position centroid = cellGraph.centroid(cell);
+            boolean kept = before.get(cell)
+                    && dug.stream().noneMatch(other -> other.distance(centroid) <= was[cell] + ROUNDING);
+            clearance[cell] = kept ? was[cell] : walls.distanceTo(centroid);
+        });
         return clearance;
     }
 

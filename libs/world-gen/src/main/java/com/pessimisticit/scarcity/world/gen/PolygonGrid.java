@@ -13,6 +13,9 @@ import java.util.List;
  */
 final class PolygonGrid {
 
+    /** More than rounding puts a distance out by, in metres. */
+    private static final double ROUNDING = 1e-9;
+
     private final List<List<Position>> polygons;
     private final double[] boxes;
     private final double minX;
@@ -176,8 +179,17 @@ final class PolygonGrid {
 
         @Override
         public void visit(int polygon) {
-            least = Math.min(least, new ConvexOutline(polygons.get(polygon)).edgeDistance(position));
+            // No edge is nearer than the box round them all.
+            if (boxDistance(polygon, position) <= least + ROUNDING) {
+                least = Math.min(least, new ConvexOutline(polygons.get(polygon)).edgeDistance(position));
+            }
         }
+    }
+
+    private double boxDistance(int i, Position position) {
+        double dx = Math.max(0.0, Math.max(boxes[4 * i] - position.x(), position.x() - boxes[4 * i + 2]));
+        double dy = Math.max(0.0, Math.max(boxes[4 * i + 1] - position.y(), position.y() - boxes[4 * i + 3]));
+        return Math.sqrt(dx * dx + dy * dy);
     }
 
     private boolean overlaps(int i, double ax, double ay, double bx, double by) {

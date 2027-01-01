@@ -74,6 +74,21 @@ public record SpawnTable(DungeonBranch dungeonBranch) {
         Check.of("squareMetresPerMark").positive(dungeonBranch.squareMetresPerMark());
         dungeonBranch.marks().values().forEach(marks -> marks.forEach(SpawnTable::checkMark));
         checkFixtures(dungeonBranch);
+        checkFittings(dungeonBranch);
+    }
+
+    private static void checkFittings(DungeonBranch dungeonBranch) {
+        Map<Fitting, Map<Rarity, List<String>>> fittings = dungeonBranch.fortressFittings();
+        if (!fittings.isEmpty() && fittings.size() < Fitting.values().length) {
+            throw new IllegalArgumentException("fortressFittings: every fitting needs some");
+        }
+        fittings.forEach((fitting, pieces) -> pieces.values().stream().flatMap(List::stream).map(Scenery::of)
+                .forEach(piece -> {
+                    if (piece.mounted() != (fitting == Fitting.HANGING) || piece.overlap() != piece.mounted()) {
+                        throw new IllegalArgumentException("fortressFittings: " + piece.prototype()
+                                + " can't be " + fitting);
+                    }
+                }));
     }
 
     private static void checkFixtures(DungeonBranch dungeonBranch) {
@@ -317,6 +332,11 @@ public record SpawnTable(DungeonBranch dungeonBranch) {
         dungeonBranch.altarFixtures().forEach((rarity, names) -> pieces.put(rarity,
                 names.stream().filter(name -> Scenery.of(name).overlap() == overlap).toList()));
         return piece(rng, pieces);
+    }
+
+    /** One of what furnishes a fortress for {@code fitting}, likewise. The branch must have some. */
+    public Scenery fitting(RandomGenerator rng, Fitting fitting) {
+        return piece(rng, dungeonBranch.fortressFittings().get(fitting));
     }
 
     private static Scenery piece(RandomGenerator rng, Map<Rarity, List<String>> pieces) {

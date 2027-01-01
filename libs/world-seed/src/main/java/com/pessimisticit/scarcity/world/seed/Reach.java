@@ -18,18 +18,21 @@ final class Reach {
     private final Map<String, Cell> cells;
     private final Cell start;
     private final List<Cell> open;
+    private final List<Bounded> bounded;
 
     Reach(Layout layout) {
         this.cells = new HashMap<>();
         layout.cells().forEach(cell -> cells.put(cell.id(), cell));
         this.open = new OpenFloor(layout).cells();
         this.start = OpenFloor.at(open, layout.up());
+        this.bounded = open.stream().map(Bounded::of).toList();
     }
 
     /** The ids of the open cells a mover of {@code radius} is kept out of by a solid piece {@code at} there. */
     Set<String> shutBy(Position at, double pieceRadius, double radius) {
-        return open.stream().filter(cell -> cell.distanceTo(at) <= pieceRadius + radius + Furnishing.SPARE)
-                .map(Cell::id).collect(Collectors.toSet());
+        double reach = pieceRadius + radius + Furnishing.SPARE;
+        return bounded.stream().filter(each -> each.within(at, reach) && each.cell().distanceTo(at) <= reach)
+                .map(each -> each.cell().id()).collect(Collectors.toSet());
     }
 
     /**

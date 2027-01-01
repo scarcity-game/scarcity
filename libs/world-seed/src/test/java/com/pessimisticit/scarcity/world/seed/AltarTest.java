@@ -175,8 +175,13 @@ class AltarTest {
         GeneratedAreas without = new GeneratedAreas(AreaShape.Ranges.FULL, new SpawnTable(plain));
         List<String> ways = GeneratedAreas.STRATEGIES;
         List<Double> weights = GeneratedAreas.STRATEGY_WEIGHTS;
-        List<Integer> same = IntStream.range(0, 200).filter(seed -> way(seed).equals(ways.get(new Draws(
-                new SplittableRandom(seed)).categorical(weights.subList(0, weights.size() - 1)).value())))
+        // The altar's way is the last but one, before the fortress'.
+        List<Double> withoutAltars = new ArrayList<>(weights);
+        withoutAltars.remove(ways.indexOf(WAY));
+        List<String> others = new ArrayList<>(ways);
+        others.remove(WAY);
+        List<Integer> same = IntStream.range(0, 200).filter(seed -> way(seed).equals(others.get(new Draws(
+                new SplittableRandom(seed)).categorical(withoutAltars).value())))
                 .limit(12).boxed().toList();
 
         assertThat(same).hasSize(12).allSatisfy(seed -> assertThat(without.make(3, new SplittableRandom(seed)))
